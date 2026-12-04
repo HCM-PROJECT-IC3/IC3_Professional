@@ -61,7 +61,7 @@ assertEq('tên lệch cột do ô gộp', W.signBlock([['GVBM', '', '', '', 'T�
 assertEq('chưa có tên → để trống', W.signBlock([['GVBM', '', 'TỔ TRƯỞNG', '', 'PHÓ HIỆU TRƯỞNG']]), { gvbm: '', toTruong: '', pht: '' });
 assertEq('không có khối ký', W.signBlock([['a', 'b']]), null);
 assertEq('cảnh báo tiêu đề sai tuần', /Tuần: 09/.test(S.warnings[0] || ''), true);
-assertEq('cảnh báo PPCT giảm ở 3.4', /3\.4 \(12\/11: 8 sau 11\)/.test(S.warnings[1] || ''), true);
+assertEq('cảnh báo PPCT giảm ở 3.4', /3\.4 \(12\/11: 8 sau 11, dòng \d+\)/.test(S.warnings[1] || ''), true);
 assertEq('không phải bảng tuần → null', W.parseWeekSheet([['a', 'b'], ['c']]), null);
 
 // ── Nguồn nhập ──
@@ -222,6 +222,82 @@ var pb = W.planBlock([
 assertEq('khối báo giảng', pb, [['9/11/2026', '11', ''], ['Lớp', 'Bài dạy', 'Tin học quốc tế'], ['3', 'Ôn tập 1', 'Bài 9: A'], ['4', 'Bài 9: B', 'Bài 10: C']]);
 var gc = W.gridClip([['9/11/2026', '3.4', '3 (Sáng)', '11', 'Ôn tập 1', '0', '', 'Ưu: a\nHạn chế: b', 'GV', '']]);
 assertEq('khối A:J 10 ô', W.parseTSV(gc.tsv)[0].length, 10);
+
+// ── TKB của trường (tab giáo viên bộ môn) ──
+var TKB = L.parseCSV([
+  'THỜI KHÓA BIỂU GIẢNG DẠY CỦA GIÁO VIÊN GIÁO DỤC THỂ CHẤT ÂM NHẠC TIN HỌC,,,,,,',
+  'Thầy Bảo (24 tiết),,,,,,',
+  'Dạy môn: Tin học quốc tế (lớp 3.4, 3.5),,,,,,',
+  'Buổi dạy,"Tiết\n(Thời gian)",Thứ Hai,Thứ Ba,Thứ Tư,Thứ Năm,Thứ Sáu',
+  'Sáng,Tiết 1,,"4,4 QT","5,3 QT","5,6 QT","4,6 QT"',
+  ',Tiết 2,,"4,4 QT","5,3 QT","5,6 QT","4,6 QT"',
+  ',Ra chơi,,,,,',
+  ',Tiết 3,,,"5,4 QT",,',
+  ',Tiết 4,,"3,5 QT",,,',
+  'NGHỈ TRƯA,,,,,,',
+  'Chiều,Tiết 1,"4,3 QT","3,6 QT",,"3,4 QT","3,5 QT"',
+  ',Tiết 2,"4,3 QT",,,,"4,2 QT"',
+  ',Tiết 3,"5,4 QT","3,4 QT",,"3,6 QT","4,2 QT"',
+  'Thầy Nguyễn Văn Hùng (34 tiết),,,,,,',
+  'Dạy môn: Tin học,,,,,,',
+  'Buổi dạy,Tiết,Thứ Hai,Thứ Ba,Thứ Tư,Thứ Năm,Thứ Sáu',
+  'Sáng,Tiết 1,CC,"3.1QT","4,5 QT",2.5,5.4',
+  ',Tiết 2,,4.2,5.2,,',
+].join('\n'));
+var BL = W.parseSchoolTkb(TKB);
+assertEq('2 khối GV', BL.map(function (b) { return b.name; }), ['Bảo', 'Nguyễn Văn Hùng']);
+assertEq('Bảo: 20 tiết', BL[0].periods.length, 20);
+assertEq('4.4 sáng thứ Ba tiết 1', BL[0].periods[0], { dow: 3, buoi: 'Sáng', tiet: 1, cls: '4.4', qt: true });
+assertEq('5.4 chiều thứ Hai tiết 3', BL[0].periods.filter(function (x) { return x.cls === '5.4' && x.dow === 2; })[0], { dow: 2, buoi: 'Chiều', tiet: 3, cls: '5.4', qt: true });
+assertEq('ô CC không tính', BL[1].periods.some(function (x) { return x.cls === 'CC'; }), false);
+var PR = W.schoolTkbPairs(BL, 'Nguyễn Hoài Bảo');
+assertEq('3.4 thứ Ba → 3 (Chiều)', PR['3.4|3|0'], '3 (Chiều)');
+assertEq('3.4 tiết thứ 2 trong tuần → 1 (Chiều)', PR['3.4|#1'], '1 (Chiều)');
+assertEq('4.3 hai tiết cùng ngày', [PR['4.3|2|0'], PR['4.3|2|1']], ['1 (Chiều)', '2 (Chiều)']);
+assertEq('tkbMap dùng được ngay', W.tkbMap(PR)('5.6', 5, 1), '2 (Sáng)');
+assertEq('Hùng chỉ lấy ô QT', W.teacherPeriods(BL, 'Hùng').map(function (x) { return x.cls; }), ['3.1', '4.5']);
+var OWN = W.classTeachers(BL);
+assertEq('lớp 4.5 của Hùng', OWN['4.5'], 'Nguyễn Văn Hùng');
+assertEq('đối chiếu tên GV', W.checkTeachers({ rows: [{ cls: '3.4', teacher: 'Nguyễn Văn Hùng' }, { cls: '3.4', teacher: 'Nguyễn Văn Hùng' }, { cls: '5.6', teacher: '' }, { cls: '3.5', teacher: 'Nguyễn Hoài Bảo' }] }, OWN),
+  ['3.4: sổ ghi Nguyễn Văn Hùng, TKB là Bảo', '5.6: chưa có tên GV (TKB: Bảo)']);
+
+// ── Sổ 2026-2027: cột ngày/tiết trống → điền từ TKB trường ──
+var NEW = L.parseCSV([
+  'TRƯỜNG TIỂU HỌC THỬ NGHIỆM,,,,,,,,,,,',
+  'Tuần học thứ 12 (Từ ngày 23/11/2026 đến ngày 27/11/2026),,,,,,,,,,,',
+  '"Thứ, ngày",Lớp dạy,"Tiết dạy\ntheo TKB","Tiết dạy\ntheo PPCT","Tên bài dạy, nội dung công việc",Học sinh vắng,,"Nhận xét","Giáo viên dạy ký tên",Ghi chú,,',
+  ',,,,,Số lượng,Tên,,,,30/11/2026,17',
+  ',3.4,,17,Ôn tập 1,,,,Nguyễn Văn Hùng,,,',
+  ',3.4,,18,Ôn tập 1,,,,Nguyễn Văn Hùng,,,',
+  ',3.5,,17,Ôn tập 1,,,,Nguyễn Hoài Bảo,,,',
+  ',3.5,,18,Ôn tập 1,,,,Nguyễn Hoài Bảo,,,',
+  ',5.6,,17,Bài 13: A,,,,,,,',
+  ',5.6,,18,Bài 14: B,,,,,,,',
+  ',9.9,,17,Bài X,,,,,,,',
+  'Số tiết thầy Hùng dạy: 16 tiết.,,,,,,,,,,,',
+].join('\n'));
+var NS = W.parseWeekSheet(NEW);
+assertEq('sổ chưa có ngày vẫn đọc được 7 dòng', NS.rows.length, 7);
+assertEq('thứ Hai tuần lấy từ ô 30/11/2026', NS.monday, '2026-11-30');
+assertEq('cảnh báo tiêu đề tuần 12 lệch ô ngày', /Tuần học thứ 12/.test(NS.warnings.join(' ')), true);
+var TK = { slots: W.classSlots(BL), owners: OWN };
+var DP = W.datePlan(NS, TK, NS.teachers);
+assertEq('gán được 6 dòng, 9.9 không có trong TKB', [DP.assigned, DP.left], [6, ['9.9']]);
+assertEq('sheet.rows chỉ giữ dòng có ngày', NS.rows.length, 6);
+assertEq('3.4: dòng 17 → thứ Ba chiều T3', [NS.rows[0].date, NS.rows[0].buoi, NS.rows[0].tiet], ['2026-12-01', 'Chiều', 3]);
+assertEq('3.4: dòng 18 → thứ Năm chiều T1', [NS.rows[1].date, NS.rows[1].buoi, NS.rows[1].tiet], ['2026-12-03', 'Chiều', 1]);
+assertEq('3.4 đổi sang GV theo TKB, dùng tên đầy đủ đã thấy trên sổ', [NS.rows[0].teacher, NS.rows[0].teacherOld], ['Nguyễn Hoài Bảo', 'Nguyễn Văn Hùng']);
+assertEq('3.5 giữ tên đầy đủ', NS.rows[2].teacher, 'Nguyễn Hoài Bảo');
+assertEq('5.6 trống GV → Nguyễn Hoài Bảo', NS.rows[4].teacher, 'Nguyễn Hoài Bảo');
+assertEq('5.6 cả 2 tiết cùng thứ Năm sáng T1, T2', [NS.rows[4].tiet, NS.rows[5].tiet, NS.rows[4].date], [1, 2, '2026-12-03']);
+assertEq('đối chiếu GV dùng tên cũ trên sổ', W.checkTeachers(NS, OWN), ['3.4: sổ ghi Nguyễn Văn Hùng, TKB là Bảo', '5.6: chưa có tên GV (TKB: Bảo)']);
+var cc = W.colClip(NS, NEW, 'tkb');
+assertEq('cột C bắt đầu ô C5', [cc.a1, cc.range], ['C5', 'C5:C11']);
+assertEq('cột C: tiết TKB từng dòng', cc.tsv.split('\n'), ['3 (Chiều)', '1 (Chiều)', '4 (Sáng)', '1 (Chiều)', '1 (Sáng)', '2 (Sáng)', '']);
+assertEq('cột A: thứ, ngày', W.colClip(NS, NEW, 'date').tsv.split('\n').slice(0, 2), ['Thứ Ba, 01/12/2026', 'Thứ Năm, 03/12/2026']);
+assertEq('cột I: GV theo TKB', W.colClip(NS, NEW, 'teacher').tsv.split('\n').slice(0, 2), ['Nguyễn Hoài Bảo', 'Nguyễn Hoài Bảo']);
+assertEq('tkbPairs bỏ qua dòng chưa gán', Object.keys(W.tkbPairs(NS)).length > 0, true);
+assertEq('week1From nhận "Tuần học thứ 12"', W.week1From({ weekText: 'Tuần học thứ 12 (Từ ngày 23/11/2026 đến ngày 27/11/2026)', warnings: [] }), '2026-09-07');
 
 console.log(failures ? '\n' + failures + ' FAIL' : '\nTất cả đều PASS');
 process.exit(failures ? 1 : 0);

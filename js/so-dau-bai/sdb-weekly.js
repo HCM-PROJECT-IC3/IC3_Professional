@@ -9,7 +9,9 @@
      pickComment(bank, info) · splitNames · absentCells · clipBlock(sheet, fills, opts)
    Sổ lớp của Điều phối (FORM QUẢN LÝ LỚP): parseGoals (tab BÁO GIẢNG → Kiến thức cần đạt) · goalsFor · sessionFor (buổi theo
      ngày, sổ chưa ghi ngày thì theo tiết PPCT) · absentAt · crossCheck (bảng tuần lệch sổ lớp) · buildWeek + tkbMap + gridClip
-     (tạo bảng tuần mới A:J từ sổ lớp, tiết TKB theo bảng tuần đã đọc) · weekSessions (tiết sổ lớp chưa ghi ngày → xếp theo
+     (tạo bảng tuần mới A:J từ sổ lớp, tiết TKB theo bảng tuần đã đọc)
+   TKB của trường: parseSchoolTkb · teacherPeriods · schoolTkbPairs · classTeachers · checkTeachers (tab TKB giáo viên bộ môn → tiết TKB + đối chiếu tên GV)
+    · weekSessions (tiết sổ lớp chưa ghi ngày → xếp theo
      lịch hằng tuần của lớp) · tkbPairs · week1From (số tuần theo tiêu đề tab) · planBlock (khối báo giảng K8:M12)
    ============================================================ */
 (function (global) {
@@ -113,10 +115,12 @@
       if (/^(so tiet|tong|gvbm|to truong|nguoi lap)/.test(a)) break;
       const date = dateISO(row[0]);
       const cls = normClass(row[cols.cls]);
-      if (!date || !cls) continue; // dòng trống, dòng mục "1. Tin học quốc tế"
+      // Sổ 2026-2027: cột Thứ, ngày và Tiết TKB để trống, chỉ có lớp + PPCT + bài → đọc như dòng chưa có ngày (datePlan điền từ TKB trường)
+      const undated = !date && /^\d+\.\d+$/.test(cls) && !!(norm(row[cols.ppct]) || norm(row[cols.lesson]));
+      if ((!date && !undated) || !cls) continue; // dòng trống, dòng mục "1. Tin học quốc tế"
       const tk = /(\d+)\s*\(?\s*(sang|chieu)?/.exec(plain(row[cols.tkb]));
       out.push({
-        r, date, cls,
+        r, date, cls, undated,
         tiet: tk ? +tk[1] : 0,
         buoi: tk && tk[2] === 'chieu' ? 'Chiều' : 'Sáng',
         ppct: norm(row[cols.ppct]),
@@ -129,7 +133,7 @@
     const signers = signBlock(rows, first);
 
     // Tiêu đề "Tuần: 09 (Từ ngày 02/11…)" không khớp ngày dạy bên dưới (chép tab tuần trước quên sửa)
-    const dates = out.map((x) => x.date).sort();
+    const dates = out.map((x) => x.date).filter(Boolean).sort();
     const rng = [...weekText.matchAll(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/g)].map((m) => `${m[3]}-${pad(m[2])}-${pad(m[1])}`);
     if (dates.length && rng.length === 2 && (dates[0] < rng[0] || dates[dates.length - 1] > rng[1])) {
       warnings.push(`Tiêu đề tab ghi “${weekText}” nhưng ngày dạy là ${vn(dates[0])} – ${vn(dates[dates.length - 1])}: nhớ sửa tiêu đề.`);
@@ -141,10 +145,18 @@
     for (const [cls, list] of byCls) {
       const key = (x) => x.date + (x.buoi === 'Chiều' ? 1 : 0) + pad(x.tiet);
       list.sort((p, q) => key(p).localeCompare(key(q)));
-      for (let i = 1; i < list.length; i++) if (+list[i].ppct <= +list[i - 1].ppct) bad.push(`${cls} (${vn(list[i].date)}: ${list[i].ppct} sau ${list[i - 1].ppct})`);
+      for (let i = 1; i < list.length; i++) if (+list[i].ppct <= +list[i - 1].ppct) bad.push(`${cls} (${list[i].date ? vn(list[i].date) + ': ' : ''}${list[i].ppct} sau ${list[i - 1].ppct}, dòng ${list[i].r + 1})`);
     }
     if (bad.length) warnings.push(`Tiết PPCT không tăng dần: ${bad.join(', ')}. Kiểm tra lại cột “Tiết dạy theo PPCT”.`);
-    return { ubnd, school, title, weekText, cols, rows: out, teachers, warnings, signers };
+    // Thứ Hai của tuần cho sổ chưa có ngày: ô ngày ở khối báo giảng bên phải (vd 30/11/2026), không có thì lấy ngày đầu tiêu đề tab
+    let monday = '';
+    if (out.some((x) => x.undated)) {
+      const pick = rows.slice(hr, first).flat().map(dateISO).find(Boolean) || ([...weekText.matchAll(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/g)].map((m) => `${m[3]}-${pad(m[2])}-${pad(m[1])}`)[0] || '');
+      if (pick) monday = mondayOf(isoDate(pick));
+      const rg = [...weekText.matchAll(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/g)].map((m) => `${m[3]}-${pad(m[2])}-${pad(m[1])}`);
+      if (monday && rg.length === 2 && (monday < rg[0] || monday > rg[1])) warnings.push(`Tiêu đề tab ghi “${weekText}” nhưng ô ngày bên phải là ${dmy(pick)}: nhớ sửa tiêu đề.`);
+    }
+    return { ubnd, school, title, weekText, cols, rows: out, allRows: out, monday, teachers, warnings, signers };
   }
 
   /**
@@ -442,7 +454,7 @@
    */
   function tkbPairs(sheet) {
     const m = {}, seen = {}, order = (x) => x.date + (x.buoi === 'Chiều' ? 1 : 0) + pad(x.tiet);
-    const rows = ((sheet && sheet.rows) || []).slice().sort((a, b) => order(a).localeCompare(order(b)));
+    const rows = ((sheet && sheet.rows) || []).filter((x) => x.date).sort((a, b) => order(a).localeCompare(order(b)));
     const j = {};
     for (const x of rows) {
       const dow = isoDate(x.date).getDay() + 1, k = `${x.cls}|${dow}`;
@@ -462,12 +474,140 @@
     f.guess = (cls, j) => m[`${cls}|#${j}`] || '';
     return f;
   }
+
+  /**
+   * TKB của trường (tab "THỜI KHÓA BIỂU GIẢNG DẠY CỦA GIÁO VIÊN GDTC, ÂM NHẠC, TIN HỌC, CÔNG NGHỆ"): mỗi giáo viên 1 khối
+   * "Thầy/Cô <tên> (N tiết)" · "Dạy môn: …" · dòng Thứ Hai…Thứ Sáu · các dòng Sáng/Chiều Tiết n. Ô lớp ghi "4,4 QT" / "5.3 QT" / "2.5"
+   * (QT = Tin học quốc tế IC3). → [{ name, subject, total, periods: [{ dow 2..6, buoi, tiet, cls, qt }] }]
+   */
+  function parseSchoolTkb(rows) {
+    const DAY = { hai: 2, ba: 3, tu: 4, nam: 5, sau: 6 };
+    const blocks = [];
+    let cur = null, cols = null, buoi = 'Sáng';
+    for (const row of rows || []) {
+      const cells = (row || []).map(norm);
+      const first = cells.find(Boolean) || '';
+      const head = /^(thầy|cô)\s+(.+?)\s*\(\s*(\d+)\s*tiết\s*\)/i.exec(first);
+      if (head) { cur = { name: norm(head[2]), subject: '', total: +head[3], periods: [] }; blocks.push(cur); cols = null; buoi = 'Sáng'; continue; }
+      if (!cur) continue;
+      if (/^day mon/.test(plain(first))) { cur.subject = first.replace(/^dạy môn\s*:?\s*/i, ''); continue; }
+      const dayCols = {};
+      cells.forEach((c, i) => { const m = /^thu\s*(hai|ba|tu|nam|sau)$/.exec(plain(c)); if (m) dayCols[i] = DAY[m[1]]; });
+      if (Object.keys(dayCols).length >= 3) { cols = dayCols; buoi = 'Sáng'; continue; }
+      if (!cols) continue;
+      const line = plain(cells.join(' '));
+      if (/nghi trua/.test(line)) { buoi = 'Chiều'; continue; }
+      const b = cells.map(plain).find((c) => c === 'sang' || c === 'chieu');
+      if (b) buoi = b === 'chieu' ? 'Chiều' : 'Sáng';
+      const firstDay = Math.min(...Object.keys(cols).map(Number));
+      const t = cells.slice(0, firstDay).map((c) => /^tiet\s*(\d+)/.exec(plain(c))).find(Boolean);
+      if (!t) continue;
+      for (const [i, dow] of Object.entries(cols)) {
+        const m = /^(\d{1,2})[.,](\d{1,2})(qt)?$/.exec(plain(cells[i]).replace(/\s+/g, ''));
+        if (m) cur.periods.push({ dow, buoi, tiet: +t[1], cls: `${+m[1]}.${+m[2]}`, qt: !!m[3] });
+      }
+    }
+    return blocks;
+  }
+
+  const slotKey = (x) => x.dow * 100 + (x.buoi === 'Chiều' ? 50 : 0) + x.tiet;
+  /** Các tiết IC3 của 1 giáo viên (có ô QT thì chỉ lấy QT: bỏ tiết tăng cường/CTGDPT 2018) theo thứ tự trong tuần. */
+  function teacherPeriods(blocks, teacher) {
+    const b = (blocks || []).filter((x) => sameTeacher(x.name, teacher));
+    const all = b.flatMap((x) => x.periods);
+    return (all.some((x) => x.qt) ? all.filter((x) => x.qt) : all).slice().sort((p, q) => slotKey(p) - slotKey(q));
+  }
+  /** TKB của GV → cặp cùng dạng tkbPairs ('lớp|thứ|tiết thứ mấy trong ngày' và 'lớp|#j'), dùng ngay cho tkbMap/genTkb. */
+  function schoolTkbPairs(blocks, teacher) {
+    const m = {}, nth = {}, j = {};
+    for (const x of teacherPeriods(blocks, teacher)) {
+      const k = `${x.cls}|${x.dow}`, n = nth[k] = (nth[k] ?? -1) + 1, w = j[x.cls] = (j[x.cls] ?? -1) + 1;
+      m[`${k}|${n}`] = m[`${x.cls}|#${w}`] = `${x.tiet} (${x.buoi})`;
+    }
+    return m;
+  }
+  /** Lớp IC3 (ô QT) → tên GV theo TKB trường: { '3.4': 'Bảo', … }. */
+  function classTeachers(blocks) {
+    const out = {};
+    for (const b of blocks || []) for (const x of b.periods) if (x.qt && !out[x.cls]) out[x.cls] = b.name;
+    return out;
+  }
+
+  /** Lớp IC3 (ô QT) → các tiết trong tuần theo thứ tự: { '3.4': [[dow, 'Chiều', 3], …] } — để điền ngày + tiết cho bảng tuần của cả trường. */
+  function classSlots(blocks) {
+    const seen = new Set(), out = {};
+    for (const b of blocks || []) for (const x of b.periods) {
+      if (!x.qt) continue;
+      const k = `${x.cls}|${x.dow}|${x.buoi}|${x.tiet}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      (out[x.cls] || (out[x.cls] = [])).push(x);
+    }
+    for (const c of Object.keys(out)) out[c] = out[c].sort((p, q) => slotKey(p) - slotKey(q)).map((x) => [x.dow, x.buoi, x.tiet]);
+    return out;
+  }
+  /**
+   * Sổ chưa có ngày/tiết (cột A, C trống): lớp có 2 dòng (PPCT 17, 18) → gán lần lượt 2 tiết của lớp trong tuần theo TKB trường,
+   * tên GV ghi theo TKB (tên cũ giữ ở teacherOld để báo lệch). tk: { slots, owners }; names: tên đầy đủ đã thấy (để đổi "Bảo" → "Nguyễn Hoài Bảo").
+   * Chỉ giữ ở sheet.rows các dòng đã có ngày. → { assigned, left: [lớp không có tiết trong TKB / chưa biết tuần] }
+   */
+  function datePlan(sheet, tk, names) {
+    const all = sheet.allRows || sheet.rows, used = {}, left = new Set();
+    let assigned = 0;
+    for (const x of all) {
+      if (!x.undated) continue;
+      const list = (tk.slots || {})[x.cls] || [], n = used[x.cls] ?? 0, slot = list[n];
+      used[x.cls] = n + 1;
+      const owner = (tk.owners || {})[x.cls];
+      if (owner) {
+        x.teacherOld = x.teacher;
+        x.teacher = (names || []).find((nm) => nm && sameTeacher(nm, owner)) || owner;
+      }
+      if (!slot || !sheet.monday) { left.add(x.cls); continue; }
+      x.date = plusDays(sheet.monday, slot[0] - 2); x.buoi = slot[1]; x.tiet = slot[2]; x.derived = true; assigned++;
+    }
+    sheet.rows = all.filter((x) => x.date);
+    sheet.teachers = [...new Set(sheet.rows.map((x) => x.teacher).filter(Boolean))];
+    return { assigned, left: [...left] };
+  }
+  const THU = { 2: 'Thứ Hai', 3: 'Thứ Ba', 4: 'Thứ Tư', 5: 'Thứ Năm', 6: 'Thứ Sáu' };
+  /** Một cột của bảng tuần (date | tkb | teacher) → TSV để dán thẳng vào cột đó, từ dòng tiết đầu tới dòng cuối; dòng xen giữa giữ nguyên chữ đang có. */
+  function colClip(sheet, raw, kind) {
+    const all = (sheet && sheet.allRows) || [];
+    if (!all.length) return null;
+    const col = kind === 'date' ? sheet.cols.date : kind === 'tkb' ? sheet.cols.tkb : sheet.cols.teacher;
+    if (col < 0) return null;
+    const byR = new Map(all.map((x) => [x.r, x]));
+    const r0 = Math.min(...all.map((x) => x.r)), r1 = Math.max(...all.map((x) => x.r));
+    const val = (x) => {
+      if (kind === 'teacher') return x.teacher || '';
+      if (!x.date) return '';
+      if (kind === 'tkb') return x.tiet ? `${x.tiet} (${x.buoi})` : '';
+      return `${THU[isoDate(x.date).getDay() + 1] || ''}, ${dmy(x.date).replace(/^(\d)\//, '0$1/').replace(/\/(\d)\//, '/0$1/')}`;
+    };
+    const lines = [];
+    for (let r = r0; r <= r1; r++) lines.push(tsvCell(byR.has(r) ? val(byR.get(r)) : String(((raw || [])[r] || [])[col] ?? '')));
+    const a1 = colName(col) + (r0 + 1);
+    return { a1, range: `${a1}:${colName(col)}${r1 + 1}`, tsv: lines.join('\n'), rows: r1 - r0 + 1 };
+  }
+  /** Cột "Giáo viên dạy ký tên" của tab tuần lệch TKB trường → danh sách câu cảnh báo (rỗng = khớp hết). */
+  function checkTeachers(sheet, owners) {
+    const seen = new Map(), out = [];
+    for (const x of (sheet && (sheet.allRows || sheet.rows)) || []) if (!seen.has(x.cls)) seen.set(x.cls, x.teacherOld !== undefined ? x.teacherOld : x.teacher);
+    for (const [cls, who] of seen) {
+      const want = owners[cls];
+      if (!want) continue;
+      if (!who) out.push(`${cls}: chưa có tên GV (TKB: ${want})`);
+      else if (!sameTeacher(who, want)) out.push(`${cls}: sổ ghi ${who}, TKB là ${want}`);
+    }
+    return out;
+  }
   /**
    * Thứ Hai của Tuần 01 theo tiêu đề tab "Tuần: 10 (Từ ngày 09/11/2026 …)" → 'YYYY-MM-DD' | ''
    * ('' khi tiêu đề không khớp ngày dạy bên dưới — tab chép từ tuần trước quên sửa tiêu đề).
    */
   function week1From(sheet) {
-    const m = /tuan\s*:?\s*(\d+)\s*\(\s*tu ngay\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/.exec(plain(sheet && sheet.weekText));
+    const m = /tuan(?:\s*hoc)?(?:\s*thu)?\s*:?\s*(\d+)\s*\(\s*tu ngay\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/.exec(plain(sheet && sheet.weekText));
     if (!m || !+m[1] || (sheet.warnings || []).some((w) => /^Tiêu đề tab/.test(w))) return '';
     return plusDays(mondayOf(new Date(+m[4], +m[3] - 1, +m[2])), -(+m[1] - 1) * 7);
   }
@@ -504,5 +644,6 @@
     shortLesson, pickComment, splitNames, namesText, absentCells, clipBlock, colName,
     cleanGoal, parseGoals, goalsFor, asHS, sessionFor, absentAt, crossCheck, buildWeek, tkbMap, gridClip, dmy,
     weekSessions, tkbPairs, week1From, planBlock,
+    parseSchoolTkb, teacherPeriods, schoolTkbPairs, classTeachers, checkTeachers, classSlots, datePlan, colClip,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

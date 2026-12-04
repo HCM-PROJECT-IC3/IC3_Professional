@@ -832,13 +832,18 @@ function viewTKB(root) {
     for (let t = 1; t <= P[buoi]; t++) rows += `<tr><th class="r">Tiết ${t}</th>${days.map(d => { const v = cellText(d, buoi, t); return `<td><input class="${cellCls(v)}" data-d="${d}" data-b="${buoi}" data-t="${t}" value="${esc(v)}" aria-label="${DOW[d - 1]} tiết ${t} buổi ${buoi.toLowerCase()}"></td>`; }).join('')}</tr>`;
   }
   const count = S.tkb.filter(s => s.cls).length;
+<<<<<<< HEAD
   root.innerHTML = `${phead('Thời khóa biểu', `${esc(S.settings.teacher)} · ${count} tiết mỗi tuần`, `<span class="tag warn hide" id="tDirty">Chưa lưu</span><button type="button" class="btn primary" id="tSave">${ic('check')}Lưu thời khóa biểu</button>`)}
+=======
+  root.innerHTML = `${phead('Thời khóa biểu', `${esc(S.settings.teacher)} · ${count} tiết mỗi tuần`, `<span class="tag warn hide" id="tDirty">Chưa lưu</span><button type="button" class="btn" id="tSchool">${ic('link')}Lấy TKB của trường</button><button type="button" class="btn primary" id="tSave">${ic('check')}Lưu thời khóa biểu</button>`)}
+>>>>>>> 40ade70 (fixneumorphic_20̀)
   <div class="panel"><div class="panel-b tw"><table class="tkb"><thead><tr><th></th>${days.map(d => `<th>${DOW[d - 1]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>
   <div class="panel" style="margin-top:16px"><div class="panel-b muted sm-t" style="line-height:1.8">
     Gõ tên lớp vào ô, ví dụ <b>4.6</b> hoặc <b>4A6</b>. Ô có chữ khác (như <b>Chào cờ</b>) chỉ để hiển thị.
     ${S.programs.length > 1 ? `<br>Lớp học chương trình khác thì thêm mã sau tên lớp, ví dụ <b>3.2 ${esc(S.programs[1].id)}</b>. Mã: ${S.programs.map((p, i) => `<b>${esc(p.id)}</b> = ${esc(p.name)}${i === 0 ? ' (mặc định)' : ''}`).join(' · ')}` : ''}
   </div></div>`;
   root.oninput = ev => { if (ev.target.matches('.tkb input')) { ev.target.className = cellCls(ev.target.value); $('#tDirty').classList.remove('hide'); } };
+  $('#tSchool').onclick = () => openSchoolTkb();
   $('#tSave').onclick = async () => {
     const out = [], bad = [];
     for (const inp of $$('.tkb input')) {
@@ -1465,10 +1470,54 @@ async function loadBooks(school, onStep, only) {
   });
   booksSave(st);
 }
+/** TKB của trường (tab giáo viên bộ môn Tin học): link tab hoặc bảng dán → tiết dạy của tôi vào TKB + tên GV từng lớp để đối chiếu bảng tuần. */
+async function schoolTkbLoad(text) {
+  const src = WKL.readSource(text);
+  if (!src) throw new Error('Chưa nhận ra link Google Sheet hoặc bảng dán vào.');
+  let raw;
+  if (src.kind === 'paste') raw = WKL.parseTSV(text);
+  else {
+    let r;
+    try { r = await fetch(`https://docs.google.com/spreadsheets/d/${src.id}/export?format=csv&gid=${src.gid}`, { cache: 'no-store', credentials: 'omit' }); } catch { r = null; }
+    const body = r && r.ok ? await r.text() : '';
+    if (!body || /^\s*<(!doctype|html)/i.test(body)) throw new Error('PRIVATE');
+    raw = window.EduSoLop.parseCSV(body);
+  }
+  const blocks = WKL.parseSchoolTkb(raw);
+  if (!blocks.length) throw new Error('Không thấy khối “Thầy/Cô … (… tiết)” — đây có phải tab TKB giáo viên bộ môn của trường không?');
+  const me = S.settings.teacher || soLop().me || '';
+  const mine = WKL.teacherPeriods(blocks, me);
+  if (!mine.length) throw new Error(`Không thấy tiết của “${me || 'chưa nhập tên giáo viên'}” trong tab này. Các GV trong tab: ${blocks.map(b => b.name).join(', ')}. Sửa tên ở Cài đặt rồi thử lại.`);
+  const school = (raw.flat().map(c => String(c || '').trim()).find(c => /^trường\s/i.test(c))) || '';
+  const def = S.programs[0]?.id;
+  S.tkb = S.tkb.filter(t => !t.cls).concat(mine.map(x => ({ dow: x.dow, buoi: x.buoi, tiet: x.tiet, cls: x.cls, prog: def })));
+  for (const x of mine) if (!S.classes.includes(x.cls)) S.classes.push(x.cls);
+  S.classes.sort(cmpClass); save();
+  const st = booksStore();
+  st.schoolTkb = { school, at: Date.now(), teacher: me, map: WKL.schoolTkbPairs(blocks, me), owners: WKL.classTeachers(blocks), slots: WKL.classSlots(blocks) };
+  booksSave(st);
+  return mine.length;
+}
+/** Hộp "Lấy TKB của trường" — dùng ở mục Thời khóa biểu và tự mở khi tab tuần chưa có ngày/tiết. onDone chạy sau khi lấy xong. */
+function openSchoolTkb(onDone) {
+  const m = modal('Lấy TKB của trường', `<div class="stack" style="gap:12px"><div class="muted sm-t" style="line-height:1.7">Mở tab <b>THỜI KHÓA BIỂU GIẢNG DẠY CỦA GIÁO VIÊN … TIN HỌC</b> của trường, sao chép link trên thanh địa chỉ (hoặc Ctrl+A, Ctrl+C rồi dán cả bảng). Web chỉ lấy các tiết <b>QT</b> của <b>${esc(S.settings.teacher || 'giáo viên chưa nhập tên')}</b>, thay TKB hiện tại và nhớ tên giáo viên từng lớp để cảnh báo khi bảng tuần ghi sai tên.</div><textarea class="inp" id="skSrc" rows="4" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=…">${esc(UI.tkbLink || '')}</textarea><div class="faint sm-t hide" id="skMsg"></div></div>`,
+    '<button type="button" class="btn ghost" id="skCancel">Hủy</button><button type="button" class="btn primary" id="skGo">Lấy TKB</button>');
+  $('#skCancel').onclick = () => m.close();
+  $('#skGo').onclick = async () => {
+    const msg = $('#skMsg'), text = $('#skSrc').value.trim(); msg.classList.remove('hide'); msg.textContent = 'Đang đọc…';
+    try {
+      const n = await schoolTkbLoad(text);
+      if (WKL.readSource(text)?.kind === 'link') { UI.tkbLink = text; saveUI(); }
+      m.close(); toast(`Đã lấy ${n} tiết/tuần từ TKB của trường`);
+      if (onDone) onDone(); else render();
+    } catch (e) { msg.textContent = e.message === 'PRIVATE' ? 'Sheet chưa mở công khai: trên Sheet bấm Ctrl+A, Ctrl+C rồi dán cả bảng vào ô này.' : e.message; }
+  };
+}
 /** TKB (Tiết dạy theo TKB) để tạo bảng tuần: tab tuần đang mở → TKB đã lưu từ tab tuần đọc lần trước → TKB của sổ. */
 function genTkb() {
   const st = booksStore(), saved = st.tkb && (!st.tkb.school || SRC.sameSchool(st.tkb.school, S.settings.school)) ? st.tkb.map : {};
-  const f = WKL.tkbMap(Object.assign({}, saved, WK ? WKL.tkbPairs(WK.sheet) : {}));
+  const sk = st.schoolTkb && (!st.schoolTkb.school || SRC.sameSchool(st.schoolTkb.school, S.settings.school)) ? st.schoolTkb.map : {};
+  const f = WKL.tkbMap(Object.assign({}, saved, sk, WK ? WKL.tkbPairs(WK.sheet) : {}));
   const g = (cls, dow, nth) => {
     const hit = f(cls, dow, nth); if (hit) return hit;
     const t = S.tkb.filter(x => x.cls === cls && x.dow === dow).sort((a, b) => BUOI.indexOf(a.buoi) - BUOI.indexOf(b.buoi) || a.tiet - b.tiet)[nth];
@@ -1516,6 +1565,14 @@ async function wkLoad(text) {
   }
   const sheet = WKL.parseWeekSheet(raw);
   if (!sheet) throw new Error('Không thấy dòng tiêu đề “Thứ, ngày | Lớp dạy | … | Học sinh vắng | Nhận xét” — đây có phải tab bảng tuần không?');
+  if (sheet.allRows.some(x => x.undated)) {
+    // Sổ chưa có ngày/tiết (cột A, C trống): điền từ TKB của trường đã lấy ở mục Thời khóa biểu
+    const tk = booksStore().schoolTkb;
+    if (!tk || !tk.slots) throw Object.assign(new Error('Tab tuần này chưa có ngày và tiết dạy – cần TKB của trường để web tự điền.'), { needTkb: true });
+    const r = WKL.datePlan(sheet, tk, sheet.teachers.concat(S.settings.teacher || []));
+    sheet.warnings.push(`Ngày + tiết + giáo viên của ${r.assigned} dòng được điền theo TKB của trường (tab chưa có): sao chép các cột A, C, I ở dưới để dán vào Sheet.`);
+    if (r.left.length) sheet.warnings.push(`Lớp ${r.left.join(', ')} không có tiết trong TKB của trường hoặc chưa biết ngày của tuần — điền tay các dòng này.`);
+  }
   if (!sheet.rows.length) throw new Error('Tab này chưa có tiết nào.');
   const prev = WK && WK.src && WK.src.id === src.id && WK.src.gid === src.gid ? WK : null; // đọc lại cùng tab: giữ chữ đã sửa
   WK = { src: src.kind === 'link' ? src : null, raw, sheet, at: Date.now(), teacher: prev ? prev.teacher : '', edit: prev ? prev.edit : {} };
@@ -1614,6 +1671,7 @@ function viewFill(root) {
   const ids = WK ? bookIds(WK.sheet.school) : bookIds('');
   const checks = WK && nCls ? wkChecks() : { wrong: [], undated: [] };
   const warns = WK ? [...WK.sheet.warnings, ...(checks.wrong.length ? [`Tab tuần khác sổ lớp (${checks.wrong.length} tiết): ${checks.wrong.slice(0, 12).join(' · ')}${checks.wrong.length > 12 ? ' …' : ''}`] : []),
+    ...(() => { const sk = booksStore().schoolTkb, w = sk && sk.owners ? WKL.checkTeachers(WK.sheet, sk.owners) : []; return w.length ? [`Cột GV khác TKB của trường (${w.length} lớp): ${w.slice(0, 12).join(' · ')}${w.length > 12 ? ' …' : ''}`] : []; })(),
     ...(checks.undated.length ? [`Sổ lớp chưa ghi ô NGÀY (đã khớp theo tiết PPCT): lớp ${checks.undated.join(', ')} – nhờ điều phối điền để bảng tuần sau tạo được đủ lớp.`] : [])] : [];
   root.innerHTML = `${phead('Bảng tuần', 'Tạo bảng theo dõi giảng dạy của tuần từ sổ lớp – xuất Excel để in nộp trường')}
   <section class="panel" style="margin-bottom:20px"><div class="panel-b stack" style="gap:12px">
@@ -1665,6 +1723,11 @@ function viewFill(root) {
       <button type="button" class="btn primary lg" id="wkCopy" ${done.length ? '' : 'disabled'}>${ic('clip')}Sao chép để dán vào Sheet</button>
       <label class="row gap-s"><input type="checkbox" id="wkZero" ${zero ? 'checked' : ''}> Lớp đủ ghi “0”</label>
     </div>
+    ${WK && WK.sheet.allRows.some(x => x.derived || x.teacherOld !== undefined) ? `<div class="panel-b stack" style="gap:8px;border-top:1px solid var(--line)">
+      <div><b>Điền các cột còn trống theo TKB của trường</b> <span class="faint">(bấm ô đầu cột rồi Ctrl+Shift+V)</span></div>
+      <div class="row gap-s" style="flex-wrap:wrap">
+        ${[['date', 'Thứ, ngày'], ['tkb', 'Tiết theo TKB'], ['teacher', 'Giáo viên ký']].map(([k, t]) => { const c = WKL.colClip(WK.sheet, WK.raw, k); return c ? `<button type="button" class="btn" data-wcol="${k}">${ic('clip')}Sao chép cột ${esc(t)} (${c.a1})</button>` : ''; }).join('')}
+      </div></div>` : ''}
   </section>
   ${nCls ? genPanel() : ''}`}`;
 
@@ -1678,6 +1741,7 @@ function viewFill(root) {
       render();
     } catch (err) {
       b.disabled = false; st.textContent = '';
+      if (err.needTkb) { toast('Tab tuần chưa có ngày và tiết – lấy TKB của trường trước, web sẽ đọc lại tab tuần ngay sau đó.'); openSchoolTkb(() => $('#wkRead') ? $('#wkRead').click() : render()); return; }
       if (err.message === 'PRIVATE') ask({ title: 'Không đọc được Sheet qua link', ok: 'Đã hiểu', cancel: 'Đóng', body: '<p>File không mở cho “Bất kỳ ai có đường liên kết”. Cách khác, không cần quyền:</p><p>Mở tab tuần → bấm ô A1 → <b>Ctrl+A</b>, <b>Ctrl+C</b> → dán vào ô link ở trang này → bấm “Đọc bảng tuần”.</p>' });
       else toast(err.message || 'Không đọc được');
     }
@@ -1713,6 +1777,13 @@ function viewFill(root) {
   $$('[data-wh]', root).forEach(i => { i.oninput = () => { ed(i.dataset.wh).hc = i.value; }; i.onchange = () => wkSave(); });
   $$('[data-wt]', root).forEach(b => b.onclick = () => { const o = ed(b.dataset.wt); o.turn = (o.turn || 0) + 1; delete o.uu; delete o.hc; wkSave(); render(); });
   $('#wkCopy').onclick = () => wkCopy();
+  $$('[data-wcol]', root).forEach(b => b.onclick = async () => {
+    const c = WKL.colClip(WK.sheet, WK.raw, b.dataset.wcol); if (!c) return;
+    const ok = await clipWrite('<table>' + c.tsv.split('\n').map(l => `<tr><td>${esc(l)}</td></tr>`).join('') + '</table>', c.tsv);
+    if (ok) toast(`Đã sao chép ${c.rows} dòng — dán vào ô ${c.a1}`);
+    else modal('Sao chép thủ công', `<p>Bấm vào ô dưới, Ctrl+A, Ctrl+C rồi dán vào ô <b>${c.a1}</b>:</p><textarea class="inp" rows="8" readonly id="colTsv">${esc(c.tsv)}</textarea>`, '<button type="button" class="btn primary" data-close>Xong</button>');
+    const ta = $('#colTsv'); if (ta) { ta.focus(); ta.select(); }
+  });
 }
 
 async function clipWrite(html, tsv) {
