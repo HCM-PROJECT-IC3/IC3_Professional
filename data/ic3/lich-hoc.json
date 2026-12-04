@@ -1,0 +1,8 @@
+{
+  "_huongDan": "Mốc ngày → tiết PPCT. Mỗi dòng: thứ Hai của tuần và tiết học trong tuần đó. Giữa 2 mốc, tiết được chia đều. Sửa cho đúng lịch thật của trường (thêm mốc sau Tết, sau kiểm tra...).",
+  "moc": [
+    { "ngay": "2026-09-07", "tiet": 1 },
+    { "ngay": "2027-01-04", "tiet": 24 },
+    { "ngay": "2027-05-10", "tiet": 45 }
+  ]
+}

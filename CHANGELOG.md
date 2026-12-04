@@ -23,30 +23,30 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
-## 22/11/2026 (38) — TKB theo đúng file Excel tổ; Sổ đầu bài tự lấy tiết từ Lịch giảng dạy; Soạn đề phẳng hơn
+## 04/12/2026 (2) — Sổ đầu bài: lấy TKB của trường, tự điền Tiết dạy theo TKB, cảnh báo sai tên giáo viên
 
-Firestore **không đổi** (rules, index), Apps Script không đổi. Lượt Firebase: Sổ đầu bài thêm **2 lượt get/tuần mở** (giữ 6 giờ,
-dùng chung bộ đệm với Điểm danh — Điểm danh vừa đọc tuần đó thì 0 lượt); còn lại 0.
+Giáo viên thấy (so-dau-bai.html):
+- Mục **Thời khóa biểu** có nút **Lấy TKB của trường**: dán link tab "THỜI KHÓA BIỂU GIẢNG DẠY CỦA GIÁO VIÊN … TIN HỌC" (hoặc Ctrl+A, Ctrl+C rồi dán cả bảng).
+  Web đọc các khối "Thầy/Cô … (… tiết)", chỉ lấy ô **QT** của giáo viên đang đăng nhập (đọc "4,4 QT", "5.3QT"), thay TKB hiện tại.
+- Sổ 2026-2027 của trường để trống cột **Tiết dạy theo TKB** → **Bảng tuần** trước đây không có tiết để tạo; nay lấy từ TKB trường nên tạo đủ ngày + tiết + lớp.
+- Đọc tab tuần xong, web đối chiếu cột **Giáo viên dạy ký tên** với TKB trường và báo lớp ghi sai tên / trống tên
+  (vd 3.4: sổ ghi Nguyễn Văn Hùng, TKB là Bảo).
+- **Đọc được sổ 2026-2027 chưa có ngày/tiết**: tab tuần chỉ có lớp + PPCT + bài (cột Thứ, ngày và Tiết TKB trống) vẫn đọc được. Thứ Hai của tuần lấy
+  từ ô ngày bên phải (vd 30/11/2026); mỗi lớp được gán lần lượt các tiết của lớp trong tuần theo TKB trường (PPCT 17 → tiết đầu, 18 → tiết sau).
+  Tên giáo viên từng lớp cũng theo TKB trường (tên cũ trên sổ vẫn dùng để báo lệch).
+- Ba nút **Sao chép cột Thứ, ngày (A) · Tiết theo TKB (C) · Giáo viên ký (I)**: dán 1 lần cho cả bảng tuần của trường, dòng xen giữa giữ nguyên chữ.
+- Cảnh báo khi tiêu đề tab (vd "Tuần học thứ 12 … 23/11") lệch ô ngày bên phải (30/11); nhận cả kiểu tiêu đề "Tuần học thứ 12 (Từ ngày …)".
+- Lớp không có trong TKB trường được liệt kê để điền tay. Đọc tab tuần mà chưa có TKB trường thì tự mở hộp "Lấy TKB của trường" (nhớ link lần trước), lấy xong tự đọc lại tab tuần.
+Chi phí: 0 Firestore, 0 Apps Script (CSV công khai của Google hoặc bảng dán). Test: `node js/so-dau-bai/__tests__/sdb-weekly.test.js` (123 PASS).
+Sửa ở: js/so-dau-bai/sdb-weekly.js (parseSchoolTkb, teacherPeriods, schoolTkbPairs, classTeachers, checkTeachers, classSlots, datePlan, colClip), sdb-app.js.
 
-- **Lịch giảng dạy — Nhập Excel:** TKB lớp tiết 1–5 lấy **đúng theo Excel**: ô Excel trống thì xoá lớp cũ, lớp khác thì cập nhật
-  (trước: ô cũ được giữ nguyên → lớp tuần trước "sống mãi", phải xoá tay từng tuần). Bỏ ô tick "Ghi đè"; modal vẫn liệt kê các ô sẽ đổi.
-  **Cần làm 1 lần:** nhập lại file Excel năm học (mặc định đã chọn các tuần từ tuần này trở đi).
-- **Buổi nghỉ / không dạy** ("Nghỉ lễ", "Nghỉ phép", WFH, Soạn bài, Làm việc tại cty, Khám sức khỏe — nhận cả cách viết mới của file
-  2026-2027) không còn hiện lớp TKB cũ ở Tổng quan, TKB lớp, Lịch dạy của Điểm danh. Tuần nghỉ cả tuần không mượn TKB tuần khác.
-- **Sổ đầu bài lấy TKB từ Lịch giảng dạy** (theo mã NV của tài khoản, đúng trường của sổ — "TiH Phong Phú 2" khớp
-  "TRƯỜNG TIỂU HỌC PHONG PHÚ 2"): mỗi tuần tự xếp tiết theo đúng lịch tuần đó (đổi lịch, nghỉ lễ tự đúng); bảng **Thời khóa biểu**
-  của sổ tự chép từ tuần này (Chủ nhật / tuần nghỉ thì tuần sau), lưu trên máy để tuần chưa có lịch hay lúc mất mạng vẫn dùng được.
-  Ô có lớp khoá lại (sửa ở Lịch giảng dạy / Excel tổ), ô trống vẫn gõ được (Chào cờ...). Lượt đọc: chỉ đúng tuần cần
-  (`tkb-source` `week(…, { exact: true })` — không chạy truy vấn danh sách mọi tuần của GV như Điểm danh khi tuần trống).
-  **Mã NV:** hồ sơ tài khoản (Admin gán) → mã lưu trong sổ → tự tìm theo tên giáo viên của sổ (1 lần đọc danh sách giáo viên,
-  giữ 3 ngày, chung với Điểm danh), tìm được thì lưu vào sổ — lần sau 0 lượt. Cài đặt có ô **Mã NV (Lịch giảng dạy)** để nhập tay
-  (tài khoản giáo viên không được tra danh sách giáo viên).
-- **Lịch giảng dạy — TKB lớp gọn, dễ đọc hơn:** ô trống không còn 2 khung "Mã lớp / Trường..." (rê chuột / bấm vào mới hiện để gõ;
-  giáo viên chỉ xem thì trống hẳn); ô có lớp là 1 thẻ liền (giờ · mã lớp · trường); buổi **Nghỉ lễ / Nghỉ phép / WFH / Soạn bài**
-  theo Lịch tuần tô nhạt và ghi rõ lý do; bỏ viền nét đứt xanh "tự điền" (gần như mọi ô đều tự điền → thành nhiễu, nguồn vẫn ở
-  tooltip); giờ tiết dùng biểu tượng đồng hồ thay emoji ⏱; chú thích "giờ lệch khung" chỉ hiện khi thật sự có ô lệch.
-- **Soạn đề:** ô đáp án là thẻ phẳng nhãn **A–F** (bỏ ô 4 màu đậm + ▲◆●■, như Đấu trường) ở khung soạn, Xem trước, Trình chiếu;
-  khung "Thêm ảnh" thu thành 1 dải → màn 1366–1536×700 thấy đủ 4 đáp án; thanh cuộn tối theo chế độ tối (mọi trang dùng `theme.css`).
+## 04/12/2026 — Trang chủ: chọn Khối rồi mới chọn Lớp, giao diện phẳng
+
+- Trường → Khối → Lớp bằng nút bấm (`js/lobby-class-picker.js`), chỉ hiện lớp của khối đã chọn.
+- Máy nhớ trường và khối lần trước; không nhớ lớp và họ tên.
+- Bỏ nền bản đồ, viền màu trên thẻ, bớt bo tròn và icon nhãn.
+- Kiểu mới nằm ở `css/lobby-flat.css`; tự chọn bài theo ngày (`data/ic3/lich-hoc.json`).
+- Không đổi Firestore / Apps Script.
 
 ## 22/11/2026 (37) — Rà soát toàn dự án: chống xoá nhầm bài nộp, bớt lượt đọc Portfolio, huy hiệu không mất
 

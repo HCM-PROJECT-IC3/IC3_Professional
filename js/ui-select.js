@@ -236,10 +236,11 @@
     const { panel, btn } = inst;
     if (!panel || panel.classList.contains('is-sheet')) return;
     const r = btn.getBoundingClientRect(), vh = global.innerHeight, vw = global.innerWidth;
+    const opts = inst.opts;
     const below = vh - r.bottom - 12, above = r.top - 12;
     const up = below < 260 && above > below;
     const maxH = Math.max(180, Math.min(440, (up ? above : below) - 6));
-    const w = Math.min(Math.max(r.width, 260), vw - 16);
+    const w = Math.min(Math.max(r.width, opts.keep ? 260 : 520), vw - 16); // sảnh: đủ rộng cho lưới 2 cột
     panel.style.width = w + 'px';
     panel.style.left = Math.min(Math.max(8, r.left), vw - w - 8) + 'px';
     panel.style.maxHeight = maxH + 'px';
@@ -362,7 +363,7 @@
     if (lobby) enhanceAll(lobby, {
       studentSchool: { next: 'studentClass', unit: 'trường', title: 'Chọn trường' },
       studentClass: { next: 'studentName', unit: 'lớp', title: 'Chọn lớp', searchMin: 9 },
-      studentName: { avatar: true, unit: 'học sinh', title: 'Chọn họ và tên', searchMin: 6 },
+      studentName: { avatar: false, unit: 'học sinh', title: 'Chọn họ và tên', searchMin: 6 },
       categorySelect: { title: 'Chương trình' },
       levelSelect: { title: 'Cấp độ' },
       minitestSelect: { unit: 'bài', title: 'Bài luyện tập', searchMin: 8 },
