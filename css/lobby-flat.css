@@ -1,0 +1,139 @@
+/* ============================================================
+   css/lobby-flat.css — kiểu phẳng của trang chủ + chọn Khối/Lớp + đa thiết bị.
+   Nạp NGAY SAU lobby-skin.css (ghi đè file đó), trước ui-select.css.
+   ============================================================ */
+/* ══ Chọn Khối → Lớp (js/lobby-class-picker.js) ══ */
+.lobby-card .has-cp > .ss, .lobby-card .has-cp > select { display: none; }
+.cp-empty { margin: 0; padding: .7rem .8rem; border: 1px dashed var(--glass-line); border-radius: 6px; font-size: .85rem; color: var(--sky-sub); }
+.cp-grades { display: flex; flex-wrap: wrap; gap: .4rem; }
+.cp-classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: .4rem; margin-top: .55rem; padding-top: .55rem; border-top: 1px solid var(--glass-line); }
+.cp button { min-height: 2.75rem; padding: .3rem .7rem; border: 1px solid var(--glass-line); border-radius: 6px; background: var(--glass); color: var(--sky-ink); font: 700 .95rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.cp-grades button { flex: 1 1 4.5rem; }
+.cp button:hover { border-color: var(--ic-blue); }
+.cp button:focus-visible { outline: 3px solid var(--ic-blue); outline-offset: 1px; }
+.cp button[aria-pressed="true"] { background: #17618f; border-color: #17618f; color: #fff; }
+.lobby-card .has-cp:has(select.is-next-field) .cp { outline: 2px solid var(--orange, #ff8f1f); outline-offset: 4px; border-radius: 6px; }
+
+/* ══ Giao diện phẳng: nền giấy, viền mảnh, bỏ bản đồ mạng lưới / viền màu trên thẻ / nút bo tròn ══ */
+:root { --sky-1: #f3f2ee; --sky-ink: #1d2733; --sky-sub: #53606e; --glass: #fff; --glass-line: #d9d6ce; }
+[data-theme="dark"] { --sky-1: #14181d; --sky-ink: #eef1f4; --sky-sub: #aab4be; --glass: #1d232a; --glass-line: #343c46; }
+#lobby::before, [data-theme="dark"] #lobby::before { display: none; }
+.lobby-card .lobby-col { border-radius: 8px; box-shadow: none; border: 1px solid var(--glass-line); }
+.lobby-card .lobby-col > .form-section-label.lobby-step:first-child, .lobby-card .form-section-label.lobby-step { padding: 0 0 .6rem; border-radius: 0; background: none; border-bottom: 2px solid var(--step); }
+.lobby-card .form-group label > i, .lobby-card .lobby-col label > i { display: none; }
+.lobby-card .ss-trigger, .lobby-card #mtModeToggle .mt-mode-btn, .lobby-card #examModeToggle .mt-mode-btn,
+.lobby-card .btn-start, .lobby-card .lobby-extras > .btn-secondary { border-radius: 6px; }
+.lobby-card .mt-mode-btn.is-active { box-shadow: none; }
+/* Công cụ hỗ trợ + thanh trái: cùng kiểu phẳng */
+.lobby-card .lobby-extras > .dc-open-btn { border-left-width: 1px; }
+.lobby-nav, .lobby-side-foot .lobby-staff-label { border-radius: 6px; }
+
+/* ══ Đồng bộ 3 bước: 1 màu nhấn, 1 kiểu "đang chọn", 1 kiểu viền, bo 6px ══ */
+:root { --pick: #17618f; --pick-ink: #fff; --accent: #17618f; }
+[data-theme="dark"] { --pick: #2474a8; --accent: #6bbbe8; }
+#lobby .lobby-col-1, #lobby .lobby-col-2, #lobby .lobby-col-3, #lobby .lobby-col-more { --step: var(--accent); }
+#lobby .lobby-card .form-section-label.lobby-step { border-bottom: 1px solid var(--glass-line); }
+#lobby .lobby-card .ss-trigger { min-height: 2.9rem; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: none; color: var(--sky-ink); }
+#lobby .lobby-card .ss-trigger .ss-chev { color: var(--sky-sub); border-color: var(--sky-sub); }
+#lobby .lobby-card .ss-trigger::after { display: none; } /* bỏ nhãn đếm làm cắt chữ "Chọn họ và tên" */
+#lobby .lobby-card .ss-trigger:hover:not(:disabled) { border-color: var(--accent); }
+#lobby .lobby-card .ss-trigger.is-next-field { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent) !important; }
+#lobby .lobby-card .has-cp:has(select.is-next-field) .cp { outline-color: var(--accent); }
+#lobby .cp button[aria-pressed="true"],
+#lobby .lobby-card #mtModeToggle .mt-mode-btn.is-active,
+#lobby .lobby-card #examModeToggle .mt-mode-btn.is-active { background: var(--pick); border: 1px solid var(--pick); color: var(--pick-ink); box-shadow: none; }
+#lobby .lobby-card :is(#mtModeToggle, #examModeToggle) .mt-mode-btn:not(.is-active) { background: var(--glass); border: 1px solid var(--glass-line); color: var(--sky-ink); box-shadow: none; }
+#lobby .lobby-card :is(#mtModeToggle, #examModeToggle) .mt-mode-btn:disabled { opacity: .45; }
+#lobby .lobby-card :is(#mtModeToggle, #examModeToggle) .mt-mode-btn > i,
+#lobby .lobby-card :is(#mtModeToggle, #examModeToggle) .mt-mode-btn > svg { display: none; }
+#lobby .lobby-card #mtModeToggle .mt-mode-btn { min-height: 2.75rem; }
+#lobby .lobby-card #examModeToggle .mt-mode-btn { min-height: 3.6rem; justify-content: center; text-align: center; }
+#lobby .lobby-card .btn-start:disabled { background: transparent; border: 1px dashed var(--glass-line); color: var(--sky-sub); box-shadow: none; opacity: 1; }
+#lobby .lobby-card #startHint { color: var(--sky-sub); font-style: normal; }
+#lobby .lobby-card .lobby-extras > .btn-secondary { background: var(--glass); border: 1px solid var(--glass-line); color: var(--sky-ink); }
+#lobby .lobby-card .lobby-extras i, #lobby .lobby-card .lobby-more-label i { display: none; }
+#lobby .lobby-nav[aria-current="page"] { background: var(--pick); }
+#lobby .lobby-card .ss-trigger { border-radius: 6px; }
+#lobby .lobby-card #examModeToggle .mt-mode-btn { display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+
+/* Nhiều lớp: lưới 5 cột, nút thấp; đã chọn thì còn 1 dòng */
+#lobby .cp-classes { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; }
+#lobby .cp button.cp-class { min-height: 2.25rem; padding: .2rem; font-size: .86rem; }
+#lobby .cp button.cp-grade { min-height: 2.35rem; }
+#lobby .cp .cp-classes:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+#lobby .cp button.cp-done { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .6rem; min-height: 2.9rem; padding: .35rem .9rem; }
+.cp-done span { font-size: .82rem; font-weight: 600; color: var(--accent); text-decoration: underline; }
+/* Thử thách hôm nay: bỏ ô icon trống và viền cam còn sót */
+#lobby .lobby-card .lobby-extras > .dc-open-btn { border: 1px solid var(--glass-line); }
+#lobby .lobby-card .dc-open-btn .dc-open-bolt { display: none; }
+
+/* ══ Các ô còn lại: không cắt chữ, bảng thả xuống cùng kiểu phẳng ══ */
+#lobby .lobby-card .ss-trigger .ss-value { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; text-align: left; overflow-wrap: anywhere; }
+#lobby .lobby-card .ss-trigger { height: auto; padding-top: .45rem; padding-bottom: .45rem; }
+.ss-panel:not(.is-keep) { border-radius: 8px; border: 1px solid var(--glass-line); box-shadow: 0 8px 20px rgba(0, 0, 0, .18); }
+.ss-panel:not(.is-keep) .ss-search input { border-radius: 6px; border: 1px solid var(--glass-line); box-shadow: none; }
+.ss-panel:not(.is-keep) .ss-search input:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 0; }
+.ss-panel:not(.is-keep) .ss-opt { border-radius: 4px; }
+.ss-panel:not(.is-keep) .ss-opt .ss-text { white-space: normal; }
+.ss-panel:not(.is-keep) .ss-opt.is-selected { background: var(--pick); color: var(--pick-ink); }
+.ss-panel:not(.is-keep) .ss-opt.is-selected :is(mark, .ss-check) { color: var(--pick-ink); border-color: var(--pick-ink); }
+#lobby .lobby-card #classCode { width: 100%; min-height: 2.9rem; padding: .45rem .8rem; border: 1px solid var(--glass-line); border-radius: 6px; background: var(--glass); color: var(--sky-ink); font: 700 1rem Inter, system-ui, sans-serif; letter-spacing: .12em; }
+#lobby .lobby-card #classCode:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+.ss-panel:not(.is-keep), .ss-panel:not(.is-keep) :is(.ss-search, .ss-foot, .ss-sheet-head) { background: var(--glass); color: var(--sky-ink); }
+.ss-panel:not(.is-keep) .ss-opt.is-selected { background: var(--pick); color: var(--pick-ink); }
+#lobby .lobby-card .lobby-extras > .btn-secondary { border-color: var(--glass-line) !important; box-shadow: none; }
+
+/* ══ Bảng chọn dạng lưới (giống chọn lớp) ══ */
+.ss-panel:not(.is-keep) .ss-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: .4rem; padding: .5rem; background: var(--glass); scrollbar-width: thin; scrollbar-color: var(--glass-line) transparent; }
+.ss-panel:not(.is-keep) :is(.ss-group, .ss-empty) { grid-column: 1 / -1; position: static; background: var(--glass); color: var(--accent); }
+.ss-panel:not(.is-keep) .ss-opt { margin: 0; min-height: 2.75rem; padding: .45rem .65rem; border: 1px solid var(--glass-line); border-radius: 6px; color: var(--sky-ink); font-family: Inter, system-ui, sans-serif; font-size: .88rem; line-height: 1.3; }
+.ss-panel:not(.is-keep) .ss-opt.is-active:not(.is-selected) { border-color: var(--accent); background: transparent; }
+@media (max-width: 420px) { .ss-panel:not(.is-keep) .ss-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* ══ Tiết chế trang trí: 1 phông chữ, số bước dạng chữ, 1 màu nút chính ══ */
+#lobby, #lobby :is(button, input, b, small, span, h1, h2, h3, p), .ss-panel:not(.is-keep) * { font-family: Inter, system-ui, sans-serif; }
+#lobby .lobby-card .btn-start:not(:disabled) { background: var(--pick); color: var(--pick-ink); border: 1px solid var(--pick); }
+#lobby .lobby-card .btn-start:not(:disabled):hover { filter: brightness(1.1); }
+#lobby .lobby-card #startHint.is-ready { display: none; } /* bỏ câu cổ vũ "Cố lên nhé!" */
+#lobby .lobby-card .dc-open-btn::after { content: none; }
+#lobby .lobby-side-brand span, #lobby .lobby-hero-title span { color: var(--accent); }
+
+/* ══ Tiêu đề trang, tiêu đề cột, thanh trái ══ */
+#lobby .lobby-hero { border-bottom: 1px solid var(--glass-line); padding-bottom: .6rem; }
+#lobby .lobby-card .lobby-step .step-num, #lobby .lobby-card .lobby-step .step-done { display: none; }
+#lobby .lobby-card .form-section-label.lobby-step { font-size: .95rem; }
+@media (min-width: 1100px) {
+  #lobby .lobby-side > * { flex-shrink: 0; }
+  #lobby .lobby-me { overflow: visible; }
+  #lobby .lobby-side:has(.lobby-side-foot details[open]) .lobby-badges { display: none; }
+}
+#lobby .lobby-side-foot .lobby-staff-btn { min-height: 2rem; font-weight: 500; white-space: nowrap; font-size: .78rem; }
+#lobby .lobby-side-foot .lobby-staff-btn i { display: none; }
+
+/* ══ Đa thiết bị ══ */
+#lobby .lobby-domains { display: none; }
+@media (max-width: 1099px) {
+  #lobby .lobby-tagline { display: none; }
+  #lobby .lobby-hero { flex-wrap: nowrap; justify-content: space-between; align-items: center; margin-right: 0; padding-right: 4rem; }
+  #lobby .lobby-hero-text { flex: 1 1 auto; padding-right: 0; }
+  #lobby .lobby-staff { margin: 0; }
+  #lobby .lobby-staff-links { left: auto; right: 0; }
+}
+/* Máy tính bảng: 2 cột, bước Hình thức nằm ngang bên dưới */
+@media (min-width: 760px) and (max-width: 1199px) {
+  #lobby .lobby-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "c1 c2" "c3 c3" "x x"; gap: .8rem; width: 100%; max-width: 940px; }
+  #lobby .lobby-col-1 { grid-area: c1; } #lobby .lobby-col-2 { grid-area: c2; } #lobby .lobby-col-3 { grid-area: c3; } #lobby .lobby-col-more { grid-area: x; }
+  #lobby .lobby-card .lobby-col { margin: 0; min-width: 0; }
+  #lobby .lobby-col-1 .form-row { grid-template-columns: minmax(0, 1fr); }
+}
+/* Điện thoại: đủ thông tin thì nút Bắt đầu bám đáy màn hình, khỏi cuộn tìm */
+@media (max-width: 759px) {
+  #lobby .lobby-card #btnStart:not(:disabled) { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; margin: 0; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); }
+  #lobby:has(#btnStart:not(:disabled)) .lobby-right { padding-bottom: 5.5rem; }
+}
+/* Thanh trái: chưa có kết quả thì không chiếm chỗ; màn hẹp thì thanh gọn hơn */
+@media (min-width: 1100px) {
+  #lobby .lobby-me:not(:has(dl, ul)) { display: none; }
+}
+@media (min-width: 1100px) and (max-width: 1279px) { body #lobby { grid-template-columns: 196px minmax(0, 1fr); } }
+#lobby .lobby-card .lobby-summary { display: none; }

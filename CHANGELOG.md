@@ -23,6 +23,31 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 04/12/2026 (2) — Sổ đầu bài: lấy TKB của trường, tự điền Tiết dạy theo TKB, cảnh báo sai tên giáo viên
+
+Giáo viên thấy (so-dau-bai.html):
+- Mục **Thời khóa biểu** có nút **Lấy TKB của trường**: dán link tab "THỜI KHÓA BIỂU GIẢNG DẠY CỦA GIÁO VIÊN … TIN HỌC" (hoặc Ctrl+A, Ctrl+C rồi dán cả bảng).
+  Web đọc các khối "Thầy/Cô … (… tiết)", chỉ lấy ô **QT** của giáo viên đang đăng nhập (đọc "4,4 QT", "5.3QT"), thay TKB hiện tại.
+- Sổ 2026-2027 của trường để trống cột **Tiết dạy theo TKB** → **Bảng tuần** trước đây không có tiết để tạo; nay lấy từ TKB trường nên tạo đủ ngày + tiết + lớp.
+- Đọc tab tuần xong, web đối chiếu cột **Giáo viên dạy ký tên** với TKB trường và báo lớp ghi sai tên / trống tên
+  (vd 3.4: sổ ghi Nguyễn Văn Hùng, TKB là Bảo).
+- **Đọc được sổ 2026-2027 chưa có ngày/tiết**: tab tuần chỉ có lớp + PPCT + bài (cột Thứ, ngày và Tiết TKB trống) vẫn đọc được. Thứ Hai của tuần lấy
+  từ ô ngày bên phải (vd 30/11/2026); mỗi lớp được gán lần lượt các tiết của lớp trong tuần theo TKB trường (PPCT 17 → tiết đầu, 18 → tiết sau).
+  Tên giáo viên từng lớp cũng theo TKB trường (tên cũ trên sổ vẫn dùng để báo lệch).
+- Ba nút **Sao chép cột Thứ, ngày (A) · Tiết theo TKB (C) · Giáo viên ký (I)**: dán 1 lần cho cả bảng tuần của trường, dòng xen giữa giữ nguyên chữ.
+- Cảnh báo khi tiêu đề tab (vd "Tuần học thứ 12 … 23/11") lệch ô ngày bên phải (30/11); nhận cả kiểu tiêu đề "Tuần học thứ 12 (Từ ngày …)".
+- Lớp không có trong TKB trường được liệt kê để điền tay. Đọc tab tuần mà chưa có TKB trường thì tự mở hộp "Lấy TKB của trường" (nhớ link lần trước), lấy xong tự đọc lại tab tuần.
+Chi phí: 0 Firestore, 0 Apps Script (CSV công khai của Google hoặc bảng dán). Test: `node js/so-dau-bai/__tests__/sdb-weekly.test.js` (123 PASS).
+Sửa ở: js/so-dau-bai/sdb-weekly.js (parseSchoolTkb, teacherPeriods, schoolTkbPairs, classTeachers, checkTeachers, classSlots, datePlan, colClip), sdb-app.js.
+
+## 04/12/2026 — Trang chủ: chọn Khối rồi mới chọn Lớp, giao diện phẳng
+
+- Trường → Khối → Lớp bằng nút bấm (`js/lobby-class-picker.js`), chỉ hiện lớp của khối đã chọn.
+- Máy nhớ trường và khối lần trước; không nhớ lớp và họ tên.
+- Bỏ nền bản đồ, viền màu trên thẻ, bớt bo tròn và icon nhãn.
+- Kiểu mới nằm ở `css/lobby-flat.css`; tự chọn bài theo ngày (`data/ic3/lich-hoc.json`).
+- Không đổi Firestore / Apps Script.
+
 ## 22/11/2026 (37) — Rà soát toàn dự án: chống xoá nhầm bài nộp, bớt lượt đọc Portfolio, huy hiệu không mất
 
 Apps Script lên `2026-11-22a` (dán `apps/Code.gs`, Deploy → New version). Firestore **không đổi** (rules, index).
