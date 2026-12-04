@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="css/lobby-skin.css">
+  <link rel="stylesheet" href="css/lobby-flat.css">
   <link rel="stylesheet" href="css/ui-select.css">
   <link rel="stylesheet" href="css/review-detail.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="css/review-detail.css"></noscript>
@@ -108,7 +109,7 @@
           <h1 class="lobby-hero-title">EduQuiz <span>IC3</span></h1>
           <p class="lobby-tagline">Xây dựng kỹ năng thiết yếu cho thế giới số</p>
           <!-- Màn rộng (tên đã có ở thanh trái): lời chào thay tiêu đề — học sinh thấy ngay máy đang ghi bài cho ai (js/lobby-form-ux.js) -->
-          <p class="lobby-hello" aria-live="polite"><b id="lobbyHello">Chào em!</b> <span id="lobbyHelloSub">Chọn trường, lớp và họ tên ở bước 1 để bắt đầu.</span></p>
+          <p class="lobby-hello" aria-live="polite"><b id="lobbyHello">Luyện tập và kiểm tra</b> <span id="lobbyHelloSub"></span></p>
         </div>
         <!-- 3 mảng kỹ năng = 3 màu của 3 bước (trước: sơ đồ 3 vòng tròn to — nay 1 hàng gọn, 3 chấm chồng nhau giữ hình sơ đồ) -->
         <ul class="lobby-domains" aria-label="Ba mảng kỹ năng số">
@@ -148,7 +149,7 @@
         <!-- Mỗi bước 1 cột: ≥1400px 3 cột · 1100–1399px 2 cột (1+2 | 3) · hẹp hơn 1 cột (style.css § FORM KHÔNG LÃNG PHÍ) -->
         <div class="lobby-col lobby-col-1">
         <!-- Nhóm 1: Thông tin học sinh -->
-        <div class="form-section-label lobby-step" id="lobbyStep1"><span class="step-num" aria-hidden="true">1</span> Em là ai? <span class="step-done" aria-label="đã xong">✓</span></div>
+        <div class="form-section-label lobby-step" id="lobbyStep1"><span class="step-num" aria-hidden="true">1</span> Thông tin học sinh <span class="step-done" aria-label="đã xong">✓</span></div>
 
         <!-- Mã lớp — chỉ hiện khi EduBackend.roster.mode = 'class-code' (js/lobby-roster.js) -->
         <div class="form-group" id="classCodeGroup" hidden>
@@ -186,7 +187,7 @@
         <!-- Nhóm 2: Chọn bài thi -->
         </div>
         <div class="lobby-col lobby-col-2">
-        <div class="form-section-label lobby-step" id="lobbyStep2"><span class="step-num" aria-hidden="true">2</span> Chọn bài <span class="step-done" aria-label="đã xong">✓</span></div>
+        <div class="form-section-label lobby-step" id="lobbyStep2"><span class="step-num" aria-hidden="true">2</span> Nội dung bài <span class="step-done" aria-label="đã xong">✓</span></div>
 
         <div class="form-row">
           <div class="form-group">
@@ -216,7 +217,7 @@
 
         </div>
         <div class="lobby-col lobby-col-3">
-        <div class="form-section-label lobby-step" id="lobbyStep3"><span class="step-num" aria-hidden="true">3</span> Cách làm bài <span class="step-done" aria-label="đã xong">✓</span></div>
+        <div class="form-section-label lobby-step" id="lobbyStep3"><span class="step-num" aria-hidden="true">3</span> Hình thức <span class="step-done" aria-label="đã xong">✓</span></div>
 
         <!-- Chế độ làm bài: Ôn luyện (không giới hạn giờ) hoặc Kiểm tra (đếm ngược). Xem js/quiz-engine.js startExam()/startTimer(). -->
         <div class="form-group">
@@ -473,6 +474,8 @@
   <script src="js/services/wrongbook-store.js" defer></script>
   <script src="js/learning-hub.js" defer></script>
   <script src="js/arena/arena-entry.js" defer></script>
+  <script src="js/lobby-class-picker.js" defer></script>
+  <script src="js/lobby-today-lesson.js" defer></script>
   <script src="js/lobby-form-ux.js" defer></script>
   <script src="js/sw-register.js" defer></script>
   <script src="js/offline-pack.js" defer></script>

@@ -93,7 +93,7 @@
     let note = $('lobbyModeNote');
     if (!note) { note = document.createElement('p'); note.id = 'lobbyModeNote'; note.className = 'lobby-mode-note'; wrap.after(note); }
     note.hidden = !(b.disabled && b.title);
-    note.textContent = note.hidden ? '' : `${b.title}. Chọn nhóm Ôn tập, Kiểm tra hoặc Chủ đề để làm bài tính giờ.`;
+    note.textContent = note.hidden ? '' : 'Bài học không tính giờ.';
   }
 
   // "Kết quả của em": chỉ tính lại khi đổi học sinh hoặc vừa nộp bài. Trước đây mỗi cú bấm/gõ trong form lại đọc + parse
@@ -109,7 +109,7 @@
   };
   const shortTitle = (t) => String(t).replace(/\s*\(\d+ câu\)\s*$/, '').replace(/^Bài\s+(\d+)\.\s*/, 'Bài $1 · ');
   function meMarkup(m) {
-    if (!m) return '<p>Chọn họ tên ở bước 1 để xem kết quả của em.</p>';
+    if (!m) return '<p>Chọn họ tên để xem kết quả.</p>';
     if (!m.done) return '<p>Em chưa làm bài nào trên máy này. Làm xong bài đầu tiên, kết quả sẽ hiện ở đây.</p>';
     const recent = m.recent.map((r) => `<li title="${esc(r.title)}"><span class="lm-t">${esc(shortTitle(r.title))}</span>
         <span class="lm-s ${r.score >= 70 ? 'is-ok' : 'is-low'}">${r.score}%</span><small>${r.test ? 'Kiểm tra' : 'Ôn luyện'} · ${esc(fmtAgo(r.t))}</small></li>`).join('');
@@ -234,12 +234,11 @@
     const h = $('lobbyHello'), sub = $('lobbyHelloSub');
     if (!h) return;
     const name = $('studentName')?.value || '';
-    if (!name) { h.textContent = 'Chào em!'; if (sub) sub.textContent = 'Chọn trường, lớp và họ tên ở bước 1 để bắt đầu.'; return; }
-    const given = name.trim().split(/\s+/).pop();
-    h.textContent = 'Chào ' + given + '!';
+    if (!name) { h.textContent = 'Luyện tập và kiểm tra'; if (sub) sub.textContent = ''; return; }
+    h.textContent = name.trim();
     if (sub) {
       const cls = $('studentClass')?.value, sch = $('studentSchool')?.value;
-      sub.textContent = [cls ? 'Lớp ' + cls : '', sch].filter(Boolean).join(' · ') + ' — không phải em? Đổi họ tên ở bước 1.';
+      sub.textContent = [cls ? 'Lớp ' + cls : '', sch].filter(Boolean).join(' · ') ;
     }
   }
 

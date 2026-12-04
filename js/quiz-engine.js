@@ -1253,7 +1253,7 @@ function initLobby() {
           .replace(/phủ đủ câu All Key\s*\((phần [^)]+)\)/, '$1')
           .replace(/(đề tổng hợp)\s+\d+\s+câu/, '$1');
       }
-      return `${text} (${_mtCount(minitests[name])} câu)`;
+      return text.replace(/\s*\(\d+\s*câu\)\s*$/i, '');
     };
 
     const renderOptions = () => {
