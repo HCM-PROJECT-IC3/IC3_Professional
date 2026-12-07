@@ -134,6 +134,7 @@ const CLOUDFLARE_HEADERS = `# Sinh bởi scripts/build-hosting.mjs — đừng s
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=()
 /bundles/*
   Cache-Control: public, max-age=31536000, immutable
 /app/assets/*

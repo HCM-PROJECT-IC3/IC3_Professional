@@ -115,6 +115,18 @@
 
   function onRole() { if (A.role() === 'teacher' && T.state !== 'ok') check(); }
   document.addEventListener('arena:role', onRole);
+
+  // Giáo viên: mặc định chỉ hiện chế độ hay dùng; "Xem thêm" mở Sinh tồn / Đấu phép / Giải mã (CSS .ar-mode-extra).
+  const more = document.getElementById('arModesMore');
+  const modes = document.getElementById('arModes');
+  if (more && modes) {
+    more.addEventListener('click', () => {
+      const open = !modes.classList.contains('is-all');
+      modes.classList.toggle('is-all', open);
+      more.setAttribute('aria-expanded', String(open));
+      more.textContent = open ? 'Ẩn bớt' : 'Xem thêm ' + modes.querySelectorAll('.ar-mode-extra').length + ' chế độ';
+    });
+  }
   paint();
   onRole(); // trang mở sẵn ở tab Giáo viên (đã chọn lần trước / vừa đăng nhập xong quay lại)
 

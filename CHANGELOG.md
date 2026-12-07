@@ -23,6 +23,23 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 05/12/2026 — Soạn đề: thêm 3 dạng câu mới + soạn đề tự động từ danh sách thuật ngữ
+
+0 Firebase, 0 Apps Script. File mới `js/services/exam-gen-core.js`; sửa `js/exam-builder.js`, `js/custom-exam-codec.js`, `css/exam-builder.css`, `ic3-dashboard.html`.
+
+Giáo viên thấy (Soạn đề):
+- **3 dạng câu mới** (ô "Dạng câu hỏi" bên phải): **Đúng/Sai nhiều ý** (mỗi ý chọn Đúng hoặc Sai), **Phân loại** (2–4 nhóm, kéo mục vào nhóm), **Điền chỗ trống** (đặt đáp án trong `[[ ]]` hoặc bôi đen từ rồi bấm nút; chọn đáp án hoặc kéo-thả; thêm đáp án nhiễu). Học sinh làm bằng đúng giao diện của các câu ngân hàng cùng dạng.
+- **Câu ngân hàng dạng Đúng/Sai (bảng), Phân loại, Điền chỗ trống** giờ có nút "Chuyển thành câu tự soạn" để sửa riêng cho đề (câu có ảnh trong thẻ hoặc vượt giới hạn thì báo rõ, không mất nội dung âm thầm).
+- **Nhập nhanh** hiểu cú pháp 3 dạng mới (`ĐS:` + dòng `+`/`-`; `PL:` + dòng `Tên nhóm: mục; mục`; câu có `[[…]]` + dòng `Nhiễu:`) — mở mục "Cú pháp 3 dạng mới" trong hộp để xem mẫu.
+- **Tạo câu từ danh sách thuật ngữ** (nút mới trong Nhập nhanh): dán "thuật ngữ – định nghĩa" mỗi dòng → sinh trắc nghiệm 2 chiều (đáp án sai lấy từ các mục khác, không trùng đáp án đúng) và/hoặc nối cặp. Chỉ dùng chữ của giáo viên, không tự bịa nội dung.
+- **Kiểm tra lỗi ngay trên câu**: ý chưa chọn Đúng/Sai, nhóm chưa đặt tên / chưa có mục, mục chưa chọn nhóm, 2 mục trùng chữ, câu chưa có chỗ trống, chỉ 1 lựa chọn… — câu lỗi hiện dấu đỏ và chặn lưu/chia sẻ như các dạng cũ.
+- In đề / Word / bảng đáp án có đủ 3 dạng mới.
+- 3 dạng mới **không dùng được ở "Chơi trực tiếp"** (chỉ trắc nghiệm 1 đáp án) — giống Nối cặp và Sắp xếp.
+
+Khi triển khai: đẩy cả `js/custom-exam-codec.js` và `js/exam-builder.js` cùng lúc. Link đề chứa dạng mới mở trên trang cũ (chưa cập nhật) sẽ bỏ qua các câu đó.
+
+Test: `node js/services/__tests__/custom-exam-types.test.js`, `node js/services/__tests__/exam-gen-core.test.js`.
+
 <<<<<<< HEAD
 =======
 ## 04/12/2026 (2) — Sổ đầu bài: lấy TKB của trường, tự điền Tiết dạy theo TKB, cảnh báo sai tên giáo viên

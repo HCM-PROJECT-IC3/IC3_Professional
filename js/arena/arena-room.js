@@ -59,6 +59,11 @@
   // 2 máy khác mạng (4G ↔ Wi-Fi trường) không nối thẳng được; TURN miễn phí của PeerJS đã chết
   // (10/2026) → học sinh đó tự chuyển sang ĐƯỜNG DỰ PHÒNG qua Firestore (js/arena/arena-relay.js).
   const STUN_ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
+  // Công tắc của giáo viên (thẻ "Phòng cả lớp"): tắt hẳn đường dự phòng Firestore cho các phòng tạo từ máy này → 0 lượt Firebase.
+  // Lưu ở localStorage máy giáo viên; mặc định TẮT công tắc (= đường dự phòng vẫn bật như trước).
+  const RELAY_OFF_KEY = 'eduquiz_arena_relay_off';
+  function relayOff() { try { return global.localStorage.getItem(RELAY_OFF_KEY) === '1'; } catch (e) { return false; } }
+  function setRelayOff(on) { try { if (on) global.localStorage.setItem(RELAY_OFF_KEY, '1'); else global.localStorage.removeItem(RELAY_OFF_KEY); } catch (e) { /* ignore */ } }
   function roomCfg() { return (global.EduBackend && global.EduBackend.arenaRoom) || {}; }
   /** Luôn khai iceServers đầy đủ (PeerJS bỏ máy chủ mặc định — giờ đã chết — khi có danh sách riêng). */
   function peerOptions() {
@@ -114,11 +119,23 @@
     A.setRole('teacher', true);
     return false;
   }
+  // Loại câu lỗi rõ ràng (đáp án trống/trùng, đáp án đúng ngoài danh sách…) trước khi vào phòng — js/arena/arena-guard.js.
+  function guardDeck(deck, announce) {
+    const G = global.EduArenaGuard;
+    if (!G) return deck;
+    const g = G.clean(deck);
+    guardDeck.last = g.dropped.length;
+    if (g.dropped.length) {
+      try { console.warn('[arena-guard] bỏ ' + g.dropped.length + ' câu lỗi', g.dropped); } catch (e) { /* ignore */ }
+      if (announce) A.toast('Đã bỏ ' + g.dropped.length + ' câu lỗi: ' + g.dropped.slice(0, 2).map((x) => 'câu ' + (x.i + 1) + ' ' + x.reason).join('; ') + (g.dropped.length > 2 ? '…' : ''));
+    }
+    return g.deck;
+  }
   function hostCreate() {
     if (!teacherOk()) return;
     A.saveNick();
     const src = A.deckSource();
-    const deck = C.buildDeck(src.questions || [], A.rng, 0, A.kinds());
+    const deck = guardDeck(C.buildDeck(src.questions || [], A.rng, 0, A.kinds()), true);
     if (!deck.length) { A.toast('Chọn bộ câu hỏi có câu trắc nghiệm trước nhé.'); return; }
     const mode = R.ROOM_MODES.includes(A.effMode()) ? A.effMode() : 'speed';
     // Số câu thật (0 = "Tất cả", không vượt số câu bộ có → không lặp câu). Đua về đích cần tới 2× số
@@ -179,7 +196,7 @@
   // onSnapshot của đường 1 không bao giờ đóng → mỗi lần em dự phòng gửi tin bị tính đọc 2 lần suốt trận.
   // Nay: đang mở cho mã này (H.relayBusy) thì bỏ qua; về muộn mà đã có đường khác thì đóng đường thừa.
   function startRelay(room) {
-    if (!global.EduArenaRelay || roomCfg().relay === false) return;
+    if (!global.EduArenaRelay || roomCfg().relay === false || relayOff()) return;
     if (H.relayCode === room.code && (H.relay || H.relayBusy)) return;
     if (H.relay) { H.relay.close(); H.relay = null; }
     const code = room.code;
@@ -205,7 +222,7 @@
   /** Chỉ mở lại đường dự phòng (1 lượt ghi) — không đóng/tạo lại phòng, học sinh đã vào giữ nguyên. */
   function retryRelay() {
     const room = H.room;
-    if (!room || H.relay || H.relayBusy) return;
+    if (!room || H.relay || H.relayBusy || relayOff()) return;
     startRelay(room);
     renderHostLobbyNet();
   }
@@ -231,6 +248,7 @@
     });
   }
   function relayStatusHtml() {
+    if (relayOff()) return '<p class="ar-hint ar-room-relayinfo">📶 Đường dự phòng đang tắt (0 lượt Firebase): chỉ học sinh <b>chung Wi-Fi</b> với máy này vào được phòng.</p>';
     if (H.relayBusy && !H.relay && H.relayTried) return '<p class="ar-hint ar-room-relayinfo"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Đang mở lại đường dự phòng...</p>';
     if (H.relayErr) {
       const code = String(H.relayErr.code || '');
@@ -767,6 +785,9 @@
     const sum = R.summary(room);
     const hard = sum.perQuestion.map((x, i) => Object.assign({ i }, x)).filter((x) => x.of).sort((a, b) => a.correct / a.of - b.correct / b.of).slice(0, 3);
     const missedN = R.missedDeck(room).length;
+    // Em đúng dưới một nửa số câu đã hỏi: gợi ý thầy cô hỏi thăm / giao ôn lại (chỉ hiện khi đã hỏi ≥ 3 câu).
+    const needHelp = n >= 3 ? Object.keys(room.players || {}).map((id) => room.players[id]).filter((p) => p && p.correct / n < 0.5)
+      .sort((x, y) => x.correct - y.correct).slice(0, 6) : [];
     const won = room.mode === 'tug' ? C.tugWinner(room.rope) : '';
     body().innerHTML = `<div class="ar-card ar-end">
       <h2 class="ar-h2 ar-center">${room.mode === 'tug' ? (won ? `🏆 ${C.TEAMS[won].icon} ${C.TEAMS[won].name} thắng! ·` : '🤝 Hai đội hoà ·')
@@ -778,11 +799,12 @@
       <div class="ar-row ar-center-row">
         ${missedN ? `<button type="button" class="ar-btn ar-btn-play" data-act="rematch" title="Cùng mã phòng — học sinh không phải vào lại"><i class="fa-solid fa-rotate-right"></i> Đấu lại ${missedN} câu sai</button>` : ''}
         <button type="button" class="ar-btn${missedN ? '' : ' ar-btn-play'}" data-act="csv"><i class="fa-solid fa-file-csv"></i> Tải bảng điểm (Excel)</button>
-        <button type="button" class="ar-btn" data-act="sheet"><i class="fa-solid fa-table"></i> Lưu lên Google Sheet</button>
+        <button type="button" class="ar-btn ar-btn-ghost" data-act="sheet"><i class="fa-solid fa-table"></i> Lưu lên Google Sheet</button>
         <button type="button" class="ar-btn ar-btn-ghost" data-act="home"><i class="fa-solid fa-plus"></i> Phòng mới</button>
       </div>
-      <p class="ar-hint ar-center">Đã lưu trên máy này (mục “Lịch sử phòng”). Google Sheet: tab NhatKyDauTruong — cần đăng nhập tài khoản giáo viên.</p>
+      <p class="ar-hint ar-center">Đã lưu ở mục “Lịch sử phòng” trên máy này. Lưu lên Google Sheet cần đăng nhập tài khoản giáo viên.</p>
       ${hard.length ? `<h3 class="ar-h3">Câu cả lớp hay sai</h3><ol class="ar-room-hard">${hard.map((x) => `<li><b>C${x.i + 1}.</b> ${esc(x.text)} <span class="ar-muted">— ${x.correct}/${x.of} đúng</span></li>`).join('')}</ol>` : ''}
+      ${needHelp.length ? `<h3 class="ar-h3">Nên hỏi thăm thêm</h3><p class="ar-hint">${needHelp.map((p) => `${esc(p.face || '')} ${esc(p.name)} (${p.correct}/${n})`).join(' · ')}</p>` : ''}
       <h3 class="ar-h3">Bảng xếp hạng đầy đủ</h3>
       <div class="ar-room-table-wrap"><table class="ar-room-table"><thead><tr><th>Hạng</th><th>Biệt danh</th><th>${UNIT[room.mode]}</th><th>Đúng</th><th>Chuỗi</th></tr></thead>
       <tbody>${board.map((r, i) => { const p = room.players[r.cid]; return `<tr><td>${i + 1}</td><td>${esc(r.face)} ${esc(r.name)}</td><td>${fmt(r.value)}</td><td>${p.correct}/${n}</td><td>${p.bestStreak}</td></tr>`; }).join('')}</tbody></table></div>
@@ -1413,11 +1435,12 @@
     const max = $('arRoomMax') && $('arRoomMax').closest('.ar-field');
     if (max) max.hidden = mode === 'board';
     const src = A.deckSource();
-    const n = C.buildDeck(src.questions || [], A.rng, 0, A.kinds()).length;
+    const n = guardDeck(C.buildDeck(src.questions || [], A.rng, 0, A.kinds()), false).length;
     const count = n ? C.playCount(A.prefs.count, n) : 0;
     const title = String(src.title || '').split(' › ').slice(-1)[0] || 'Chưa chọn bộ câu';
     $('arHostSum').innerHTML = `<span><i class="fa-solid fa-book-open" aria-hidden="true"></i> ${A.esc(title)}</span>` +
       `<span>${A.esc(MODE_LABEL[mode] || MODE_LABEL.speed)}</span><span>${count} câu · ${A.prefs.secs} giây/câu</span>` +
+      (guardDeck.last ? `<span class="mu-warn" title="Câu có đáp án trống/trùng hoặc đáp án đúng nằm ngoài danh sách sẽ không vào phòng. Chi tiết ở console (F12).">⚠ ${guardDeck.last} câu lỗi sẽ bị bỏ</span>` : '') +
       `<span><i class="fa-solid fa-users" aria-hidden="true"></i> tối đa ${A.prefs.roomMax || 60} em</span>`;
   }
   function paintHostCard() {
@@ -1490,6 +1513,8 @@
 
   function init() {
     $('arHostQuick').addEventListener('click', hostCreate);
+    const relayCb = $('arRelayOff');
+    if (relayCb) { relayCb.checked = relayOff(); relayCb.addEventListener('change', () => setRelayOff(relayCb.checked)); }
     // Học sinh: Họ và tên → Mã phòng → Vào phòng (Enter ở ô tên chuyển sang ô mã nếu mã chưa đủ).
     $('arJoinForm').addEventListener('submit', (e) => { e.preventDefault(); playerJoin($('arJoinCode').value); });
     $('arJoinName').addEventListener('keydown', (e) => {

@@ -15,9 +15,12 @@
      { title, desc, cat, level, duration, shuffle, theme:{color, icon}, deadline (ms, 0 = không hạn),
        items: [ {mt, uid}                         // câu ngân hàng
               | {custom: {type, q, options, correct, items, pairs, expl, img}} ] }
-   custom.type: 'single' | 'multi' | 'tf' | 'ordering' | 'matching'
+   custom.type: 'single' | 'multi' | 'tf' | 'ordering' | 'matching' | 'tfs' | 'classify' | 'fill'
      single/multi: options[] + correct[] (chỉ số)   tf: correct[0] = 0 (Đúng) | 1 (Sai)
      ordering: items[] theo ĐÚNG thứ tự            matching: pairs[[trái, phải], ...]
+     tfs (Đúng/Sai nhiều ý → truefalse): items[] (các ý) + flags[] (1 = Đúng, 0 = Sai)
+     classify (Phân loại): zones[] (2-4 nhóm) + pairs[[mục, tên nhóm], ...]
+     fill (Điền chỗ trống → selectfill / dragfill): text (đáp án đặt trong [[ ]]) + extra[] (đáp án nhiễu) + mode 'select' | 'drag'
 
    Mã link:
      v1 (cũ, vẫn đọc được): base64url(JSON) — chỉ có câu ngân hàng.
@@ -64,17 +67,27 @@
     if (c.pairs) o.p = c.pairs;
     if (c.expl) o.e = c.expl;
     if (c.img) o.i = c.img;
+    if (c.flags) o.f = c.flags;
+    if (c.zones) o.z = c.zones;
+    if (c.text) o.x = c.text;
+    if (c.extra && c.extra.length) o.d = c.extra;
+    if (c.mode) o.m = c.mode;
     return o;
   }
   function _str(v) { return String(v ?? '').slice(0, MAX_TEXT); }
   function _unpackCustom(o) {
-    const t = ['single', 'multi', 'tf', 'ordering', 'matching'].includes(o.t) ? o.t : null;
+    const t = ['single', 'multi', 'tf', 'ordering', 'matching', 'tfs', 'classify', 'fill'].includes(o.t) ? o.t : null;
     if (!t) return null;
     const c = { type: t, q: _str(o.q) };
     if (Array.isArray(o.o)) c.options = o.o.slice(0, 8).map(_str);
     if (Array.isArray(o.a)) c.correct = o.a.filter((n) => Number.isInteger(n) && n >= 0 && n < 8);
     if (Array.isArray(o.s)) c.items = o.s.slice(0, 10).map(_str);
     if (Array.isArray(o.p)) c.pairs = o.p.slice(0, 10).filter(Array.isArray).map(([l, r]) => [_str(l), _str(r)]);
+    if (Array.isArray(o.f)) c.flags = o.f.slice(0, 10).map((n) => (n ? 1 : 0));
+    if (Array.isArray(o.z)) c.zones = o.z.slice(0, 4).map(_str);
+    if (typeof o.x === 'string') c.text = o.x.slice(0, 1200);
+    if (Array.isArray(o.d)) c.extra = o.d.slice(0, 6).map(_str);
+    if (o.m === 'drag' || o.m === 'select') c.mode = o.m;
     if (o.e) c.expl = String(o.e).slice(0, 2000);
     if (o.i && safeImage(o.i)) c.img = o.i;
     return c;
@@ -159,6 +172,25 @@
     return String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   }
 
+  /** "Câu có [[đáp án]] ở chỗ trống" → { segments, blanks } (segments có blanks.length + 1 đoạn). Chữ THÔ, chưa escape.
+   *  Dùng chung cho trình soạn đề (đếm/kiểm tra chỗ trống) và toEngineQuestion. */
+  function parseFill(text) {
+    const s = String(text == null ? '' : text);
+    const re = /\[\[([^\[\]]+?)\]\]/g;
+    const segments = [];
+    const blanks = [];
+    let last = 0;
+    let m;
+    while ((m = re.exec(s))) {
+      segments.push(s.slice(last, m.index));
+      blanks.push(m[1].trim());
+      last = m.index + m[0].length;
+    }
+    segments.push(s.slice(last));
+    return { segments, blanks };
+  }
+  const _uniq = (arr) => { const seen = new Set(); return arr.filter((x) => { const k = String(x).trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); };
+
   /** Câu tự soạn → đúng định dạng câu hỏi của trang làm bài (đã escape).
    *  Trả null nếu câu chưa hợp lệ (thiếu đáp án...). */
   function toEngineQuestion(c, idx) {
@@ -181,6 +213,30 @@
       case 'matching': {
         const pairs = (c.pairs || []).filter(([l, r]) => String(l).trim() && String(r).trim()).map(([l, r]) => ({ left: esc(l), right: esc(r) }));
         return pairs.length >= 2 ? Object.assign(base, { type: 'matching', pairs }) : null;
+      }
+      case 'tfs': {
+        // Mỗi ý phải có Đúng/Sai rõ ràng (flags 1/0) — thiếu thì câu chưa dùng được.
+        const rows = (c.items || []).map((t, i) => ({ t: String(t).trim(), f: (c.flags || [])[i] })).filter((r) => r.t);
+        if (rows.length < 2 || rows.some((r) => r.f !== 0 && r.f !== 1) || new Set(rows.map((r) => r.t.toLowerCase())).size !== rows.length) return null;
+        return Object.assign(base, { type: 'truefalse', statements: rows.map((r) => ({ text: esc(r.t), answer: r.f === 1 ? 'true' : 'false' })), label_true: 'Đúng', label_false: 'Sai' });
+      }
+      case 'classify': {
+        const zones = _uniq((c.zones || []).map((z) => String(z).trim()).filter(Boolean));
+        const items = (c.pairs || []).map(([t, z]) => [String(t).trim(), String(z).trim()]).filter(([t, z]) => t && zones.includes(z));
+        // Chấm điểm đối chiếu theo CHỮ của mục → 2 mục trùng chữ sẽ chấm sai: coi là câu lỗi.
+        if (zones.length < 2 || items.length < 2 || new Set(items.map(([t]) => t.toLowerCase())).size !== items.length) return null;
+        return Object.assign(base, { type: 'classify', zones: zones.map(esc), items: items.map(([t, z]) => ({ text: esc(t), zone: esc(z) })) });
+      }
+      case 'fill': {
+        const { segments, blanks } = parseFill(c.text);
+        if (!blanks.length || blanks.length > 6 || blanks.some((b) => !b)) return null;
+        const extra = (Array.isArray(c.extra) ? c.extra : []).map((x) => String(x).trim()).filter(Boolean);
+        const words = _uniq([...blanks, ...extra]);
+        if (words.length < 2) return null; // chỉ 1 lựa chọn thì không còn là câu hỏi
+        return Object.assign(base, {
+          type: c.mode === 'drag' ? 'dragfill' : 'selectfill',
+          segments: segments.map(esc), blanks: blanks.map(esc), wordBank: words.map(esc),
+        });
       }
       default:
         return null;
@@ -234,5 +290,5 @@
     return exam;
   }
 
-  global.EduCustomExam = { encode, decode, buildLink, toEngineQuestion, toLiveQuestion, attachBankQuestions, safeImage, hasCompression };
+  global.EduCustomExam = { encode, decode, buildLink, toEngineQuestion, toLiveQuestion, attachBankQuestions, safeImage, hasCompression, parseFill };
 })(window);

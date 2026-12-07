@@ -203,3 +203,26 @@ describe('collection đã đóng ghi', () => {
     await assertSucceeds(deleteDoc(doc(db('admin1'), 'questions', 'q1')));
   });
 });
+
+describe('Social giáo viên (gvlab_*) — chỉ nhận đúng trường, đúng cỡ', () => {
+  const post = (uid, extra = {}) => Object.assign({
+    category: 'life', image: 'data:image/jpeg;base64,AAAA', caption: 'Xin chào', authorUid: uid,
+    authorName: 'GV A', authorRole: 'teacher', likeCount: 0, createdAt: serverTimestamp(),
+  }, extra);
+
+  test('bài đăng đúng mẫu: được; thêm trường lạ: bị chặn', async () => {
+    await assertSucceeds(addDoc(collection(db('teacherA'), 'gvlab_posts'), post('teacherA')));
+    await assertFails(addDoc(collection(db('teacherA'), 'gvlab_posts'), post('teacherA', { junk: 'x'.repeat(1000) })));
+  });
+  test('chứng chỉ: đúng mẫu được, thêm trường lạ bị chặn', async () => {
+    const cert = { teacherUid: 'teacherA', teacherName: 'GV A', title: 'IC3', image: 'data:image/jpeg;base64,AAAA', createdAt: serverTimestamp() };
+    await assertSucceeds(addDoc(collection(db('teacherA'), 'gvlab_certs'), cert));
+    await assertFails(addDoc(collection(db('teacherA'), 'gvlab_certs'), Object.assign({ junk: 1 }, cert)));
+  });
+  test('hồ sơ: đúng mẫu được; bio quá dài hoặc trường lạ bị chặn', async () => {
+    const ref = doc(db('teacherA'), 'gvlab_profiles', 'teacherA');
+    await assertSucceeds(setDoc(ref, { status: 'Vui', bio: 'Tin học', updatedAt: serverTimestamp() }, { merge: true }));
+    await assertFails(setDoc(ref, { bio: 'x'.repeat(221) }, { merge: true }));
+    await assertFails(setDoc(ref, { role: 'admin' }, { merge: true }));
+  });
+});

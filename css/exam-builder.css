@@ -589,3 +589,29 @@ ol[type="a"].eb-opts { list-style: lower-alpha; padding-left: 20px; }
 .eb-tag-ak { color: var(--green); }
 .eb-matrix-ak { margin: 4px 0 10px; }
 .eb-matrix-ak i { color: var(--green); }
+
+/* ── 3 dạng câu mới: Đúng/Sai nhiều ý · Phân loại · Điền chỗ trống (js/exam-builder.js) ── */
+.eb-seg { display: inline-flex; flex-shrink: 0; border: 1.5px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--bg-card); }
+.eb-row .eb-seg button, .eb-seg button { width: auto; height: 30px; padding: 0 12px; border: none; border-radius: 0; background: transparent; color: var(--text-secondary); font-size: 13px; font-weight: 800; cursor: pointer; }
+.eb-seg button + button { border-left: 1.5px solid var(--border-color); }
+.eb-seg button.is-on { background: var(--accent-purple-light); color: var(--purple-ink); }
+.eb-seg button.is-on.is-true { background: #d6f5e3; color: #11663a; }
+.eb-seg button.is-on.is-false { background: #fde0e0; color: #9b1c1c; }
+.eb-row-tfs .eb-input, .eb-row-cls .eb-input:not(.eb-zone-pick) { flex: 1; min-width: 0; }
+.eb-zones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.eb-zone { display: flex; align-items: center; gap: 4px; flex: 1 1 160px; min-width: 0; background: var(--bg-card); border: 2px solid var(--tc, var(--border-color)); border-radius: 12px; padding: 4px 6px; }
+.eb-zone .eb-input { background: transparent; border-color: transparent; font-weight: 800; min-width: 0; }
+.eb-zone button { flex-shrink: 0; width: 26px; height: 26px; border: none; border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.eb-zone button.is-danger:hover { color: var(--red); }
+.eb-zone-pick { flex: 0 0 190px; max-width: 45%; font-weight: 700; }
+.eb-fill-ta { width: 100%; resize: vertical; line-height: 1.6; font-size: 15px; }
+.eb-fill-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.eb-fill-info { font-size: 13px; font-weight: 700; color: var(--text-secondary); background: var(--bg-card); border: 1.5px dashed var(--border-color); border-radius: 10px; padding: 8px 12px; }
+.eb-gloss-opts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.eb-import-new { margin: 0 0 10px; font-size: 13px; }
+.eb-import-new summary { cursor: pointer; font-weight: 800; color: var(--purple-ink); }
+.eb-import-new pre { margin: 8px 0 0; padding: 10px 12px; background: var(--input-bg); border-radius: 10px; white-space: pre-wrap; font: 600 12.5px/1.55 ui-monospace, Menlo, Consolas, monospace; color: var(--text-primary); }
+@media (max-width: 560px) {
+  .eb-row-cls { flex-wrap: wrap; }
+  .eb-zone-pick { flex: 1 1 100%; max-width: 100%; }
+}

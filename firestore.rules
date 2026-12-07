@@ -353,6 +353,7 @@ service cloud.firestore {
       allow get: if true;
       allow list: if request.query.limit <= 50;
       allow create: if isEditor()
+        && request.resource.data.keys().hasOnly(['category', 'image', 'caption', 'authorUid', 'authorName', 'authorRole', 'likeCount', 'createdAt'])
         && request.resource.data.authorUid == request.auth.uid
         && request.resource.data.category in ['life', 'certification']
         && request.resource.data.image is string
@@ -398,7 +399,9 @@ service cloud.firestore {
       allow get: if true;
       allow list: if request.query.limit <= 100;
       allow create: if isEditor()
+        && request.resource.data.keys().hasOnly(['teacherUid', 'teacherName', 'title', 'image', 'createdAt'])
         && request.resource.data.teacherUid == request.auth.uid
+        && (!('teacherName' in request.resource.data) || (request.resource.data.teacherName is string && request.resource.data.teacherName.size() <= 200))
         && request.resource.data.title is string
         && request.resource.data.title.size() < 120
         && request.resource.data.image is string
@@ -411,6 +414,9 @@ service cloud.firestore {
       allow get: if true;
       allow list: if request.query.limit <= 500;
       allow write: if isEditor() && (uid == request.auth.uid || isAdmin())
+        && request.resource.data.keys().hasOnly(['status', 'bio', 'avatar', 'updatedAt'])
+        && (!('status' in request.resource.data) || (request.resource.data.status is string && request.resource.data.status.size() <= 60))
+        && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 220))
         && (!('avatar' in request.resource.data) || (request.resource.data.avatar is string && request.resource.data.avatar.size() < 300000));
     }
 

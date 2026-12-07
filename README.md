@@ -60,10 +60,11 @@ dashboard theo dõi tiến độ cho điều phối đào tạo/giáo viên.
   chống làm giả có chủ ý**; kỳ kiểm tra cần chống gian lận dùng đường nộp có
   tài khoản (Sheet/Firestore) hoặc Phòng cả lớp.
 - **Soạn đề kiểu Kahoot** (giáo viên, tab "Soạn đề" trong
-  `ic3-dashboard.html`, `js/exam-builder.js`): tự soạn 5 dạng câu (trắc
-  nghiệm, nhiều đáp án, Đúng/Sai, sắp xếp, nối cặp) kèm ảnh + giải thích,
-  lấy câu từ ngân hàng / ma trận đề, nhập nhanh từ văn bản, xem trước,
-  in đề. Đề nằm gọn trong link (`index.html?de=…`, nén deflate —
+  `ic3-dashboard.html`, `js/exam-builder.js`): tự soạn 8 dạng câu (trắc
+  nghiệm, nhiều đáp án, Đúng/Sai, sắp xếp, nối cặp, Đúng/Sai nhiều ý, phân loại,
+  điền chỗ trống) kèm ảnh + giải thích, lấy câu từ ngân hàng / ma trận đề,
+  nhập nhanh từ văn bản (hiểu cả cú pháp 3 dạng mới), tạo câu tự động từ danh
+  sách thuật ngữ (`js/services/exam-gen-core.js`), xem trước, in đề. Đề nằm gọn trong link (`index.html?de=…`, nén deflate —
   `js/custom-exam-codec.js`) nên soạn/chia sẻ/mở đề không tốn lượt
   Firebase; mở được ở Phòng cả lớp của Đấu trường (`arena.html?de=…`)
   hoặc **Trình chiếu lớp học** (máy chiếu + đếm giờ + điểm theo nhóm, 0

@@ -20,15 +20,18 @@
 <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/arena.css">
 <link rel="stylesheet" href="css/ui-select.css">
+<link rel="stylesheet" href="css/modern-ui.css">
 </head>
 <body class="ar-body">
+<a class="mu-skip" href="#arMain">Bỏ qua, tới nội dung chính</a>
+<noscript><p class="mu-nojs">Đấu trường cần bật JavaScript để chơi. Vui lòng bật JavaScript trong trình duyệt rồi tải lại trang.</p></noscript>
 <!-- Đấu trường (js/arena/): chơi bộ câu hỏi với đối thủ máy, dữ liệu ở localStorage eduquiz_arena_v1. Phòng cả lớp: máy giáo viên làm máy chủ, học sinh nối WebRTC (?phong=MÃ); kết quả lưu trên máy giáo viên, tuỳ chọn gửi lên Sheet (NhatKyDauTruong). -->
 <header class="ar-top">
-  <a class="ar-back" href="index.html" title="Về trang chọn bài"><i class="fa-solid fa-arrow-left"></i><span> Trang chủ</span></a>
+  <a class="ar-back mu-tip" href="index.html" data-tip="Về trang chọn bài"><i class="fa-solid fa-arrow-left"></i><span> Trang chủ</span></a>
   <div class="ar-brand">Đấu trường</div>
-  <div class="ar-wallet" id="arWallet" title="Xu — kiếm khi chơi, dùng để mở hộp Linh vật"><i class="fa-solid fa-coins" aria-hidden="true"></i> <b id="arCoins">0</b></div>
-  <button type="button" class="ar-icon-btn" id="arSound" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh"><i class="fa-solid fa-volume-high"></i></button>
-  <button type="button" class="ar-icon-btn" id="arTheme" title="Sáng/tối" aria-label="Chuyển sáng/tối"><i class="fa-solid fa-circle-half-stroke"></i></button>
+  <div class="ar-wallet" id="arWallet" title="Xu — kiếm khi chơi, dùng để mở hộp Linh vật"><i class="fa-solid fa-coins" aria-hidden="true"></i> <b id="arCoins">0</b> <span class="ar-wallet-unit">xu</span></div>
+  <button type="button" class="ar-icon-btn mu-tip" id="arSound" data-tip="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh"><i class="fa-solid fa-volume-high"></i></button>
+  <button type="button" class="ar-icon-btn mu-tip mu-tip-end" id="arTheme" data-tip="Sáng/tối" aria-label="Chuyển sáng/tối"><i class="fa-solid fa-circle-half-stroke"></i></button>
 </header>
 
 <main id="arMain" class="ar-main" tabindex="-1">
@@ -58,11 +61,6 @@
         <button type="button" class="ar-join-avatar" id="arJoinAvatar" title="Đổi Linh vật đại diện (không bắt buộc)">
           <i class="fa-solid fa-egg" aria-hidden="true"></i><span>Đổi Linh vật đại diện</span></button>
       </div>
-      <ol class="ar-join-steps" aria-label="Cách chơi">
-        <li><b>Nhìn mã</b> trên bảng</li>
-        <li><b>Nhập tên + mã</b></li>
-        <li><b>Trả lời</b> đúng và nhanh</li>
-      </ol>
       <button type="button" class="ar-join-wait" data-goto-role="minigame"><i class="fa-solid fa-route" aria-hidden="true"></i> Chưa có mã phòng? <b>Chơi Hành trình IC3</b> trong lúc chờ</button>
     </div>
 
@@ -122,7 +120,7 @@
           <i class="fa-solid fa-flag-checkered ar-mode-ico" aria-hidden="true"></i><b>Đua về đích</b><span class="ar-mode-tag">Đúng 1 câu, tiến 1 bước</span>
           <small class="only-solo">Mỗi câu đúng tiến 1 bước, đúng 3 câu liên tiếp được tăng tốc. Về đích trước để thắng.</small>
           <small class="only-teacher">Mỗi câu đúng tiến 1 bước, đúng liền 3 câu được tăng tốc. Ai về đích trước thắng.</small></button>
-        <button type="button" class="ar-mode m-survival" data-mode="survival" role="radio">
+        <button type="button" class="ar-mode m-survival ar-mode-extra" data-mode="survival" role="radio">
           <i class="fa-solid fa-heart ar-mode-ico" aria-hidden="true"></i><b>Sinh tồn</b><span class="ar-mode-tag">3 tim — sai mất 1 tim</span>
           <small>Mỗi người 3 tim, sai mất 1 tim, đúng liền 3 câu hồi 1 tim. Người còn tim cuối cùng thắng.</small></button>
         <button type="button" class="ar-mode m-fish" data-mode="fish" role="radio">
@@ -132,11 +130,11 @@
           <i class="fa-solid fa-people-pulling ar-mode-ico" aria-hidden="true"></i><b>Kéo co</b><span class="ar-mode-tag">Đội Đỏ đấu Đội Xanh</span>
           <small class="only-solo">Đội Đỏ đấu Đội Xanh. Mỗi câu đúng kéo dây về phía đội em, đúng nhanh kéo mạnh gấp đôi.</small>
           <small class="only-teacher">Cả lớp chia 2 đội Đỏ – Xanh. Câu đúng kéo dây về phía đội mình, tính trung bình nên đội đông không được lợi.</small></button>
-        <button type="button" class="ar-mode m-spell" data-mode="spell" role="radio">
+        <button type="button" class="ar-mode m-spell ar-mode-extra" data-mode="spell" role="radio">
           <i class="fa-solid fa-hat-wizard ar-mode-ico" aria-hidden="true"></i><b>Đấu phép</b><span class="ar-mode-tag">Đúng thì tung phép</span>
           <small class="only-teacher">Cả lớp đấu phép với nhau. Trả lời đúng được chọn phép tấn công, khiên hoặc hồi máu; phép có tác dụng khi sang câu sau. Người còn máu cuối cùng thắng.</small>
           <small class="only-solo">Trả lời đúng được chọn phép: cầu lửa, sấm sét, khiên, hồi máu. Trả lời nhanh thì phép mạnh hơn. Người còn máu cuối cùng thắng.</small></button>
-        <button type="button" class="ar-mode m-heist" data-mode="heist" role="radio">
+        <button type="button" class="ar-mode m-heist ar-mode-extra" data-mode="heist" role="radio">
           <i class="fa-solid fa-vault ar-mode-ico" aria-hidden="true"></i><b>Giải mã</b><span class="ar-mode-tag">Đào đá quý, phá két</span>
           <small class="only-teacher">Cả lớp đào đá quý và đoán mã két của nhau. Mã két chỉ máy giáo viên biết. Nhiều đá quý nhất thắng.</small>
           <small class="only-solo">Đào đá quý, đoán mã 3 ký hiệu để phá két đối thủ và lấy một nửa kho. Thấy bị dò mã thì đổi mã.</small></button>
@@ -156,6 +154,7 @@
           <i class="fa-solid fa-table-cells ar-mode-ico" aria-hidden="true"></i><b>Bảng điểm</b><span class="ar-mode-tag">Chiếu lên bảng, chia đội</span>
           <small>Chiếu bảng ô 100…500 lên màn hình, các đội lần lượt chọn ô và trả lời. Học sinh không cần máy.</small></button>
       </div>
+      <button type="button" class="ar-modes-more only-teacher" id="arModesMore" aria-expanded="false" aria-controls="arModes">Xem thêm 3 chế độ</button>
       <!-- Thẻ chỉ hiện 1 dòng ngắn; thẻ "Luật chơi" của chế độ đang chọn (nhãn, 3 bước, cao trào — js/arena/arena-rules.js) hiện ở đây (arena.js paintModes). -->
       <div class="ar-mode-desc" id="arModeDesc" aria-live="polite"></div>
       <div class="ar-grid3 ar-opts">
@@ -193,6 +192,10 @@
            Thẻ này chỉ còn: phòng đang dở, cách tổ chức, lịch sử phòng trên máy. -->
       <h2 class="ar-h2 ar-h2-quiet"><i class="fa-solid fa-users"></i> Phòng cả lớp</h2>
       <div class="ar-room-resume" id="arRoomResume" hidden></div>
+      <label class="ar-hint ar-relay-off" for="arRelayOff">
+        <input type="checkbox" id="arRelayOff">
+        <span><b>Tiết kiệm Firebase:</b> chỉ cho học sinh <b>chung Wi-Fi</b> với máy này vào phòng (tắt đường dự phòng qua Firebase). Học sinh dùng 4G hoặc Wi-Fi khác sẽ không vào được.</span>
+      </label>
       <details class="ar-more ar-more-how" id="arRoomHow">
         <summary><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Cách tổ chức phòng (3 bước)</summary>
         <ol class="ar-howto" aria-label="Các bước">
@@ -336,6 +339,7 @@
 <script src="js/backend-config.js"></script>
 <script src="js/arena/arena-teacher.js"></script>
 <script src="js/arena/arena-room-core.js"></script>
+<script src="js/arena/arena-guard.js"></script>
 <script src="js/arena/arena-relay.js"></script>
 <script src="js/arena/arena-room-hype.js"></script>
 <script src="js/arena/arena-words.js"></script>
@@ -348,5 +352,6 @@
 <script src="js/arena/arena-quest-core.js"></script>
 <script src="js/arena/arena-quest.js"></script>
 <script src="js/sw-register.js"></script>
+<script src="js/modern-ui.js"></script>
 </body>
 </html>
