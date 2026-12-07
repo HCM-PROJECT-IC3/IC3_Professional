@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="css/lobby-skin.css">
   <link rel="stylesheet" href="css/lobby-flat.css">
   <link rel="stylesheet" href="css/ui-select.css">
+  <link rel="stylesheet" href="css/modern-ui.css">
   <link rel="stylesheet" href="css/review-detail.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="css/review-detail.css"></noscript>
   <link rel="stylesheet" href="css/learning-hub.css" media="print" onload="this.media='all'">
@@ -70,6 +71,7 @@
 </head>
 
 <body>
+  <a class="mu-skip" href="#lobby">Bỏ qua, tới nội dung chính</a>
 
   <!-- ── Theme toggle ── -->
   <button type="button" class="theme-toggle" id="themeToggle" onclick="toggleTheme()"
@@ -80,12 +82,12 @@
   <!-- ═══════════════════════════════════
      LOBBY — Two-column layout
      ═══════════════════════════════════ -->
-  <div id="lobby" role="main">
+  <div id="lobby" role="main" tabindex="-1">
     <!-- Nền + sơ đồ 3 vòng tròn đều tự vẽ, không dùng logo Certiport/IC3 hay logo phần mềm. Thanh trái (màn rộng, css/lobby-skin.css). -->
     <aside class="lobby-side" aria-label="Điều hướng">
       <div class="lobby-side-brand"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><div>EduQuiz <span>IC3</span></div></div>
-      <button type="button" class="lobby-nav" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11.2l1.3 1.5L5 11.7V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-8.3l1.2 1 1.3-1.5z"/></svg> Trang chủ</button>
-      <button type="button" class="lobby-nav" onclick="showRecords()"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Lịch sử bài làm</button>
+      <button type="button" class="lobby-nav mu-tip" data-tip="Về màn chọn bài" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11.2l1.3 1.5L5 11.7V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-8.3l1.2 1 1.3-1.5z"/></svg> Trang chủ</button>
+      <button type="button" class="lobby-nav mu-tip" data-tip="Xem các bài đã làm trên máy này" onclick="showRecords()"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Lịch sử bài làm</button>
       <!-- Số liệu của học sinh đang chọn, đọc từ máy này (js/lobby-form-ux.js) -->
       <section class="lobby-me" aria-label="Kết quả của em" aria-live="polite">
         <h2>Kết quả của em</h2>
@@ -217,23 +219,23 @@
 
         </div>
         <div class="lobby-col lobby-col-3">
-        <div class="form-section-label lobby-step" id="lobbyStep3"><span class="step-num" aria-hidden="true">3</span> Hình thức <span class="step-done" aria-label="đã xong">✓</span></div>
+        <div class="form-section-label lobby-step" id="lobbyStep3"><span class="step-num" aria-hidden="true">3</span> Cách làm bài <span class="step-done" aria-label="đã xong">✓</span></div>
 
         <!-- Chế độ làm bài: Ôn luyện (không giới hạn giờ) hoặc Kiểm tra (đếm ngược). Xem js/quiz-engine.js startExam()/startTimer(). -->
         <div class="form-group">
           <label class="sr-only"><i class="fa-solid fa-hourglass-half"></i> Chế độ làm bài</label>
           <div class="mt-mode-toggle" id="examModeToggle">
-            <button type="button" class="mt-mode-btn is-active" data-exam-mode="practice"><i class="fa-solid fa-dove"></i> <b>Ôn luyện</b><small>Không tính giờ</small></button>
+            <button type="button" class="mt-mode-btn is-active" data-exam-mode="practice"><i class="fa-solid fa-dove"></i> <b>Ôn luyện</b><small>Làm thoải mái, không tính giờ</small></button>
             <button type="button" class="mt-mode-btn" data-exam-mode="test" id="examModeTestBtn"><i class="fa-solid fa-stopwatch"></i> <b>Kiểm tra</b><small>50 phút/bài</small></button>
           </div>
         </div>
 
         <!-- Thời gian làm bài (chỉ ở chế độ Kiểm tra): 35 phút TiH, 45 phút THCS, 50 phút, hoặc tuỳ chỉnh. Tự chọn theo lớp (applyClassGradeDefaults). Ẩn sẵn vì mặc định là Ôn luyện. -->
         <div class="form-group" id="examDurationWrap" hidden>
-          <label for="examDurationCustom"><i class="fa-solid fa-clock"></i> Thời gian làm bài (Kiểm tra)</label>
+          <label for="examDurationCustom"><i class="fa-solid fa-clock"></i> Thời gian làm bài</label>
           <div class="mt-mode-toggle" id="examDurationToggle">
-            <button type="button" class="mt-mode-btn" data-duration="35">35 phút (TiH)</button>
-            <button type="button" class="mt-mode-btn" data-duration="45">45 phút (THCS)</button>
+            <button type="button" class="mt-mode-btn" data-duration="35">35 phút · Tiểu học</button>
+            <button type="button" class="mt-mode-btn" data-duration="45">45 phút · THCS</button>
             <button type="button" class="mt-mode-btn is-active" data-duration="50">50 phút</button>
             <button type="button" class="mt-mode-btn" data-duration="custom">Tuỳ chỉnh</button>
           </div>
@@ -269,7 +271,7 @@
         <div class="lobby-col lobby-col-more">
           <p class="lobby-more-label"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Công cụ hỗ trợ</p>
           <div class="lobby-extras">
-            <button type="button" class="btn-secondary lobby-more-btn" id="lobbyMoreBtn" aria-expanded="false" aria-controls="lobbyMorePanel"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i> Ngày thi · Offline</button>
+            <button type="button" class="btn-secondary lobby-more-btn" id="lobbyMoreBtn" aria-expanded="false" aria-controls="lobbyMorePanel"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i> Thêm: ngày thi, dùng khi mất mạng</button>
             <div class="lobby-extras lobby-more-panel" id="lobbyMorePanel" hidden>
               <button type="button" class="btn-secondary lobby-narrow-only" onclick="showRecords()"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử bài làm</button>
               <button type="button" class="btn-secondary" id="btnOfflinePack" title="Tải trọn câu hỏi của khối đang chọn về máy để làm bài khi mất mạng"><i class="fa-solid fa-cloud-arrow-down"></i> Tải sẵn để dùng offline</button>
@@ -478,6 +480,7 @@
   <script src="js/lobby-today-lesson.js" defer></script>
   <script src="js/lobby-form-ux.js" defer></script>
   <script src="js/sw-register.js" defer></script>
+  <script src="js/modern-ui.js" defer></script>
   <script src="js/offline-pack.js" defer></script>
   <script src="js/result-pack-ui.js" defer></script>
   <script src="js/main.js" defer></script>

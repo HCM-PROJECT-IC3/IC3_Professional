@@ -14,8 +14,12 @@
    In đề, Mở đề từ link.
 
    Dạng câu tự soạn: single (1 đáp án) · multi (nhiều đáp án) · tf
-   (Đúng/Sai) · ordering (sắp xếp) · matching (nối cặp). Câu từ ngân hàng
+   (Đúng/Sai) · ordering (sắp xếp) · matching (nối cặp) · tfs (Đúng/Sai nhiều ý)
+   · classify (phân loại vào nhóm) · fill (điền chỗ trống: chọn / kéo-thả). Câu từ ngân hàng
    data/ic3 giữ nguyên mọi dạng, đổi được sang câu tự soạn để sửa.
+
+   Soạn đề tự động (js/services/exam-gen-core.js, hàm thuần có test): "Nhập nhanh" hiểu cú pháp 3 dạng mới
+   (ĐS: / PL: / [[chỗ trống]]); "Tạo từ danh sách thuật ngữ" sinh trắc nghiệm + nối cặp từ chính danh sách của giáo viên.
 
    AI soạn câu (Gemini — js/services/ai-service.js): chủ đề / đoạn bài học → câu 4 phương án, đổ vào
    hộp "Nhập nhanh" để giáo viên duyệt rồi mới thêm. Key cá nhân hoặc key trường qua Apps Script.
@@ -53,6 +57,9 @@
     { id: 'tf', label: 'Đúng / Sai', hint: '2 lựa chọn', icon: 'fa-scale-balanced' },
     { id: 'ordering', label: 'Sắp xếp', hint: 'Xếp đúng thứ tự', icon: 'fa-arrow-down-1-9' },
     { id: 'matching', label: 'Nối cặp', hint: 'Ghép vế trái với vế phải', icon: 'fa-right-left' },
+    { id: 'tfs', label: 'Đúng/Sai nhiều ý', hint: 'Mỗi ý chọn Đúng hoặc Sai', icon: 'fa-list-check' },
+    { id: 'classify', label: 'Phân loại', hint: 'Xếp mục vào đúng nhóm', icon: 'fa-layer-group' },
+    { id: 'fill', label: 'Điền chỗ trống', hint: 'Chọn hoặc kéo từ vào chỗ trống', icon: 'fa-pen-to-square' },
   ];
   const TYPE_BY_ID = Object.fromEntries(CUSTOM_TYPES.map((t) => [t.id, t]));
   // Ô đáp án kiểu Kahoot: màu + hình (người mù màu vẫn phân biệt được).
@@ -70,6 +77,10 @@
   const COVER_ICONS = ['📝', '💻', '🧠', '🚀', '🎯', '🔐', '🌐', '📚', '🧩', '⭐', '🏆', '🎨', '📊', '🔬', '💡', '🎮'];
   const MAX_OPTIONS = 6;
   const MAX_ROWS = 8;
+  const MAX_ZONES = 4;        // số nhóm của câu Phân loại
+  const MAX_CLASSIFY = 10;    // số mục của câu Phân loại
+  const MAX_BLANKS = 6;       // số chỗ trống của câu Điền chỗ trống
+  const MAX_ITEMS = 200;      // khớp js/custom-exam-codec.js
   const LINK_OK = 8000;
   const LINK_LONG = 30000;
 
@@ -176,6 +187,19 @@
     if (type === 'tf') c.correct = [0];
     if (type === 'ordering') c.items = ['', '', ''];
     if (type === 'matching') c.pairs = [['', ''], ['', ''], ['', '']];
+    if (type === 'tfs') { c.items = ['', '', '']; c.flags = [null, null, null]; } // flags: 1 = Đúng, 0 = Sai, null = chưa chọn
+    if (type === 'classify') { c.zones = ['', '']; c.pairs = [['', null], ['', null]]; } // pairs: [mục, chỉ số nhóm | null]
+    if (type === 'fill') { c.q = 'Chọn từ thích hợp điền vào chỗ trống.'; c.text = ''; c.extra = ''; c.mode = 'select'; } // extra: đáp án nhiễu, cách nhau bằng ;
+    return c;
+  }
+  /** Câu nạp từ link / bộ đề đã lưu (dạng "sạch" của cleanCustom) → dạng nháp của trình soạn. */
+  function fixLoaded(c) {
+    if (c.type === 'tfs') c.flags = (c.items || []).map((_, i) => ((c.flags || [])[i] === 0 || (c.flags || [])[i] === 1 ? c.flags[i] : null));
+    if (c.type === 'classify') {
+      const zones = c.zones || [];
+      c.pairs = (c.pairs || []).map(([t, z]) => [t, typeof z === 'number' ? z : (zones.indexOf(z) >= 0 ? zones.indexOf(z) : null)]);
+    }
+    if (c.type === 'fill' && Array.isArray(c.extra)) c.extra = c.extra.join('; ');
     return c;
   }
 
@@ -193,6 +217,22 @@
     if (c.type === 'tf') o.correct = [(c.correct || [0])[0] === 1 ? 1 : 0];
     if (c.type === 'ordering') o.items = (c.items || []).map((s) => String(s).trim()).filter(Boolean);
     if (c.type === 'matching') o.pairs = (c.pairs || []).map(([l, r]) => [String(l).trim(), String(r).trim()]).filter(([l, r]) => l && r);
+    if (c.type === 'tfs') {
+      const keep = [];
+      (c.items || []).forEach((t, i) => { if (String(t).trim()) keep.push(i); });
+      o.items = keep.map((i) => String(c.items[i]).trim());
+      o.flags = keep.map((i) => { const f = (c.flags || [])[i]; return f === 0 || f === 1 ? f : null; });
+    }
+    if (c.type === 'classify') {
+      const names = (c.zones || []).map((z) => String(z).trim());
+      o.zones = [...new Set(names.filter(Boolean))];
+      o.pairs = (c.pairs || []).map(([t, zi]) => [String(t).trim(), zi == null ? '' : (names[zi] || '')]).filter(([t]) => t);
+    }
+    if (c.type === 'fill') {
+      o.text = String(c.text || '').trim();
+      o.mode = c.mode === 'drag' ? 'drag' : 'select';
+      o.extra = (Array.isArray(c.extra) ? c.extra : String(c.extra || '').split(/[;\n|]/)).map((x) => String(x).trim()).filter(Boolean).slice(0, MAX_BLANKS);
+    }
     return o;
   }
 
@@ -210,6 +250,31 @@
     }
     if (c.type === 'ordering' && c.items.length < 2) errs.push('Cần ít nhất 2 mục để sắp xếp');
     if (c.type === 'matching' && c.pairs.length < 2) errs.push('Cần ít nhất 2 cặp đầy đủ 2 vế');
+    if (c.type === 'tfs') {
+      if (c.items.length < 2) errs.push('Cần ít nhất 2 ý để chọn Đúng/Sai');
+      const nf = c.flags.findIndex((f) => f !== 0 && f !== 1);
+      if (nf >= 0) errs.push(`Chưa chọn Đúng/Sai cho ý ${nf + 1}`);
+      if (new Set(c.items.map((x) => x.toLowerCase())).size !== c.items.length) errs.push('Có ý bị trùng nhau');
+    }
+    if (c.type === 'classify') {
+      const names = (s.custom.zones || []).map((z) => String(z).trim());
+      const named = names.filter(Boolean);
+      if (named.length < 2) errs.push('Cần ít nhất 2 nhóm có tên');
+      else if (names.some((z) => !z)) errs.push('Có nhóm chưa đặt tên');
+      if (new Set(named.map((z) => z.toLowerCase())).size !== named.length) errs.push('Có 2 nhóm trùng tên');
+      if (c.pairs.length < 2) errs.push('Cần ít nhất 2 mục để phân loại');
+      const un = c.pairs.find(([, z]) => !z);
+      if (un) errs.push(`Mục “${un[0]}” chưa chọn nhóm`);
+      if (new Set(c.pairs.map(([x]) => x.toLowerCase())).size !== c.pairs.length) errs.push('Có 2 mục trùng chữ — học sinh không phân biệt được');
+      c.zones.forEach((z) => { if (!c.pairs.some(([, pz]) => pz === z)) errs.push(`Nhóm “${z}” chưa có mục nào`); });
+    }
+    if (c.type === 'fill') {
+      const { blanks } = global.EduCustomExam.parseFill(c.text);
+      if (!blanks.length) errs.push('Chưa có chỗ trống — đặt đáp án đúng trong [[ ]]');
+      if (blanks.length > MAX_BLANKS) errs.push(`Tối đa ${MAX_BLANKS} chỗ trống`);
+      if (blanks.length && new Set([...blanks, ...c.extra].map((w) => w.toLowerCase())).size < 2) errs.push('Cần thêm ít nhất 1 đáp án nhiễu để học sinh có lựa chọn');
+      if (/\[\[|\]\]/.test(c.text.replace(/\[\[[^\[\]]+?\]\]/g, ''))) errs.push('Dấu [[ ]] chưa đúng cặp');
+    }
     return errs;
   }
 
@@ -248,7 +313,7 @@
     // Hỗ trợ 3 dạng: slides[] (bản nháp mới), items[] (exam/đề lưu mới), builder v1 (items chỉ có ref).
     const raw = data.slides || data.items || [];
     const slides = raw.map((it) => (it.custom
-      ? { id: newId(), custom: Object.assign(blankCustom(it.custom.type), clone(it.custom)) }
+      ? { id: newId(), custom: fixLoaded(Object.assign(blankCustom(it.custom.type), clone(it.custom))) }
       : { id: newId(), cat: it.cat || data.cat, level: it.level || data.level, mt: it.mt, uid: it.uid, q: null }));
     // Tải nội dung câu ngân hàng.
     const refs = slides.filter((s) => !s.custom);
@@ -511,6 +576,77 @@
     </div>`;
   }
 
+  // ── Canvas 3 dạng mới: Đúng/Sai nhiều ý · Phân loại · Điền chỗ trống ──
+  function tfsCanvas(c) {
+    const items = c.items || [];
+    const flags = c.flags || [];
+    return `<ol class="eb-rows">${items.map((t, i) => `<li class="eb-row eb-row-tfs">
+        <span class="eb-row-no c${i % 6}">${i + 1}</span>
+        <input class="eb-input" data-f="item" data-i="${i}" maxlength="200" value="${esc(t)}" placeholder="Ý ${i + 1}">
+        <span class="eb-seg" role="group" aria-label="Đáp án của ý ${i + 1}">
+          <button type="button" data-act="flag" data-i="${i}" data-v="1" class="${flags[i] === 1 ? 'is-on is-true' : ''}" aria-pressed="${flags[i] === 1}">Đúng</button>
+          <button type="button" data-act="flag" data-i="${i}" data-v="0" class="${flags[i] === 0 ? 'is-on is-false' : ''}" aria-pressed="${flags[i] === 0}">Sai</button>
+        </span>
+        ${items.length > 2 ? `<button type="button" data-act="del-item" data-i="${i}" class="is-danger" title="Bỏ ý" aria-label="Bỏ ý ${i + 1}"><i class="fa-solid fa-xmark"></i></button>` : ''}
+      </li>`).join('')}</ol>
+      ${items.length < MAX_ROWS ? '<button type="button" class="eb-btn eb-btn-soft" data-act="add-item"><i class="fa-solid fa-plus"></i> Thêm ý</button>' : ''}
+      <p class="eb-hint"><i class="fa-solid fa-circle-info"></i> Viết các ý, rồi chọn <b>Đúng</b> hoặc <b>Sai</b> cho từng ý. Học sinh phải chọn đúng hết mọi ý mới được tính đúng.</p>`;
+  }
+  function classifyCanvas(c) {
+    const zones = c.zones || [];
+    const pairs = c.pairs || [];
+    const zoneLabel = (z, i) => String(z).trim() || `Nhóm ${i + 1}`;
+    return `<div class="eb-zones">${zones.map((z, i) => `<div class="eb-zone c${i % 6}">
+        <input class="eb-input" data-f="zone" data-i="${i}" maxlength="80" value="${esc(z)}" placeholder="Tên nhóm ${i + 1}" aria-label="Tên nhóm ${i + 1}">
+        ${zones.length > 2 ? `<button type="button" data-act="del-zone" data-i="${i}" class="is-danger" title="Bỏ nhóm" aria-label="Bỏ nhóm ${i + 1}"><i class="fa-solid fa-xmark"></i></button>` : ''}
+      </div>`).join('')}${zones.length < MAX_ZONES ? '<button type="button" class="eb-btn eb-btn-soft" data-act="add-zone"><i class="fa-solid fa-plus"></i> Thêm nhóm</button>' : ''}</div>
+      <ol class="eb-rows">${pairs.map(([t, zi], i) => `<li class="eb-row eb-row-cls">
+        <span class="eb-row-no c${i % 6}">${i + 1}</span>
+        <input class="eb-input" data-f="cit" data-i="${i}" maxlength="120" value="${esc(t)}" placeholder="Mục ${i + 1}">
+        <select class="eb-input eb-zone-pick" data-f="cz" data-i="${i}" aria-label="Nhóm đúng của mục ${i + 1}">
+          <option value=""${zi == null ? ' selected' : ''}>— chọn nhóm —</option>
+          ${zones.map((z, k) => `<option value="${k}"${zi === k ? ' selected' : ''}>${esc(zoneLabel(z, k))}</option>`).join('')}
+        </select>
+        ${pairs.length > 2 ? `<button type="button" data-act="del-cit" data-i="${i}" class="is-danger" title="Bỏ mục" aria-label="Bỏ mục ${i + 1}"><i class="fa-solid fa-xmark"></i></button>` : ''}
+      </li>`).join('')}</ol>
+      ${pairs.length < MAX_CLASSIFY ? '<button type="button" class="eb-btn eb-btn-soft" data-act="add-cit"><i class="fa-solid fa-plus"></i> Thêm mục</button>' : ''}
+      <p class="eb-hint"><i class="fa-solid fa-circle-info"></i> Đặt tên 2–${MAX_ZONES} nhóm, rồi nhập từng mục và chọn nhóm đúng của nó. Học sinh kéo mục vào nhóm.</p>`;
+  }
+  function fillInfo(c) {
+    const { blanks } = global.EduCustomExam.parseFill(c.text);
+    if (!blanks.length) return 'Chưa có chỗ trống — đặt đáp án đúng trong [[ ]].';
+    return `<b>${blanks.length}</b> chỗ trống: ${blanks.map((b, i) => `(${i + 1}) ${esc(b)}`).join(' · ')}`;
+  }
+  function fillCanvas(c) {
+    const drag = c.mode === 'drag';
+    return `<textarea class="eb-input eb-fill-ta" data-f="ftext" rows="4" maxlength="1200" aria-label="Câu có chỗ trống" placeholder="Ví dụ: Giao thức [[HTTP]] dùng để truyền [[trang web]].">${esc(c.text || '')}</textarea>
+      <div class="eb-fill-tools">
+        <button type="button" class="eb-btn eb-btn-soft" data-act="fill-wrap"><i class="fa-solid fa-pen-to-square"></i> Đặt phần bôi đen làm chỗ trống</button>
+        <span class="eb-seg" role="group" aria-label="Cách trả lời">
+          <button type="button" data-act="fill-mode" data-v="select" class="${drag ? '' : 'is-on'}" aria-pressed="${!drag}">Chọn đáp án</button>
+          <button type="button" data-act="fill-mode" data-v="drag" class="${drag ? 'is-on' : ''}" aria-pressed="${drag}">Kéo-thả</button>
+        </span>
+      </div>
+      <div class="eb-fill-info" id="ebFillInfo">${fillInfo(c)}</div>
+      <label class="eb-field"><span>Đáp án nhiễu (tuỳ chọn — cách nhau bằng dấu ;)</span>
+        <input class="eb-input" data-f="fextra" maxlength="300" value="${esc(c.extra || '')}" placeholder="Ví dụ: FTP; SMTP"></label>
+      <p class="eb-hint"><i class="fa-solid fa-circle-info"></i> Gõ cả câu, đặt đáp án đúng trong <b>[[ ]]</b> (hoặc bôi đen một từ rồi bấm nút). Học sinh điền các chỗ trống từ danh sách đáp án gồm đáp án đúng và đáp án nhiễu.</p>`;
+  }
+  /** Bôi đen một đoạn trong ô câu → bọc [[ ]]. true = đã bọc. */
+  function fillWrap(c) {
+    const ta = $('ebStage').querySelector('[data-f="ftext"]');
+    if (!ta) return false;
+    const a = ta.selectionStart;
+    const b = ta.selectionEnd;
+    const sel = ta.value.slice(a, b);
+    if (a === b || !sel.trim()) { toast('Bôi đen từ hoặc cụm từ cần làm chỗ trống trước.', 'fa-circle-info'); return false; }
+    if (/\[\[|\]\]/.test(sel)) { toast('Đoạn bôi đen đã có chỗ trống.', 'fa-circle-info'); return false; }
+    const lead = sel.match(/^\s*/)[0];
+    const trail = sel.slice(lead.length).match(/\s*$/)[0];
+    c.text = `${ta.value.slice(0, a)}${lead}[[${sel.trim()}]]${trail}${ta.value.slice(b)}`;
+    return true;
+  }
+
   function customCanvas(c) {
     let answers = '';
     if (c.type === 'single' || c.type === 'multi') {
@@ -554,6 +690,12 @@
         </div>`).join('')}</div>
         ${pairs.length < MAX_ROWS ? '<button type="button" class="eb-btn eb-btn-soft" data-act="add-pair"><i class="fa-solid fa-plus"></i> Thêm cặp</button>' : ''}
         <p class="eb-hint"><i class="fa-solid fa-circle-info"></i> Mỗi dòng là 1 cặp đúng — học sinh nối lại các vế đã bị xáo.</p>`;
+    } else if (c.type === 'tfs') {
+      answers = tfsCanvas(c);
+    } else if (c.type === 'classify') {
+      answers = classifyCanvas(c);
+    } else if (c.type === 'fill') {
+      answers = fillCanvas(c);
     }
     return `<div class="eb-canvas">
       <div class="eb-canvas-type"><i class="fa-solid ${TYPE_BY_ID[c.type].icon}"></i> ${TYPE_BY_ID[c.type].label} · Câu ${B.cur + 1}/${B.slides.length}</div>
@@ -568,7 +710,7 @@
 
   function bankCanvas(s) {
     const q = s.q;
-    const convertible = ['single', 'multi', 'ordering', 'matching'].includes(q.type);
+    const convertible = ['single', 'multi', 'ordering', 'matching', 'truefalse', 'classify', 'selectfill', 'dragfill'].includes(q.type);
     const src = qSource(s.uid);
     const srcNote = src.id === 'ak' ? `<div class="eb-src-note is-ak"><i class="fa-solid fa-key"></i> Câu đáp án gốc All Key — ${esc(paperText(src.papers))}</div>`
       : src.id === 'bai' ? '<div class="eb-src-note is-bai"><i class="fa-solid fa-book-open"></i> Câu Củng cố theo bài (thư mục Quiz) — để dạy &amp; luyện tập; đề ôn thi/kiểm tra nên dùng câu All Key.</div>'
@@ -635,7 +777,7 @@
   function slideSimText(s) {
     if (s.custom) {
       const c = s.custom;
-      return { q: c.q, body: [...(c.options || []), ...(c.items || []), ...(c.pairs || []).flat()].join(' ') };
+      return { q: c.q, body: [...(c.options || []), ...(c.items || []), ...(c.zones || []), ...(c.pairs || []).flat().filter((x) => typeof x === 'string'), c.text || ''].join(' ') };
     }
     return { q: s.q?.question || '', body: global.EduQuestionSimilarity.bodyText(s.q || {}) };
   }
@@ -800,6 +942,29 @@
     }
     if (q.type === 'ordering') return Object.assign(base, { type: 'ordering', items: (q.items || []).map(stripHtml).slice(0, MAX_ROWS) });
     if (q.type === 'matching') return Object.assign(base, { type: 'matching', pairs: (q.pairs || []).map((p) => [stripHtml(p.left), stripHtml(p.right)]).slice(0, MAX_ROWS) });
+    if (q.type === 'truefalse') {
+      const st = q.statements || [];
+      if (st.length < 2 || st.length > MAX_ROWS) return null;
+      return Object.assign(base, { type: 'tfs', items: st.map((s) => stripHtml(s.text)), flags: st.map((s) => (s.answer === 'true' ? 1 : 0)) });
+    }
+    if (q.type === 'classify') {
+      const zones = (q.zones || []).map((z) => stripHtml(typeof z === 'string' ? z : z.label));
+      const items = q.items || [];
+      // Câu có thẻ ảnh / thẻ mồi nhử không có chỗ tương ứng trong trình soạn → chỉ dùng nguyên bản (tránh mất nội dung âm thầm).
+      if (zones.length < 2 || zones.length > MAX_ZONES || items.length < 2 || items.length > MAX_CLASSIFY || items.some((it) => it.image_file) || (q.zones || []).some((z) => z && z.image_file) || (q.distractors || []).length) return null;
+      return Object.assign(base, { type: 'classify', zones, pairs: items.map((it) => { const zi = zones.indexOf(stripHtml(it.zone)); return [stripHtml(it.text), zi >= 0 ? zi : null]; }) });
+    }
+    if (q.type === 'selectfill' || q.type === 'dragfill') {
+      const plain = (x) => new DOMParser().parseFromString(String(x ?? ''), 'text/html').body.textContent || '';
+      const segs = (q.segments || []).map(plain);
+      const blanks = (q.blanks || []).map((b) => plain(b).trim());
+      if (!blanks.length || blanks.length > MAX_BLANKS || segs.length !== blanks.length + 1 || [...segs, ...blanks].some((x) => /[\[\]]/.test(x))) return null;
+      const text = segs.map((s, i) => s + (i < blanks.length ? `[[${blanks[i]}]]` : '')).join('');
+      if (text.length > 1200) return null;
+      const have = new Set(blanks.map((b) => b.toLowerCase()));
+      const extra = [...new Set((q.wordBank || []).map((w) => plain(w).trim()))].filter((w) => w && !have.has(w.toLowerCase())).slice(0, MAX_BLANKS);
+      return Object.assign(base, { type: 'fill', text, extra: extra.join('; '), mode: q.type === 'dragfill' ? 'drag' : 'select' });
+    }
     return null;
   }
 
@@ -811,8 +976,9 @@
     // "Đúng"/"Sai" chỉ có nghĩa khi sang trắc nghiệm; sang Sắp xếp/Nối cặp thì để trống
     // (trước đây vế trái Nối cặp bị điền sẵn "Đúng", "Sai").
     const texts = c.type === 'tf' ? (to === 'single' || to === 'multi' ? ['Đúng', 'Sai'] : [])
-      : c.type === 'ordering' ? (c.items || [])
-      : c.type === 'matching' ? (c.pairs || []).map((p) => p[0])
+      : c.type === 'ordering' || c.type === 'tfs' ? (c.items || [])
+      : c.type === 'matching' || c.type === 'classify' ? (c.pairs || []).map((p) => p[0])
+      : c.type === 'fill' ? []
       : (c.options || []);
     const filled = texts.filter((t) => String(t).trim());
     if (to === 'single' || to === 'multi') {
@@ -823,6 +989,10 @@
       if (filled.length >= 2) n.items = filled.slice(0, MAX_ROWS);
     } else if (to === 'matching') {
       if (filled.length >= 2) n.pairs = filled.slice(0, MAX_ROWS).map((t, i) => [t, c.type === 'matching' ? c.pairs[i][1] : '']);
+    } else if (to === 'tfs') {
+      if (filled.length >= 2) { n.items = filled.slice(0, MAX_ROWS); n.flags = n.items.map(() => null); }
+    } else if (to === 'classify') {
+      if (filled.length >= 2) n.pairs = filled.slice(0, MAX_CLASSIFY).map((x) => [x, null]);
     } else if (to === 'tf' && (c.type === 'single' || c.type === 'multi')) {
       const ci = (c.correct || [])[0];
       const txt = String((c.options || [])[ci] || '').trim().toLowerCase();
@@ -1234,6 +1404,9 @@
     let skipped = 0;
     const optRe = /^(\*?)\s*([A-Fa-f])[.)]\s*(.+?)\s*(\*?)$/;
     blocks.forEach((lines) => {
+      // 3 dạng mới (ĐS: / PL: / [[chỗ trống]]) — js/services/exam-gen-core.js
+      const sp = global.EduExamGen ? global.EduExamGen.parseSpecialBlock(lines) : null;
+      if (sp) { if (sp.error) skipped++; else out.push(sp.c); return; }
       const qLines = [], opts = [], correct = [];
       let expl = '';
       lines.forEach((l) => {
@@ -1297,14 +1470,28 @@
       <div class="eb-import-tabs">
         <button type="button" class="eb-btn eb-btn-soft" id="ebImportFile"><i class="fa-solid fa-file-excel"></i> Chọn file Excel / CSV</button>
         <button type="button" class="eb-btn eb-btn-ghost" id="ebImportTpl"><i class="fa-solid fa-download"></i> Tải file mẫu</button>
+        <button type="button" class="eb-btn eb-btn-soft" id="ebImportGloss"><i class="fa-solid fa-shuffle"></i> Tạo câu từ danh sách thuật ngữ</button>
       </div>
       <p class="eb-matrix-hint"><b>Từ Word/Google Docs:</b> mỗi câu cách nhau 1 dòng trống; đánh dấu đáp án đúng bằng <b>*</b> ở đầu dòng (nhiều dấu * = câu nhiều đáp án); 2 đáp án "Đúng/Sai" thành câu Đúng/Sai; dòng "Giải thích:" là phần giải thích.<br>
       <b>Từ Excel/Google Sheets:</b> bôi đen các ô rồi dán vào đây, mỗi dòng 1 câu theo cột: Câu hỏi · Đáp án A–F · Đáp án đúng (B, AC hoặc Đúng/Sai) · Giải thích.</p>
+      <details class="eb-import-new"><summary><i class="fa-solid fa-list-check"></i> Cú pháp 3 dạng mới: Đúng/Sai nhiều ý · Phân loại · Điền chỗ trống</summary>
+        <pre>ĐS: Chọn Đúng hoặc Sai cho mỗi ý về USB.
++ Có thể mang theo.
+- Kết nối không dây.
+
+PL: Xếp vào đúng nhóm.
+Phần cứng: Chuột; Bàn phím
+Phần mềm: Word; Excel
+
+Giao thức [[HTTP]] dùng để truyền [[trang web]].
+Nhiễu: FTP; SMTP        (mở đầu "[KÉO]" nếu muốn kéo-thả)</pre>
+      </details>
       <textarea id="ebImportText" class="eb-input eb-import-ta" rows="12" placeholder="${esc(sample)}"></textarea>
       <div class="eb-import-status" id="ebImportStatus">Chưa có nội dung.</div>`,
     `<button class="btn-cancel" onclick="closeModal()">Huỷ</button><button class="btn-save" id="ebImportGo" disabled><i class="fa-solid fa-plus"></i> Thêm câu</button>`);
     const ta = $('ebImportText');
     $('ebImportTpl').addEventListener('click', downloadSheetTemplate);
+    $('ebImportGloss').addEventListener('click', openGlossary);
     $('ebImportFile').addEventListener('click', () => {
       const inp = document.createElement('input');
       inp.type = 'file'; inp.accept = '.xlsx,.csv,.tsv,.txt';
@@ -1331,24 +1518,67 @@
     };
     ta.addEventListener('input', upd);
     $('ebImportGo').addEventListener('click', () => {
-      const { out } = parseQuick(ta.value);
-      if (!out.length) return;
-      // Bỏ slide trống duy nhất của đề mới để không còn "Câu 1" rỗng.
-      if (B.slides.length === 1 && B.slides[0].custom && !slideHasContent(B.slides[0])) B.slides = [];
-      const at = B.slides.length;
-      out.forEach((c) => B.slides.push({ id: newId(), custom: Object.assign(blankCustom(c.type), c) }));
-      B.cur = at;
-      global.closeModal?.();
-      changed({ rail: false }); renderAll();
-      toast(`Đã thêm ${out.length} câu.`, 'fa-circle-check');
+      addCustoms(parseQuick(ta.value).out);
     });
+    setTimeout(() => ta.focus(), 50);
+    return body;
+  }
+  /** Thêm các câu tự soạn (dạng nháp) vào cuối đề, nhảy tới câu đầu tiên vừa thêm. */
+  function addCustoms(list) {
+    if (!list.length) return;
+    // Bỏ slide trống duy nhất của đề mới để không còn "Câu 1" rỗng.
+    if (B.slides.length === 1 && B.slides[0].custom && !slideHasContent(B.slides[0])) B.slides = [];
+    const room = Math.max(0, MAX_ITEMS - B.slides.length);
+    const add = list.slice(0, room);
+    if (add.length < list.length) toast(`Đề tối đa ${MAX_ITEMS} câu — đã bỏ ${list.length - add.length} câu cuối.`, 'fa-triangle-exclamation');
+    if (!add.length) return;
+    const at = B.slides.length;
+    add.forEach((c) => B.slides.push({ id: newId(), custom: Object.assign(blankCustom(c.type), c) }));
+    B.cur = at;
+    global.closeModal?.();
+    changed({ rail: false }); renderAll();
+    toast(`Đã thêm ${add.length} câu.`, 'fa-circle-check');
+  }
+  /** Soạn tự động: danh sách "thuật ngữ – định nghĩa" của giáo viên → câu trắc nghiệm / nối cặp (js/services/exam-gen-core.js). */
+  function openGlossary() {
+    const sample = 'RAM - Bộ nhớ tạm, mất dữ liệu khi tắt máy\nROM - Bộ nhớ chỉ đọc\nCPU - Bộ xử lý trung tâm\nUSB - Cổng kết nối thiết bị ngoại vi';
+    const body = modal('<i class="fa-solid fa-shuffle"></i> Tạo câu từ danh sách thuật ngữ', `
+      <p class="eb-matrix-hint">Dán danh sách, mỗi dòng 1 mục <b>thuật ngữ – định nghĩa</b> (ngăn cách bằng <b>-</b>, <b>:</b>, <b>=</b> hoặc phím Tab; dán từ Excel được). Câu hỏi tạo hoàn toàn từ danh sách của thầy cô; đáp án sai lấy từ các mục khác nên không có câu sai hay đáp án đúng trùng nhau. Dòng thiếu vế, trùng thuật ngữ hoặc trùng định nghĩa sẽ bị bỏ.</p>
+      <textarea id="ebGlossText" class="eb-input eb-import-ta" rows="9" placeholder="${esc(sample)}"></textarea>
+      <div class="eb-gloss-opts">
+        <label class="eb-check"><input type="checkbox" id="ebGlossD2T" checked> Trắc nghiệm: cho định nghĩa → chọn khái niệm</label>
+        <label class="eb-check"><input type="checkbox" id="ebGlossT2D"> Trắc nghiệm: cho khái niệm → chọn định nghĩa</label>
+        <label class="eb-check"><input type="checkbox" id="ebGlossMatch"> Nối cặp (mỗi câu khoảng 4 cặp)</label>
+      </div>
+      <div class="eb-import-status" id="ebGlossStatus">Chưa có nội dung.</div>`,
+    '<button class="btn-cancel" onclick="closeModal()">Huỷ</button><button class="btn-save" id="ebGlossGo" disabled><i class="fa-solid fa-plus"></i> Thêm câu</button>');
+    const ta = $('ebGlossText');
+    const make = () => {
+      const G = global.EduExamGen;
+      const { rows, skipped } = G.parseGlossary(ta.value);
+      const out = [];
+      if ($('ebGlossD2T').checked) out.push(...G.glossaryToChoice(rows, { direction: 'def2term' }));
+      if ($('ebGlossT2D').checked) out.push(...G.glossaryToChoice(rows, { direction: 'term2def' }));
+      if ($('ebGlossMatch').checked) out.push(...G.glossaryToMatching(rows, { size: 4 }));
+      return { rows, skipped, out };
+    };
+    const upd = () => {
+      const { rows, skipped, out } = make();
+      $('ebGlossStatus').innerHTML = ta.value.trim()
+        ? `Đọc được <b>${rows.length}</b> mục${skipped ? ` · <span class="eb-warn">${skipped} dòng bỏ qua (thiếu vế, trùng thuật ngữ hoặc trùng định nghĩa)</span>` : ''} → tạo <b>${out.length}</b> câu${rows.length && rows.length < 3 ? ' · <span class="eb-warn">cần ít nhất 3 mục</span>' : ''}.`
+        : 'Chưa có nội dung.';
+      $('ebGlossGo').disabled = !out.length;
+      $('ebGlossGo').innerHTML = `<i class="fa-solid fa-plus"></i> Thêm ${out.length || ''} câu`;
+    };
+    ['input', 'change'].forEach((ev) => body.addEventListener(ev, upd));
+    $('ebGlossGo').addEventListener('click', () => addCustoms(make().out));
     setTimeout(() => ta.focus(), 50);
     return body;
   }
   function slideHasContent(s) {
     if (!s.custom) return true;
     const c = s.custom;
-    return !!(String(c.q || '').trim() || c.img || (c.options || []).some((o) => String(o).trim()) || (c.items || []).some((o) => String(o).trim()) || (c.pairs || []).some(([l, r]) => String(l).trim() || String(r).trim()));
+    return !!(String(c.q || '').trim() || c.img || (c.options || []).some((o) => String(o).trim()) || (c.items || []).some((o) => String(o).trim()) || (c.pairs || []).some(([l, r]) => String(l).trim() || String(r == null ? '' : r).trim()) || (c.zones || []).some((z) => String(z).trim()) || String(c.text || '').trim());
   }
 
   // ============================================================
@@ -1419,6 +1649,12 @@
     if (c.type === 'single' || c.type === 'multi') return Object.assign(q, { type: c.type, options: c.options, correct: c.correct.map((i) => c.options[i]) });
     if (c.type === 'tf') return Object.assign(q, { type: 'single', options: ['Đúng', 'Sai'], correct: [c.correct[0] === 1 ? 'Sai' : 'Đúng'], isTf: true });
     if (c.type === 'ordering') return Object.assign(q, { type: 'ordering', items: c.items });
+    if (c.type === 'tfs') return Object.assign(q, { type: 'truefalse', statements: c.items.map((x, i) => ({ text: x, answer: c.flags[i] === 1 ? 'true' : 'false' })), label_true: 'Đúng', label_false: 'Sai' });
+    if (c.type === 'classify') return Object.assign(q, { type: 'classify', zones: c.zones, items: c.pairs.map(([x, z]) => ({ text: x, zone: z })) });
+    if (c.type === 'fill') {
+      const { segments, blanks } = global.EduCustomExam.parseFill(c.text);
+      return Object.assign(q, { type: c.mode === 'drag' ? 'dragfill' : 'selectfill', segments, blanks, wordBank: [...new Set([...blanks, ...c.extra])] });
+    }
     return Object.assign(q, { type: 'matching', pairs: c.pairs.map(([l, r]) => ({ left: l, right: r })) });
   }
   /** Đáp án gọn của 1 câu cho bảng đáp án ("B", "AC", "ĐSĐ", "1b 2a", "c→a→b"). */
@@ -1439,6 +1675,12 @@
         const disp = items.slice().sort((a, b) => String(a).localeCompare(String(b), 'vi'));
         return items.map((x) => letter(disp.indexOf(x)).toLowerCase()).join('→');
       }
+      case 'classify': {
+        const zones = (q.zones || []).map((z) => (typeof z === 'string' ? z : z.label));
+        return (q.items || []).map((it, i) => `${i + 1}${letter(zones.indexOf(it.zone)).toLowerCase()}`).join(' ') || '—';
+      }
+      case 'selectfill':
+      case 'dragfill': return (q.blanks || []).map((b, i) => `${i + 1}.${b}`).join('; ') || '—';
       default: return '—';
     }
   }
@@ -1962,6 +2204,13 @@
       else if (f === 'item') c.items[i] = t.value;
       else if (f === 'pl') c.pairs[i][0] = t.value;
       else if (f === 'pr') c.pairs[i][1] = t.value;
+      else if (f === 'zone') {
+        c.zones[i] = t.value;
+        stage.querySelectorAll(`select[data-f="cz"] option[value="${i}"]`).forEach((o) => { o.textContent = t.value.trim() || `Nhóm ${i + 1}`; });
+      } else if (f === 'cit') c.pairs[i][0] = t.value;
+      else if (f === 'cz') c.pairs[i][1] = t.value === '' ? null : +t.value;
+      else if (f === 'ftext') { c.text = t.value; autoGrow(t); const info = $('ebFillInfo'); if (info) info.innerHTML = fillInfo(c); }
+      else if (f === 'fextra') c.extra = t.value;
       else if (f === 'expl') c.expl = t.value;
       else return;
       changed();
@@ -1993,7 +2242,7 @@
       if (act === 'swap' || act === 'swap-ak') { swapSlide(B.cur, { allKey: act === 'swap-ak' }); return; }
       if (act === 'convert') {
         const c = bankToCustom(s);
-        if (!c) return;
+        if (!c) { toast('Câu này có ảnh trong thẻ hoặc vượt giới hạn của trình soạn — chỉ dùng nguyên bản.', 'fa-circle-info'); return; }
         B.slides[B.cur] = { id: s.id, custom: c };
         changed(); renderStage(); renderInspector();
         toast('Đã chuyển thành câu tự soạn — giờ có thể chỉnh sửa.', 'fa-pen');
@@ -2011,8 +2260,15 @@
         c.correct = (c.correct || []).filter((k) => k !== i).map((k) => (k > i ? k - 1 : k));
       } else if (act === 'add-opt' && c.options.length < MAX_OPTIONS) c.options.push('');
       else if (act === 'tf-pick') c.correct = [i];
-      else if (act === 'add-item' && c.items.length < MAX_ROWS) c.items.push('');
-      else if (act === 'del-item') c.items.splice(i, 1);
+      else if (act === 'add-item' && c.items.length < MAX_ROWS) { c.items.push(''); if (c.type === 'tfs') (c.flags = c.flags || []).push(null); }
+      else if (act === 'del-item') { c.items.splice(i, 1); if (c.type === 'tfs' && c.flags) c.flags.splice(i, 1); }
+      else if (act === 'flag') c.flags[i] = +b.dataset.v === 1 ? 1 : 0;
+      else if (act === 'add-zone' && c.zones.length < MAX_ZONES) c.zones.push('');
+      else if (act === 'del-zone') { c.zones.splice(i, 1); c.pairs.forEach((p) => { if (p[1] === i) p[1] = null; else if (p[1] > i) p[1] -= 1; }); }
+      else if (act === 'add-cit' && c.pairs.length < MAX_CLASSIFY) c.pairs.push(['', null]);
+      else if (act === 'del-cit') c.pairs.splice(i, 1);
+      else if (act === 'fill-mode') c.mode = b.dataset.v === 'drag' ? 'drag' : 'select';
+      else if (act === 'fill-wrap') { if (!fillWrap(c)) structural = false; }
       else if (act === 'item-up' && i > 0) [c.items[i - 1], c.items[i]] = [c.items[i], c.items[i - 1]];
       else if (act === 'item-down' && i < c.items.length - 1) [c.items[i + 1], c.items[i]] = [c.items[i], c.items[i + 1]];
       else if (act === 'add-pair' && c.pairs.length < MAX_ROWS) c.pairs.push(['', '']);
@@ -2026,6 +2282,8 @@
       if (act === 'add-opt') stage.querySelector(`[data-f="opt"][data-i="${c.options.length - 1}"]`)?.focus();
       if (act === 'add-item') stage.querySelector(`[data-f="item"][data-i="${c.items.length - 1}"]`)?.focus();
       if (act === 'add-pair') stage.querySelector(`[data-f="pl"][data-i="${c.pairs.length - 1}"]`)?.focus();
+      if (act === 'add-cit') stage.querySelector(`[data-f="cit"][data-i="${c.pairs.length - 1}"]`)?.focus();
+      if (act === 'add-zone') stage.querySelector(`[data-f="zone"][data-i="${c.zones.length - 1}"]`)?.focus();
     });
     // Ảnh: kéo thả + dán (Ctrl+V) khi đang ở khung soạn.
     stage.addEventListener('dragover', (e) => { if (e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); stage.classList.add('is-drop'); } });
@@ -2345,5 +2603,9 @@
     catch (e) { prompt('Sao chép link làm bài:', url); }
   }
 
-  global.EduExamBuilder = { show, copySetLink, quickCreate, _parseQuick: parseQuick };
+  global.EduExamBuilder = {
+    show, copySetLink, quickCreate, _parseQuick: parseQuick,
+    // Móc kiểm thử (js/services/__tests__/exam-builder-types.test.js) — không dùng ở giao diện.
+    _test: { blankCustom, cleanCustom, slideErrors, fixLoaded, bankToCustom, convertType, customAsBankQ, keyOf },
+  };
 })(window);

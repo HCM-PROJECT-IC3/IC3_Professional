@@ -17,7 +17,23 @@ function eq(label, actual, expected) {
 const ROOT = path.join(__dirname, '..', '..', '..');
 const NOT_ICON = /^((solid|regular|brands)-\d+|solid|regular|brands|light|thin|duotone|sharp|classic|fw|lg|sm|xs|2xs|xl|2xl|[1-9]0?x|spin|spin-pulse|spin-reverse|pulse|beat|beat-fade|bounce|fade|flip|shake|rotate-\d+|rotate-by|flip-horizontal|flip-vertical|flip-both|inverse|border|pull-left|pull-right|pull-start|pull-end|stack|stack-1x|stack-2x|ul|li|width-auto|layers|sr-only|sr-only-focusable|swap-opacity)$/;
 
-const files = execSync('git ls-files "*.html" "*.js" "*.css"', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean)
+// Ưu tiên danh sách file git theo dõi; không có .git (vd giải nén từ zip) thì duyệt thư mục.
+function listSourceFiles() {
+  try {
+    return execSync('git ls-files "*.html" "*.js" "*.css"', { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean)
+  } catch (e) {
+    const out = []
+    const skip = new Set(['node_modules', '.git', 'app', 'web', 'dist-hosting', 'backups'])
+    ;(function walk(dir) {
+      fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).forEach((d) => {
+        const rel = dir ? dir + '/' + d.name : d.name
+        if (d.isDirectory()) { if (!skip.has(d.name)) walk(rel) } else if (/\.(html|js|css)$/.test(d.name)) out.push(rel)
+      })
+    })('')
+    return out
+  }
+}
+const files = listSourceFiles()
   .filter((f) => !f.includes('__tests__') && !f.startsWith('lib/') && !f.startsWith('apps/') && fs.existsSync(path.join(ROOT, f)));
 const used = new Map(); // tên → file đầu tiên dùng
 let cdn = [];

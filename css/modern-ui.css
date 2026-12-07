@@ -1,0 +1,84 @@
+/* ============================================================
+   css/modern-ui.css — vài thành phần giao diện hiện đại dùng chung cho index.html và arena.html
+   (05/12/2026). Chỉ CSS thuần + js/modern-ui.js. 0 Firebase, 0 Apps Script.
+   Dùng token của css/theme.css (--card, --border, --text, --muted, --green, --red, --purple) nên tự theo sáng/tối.
+   Thành phần: .mu-tip (tooltip), .mu-dock + .mu-pill (thanh trạng thái nổi: mất mạng, cài ứng dụng), .mu-kbd (phím tắt).
+   ============================================================ */
+
+/* ── Tooltip: <button class="mu-tip" data-tip="Chữ gợi ý" aria-label="..."> — hiện khi rê chuột / focus bàn phím. ── */
+.mu-tip { position: relative; }
+.mu-tip[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; left: 50%; top: calc(100% + 8px); z-index: 60;
+  transform: translate(-50%, -4px);
+  width: max-content; max-width: 220px; padding: .4rem .65rem;
+  border-radius: 8px; background: var(--text, #1f2430); color: var(--bg, #fff);
+  font: 600 .78rem/1.3 Inter, system-ui, sans-serif; text-align: center; white-space: normal;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+  opacity: 0; pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.mu-tip[data-tip]:hover::after,
+.mu-tip[data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+/* Điện thoại / màn cảm ứng không có hover → không hiện (tránh dính khung sau khi chạm). */
+@media (hover: none) { .mu-tip[data-tip]::after { display: none; } }
+/* Nút sát mép phải màn hình: neo bên phải để tooltip không tràn. */
+.mu-tip.mu-tip-end[data-tip]::after { left: auto; right: 0; transform: translate(0, -4px); }
+.mu-tip.mu-tip-end[data-tip]:hover::after,
+.mu-tip.mu-tip-end[data-tip]:focus-visible::after { transform: translate(0, 0); }
+
+/* ── Thanh trạng thái nổi (góc trái dưới): tối đa 1–2 viên thuốc, không che nút làm bài. ── */
+.mu-dock {
+  position: fixed; left: max(.9rem, env(safe-area-inset-left)); bottom: max(.9rem, env(safe-area-inset-bottom)); z-index: 45;
+  display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; max-width: min(92vw, 360px);
+  pointer-events: none;
+}
+.mu-dock[hidden] { display: none; }
+.mu-pill {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: .55rem;
+  padding: .5rem .85rem; border: 1px solid var(--border, #d9dce3); border-radius: 999px;
+  background: var(--card, #fff); color: var(--text, #1f2430);
+  font: 600 .84rem/1.25 Inter, system-ui, sans-serif; box-shadow: var(--shadow, 0 6px 18px rgba(0, 0, 0, .16));
+  animation: mu-in .22s ease-out both;
+}
+.mu-pill .mu-dot { width: .6rem; height: .6rem; flex: none; border-radius: 50%; background: var(--muted, #8a90a0); }
+.mu-pill.is-ok .mu-dot { background: var(--green, #2e9d5b); }
+.mu-pill.is-warn .mu-dot { background: var(--red, #d64545); }
+.mu-pill button {
+  min-height: 32px; padding: .2rem .7rem; border: 0; border-radius: 999px;
+  background: var(--purple, #7c4dff); color: #fff; font: 700 .8rem Inter, system-ui, sans-serif; cursor: pointer;
+}
+.mu-pill button.mu-x { min-width: 32px; padding: .2rem; background: none; color: var(--muted, #8a90a0); font-size: 1rem; line-height: 1; }
+.mu-pill button:focus-visible { outline: 3px solid var(--purple, #7c4dff); outline-offset: 2px; }
+.mu-pill.is-out { animation: mu-out .2s ease-in both; }
+@keyframes mu-in  { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes mu-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px); } }
+
+/* ── Cảnh báo nhỏ trên thanh tóm tắt (vd "⚠ 2 câu lỗi sẽ bị bỏ") ── */
+.mu-warn { color: var(--red, #d64545) !important; font-weight: 700; cursor: help; }
+
+/* ── Liên kết "Bỏ qua tới nội dung" (chỉ hiện khi bấm Tab đầu tiên) + thông báo tắt JavaScript ── */
+.mu-skip {
+  position: fixed; left: .75rem; top: -4rem; z-index: 100; padding: .6rem 1rem; border-radius: 10px;
+  background: var(--purple, #7c4dff); color: #fff; font: 700 .9rem Inter, system-ui, sans-serif; text-decoration: none;
+  transition: top .15s ease;
+}
+.mu-skip:focus { top: .75rem; outline: 3px solid #fff; outline-offset: 2px; }
+/* ── Công tắc "Tiết kiệm Firebase" ở thẻ Phòng cả lớp (arena.html) ── */
+.ar-relay-off { display: flex; align-items: flex-start; gap: .6rem; cursor: pointer; }
+.ar-relay-off input { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .1rem; accent-color: var(--green, #2e9d5b); cursor: pointer; }
+
+#lobby:focus { outline: none; }
+.mu-nojs { margin: 0; padding: 1rem; background: var(--red, #d64545); color: #fff; font: 600 1rem/1.4 Inter, system-ui, sans-serif; text-align: center; }
+
+/* ── Phím tắt: <kbd class="mu-kbd">Enter</kbd> ── */
+.mu-kbd {
+  display: inline-block; min-width: 1.5em; padding: .05em .45em; border: 1px solid var(--border, #d9dce3); border-bottom-width: 2px;
+  border-radius: 6px; background: var(--card2, var(--card, #f5f6f8)); color: var(--text, #1f2430);
+  font: 600 .78em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mu-pill, .mu-pill.is-out { animation: none; }
+  .mu-tip[data-tip]::after { transition: none; }
+}

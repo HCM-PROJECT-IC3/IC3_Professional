@@ -78,11 +78,11 @@
   box-shadow: 0 6px 0 rgba(0,0,0,.25); transition: transform .12s;
 }
 .ar-mode:hover { transform: translateY(-2px); }
-.ar-mode.m-speed { background: linear-gradient(150deg, #5b3fd6, #2f40b2); }
-.ar-mode.m-gold { background: linear-gradient(150deg, #f5a300, #c96f00); }
-.ar-mode.m-race { background: linear-gradient(150deg, #15a37d, #0f6f8a); }
-.ar-mode.m-survival { background: linear-gradient(150deg, #e11d48, #8f1035); }
-.ar-mode.m-fish { background: linear-gradient(150deg, #0ea5e9, #1d4ed8); }
+.ar-mode.m-speed { background: #4540c4; }
+.ar-mode.m-gold { background: #df8900; }
+.ar-mode.m-race { background: #128984; }
+.ar-mode.m-survival { background: #b8163e; }
+.ar-mode.m-fish { background: #167ae0; }
 .ar-mode.is-on { border-color: #fff; outline: 3px solid var(--purple); transform: translateY(-3px); }
 .ar-mode.is-on::after { content: '✓'; position: absolute; top: .6rem; right: .8rem; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--purple-ink); display: grid; place-items: center; font-weight: 900; }
 .ar-mode-ico { font-size: 2rem; }
@@ -100,7 +100,7 @@
 .ar-pack-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; margin-top: .8rem; }
 .ar-pack {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: 1rem .6rem .8rem;
-  border-radius: 18px; border: 2px solid var(--border); background: linear-gradient(180deg, var(--card2), var(--card)); color: var(--text); cursor: pointer;
+  border-radius: 18px; border: 2px solid var(--border); background: var(--card2); color: var(--text); cursor: pointer;
 }
 .ar-pack:hover:not(:disabled) { border-color: var(--ar-gold); transform: translateY(-2px); }
 .ar-pack:disabled { opacity: .55; cursor: not-allowed; }
@@ -136,7 +136,7 @@
 #arStreak { background: #ff6b1a; border-color: #ff6b1a; color: #fff; animation: ar-pop .3s; }
 .ar-timer { height: 10px; border-radius: 999px; background: var(--card2); overflow: hidden; margin-bottom: .8rem; }
 .ar-timer[hidden] { display: none; }
-.ar-timer i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--teal), var(--purple)); transition: width .1s linear; }
+.ar-timer i { display: block; height: 100%; width: 100%; background: var(--teal); transition: width .1s linear; }
 .ar-timer i.is-low { background: var(--red); }
 .ar-stage { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1rem; align-items: start; }
 .ar-qbox { min-width: 0; }
@@ -181,7 +181,7 @@
 .ar-chests { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-top: .7rem; }
 .ar-chest {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; min-height: 96px;
-  border-radius: 16px; border: 3px solid #a87a00; background: linear-gradient(180deg, #ffd34d, #f5a300); color: #3b2a00; cursor: pointer;
+  border-radius: 16px; border: 3px solid #a87a00; background: #fabb26; color: #3b2a00; cursor: pointer;
   font-size: 2.4rem; box-shadow: 0 5px 0 #a87a00; animation: ar-bob 1.2s ease-in-out infinite;
 }
 .ar-chest:nth-child(2) { animation-delay: .2s; } .ar-chest:nth-child(3) { animation-delay: .4s; }
@@ -223,9 +223,9 @@
 .ar-pod-name { font-size: 1rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ar-pod-val { font-size: .8rem; font-weight: 700; color: var(--muted); }
 .ar-pod-block { width: 100%; margin-top: .3rem; border-radius: 12px 12px 0 0; color: #fff; font: 900 2rem 'Baloo 2', sans-serif; display: grid; place-items: center; }
-.ar-pod.p1 .ar-pod-block { height: 130px; background: linear-gradient(180deg, #ffcf3f, #e09b00); }
-.ar-pod.p2 .ar-pod-block { height: 95px; background: linear-gradient(180deg, #c7cfdb, #8a94a6); }
-.ar-pod.p3 .ar-pod-block { height: 70px; background: linear-gradient(180deg, #e5a36b, #b8692e); }
+.ar-pod.p1 .ar-pod-block { height: 130px; background: #f0b520; }
+.ar-pod.p2 .ar-pod-block { height: 95px; background: #a8b2c0; }
+.ar-pod.p3 .ar-pod-block { height: 70px; background: #ce864c; }
 .ar-pod.is-me .ar-pod-name { color: var(--purple-ink); }
 .ar-end-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; }
 .ar-end-stats div { padding: .7rem; border-radius: 14px; background: var(--card2); border: 1px solid var(--border); }
@@ -385,7 +385,7 @@
 .ar-role:hover { border-color: var(--rc); transform: translateY(-2px); }
 .ar-role.is-on {
   border-color: transparent; color: #fff;
-  background: linear-gradient(150deg, var(--rc), color-mix(in srgb, var(--rc) 65%, #000));
+  background: color-mix(in srgb, var(--rc) 85%, #000);
   box-shadow: 0 5px 0 color-mix(in srgb, var(--rc) 45%, #000);
 }
 .ar-role.is-on small { color: rgba(255, 255, 255, .9); }
@@ -499,11 +499,11 @@ a.ar-btn { text-decoration: none; }
 .ar-powers[hidden] { display: none; }
 .ar-power {
   display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .9rem; border: none; border-radius: 999px; cursor: pointer;
-  color: #fff; font-weight: 800; background: linear-gradient(150deg, #8b5cf6, #6d28d9); box-shadow: 0 4px 0 #4c1d95;
+  color: #fff; font-weight: 800; background: #7c42e8; box-shadow: 0 4px 0 #4c1d95;
   animation: ar-pop .35s cubic-bezier(.2, 1.4, .4, 1) both;
 }
-.ar-power.p-time { background: linear-gradient(150deg, #14b8a6, #0f766e); box-shadow: 0 4px 0 #134e4a; }
-.ar-power.p-x2 { background: linear-gradient(150deg, #fb923c, #ea580c); box-shadow: 0 4px 0 #9a3412; }
+.ar-power.p-time { background: #12978a; box-shadow: 0 4px 0 #134e4a; }
+.ar-power.p-x2 { background: #f27524; box-shadow: 0 4px 0 #9a3412; }
 .ar-power:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
 .ar-power:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
 .ar-power:disabled { opacity: .45; cursor: default; }
@@ -652,13 +652,13 @@ div.ar-mrow { cursor: default; }
    ============================================================ */
 .ar-card[hidden] { display: none; }
 .ar-mode.m-tug { background: linear-gradient(150deg, #e11d48 0 50%, #1d4ed8 50% 100%); }
-.ar-mode.m-spell { background: linear-gradient(150deg, #7c3aed, #3b0764); }
-.ar-mode.m-heist { background: linear-gradient(150deg, #0f766e, #134e4a); }
-.ar-mode.m-board { background: linear-gradient(150deg, #1e3a8a, #0b1f4d); }
-.ar-mode.m-dino { background: linear-gradient(150deg, #65a30d, #3f6212); }
-.ar-mode.m-moon { background: linear-gradient(150deg, #312e81, #0c0f33); }
-.ar-mode.m-boss { background: linear-gradient(150deg, #0f6b4a, #0b1330); }
-.ar-mode.m-goal { background: linear-gradient(150deg, #2f9e44, #1b3a8f); }
+.ar-mode.m-spell { background: #5c20a8; }
+.ar-mode.m-heist { background: #11625c; }
+.ar-mode.m-board { background: #142c6c; }
+.ar-mode.m-dino { background: #528210; }
+.ar-mode.m-moon { background: #1e1e5a; }
+.ar-mode.m-boss { background: #0d3f3d; }
+.ar-mode.m-goal { background: #256c6a; }
 
 /* Ô chọn trong khung phản hồi (phép / mục tiêu / việc làm / ký hiệu): khung .ar-chest, đổi màu để khỏi giống rương vàng */
 .ar-chests:is(.ar-spells, .ar-heist, .ar-targets, .ar-syms, .ar-dino) .ar-chest {
@@ -671,7 +671,7 @@ div.ar-mrow { cursor: default; }
 .ar-chests:is(.ar-spells, .ar-heist, .ar-targets, .ar-syms, .ar-dino) .ar-chest:disabled { opacity: .45; }
 .ar-chests:is(.ar-spells, .ar-heist, .ar-targets, .ar-syms, .ar-dino) .ar-chest kbd { background: var(--card2); color: var(--muted); }
 /* Đào hoá thạch: 3 tảng đá màu đá xám (lật ra hoá thạch như rương Săn vàng) */
-.ar-chests.ar-rocks .ar-chest { background: linear-gradient(180deg, #c8ccd2, #8e949c); border-color: #5b6068; box-shadow: 0 5px 0 #5b6068; color: #2d2416; }
+.ar-chests.ar-rocks .ar-chest { background: #abb0b7; border-color: #5b6068; box-shadow: 0 5px 0 #5b6068; color: #2d2416; }
 .ar-chests.ar-rocks .ar-chest.is-picked { box-shadow: 0 0 0 4px var(--purple), 0 5px 0 #5b6068; }
 .ar-chests.ar-rocks .ar-chest b { font-size: 1.05rem; }
 .ar-chests.ar-rocks .ar-chest small { color: #3b3f45; }
@@ -807,8 +807,8 @@ button.ar-btile:hover { transform: translateY(-3px); background: #1d4ed8; }
   15% { transform: translateX(-7px); box-shadow: 0 0 0 3px var(--red); } 35% { transform: translateX(6px); }
   55% { transform: translateX(-4px); box-shadow: 0 0 0 3px var(--red); } 75% { transform: translateX(2px); }
 }
-@keyframes arfx-heal { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 4px #22c55e, 0 0 18px 4px rgba(34,197,94,.45); } }
-@keyframes arfx-shield { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 4px #0ea5e9, 0 0 22px 6px rgba(14,165,233,.45); } }
+@keyframes arfx-heal { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 4px #22c55e; } }
+@keyframes arfx-shield { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 4px #0ea5e9; } }
 @keyframes arfx-rankup { 0% { box-shadow: 0 0 0 0 var(--ar-gold); } 30% { box-shadow: 0 0 0 3px var(--ar-gold); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @keyframes arfx-fire { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.25) rotate(-4deg); } 60% { transform: scale(1.1) rotate(3deg); } }
 @keyframes arfx-hop { 0%, 100% { transform: translateY(-50%); } 40% { transform: translateY(-110%) scale(1.15); } }
@@ -1160,7 +1160,7 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 /* Chuỗi ≥ 5 câu đúng: khung câu hỏi "bốc lửa" (arena.js answerFx), tắt khi sai */
 #arGame.is-fever .ar-q { position: relative; border-color: #f19a1a; animation: ar-fever .45s ease-in-out infinite alternate; }
 #arGame.is-fever #arStreak { background: #e5484d; color: #fff; border-color: #a82a2e; animation: ar-fever-pill .45s ease-in-out infinite alternate; }
-@keyframes ar-fever { from { box-shadow: 0 0 0 3px #f19a1a, 0 0 18px 2px rgba(241, 120, 26, .55); } to { box-shadow: 0 0 0 4px #e5484d, 0 0 34px 8px rgba(255, 190, 40, .7); } }
+@keyframes ar-fever { from { box-shadow: 0 0 0 3px #f19a1a; } to { box-shadow: 0 0 0 4px #e5484d; } }
 @keyframes ar-fever-pill { to { transform: scale(1.08); } }
 /* Sai: đáp án đúng được tô dạ quang dần từ trái sang + dấu "Ghi nhớ!" → mắt dừng lại ở đúng chỗ cần nhớ */
 .ar-hl { background: linear-gradient(transparent 45%, rgba(255, 214, 10, .75) 45%, rgba(255, 214, 10, .75) 92%, transparent 92%) no-repeat 0 0 / 0% 100%;
@@ -1217,7 +1217,7 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 .ar-chal.t-speed { background: #2f7be0; color: #fff; border-color: #1c4f9c; }
 .ar-chal.t-speed b { min-width: 1ch; font-size: 1.05rem; }
 .ar-chal.is-miss { opacity: .5; text-decoration: line-through; }
-.ar-qbox.is-gold .ar-q { position: relative; overflow: hidden; border-color: #f2c94c; box-shadow: 0 0 0 3px #f2c94c, 0 0 26px rgba(242, 201, 76, .55); }
+.ar-qbox.is-gold .ar-q { position: relative; overflow: hidden; border-color: #f2c94c; box-shadow: 0 0 0 3px #f2c94c; }
 .ar-qbox.is-gold .ar-q::after { content: ''; position: absolute; top: 0; bottom: 0; width: 30%; left: -40%; pointer-events: none;
   background: linear-gradient(100deg, transparent, rgba(255, 236, 160, .55), transparent); animation: ar-shine 2.2s ease-in-out infinite; }
 @keyframes ar-shine { 60%, 100% { left: 120%; } }
@@ -1272,9 +1272,9 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 .ar-card3.t-guard .ar-card3-face i { background: #16a37f; }
 .ar-card3.t-gold .ar-card3-face i, .ar-card3.t-coin .ar-card3-face i { background: #f2b51d; }
 .ar-card3.t-risk .ar-card3-face i { background: #e5484d; }
-.ar-card3.t-rare .ar-card3-face { background: linear-gradient(160deg, #fff6c9, #ffe08a); }
-.ar-card3.t-rare .ar-card3-face i { background: #8b4fd6; box-shadow: 0 0 18px #ffd34d; }
-@keyframes ar-card-glow { from { box-shadow: 0 8px 0 rgba(0, 0, 0, .35); } to { box-shadow: 0 8px 0 rgba(0, 0, 0, .35), 0 0 0 5px #ffd34d, 0 0 26px #ffd34d; } }
+.ar-card3.t-rare .ar-card3-face { background: #ffebaa; }
+.ar-card3.t-rare .ar-card3-face i { background: #8b4fd6; box-shadow: none; }
+@keyframes ar-card-glow { from { box-shadow: 0 8px 0 rgba(0, 0, 0, .35); } to { box-shadow: 0 8px 0 rgba(0, 0, 0, .35), 0 0 0 5px #ffd34d; } }
 .ar-cards-ok[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ar-draw, .ar-card3.is-ready .ar-card3-back, .ar-cards { animation: none !important; }
@@ -1405,8 +1405,8 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 @keyframes ar-caster { from { transform: translateX(-14px); opacity: 0; } }
 
 /* Cao trào: viền vàng-đỏ chạy quanh sân khấu tới hết trận */
-#arGame.is-climax .ar-scene { box-shadow: 0 0 0 3px #f19a1a, 0 0 22px rgba(241, 154, 26, .55); animation: ar-climax 1s ease-in-out infinite alternate; }
-@keyframes ar-climax { to { box-shadow: 0 0 0 3px #e5484d, 0 0 30px rgba(229, 72, 77, .6); } }
+#arGame.is-climax .ar-scene { box-shadow: 0 0 0 3px #f19a1a; animation: ar-climax 1s ease-in-out infinite alternate; }
+@keyframes ar-climax { to { box-shadow: 0 0 0 3px #e5484d; } }
 
 @media (prefers-reduced-motion: reduce) {
   .ar-ans.is-locked, .ar-answers.is-locking, .ar-pill-live.is-hot, .ar-sc-sp.is-fire::before, .fx-caster, #arGame.is-climax .ar-scene { animation: none !important; }
@@ -1447,7 +1447,7 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 
 /* Đếm ngược 3 giây cuối + cao trào trên màn chiếu */
 #arRoom.is-tense::after { content: ''; position: fixed; inset: 0; z-index: 70; pointer-events: none; box-shadow: inset 0 0 90px 12px rgba(229, 72, 77, .5); animation: ar-tense .5s ease-in-out infinite alternate; }
-#arRoom.is-climax .ar-room-stage, #arRoom.is-climax .ar-stage .ar-qbox { box-shadow: 0 0 0 3px #f19a1a, 0 0 22px rgba(241, 154, 26, .5); border-radius: 18px; animation: ar-climax 1s ease-in-out infinite alternate; }
+#arRoom.is-climax .ar-room-stage, #arRoom.is-climax .ar-stage .ar-qbox { box-shadow: 0 0 0 3px #f19a1a; border-radius: 18px; animation: ar-climax 1s ease-in-out infinite alternate; }
 
 /* Máy học sinh: câu trend, mục tiêu, chuỗi */
 .ar-room-cheer { margin: .3rem 0 .5rem; font: 800 clamp(1.05rem, 3.6vw, 1.35rem) 'Baloo 2', sans-serif; }
@@ -2385,3 +2385,49 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 .ar-kind .ar-ans, .ar-answers.ar-match-right .ar-ans { min-height: clamp(44px, 6.5vh, 84px); font-size: clamp(.9rem, .8rem + .3vw, 1.08rem); }
 #arGame .ar-kind .ar-ans { font-size: clamp(.9rem, .8rem + .3vw, 1.08rem); }
 .ar-kind-hint { margin: .1rem 0 .45rem; }
+
+/* ── Bớt hiệu ứng trang trí kiểu "demo": biểu tượng nhún mãi, vệt sáng quét qua câu hỏi vàng.
+   Cảnh chơi và tín hiệu trạng thái (đồng hồ, căng thẳng, đáp án) giữ nguyên. ── */
+.ar-room-me span,
+.ar-role.is-on .ar-role-ico,
+.ar-join-badge,
+.ar-gate-ico { animation: none; }
+.ar-qbox.is-gold .ar-q::after { animation: none; display: none; }
+
+/* ══ UX 05/12/2026: rõ vai, dễ đọc, bớt thừa ══ */
+/* Ví xu: có chữ "xu", không chỉ một con số. */
+.ar-wallet-unit { font-size: .8rem; font-weight: 600; color: var(--muted); }
+
+/* 3 vai: gom lại giữa trang (màn rộng không còn 3 nút cách xa nhau) và hiện lại dòng giải thích dưới tên vai. */
+.ar-roles { max-width: 780px; margin-left: auto; margin-right: auto; }
+@media (min-width: 721px) {
+  .ar-role { display: grid; grid-template-columns: auto 1fr; column-gap: .65rem; align-items: center; justify-content: start; padding: .6rem 1rem; text-align: left; }
+  .ar-role-ico { grid-row: 1 / span 2; font-size: 1.3rem; }
+  .ar-role > b { grid-column: 2; }
+  .ar-role small { display: block; grid-column: 2; font-size: .78rem; font-weight: 500; line-height: 1.25; color: var(--muted); }
+}
+
+/* Thẻ vào phòng: chữ phụ đủ đậm để đọc trên nền tối, nút đổi Linh vật là nút thật (cao ≥ 44px). */
+.ar-join-lead { color: var(--text); opacity: .82; }
+.ar-join-hint { font-size: .8rem; color: var(--text); opacity: .75; }
+.ar-join-hint.is-warn { opacity: 1; }
+.ar-join-form .ar-code-input::placeholder { opacity: .38; }
+.ar-join-avatar {
+  display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; width: 100%; margin: .9rem 0 0;
+  padding: .45rem 1rem; border: 1px solid var(--border); border-radius: 10px; background: var(--card2); color: var(--text);
+  font: 600 .88rem Inter, sans-serif; cursor: pointer;
+}
+.ar-join-avatar:hover { border-color: var(--purple-ink, var(--border)); }
+/* Chưa điền đủ tên + mã: nút Vào phòng nhạt hơn; điền đủ thì đậm lên (bấm sớm vẫn được, sẽ báo thiếu gì). */
+.ar-join-go:not(.is-ready) { opacity: .72; }
+
+/* ══ Giáo viên gọn hơn (05/12/2026) ══ */
+/* Chế độ ít dùng (Sinh tồn, Đấu phép, Giải mã) ẩn sau nút "Xem thêm"; đang chọn một trong số đó thì vẫn hiện. */
+#arHome[data-role="teacher"] .ar-modes:not(.is-all):not(:has(.ar-mode-extra.is-on)) .ar-mode-extra { display: none; }
+.ar-modes-more {
+  display: flex; align-items: center; justify-content: center; margin: .6rem auto 0; min-height: 40px; padding: .35rem 1rem;
+  border: 1px dashed var(--border); border-radius: 10px; background: none; color: var(--muted); font: 600 .85rem Inter, sans-serif; cursor: pointer;
+}
+.ar-modes-more:hover { color: var(--text); border-style: solid; }
+.ar-modes-more:focus-visible { outline: 3px solid var(--purple, #7c4dff); outline-offset: 2px; }
+

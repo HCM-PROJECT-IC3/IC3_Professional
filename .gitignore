@@ -13,3 +13,8 @@ dist-hosting/
 
 # Sao lưu trước khi triển khai (scripts/backup-before-deploy.mjs) — chỉ giữ trên máy
 backups/
+
+# Tệp sinh tự động, không cần theo dõi
+*.tsbuildinfo
+__pycache__/
+.DS_Store
