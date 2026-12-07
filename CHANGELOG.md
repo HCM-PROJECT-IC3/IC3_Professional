@@ -23,6 +23,14 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 07/12/2026 — Nộp bài không còn bị chặn + bảng số câu hỏi dễ nhìn trên màn hình trường
+
+0 Firebase, 0 Apps Script. Sửa `js/quiz-engine.js`, `css/quiz-play.css`, `sw.js` (v4→v5, xoá bản lưu cũ trên máy trường), `VERSION`.
+
+Học sinh thấy:
+- Bấm "Nộp bài" khi còn câu trống / câu nhiều đáp án chọn chưa đủ: hiện hộp thoại liệt kê số câu (chưa làm · làm dở · đánh dấu), bấm số câu để quay lại; hai nút rõ nghĩa "Quay lại xem" / "Nộp bài ngay". Không bao giờ chặn nộp bài.
+- Bảng số câu hỏi: bỏ ô nền nhạt (dễ trắng bệch/mất số trên màn hình cũ, lóa). Đã làm = xanh đậm + ✓; làm dở = viền đứt cam + dấu !; đánh dấu = cờ vàng; đang xem = khung vàng dày; chưa làm = nền trơn.
+
 ## 05/12/2026 — Soạn đề: thêm 3 dạng câu mới + soạn đề tự động từ danh sách thuật ngữ
 
 0 Firebase, 0 Apps Script. File mới `js/services/exam-gen-core.js`; sửa `js/exam-builder.js`, `js/custom-exam-codec.js`, `css/exam-builder.css`, `ic3-dashboard.html`.

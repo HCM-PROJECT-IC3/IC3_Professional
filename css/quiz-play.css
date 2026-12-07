@@ -999,3 +999,164 @@ html body #exam .q-card.fit-s .ordering-row { min-height: 46px; font-size: .99re
 #exam .btn-submit-top .submit-left { margin-left: .35rem; padding: .05rem .45rem; border-radius: 999px; background: rgba(255, 255, 255, .25); font-size: .72rem; font-weight: 700; }
 #exam .btn-submit-top .submit-left[hidden] { display: none; }
 
+
+/* ══════════════════════════════════════════════════════════════
+   12/2026 — BẢNG SỐ CÂU HỎI DỄ NHÌN TRÊN MÀN HÌNH TRƯỜNG
+   Máy phòng tin học: màn hình cũ, nhìn nghiêng, bị lóa → ô PHA MÀU NHẠT
+   (xanh lavender nhạt / vàng kem) bị trắng bệch, số câu biến mất.
+   Quy tắc mới:
+   • Chỉ dùng màu ĐẶC, chữ trắng/đen tương phản rất cao (≥ 7:1), viền dày.
+   • Không dùng màu để phân biệt MỘT MÌNH — mỗi trạng thái có thêm ký hiệu:
+       đã làm  = xanh đậm + dấu ✓ góc trên trái
+       làm dở  = viền ĐỨT cam + dấu !   (câu nhiều đáp án chọn chưa đủ…)
+       đánh dấu = cờ vàng góc trên phải
+       đang xem = khung vàng dày bên ngoài
+       chưa làm = nền trơn, viền mảnh
+   • Màu viết thẳng (không phụ thuộc biến --done/--chip/--sun-lt) để không
+     bị đổi màu bởi các lớp CSS khác. Không filter/blur/trong suốt.
+   ══════════════════════════════════════════════════════════════ */
+#exam {
+  --qb-bg:        #ffffff;
+  --qb-text:      #111827;
+  --qb-border:    #111827;
+  --qb-done-bg:   #1d4ed8;
+  --qb-done-text: #ffffff;
+  --qb-done-bd:   #0b1f6b;
+  --qb-warn:      #c2410c;
+  --qb-warn-on:   #ffffff;
+  --qb-active:    #f59e0b;
+}
+[data-theme="dark"] #exam {
+  --qb-bg:        #1a2147;
+  --qb-text:      #ffffff;
+  --qb-border:    #9fb0f5;
+  --qb-done-bg:   #2563eb;
+  --qb-done-text: #ffffff;
+  --qb-done-bd:   #dbe6ff;
+  --qb-warn:      #fbbf24;
+  --qb-warn-on:   #111827;
+  --qb-active:    #facc15;
+}
+
+html body #exam .q-grid .q-btn {
+  background: var(--qb-bg);
+  color: var(--qb-text);
+  -webkit-text-fill-color: var(--qb-text);
+  border: 2.5px solid var(--qb-border);
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 900;
+  text-shadow: none;
+  filter: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: none;
+  transition: none;
+  box-shadow: none;
+  position: relative;
+}
+html body #exam .q-grid .q-btn:hover {
+  background: var(--qb-bg); color: var(--qb-text); -webkit-text-fill-color: var(--qb-text);
+  border-color: var(--qb-active); transform: none;
+}
+
+/* Đã làm đủ: xanh đậm đặc + ✓ */
+html body #exam .q-grid .q-btn.answered,
+html body #exam .q-grid .q-btn.answered:hover {
+  background: var(--qb-done-bg);
+  color: var(--qb-done-text);
+  -webkit-text-fill-color: var(--qb-done-text);
+  border-color: var(--qb-done-bd);
+}
+html body #exam .q-grid .q-btn.answered:not(.checked-ok):not(.checked-bad)::before {
+  content: '✓';
+  position: absolute; top: 1px; left: 4px;
+  font: 900 11px/1 system-ui, sans-serif;
+  color: var(--qb-done-text);
+}
+
+/* Làm dở (chưa đủ đáp án): viền đứt cam + dấu ! — vẫn nộp bài được, chỉ để em nhìn là biết */
+html body #exam .q-grid .q-btn.partial {
+  border-style: dashed;
+  border-color: var(--qb-warn);
+  border-width: 3px;
+}
+html body #exam .q-grid .q-btn.partial::before {
+  content: '!';
+  position: absolute; top: -7px; left: -7px;
+  width: 17px; height: 17px; border-radius: 50%;
+  display: grid; place-items: center;
+  font: 900 11px/1 system-ui, sans-serif;
+  background: var(--qb-warn); color: var(--qb-warn-on);
+  border: 2px solid var(--qb-bg);
+}
+
+/* Đánh dấu xem lại: KHÔNG tô nền kem nhạt nữa — chỉ thêm cờ vàng đặc */
+html body #exam .q-grid .q-btn.flagged:not(.answered) { background: var(--qb-bg); }
+html body #exam .q-grid .q-btn.flagged::after {
+  content: '⚑';
+  top: -7px; right: -7px; width: 17px; height: 17px;
+  display: grid; place-items: center;
+  font: 900 10px/1 system-ui, sans-serif;
+  background: #facc15; color: #111827;
+  border: 2px solid #111827; border-radius: 50%;
+}
+
+/* Đang xem: khung vàng dày bên ngoài (nhìn thấy cả khi nền nhạt/lóa) */
+html body #exam .q-grid .q-btn.active,
+html body #exam .q-grid .q-btn.active.answered {
+  outline: 4px solid var(--qb-active);
+  outline-offset: 2px;
+  box-shadow: none;
+  transform: none;
+}
+html body #exam .q-grid .q-btn.active:not(.answered) {
+  background: var(--qb-bg); color: var(--qb-text); -webkit-text-fill-color: var(--qb-text);
+}
+
+/* Chú thích 3 ô đếm ở đầu bảng: cùng màu/ký hiệu với ô số câu */
+#exam .legend-dot.answered   { background: var(--qb-done-bg); border-color: var(--qb-done-bd); }
+#exam .legend-dot.flagged    { background: #facc15; border-color: #111827; border-radius: 50%; }
+#exam .legend-dot.unanswered { background: var(--qb-bg); border-color: var(--qb-border); }
+#exam .legend--counts .legend-item { background: var(--chip); border: 1.5px solid var(--qb-border); }
+
+/* Cảnh báo "chọn thiếu đáp án" ở câu nhiều đáp án: cam đặc, chữ đậm — dễ thấy, KHÔNG chặn nộp bài */
+#exam .q-pending:not(.is-done):not(.is-start) {
+  background: var(--qb-warn); color: var(--qb-warn-on); border: 2.5px solid var(--qb-warn);
+  font-weight: 900;
+}
+
+/* Chế độ tương phản cao của Windows: để hệ thống tự chọn màu, vẫn giữ viền/ký hiệu */
+@media (forced-colors: active) {
+  html body #exam .q-grid .q-btn { border: 2px solid ButtonText; forced-color-adjust: auto; }
+  html body #exam .q-grid .q-btn.answered { background: Highlight; color: HighlightText; -webkit-text-fill-color: HighlightText; }
+  html body #exam .q-grid .q-btn.active { outline: 4px solid Highlight; }
+}
+/* Trình duyệt máy trường cũ không hiểu color-mix() → chữ chip tự về màu thừa kế, có thể trùng nền. Đặt màu chữ thẳng. */
+#exam .q-nav > .q-pending.is-done { color: var(--text); }
+
+/* ── Hộp thoại nộp bài (js/quiz-engine.js confirmSubmit): hai nút rõ nghĩa, bấm số câu để quay lại ── */
+#submitWarnOverlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+  padding: 1rem; background: rgba(10, 13, 24, .75); }
+#submitWarnOverlay .sw-box { width: min(520px, 100%); max-height: 90vh; overflow: auto; padding: 1.25rem 1.4rem;
+  background: #ffffff; color: #111827; border: 3px solid #111827; border-radius: 18px; box-shadow: 0 6px 0 #111827; }
+[data-theme="dark"] #submitWarnOverlay .sw-box { background: #1a2147; color: #ffffff; border-color: #9fb0f5; box-shadow: 0 6px 0 #0a0d18; }
+#submitWarnOverlay .sw-title { margin: 0 0 .8rem; font-size: 1.25rem; font-weight: 900; }
+#submitWarnOverlay .sw-group { margin-bottom: .7rem; }
+#submitWarnOverlay .sw-label { font-weight: 800; margin-bottom: .35rem; }
+#submitWarnOverlay .sw-nums { display: flex; flex-wrap: wrap; gap: .4rem; }
+#submitWarnOverlay .sw-num { min-width: 40px; height: 40px; padding: 0 .5rem; font: inherit; font-weight: 900; cursor: pointer;
+  color: inherit; background: transparent; border: 2.5px solid currentColor; border-radius: 10px; }
+#submitWarnOverlay .sw-partial .sw-num { border-style: dashed; border-color: #c2410c; }
+[data-theme="dark"] #submitWarnOverlay .sw-partial .sw-num { border-color: #fbbf24; }
+#submitWarnOverlay .sw-num:hover { outline: 3px solid #f59e0b; }
+#submitWarnOverlay .sw-note { margin: .4rem 0 1rem; font-size: .92rem; opacity: .9; }
+#submitWarnOverlay .sw-actions { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: flex-end; margin-top: .6rem; }
+#submitWarnOverlay .sw-btn { min-height: 46px; padding: 0 1.2rem; font: inherit; font-weight: 900; font-size: 1rem; cursor: pointer;
+  border: 2.5px solid #111827; border-radius: 12px; }
+#submitWarnOverlay .sw-back { background: #ffffff; color: #111827; }
+#submitWarnOverlay .sw-submit { background: #1d4ed8; color: #ffffff; border-color: #0b1f6b; }
+[data-theme="dark"] #submitWarnOverlay .sw-back { background: #1a2147; color: #fff; border-color: #9fb0f5; }
+[data-theme="dark"] #submitWarnOverlay .sw-submit { border-color: #dbe6ff; }

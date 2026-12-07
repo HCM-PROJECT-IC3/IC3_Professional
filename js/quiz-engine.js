@@ -1884,10 +1884,11 @@ function updateSidebar() {
     let cls = 'q-btn';
     if (i === State.current) cls += ' active';
     if (isAnswered(i))       cls += ' answered';
+    else if (isPartial(i))   cls += ' partial'; // làm dở (chưa đủ đáp án) — viền đứt + dấu "!" để HS nhìn là biết
     if (State.flags.has(i))  cls += ' flagged';
     if (State.checked[i])    cls += State.checked[i] === 'correct' ? ' checked-ok' : ' checked-bad';
     b.className = cls;
-    b.setAttribute('aria-label', `Câu ${i + 1}${isAnswered(i) ? ', đã làm' : ', chưa làm'}${State.flags.has(i) ? ', đánh dấu' : ''}${State.checked[i] ? (State.checked[i] === 'correct' ? ', kiểm tra: đúng' : ', kiểm tra: sai') : ''}`);
+    b.setAttribute('aria-label', `Câu ${i + 1}${isAnswered(i) ? ', đã làm' : (isPartial(i) ? ', làm dở, chưa đủ đáp án' : ', chưa làm')}${State.flags.has(i) ? ', đánh dấu' : ''}${State.checked[i] ? (State.checked[i] === 'correct' ? ', kiểm tra: đúng' : ', kiểm tra: sai') : ''}`);
   });
   const done = State.questions.filter((_, i) => isAnswered(i)).length;
   const fill = document.getElementById('progressFill');
@@ -1993,6 +1994,27 @@ function isAnswered(i) {
       const a = State.answers[i];
       return a !== undefined && a !== null && (Array.isArray(a) ? a.length > 0 : true);
     }
+  }
+}
+
+/**
+ * Câu đã bắt đầu làm nhưng CHƯA đủ (vd. câu chọn 3 đáp án mới chọn 1, nối thiếu cặp,
+ * Đúng/Sai thiếu dòng...). Chỉ dùng để CẢNH BÁO — không bao giờ chặn nộp bài.
+ */
+function isPartial(i) {
+  const q = State.questions[i];
+  if (!q || isAnswered(i)) return false;
+  const n = o => (o && typeof o === 'object') ? (o.size !== undefined ? o.size : Object.keys(o).length) : 0;
+  switch (q.type) {
+    case 'matching':  return n(State.matching[i]) > 0;
+    case 'hotspot':   return n(State.hotspot[i]) > 0;
+    case 'truefalse': return n(State.answers[i]) > 0;
+    case 'list':      return n(State.list[i]) > 0;
+    case 'classify':  return n(State.classify[i]) > 0;
+    case 'dragfill':
+    case 'selectfill': return n(State.fillblank[i]) > 0;
+    case 'multi':     return Array.isArray(State.answers[i]) && State.answers[i].length > 0;
+    default:          return false;
   }
 }
 
@@ -4321,31 +4343,54 @@ function toggleFlag(i) {
    ============================================================ */
 
 function confirmSubmit() {
-  if (State.submitted) return; // đã nộp rồi — tránh hiện lại hộp thoại "Bạn có chắc..." thừa
-  const unansweredIdx = State.questions
-    .map((_, i) => i)
-    .filter(i => !isAnswered(i));
-
-  // Liệt kê số câu (tối đa 8) để em biết còn câu nào, khỏi dò từng ô trên bảng câu hỏi.
-  const listNums = (idx) => idx.slice(0, 8).map(i => i + 1).join(', ') + (idx.length > 8 ? '…' : '');
-  if (unansweredIdx.length > 0) {
-    showNotification(
-      `Em còn ${unansweredIdx.length} câu chưa làm (câu ${listNums(unansweredIdx)}). Đã chuyển tới câu ${unansweredIdx[0] + 1}.`,
-      'warning'
-    );
-    jumpTo(unansweredIdx[0]);
-    return;
-  }
-
-  // Câu đã gắn cờ "xem lại" mà chưa bỏ cờ — nhắc trước khi nộp (hay bị quên).
+  if (State.submitted) return;
+  if (document.getElementById('submitWarnOverlay')) return; // đang mở hộp thoại
+  // QUY TẮC: chỉ CẢNH BÁO, KHÔNG BAO GIỜ chặn nộp bài (câu trống / câu nhiều đáp án chọn chưa đủ vẫn nộp được).
+  const all = State.questions.map((_, i) => i);
+  const partial = all.filter(i => isPartial(i));
+  const blank   = all.filter(i => !isAnswered(i) && !isPartial(i));
   const flagged = [...State.flags].filter(i => i < State.questions.length).sort((a, b) => a - b);
-  const ask = flagged.length
-    ? `Em còn ${flagged.length} câu đánh dấu để xem lại (câu ${listNums(flagged)}).
+  const groups = [
+    { list: blank,   label: 'Chưa làm',                         cls: 'sw-blank'   },
+    { list: partial, label: 'Làm dở (chưa chọn đủ đáp án)',      cls: 'sw-partial' },
+    { list: flagged, label: 'Đã đánh dấu để xem lại',            cls: 'sw-flag'    },
+  ].filter(g => g.list.length);
+  const firstIssue = [...blank, ...partial, ...flagged].sort((a, b) => a - b)[0];
 
-Vẫn nộp bài? Bấm "Huỷ" để quay lại xem.`
-    : 'Em chắc chắn muốn nộp bài?';
-  if (confirm(ask)) submitExam();
-  else if (flagged.length) jumpTo(flagged[0]);
+  const ov = document.createElement('div');
+  ov.id = 'submitWarnOverlay';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.innerHTML = `
+    <div class="sw-box">
+      <h3 class="sw-title">${groups.length ? 'Em kiểm tra lại trước khi nộp nhé' : 'Em chắc chắn muốn nộp bài?'}</h3>
+      ${groups.map(g => `
+        <div class="sw-group ${g.cls}">
+          <div class="sw-label">${g.label}: <b>${g.list.length}</b> câu</div>
+          <div class="sw-nums">${g.list.map(i => `<button type="button" class="sw-num" data-qi="${i}">${i + 1}</button>`).join('')}</div>
+        </div>`).join('')}
+      ${groups.length ? '<p class="sw-note">Em vẫn có thể nộp bài ngay. Câu chưa làm hoặc chọn thiếu sẽ không được điểm.</p>' : ''}
+      <div class="sw-actions">
+        <button type="button" class="sw-btn sw-back">${firstIssue !== undefined ? `Quay lại xem (câu ${firstIssue + 1})` : 'Quay lại làm tiếp'}</button>
+        <button type="button" class="sw-btn sw-submit">Nộp bài ngay</button>
+      </div>
+    </div>`;
+  const close = () => ov.remove();
+  ov.addEventListener('click', (e) => {
+    if (e.target === ov) { close(); return; }
+    const n = e.target.closest('.sw-num');
+    if (n) { close(); jumpTo(parseInt(n.dataset.qi, 10)); return; }
+    if (e.target.closest('.sw-back')) { close(); if (firstIssue !== undefined) jumpTo(firstIssue); return; }
+    if (e.target.closest('.sw-submit')) { close(); submitExam(); }
+  });
+  ov.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  try {
+    document.body.appendChild(ov);
+    ov.querySelector('.sw-submit').focus();
+  } catch (e) {
+    ov.remove();
+    submitExam(); // không dựng được hộp thoại → vẫn nộp, không để học sinh kẹt
+  }
 }
 
 function autoSubmit() {
@@ -4395,6 +4440,7 @@ function submitExam() {
   // rồi, đừng làm gì thêm".
   if (State.submitted) return;
   State.submitted = true;
+  document.getElementById('submitWarnOverlay')?.remove();
   clearInterval(State.timer);
   clearInProgress(); // đã nộp thật sự, không cần hỏi "làm tiếp" nữa lần sau mở trang
   flushQTime(State.current);
@@ -5063,7 +5109,7 @@ function _onExamKeydown(e) {
   if (!exam || exam.style.display === 'none' || State.submitted || !State.questions?.length) return;
   const tag = (e.target && e.target.tagName) || '';
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || e.target?.isContentEditable) return;
-  if (document.querySelector('.game-modal-overlay.show, #imgZoomOverlay, .game-break-overlay.show')) return;
+  if (document.querySelector('.game-modal-overlay.show, #imgZoomOverlay, .game-break-overlay.show, #submitWarnOverlay')) return;
 
   if (e.key === 'ArrowRight') { e.preventDefault(); nextQ(); return; }
   if (e.key === 'ArrowLeft') { e.preventDefault(); prevQ(); return; }
