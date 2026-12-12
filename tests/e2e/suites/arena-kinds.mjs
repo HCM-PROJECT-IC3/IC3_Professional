@@ -32,7 +32,10 @@ export default async function (ctx) {
           await p.mouse.move(r.x, r.y); await p.mouse.down(); await p.mouse.move(r.x + (k ? 60 : -60), r.y, { steps: 4 }); await p.mouse.move(r.x + (k ? 160 : -160), r.y + 5, { steps: 6 }); await p.mouse.up();
         } else if (two && i === 1) await p.keyboard.press(k ? 'ArrowRight' : 'ArrowLeft');
         else await p.evaluate((n) => document.querySelector(`.ak-bin[data-bin="${n}"]`).click(), k);
-        await sleep(330);
+        // Chờ thẻ thật sự vào ô (nút "Chốt (n/5)" đếm lên, hoặc đủ thẻ thì nút mở) thay cho chờ cứng 330 ms:
+        // máy bận thì cú bấm kế tiếp rơi vào lúc thẻ trước còn bay và bị bỏ qua (13/12/2026: kẹt ở 4/5).
+        await p.waitForFunction((n) => { const b = document.querySelector('.ar-kind-go'); return !b || !b.disabled || b.textContent.includes('(' + n + '/'); }, { timeout: 4000 }, i + 1).catch(() => {});
+        await sleep(260);
       }
     } else if (q.kind === 'fill') {
       const w = q.correct.slice(); // sai: đổi chỗ 2 từ khác nhau đầu tiên
@@ -139,11 +142,17 @@ async function room(ctx) {
     }, right, kind);
     if (kind === 'spot') { const b = await s.evaluate(() => { const x = document.querySelector('.ak-pic').getBoundingClientRect(); return [x.left, x.top, x.width, x.height]; }); for (const v of right) await s.mouse.click(b[0] + b[2] * Math.floor(v / 1000) / 1000, b[1] + b[3] * (v % 1000) / 1000); }
     else for (const k of right) { await s.evaluate((n) => document.querySelector(`#arPAnswers :is([data-bin="${n}"], [data-w="${n}"], [data-t="${n}"])`).click(), k); await sleep(60); }
+    await s.waitForFunction(() => { const b = document.querySelector('#arPAnswers .ar-kind-go'); return b && !b.disabled; }, { timeout: 5000 }).catch(() => {}); // máy bận: chờ chọn đủ
     await s.evaluate(() => document.querySelector('#arPAnswers .ar-kind-go').click());
-    await sleep(300);
+    // Chờ máy giáo viên NHẬN câu trả lời của Bin rồi mới công bố (trước: chờ cứng 300 ms — máy bận thì
+    // câu chưa tới nơi, Bin bị tính sai, cả lớp còn 16/25).
+    await host.waitForFunction(() => { const R = EduArenaRoom._host().room; return Object.keys(R.answers).some((id) => R.players[id] && R.players[id].name === 'Bin'); }, { timeout: 8000 }).catch(() => {});
+    await sleep(150);
     await host.bringToFront(); await ctx.shot(host, `phong-${kind}-chieu.png`, { fullPage: false });
     await r.reveal();
-    const out = { pupil: await s.evaluate(() => document.querySelector('.ar-res-verdict b').textContent), last: await host.evaluate(() => { const L = EduArenaRoom._host().room.last; return { right: L.right, parts: L.parts, pins: L.pins && L.pins.length, shown: document.querySelectorAll('#arRoomBody .ak-pin').length, cnt: document.querySelectorAll('#arRoomBody .ak-cnt').length }; }), fit: [...f1, await fit(host), await fit(s)] };
+    const dbg = await s.evaluate(() => { const P = EduArenaRoom._player(); return { sent: P.sent, answered: P.answered, k: P.k || P.myK, go: document.querySelector('#arPAnswers .ar-kind-go')?.textContent }; }).catch((e) => e.message);
+    const hostGot = await host.evaluate(() => { const R = EduArenaRoom._host().room; return Object.entries(R.answers).filter(([id]) => R.players[id] && R.players[id].name === 'Bin').map(([, a]) => a.k); });
+    const out = { dbg, hostGot, pupil: await s.evaluate(() => document.querySelector('.ar-res-verdict b').textContent), last: await host.evaluate(() => { const L = EduArenaRoom._host().room.last; return { right: L.right, parts: L.parts, pins: L.pins && L.pins.length, shown: document.querySelectorAll('#arRoomBody .ak-pin').length, cnt: document.querySelectorAll('#arRoomBody .ak-cnt').length }; }), fit: [...f1, await fit(host), await fit(s)] };
     await ctx.shot(host, `phong-${kind}-chieu-kq.png`, { fullPage: false });
     await s.bringToFront(); await ctx.shot(s, `phong-${kind}-hs-kq.png`, { fullPage: false });
     check(`phòng, ${kind}: em làm đúng được tính đúng, cả lớp ${out.last.right}/25 em đúng`, out.pupil === 'Đúng' && out.last.right >= 15 && out.last.right < 25, out);

@@ -224,7 +224,7 @@
       document.getElementById('travelEmpty').classList.add('force-hide');
       document.getElementById('travelBody').classList.remove('force-hide');
     } catch (err) {
-      toast((err && err.message ? err.message : String(err)));
+      toast((err && (window.eduErrorText ? eduErrorText(err) : err.message) ? (window.eduErrorText ? eduErrorText(err) : err.message) : String(err)));
       return;
     } finally {
       btn.disabled = false;
@@ -325,7 +325,7 @@
       await window.EduRepositories.teachingTravelDistance.setSchoolDistance(teacherCode, school, km);
       if (!skipToast) toast(`Đã lưu khoảng cách ${esc(school)}: ${km}km`);
     } catch (err) {
-      toast((err && err.message ? err.message : String(err)));
+      toast((err && (window.eduErrorText ? eduErrorText(err) : err.message) ? (window.eduErrorText ? eduErrorText(err) : err.message) : String(err)));
     }
   }
 
@@ -375,7 +375,7 @@
     } catch (err) {
       // Hết lượt tính bản đồ trong ngày: dừng cả loạt (xem fillMissingDistances), không báo lỗi từng dòng.
       if (err && err.code === 'resource-exhausted') state.mapsExhausted = true;
-      toast('Tính khoảng cách thất bại: ' + (err && err.message ? err.message : String(err)));
+      toast('Tính khoảng cách thất bại: ' + (err && (window.eduErrorText ? eduErrorText(err) : err.message) ? (window.eduErrorText ? eduErrorText(err) : err.message) : String(err)));
       return null;
     }
   }

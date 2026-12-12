@@ -1059,7 +1059,7 @@
     const s = B.slides[i];
     if (!s || s.custom) return;
     let q;
-    try { q = await pickReplacement(i, opts); } catch (e) { toast('Không tải được bộ câu: ' + e.message, 'fa-triangle-exclamation'); return; }
+    try { q = await pickReplacement(i, opts); } catch (e) { toast('Không tải được bộ câu: ' + (window.eduErrorText ? eduErrorText(e) : e.message), 'fa-triangle-exclamation'); return; }
     if (!q) {
       toast(`Bộ "${s.mt}" không còn ${opts?.allKey || qSource(s.uid).id === 'ak' ? 'câu All Key ' : 'câu '}nào chưa dùng mà không na ná câu khác trong đề.`, 'fa-circle-info');
       return;
@@ -1079,7 +1079,7 @@
         const q = await pickReplacement(i, { allKey: true });
         if (q) { replaceSlide(i, q); done++; }
       }
-    } catch (e) { toast('Không tải được bộ câu: ' + e.message, 'fa-triangle-exclamation'); }
+    } catch (e) { toast('Không tải được bộ câu: ' + (window.eduErrorText ? eduErrorText(e) : e.message), 'fa-triangle-exclamation'); }
     if (done) { changed({ rail: false }); renderRail(); renderStage(); renderInspector(); }
     const left = idx.length - done;
     toast(left ? `Đã đổi ${done} câu sang All Key — ${left} câu giữ nguyên vì bộ của nó hết câu All Key chưa dùng.` : `Đã đổi ${done} câu sang All Key. Ctrl+Z để hoàn tác.`, left ? 'fa-triangle-exclamation' : 'fa-key');
@@ -1126,7 +1126,7 @@
       s.custom.img = await compressImage(file);
       changed(); renderStage();
       toast(`Đã thêm ảnh (${Math.round(s.custom.img.length / 1024)} KB sau khi nén).`, 'fa-image');
-    } catch (e) { toast(e.message, 'fa-triangle-exclamation'); }
+    } catch (e) { toast((window.eduErrorText ? eduErrorText(e) : e.message), 'fa-triangle-exclamation'); }
   }
   function pickImage() {
     const inp = document.createElement('input');
@@ -1505,7 +1505,7 @@ Nhiễu: FTP; SMTP        (mở đầu "[KÉO]" nếu muốn kéo-thả)</pre>
         try {
           ta.value = rowsToTsv(await readSheetFile(f));
           upd();
-        } catch (e) { $('ebImportStatus').innerHTML = `<span class="eb-warn">${esc(e.message)}</span>`; }
+        } catch (e) { $('ebImportStatus').innerHTML = `<span class="eb-warn">${esc((window.eduErrorText ? eduErrorText(e) : e.message))}</span>`; }
       };
       inp.click();
     });
@@ -2038,7 +2038,7 @@ Nhiễu: FTP; SMTP        (mở đầu "[KÉO]" nếu muốn kéo-thả)</pre>
     box.innerHTML = '<div class="eb-empty-sm"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải câu hỏi...</div>';
     const at = bk.mt;
     let qs;
-    try { qs = await fetchMinitest(bk.cat, bk.level, bk.mt); } catch (e) { box.innerHTML = `<div class="eb-empty-sm">Không tải được: ${esc(e.message)}</div>`; return; }
+    try { qs = await fetchMinitest(bk.cat, bk.level, bk.mt); } catch (e) { box.innerHTML = `<div class="eb-empty-sm">Không tải được: ${esc((window.eduErrorText ? eduErrorText(e) : e.message))}</div>`; return; }
     if (at !== bk.mt) return;
     const types = [...new Set(qs.map((q) => q.type))];
     $('ebBankType').innerHTML = '<option value="">Mọi dạng</option>' + types.map((t) => `<option value="${esc(t)}">${esc(BANK_TYPE_LABEL[t] || t)} (${qs.filter((q) => q.type === t).length})</option>`).join('');
@@ -2179,7 +2179,7 @@ Nhiễu: FTP; SMTP        (mở đầu "[KÉO]" nếu muốn kéo-thả)</pre>
         const n = insertBankQs(picks, '');
         toast(short ? `Đã bốc ${n} câu — thiếu ${short} câu vì mục không đủ câu${akOnly && gid === 'topic' ? ' All Key' : ''} chưa dùng.` : `Đã bốc ${n} câu theo ma trận.`, short ? 'fa-triangle-exclamation' : 'fa-circle-check');
       } catch (err) {
-        toast('Không tải được câu hỏi: ' + err.message, 'fa-triangle-exclamation');
+        toast('Không tải được câu hỏi: ' + (window.eduErrorText ? eduErrorText(err) : err.message), 'fa-triangle-exclamation');
         btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-shuffle"></i> Bốc câu';
       }
     });
@@ -2530,7 +2530,7 @@ Nhiễu: FTP; SMTP        (mở đầu "[KÉO]" nếu muốn kéo-thả)</pre>
       }
       renderAll();
     } catch (err) {
-      $('ebStage').innerHTML = `<div class="eb-canvas eb-canvas-empty"><p>Không tải được dữ liệu: ${esc(err.message)}</p></div>`;
+      $('ebStage').innerHTML = `<div class="eb-canvas eb-canvas-empty"><p>Không tải được dữ liệu: ${esc((window.eduErrorText ? eduErrorText(err) : err.message))}</p></div>`;
     } finally {
       root.classList.remove('is-loading');
     }
@@ -2542,7 +2542,7 @@ Nhiễu: FTP; SMTP        (mở đầu "[KÉO]" nếu muốn kéo-thả)</pre>
    * 0 lượt Firebase: chỉ đọc meta.json + 1 file minitest, đề nằm gọn trong link.
    */
   async function quickCreate() {
-    try { await ensureReady(); } catch (err) { toast('Không tải được ngân hàng câu hỏi: ' + err.message, 'fa-triangle-exclamation'); return; }
+    try { await ensureReady(); } catch (err) { toast('Không tải được ngân hàng câu hỏi: ' + (window.eduErrorText ? eduErrorText(err) : err.message), 'fa-triangle-exclamation'); return; }
     const isReady = (n) => TIET_RE.test(n) || KT_RE.test(n); // gồm cả Ôn tập cuối khóa
     const levels = [];
     (B.meta.categories || []).forEach((c) => (c.levels || []).forEach((l) => {
@@ -2592,7 +2592,7 @@ Nhiễu: FTP; SMTP        (mở đầu "[KÉO]" nếu muốn kéo-thả)</pre>
         global.refreshSetsFromStorage?.();
         toast(`Đã lưu "${title}" (${list.length} câu) vào Bộ đề của tôi`, 'fa-circle-check');
       } catch (err) {
-        toast('Không tạo được đề: ' + err.message, 'fa-triangle-exclamation');
+        toast('Không tạo được đề: ' + (window.eduErrorText ? eduErrorText(err) : err.message), 'fa-triangle-exclamation');
         btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Lưu vào Bộ đề của tôi';
       }
     });

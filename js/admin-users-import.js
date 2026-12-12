@@ -79,7 +79,7 @@
       try {
         parseWorkbook(ev.target.result);
       } catch (err) {
-        toast('Không đọc được file: ' + err.message);
+        toast('Không đọc được file: ' + (window.eduErrorText ? eduErrorText(err) : err.message));
       }
     };
     reader.readAsArrayBuffer(file);

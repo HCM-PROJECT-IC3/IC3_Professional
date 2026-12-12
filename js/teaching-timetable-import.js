@@ -149,7 +149,7 @@
         progressEl.classList.remove('force-hide');
         await crossCheckAndFinalize(parsed, ctx);
       } catch (err) {
-        toast(err.message);
+        toast((window.eduErrorText ? eduErrorText(err) : err.message));
       } finally {
         progressEl.classList.add('force-hide');
       }

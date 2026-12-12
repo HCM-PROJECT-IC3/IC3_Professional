@@ -979,7 +979,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
       toast(`Đã cập nhật ${payload.count} học sinh — trang làm bài thấy sau khoảng 1–2 phút.`);
     } catch (err) {
       console.error('[roster-manager] Cập nhật roster thất bại:', err);
-      toast('Cập nhật thất bại: ' + err.message + ' — dùng "Xuất JSON (thủ công)" để dự phòng.');
+      toast('Cập nhật thất bại: ' + (window.eduErrorText ? eduErrorText(err) : err.message) + ' — dùng "Xuất JSON (thủ công)" để dự phòng.');
     } finally {
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Cập nhật cho học sinh';
@@ -1348,7 +1348,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
         renderImportPreview();
         openImportModal();
       } catch (err) {
-        toast(err.message);
+        toast((window.eduErrorText ? eduErrorText(err) : err.message));
       }
     };
     reader.readAsArrayBuffer(file);

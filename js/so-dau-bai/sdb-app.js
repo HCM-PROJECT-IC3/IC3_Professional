@@ -1097,7 +1097,7 @@ function viewReport(root) {
       toast(`Đã lấy ${r.fills.size} tiết của ${WK.teacher} từ bảng tuần ${pad(wk)}${r.added ? ` (${r.added} tiết mới)` : ''}`);
     } catch (err) {
       b.disabled = false; info.textContent = '';
-      if (!auto) toast(err.message === 'PRIVATE' ? 'Không đọc được Sheet qua link – vào Điền bảng tuần, dán cả bảng' : (err.message || 'Không đọc được bảng tuần'));
+      if (!auto) toast((window.eduErrorText ? eduErrorText(err) : err.message) === 'PRIVATE' ? 'Không đọc được Sheet qua link – vào Điền bảng tuần, dán cả bảng' : ((window.eduErrorText ? eduErrorText(err) : err.message) || 'Không đọc được bảng tuần'));
     }
   };
   if ($('#rSync')) $('#rSync').onclick = () => sync(false);
@@ -1506,7 +1506,7 @@ function openSchoolTkb(onDone) {
       if (WKL.readSource(text)?.kind === 'link') { UI.tkbLink = text; saveUI(); }
       m.close(); toast(`Đã lấy ${n} tiết/tuần từ TKB của trường`);
       if (onDone) onDone(); else render();
-    } catch (e) { msg.textContent = e.message === 'PRIVATE' ? 'Sheet chưa mở công khai: trên Sheet bấm Ctrl+A, Ctrl+C rồi dán cả bảng vào ô này.' : e.message; }
+    } catch (e) { msg.textContent = (window.eduErrorText ? eduErrorText(e) : e.message) === 'PRIVATE' ? 'Sheet chưa mở công khai: trên Sheet bấm Ctrl+A, Ctrl+C rồi dán cả bảng vào ô này.' : (window.eduErrorText ? eduErrorText(e) : e.message); }
   };
 }
 /** TKB (Tiết dạy theo TKB) để tạo bảng tuần: tab tuần đang mở → TKB đã lưu từ tab tuần đọc lần trước → TKB của sổ. */
@@ -1739,7 +1739,7 @@ function viewFill(root) {
       b.disabled = false; st.textContent = '';
       if (err.needTkb) { toast('Tab tuần chưa có ngày và tiết – lấy TKB của trường trước, web sẽ đọc lại tab tuần ngay sau đó.'); openSchoolTkb(() => $('#wkRead') ? $('#wkRead').click() : render()); return; }
       if (err.message === 'PRIVATE') ask({ title: 'Không đọc được Sheet qua link', ok: 'Đã hiểu', cancel: 'Đóng', body: '<p>File không mở cho “Bất kỳ ai có đường liên kết”. Cách khác, không cần quyền:</p><p>Mở tab tuần → bấm ô A1 → <b>Ctrl+A</b>, <b>Ctrl+C</b> → dán vào ô link ở trang này → bấm “Đọc bảng tuần”.</p>' });
-      else toast(err.message || 'Không đọc được');
+      else toast((window.eduErrorText ? eduErrorText(err) : err.message) || 'Không đọc được');
     }
   };
   $('#wkAddBooks').onclick = async () => {
@@ -1912,7 +1912,7 @@ async function genXlsx(btn) {
   const old = btn.innerHTML;
   btn.disabled = true; btn.textContent = 'Đang tạo file…';
   try { await window.EduSdbXlsx.exportWeek(data); toast(`Đã tải Bảng tuần ${pad(g.n)} (.xlsx)`); }
-  catch (e) { toast(e.message || 'Không tạo được file Excel'); }
+  catch (e) { toast((window.eduErrorText ? eduErrorText(e) : e.message) || 'Không tạo được file Excel'); }
   finally { btn.disabled = false; btn.innerHTML = old; }
 }
 async function genCopy() {

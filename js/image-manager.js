@@ -225,7 +225,7 @@ async function loadQuestions() {
     console.info(`[image-manager] Đã tải ${QUESTIONS.length} mục câu hỏi từ data/ic3 (${LOADED_FROM}) — 0 lượt đọc Firestore.`);
   } catch (err) {
     console.error(err);
-    loadState.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Lỗi tải ngân hàng câu hỏi: ' + err.message;
+    loadState.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Lỗi tải ngân hàng câu hỏi: ' + (window.eduErrorText ? eduErrorText(err) : err.message);
   }
 }
 
@@ -418,7 +418,7 @@ document.getElementById('uploadJsonInput').addEventListener('change', async (e) 
     toast(`Đã nạp ${flat.length} mục vào ${byFile.size} khối (bản nháp) — bấm "Đẩy thay đổi" khi xong.`, 6000);
   } catch (err) {
     console.error(err);
-    toast('Lỗi tải JSON lên: ' + err.message, 6000);
+    toast('Lỗi tải JSON lên: ' + (window.eduErrorText ? eduErrorText(err) : err.message), 6000);
   }
 });
 
@@ -831,7 +831,7 @@ async function saveCardData(item, card) {
     refreshCard(item);
   } catch (err) {
     console.error(err);
-    toast(err.message, 6000);
+    toast((window.eduErrorText ? eduErrorText(err) : err.message), 6000);
     btn.disabled = false;
     btn.innerHTML = '<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Lưu câu hỏi';
   }
@@ -975,7 +975,7 @@ function onFilePicked(item, file) {
       refreshCard(item);
       toast(`Ảnh "${fname}" sẽ được đẩy lên img/ cùng lần "Đẩy thay đổi"`);
     });
-  }).catch((err) => toast('Không đọc được ảnh: ' + (err && err.message || err)));
+  }).catch((err) => toast('Không đọc được ảnh: ' + (err && (window.eduErrorText ? eduErrorText(err) : err.message) || err)));
 }
 
 /* ============================================================
@@ -1205,7 +1205,7 @@ document.getElementById('exportStaticBtn').addEventListener('click', async () =>
     console.error('[image-manager] Đẩy GitHub thất bại:', err);
     if (err.code === 'conflict') {
       markGithubFresh(); // tải lại trang sẽ đọc thẳng GitHub (bản Pages có thể còn cũ)
-      alert('KHÔNG đẩy — ' + err.message + '\n\nCó người/script vừa đẩy dữ liệu mới. Bản nháp của bạn vẫn được giữ.\n' +
+      alert('KHÔNG đẩy — ' + (window.eduErrorText ? eduErrorText(err) : err.message) + '\n\nCó người/script vừa đẩy dữ liệu mới. Bản nháp của bạn vẫn được giữ.\n' +
         'Hãy bấm "Sao lưu JSON" để giữ bản của bạn, tải lại trang (sẽ hỏi tải bản nháp về), rồi nhập lại phần đã sửa.');
     } else if (confirm('Đẩy lên GitHub thất bại: ' + err.message + '\n\nTải các file thay đổi về máy (zip) để tự chép vào dự án?')) {
       const zip = new JSZip();

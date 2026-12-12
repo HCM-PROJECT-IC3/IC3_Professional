@@ -23,6 +23,16 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 13/12/2026 (đợt 2) — Lỗi Firebase bằng tiếng Việt, rà hết chỗ ghi Firestore, bộ kiểm thử Đấu trường hết chập chờn
+
+**Firebase: 0 lượt thêm.** Apps Script: 0.
+
+- **Thông báo lỗi bằng tiếng Việt** ở mọi trang thầy cô: thêm `eduErrorText(err)` vào `js/firebase-config.js`, dùng ở 66 chỗ trong 19 file (Tổng quan lớp, Điều phối, Lịch giảng dạy, Điểm danh, Sổ đầu bài, Soạn đề, Quản lý tài khoản, Danh sách học sinh, Quản lý câu hỏi...). Trước: "Missing or insufficient permissions."; giờ: "Tài khoản chưa có quyền với dữ liệu này (Admin kiểm tra vai trò, trường được gán, firestore.rules)". Hết lượt miễn phí thì báo giờ mở lại (14-15h). Lỗi không phải của Firebase giữ nguyên câu cũ. Test: `js/services/__tests__/error-text.test.js`.
+- Điều phối: nút "Thử lại phần này" có lại kiểu nút (thiếu class `btn`).
+- **Rà toàn bộ chỗ ghi Firestore** (đợt trước mới rà chỗ đọc), không thấy chỗ lãng phí: đồng bộ sổ lớp chỉ ghi khi dữ liệu khác (so mã băm, ≤ 1 lần/3 phút); bài nộp ghi đúng 1 lần (mã tạo sẵn, gửi lại không trùng), tự xoá sau 45 ngày; đăng nhập không ghi (chỉ lúc đăng ký); cầu dao chặn vòng lặp đọc vẫn bật.
+- **E2E `arena-kinds` hết chập chờn**: 2 chỗ chờ cứng (330 ms sau mỗi thẻ, 300 ms trước khi công bố đáp án) đổi thành chờ theo trạng thái thật (thẻ đã vào ô, máy giáo viên đã nhận câu của em). Trước khi sửa, chạy chung nhiều bộ thì hỏng 4 kiểm tra; sau khi sửa, chạy song song 3 bản cùng lúc 4 vòng liền đều qua. Lỗi nằm ở bộ kiểm thử, không phải ở Đấu trường.
+
+
 ## 13/12/2026 — Mini-game: bỏ vẻ "mẫu AI" lúc đang chơi, chữ đọc được trên màn phòng máy, câu sai Battle Quiz vào Sổ tay
 
 **Firebase: giảm, không tăng.** Apps Script: 0. Không đổi luật chơi, cách tính điểm, câu hỏi, đường dẫn.

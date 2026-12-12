@@ -289,7 +289,7 @@
     if (!list.length) { toast('Chọn trường cho sổ trước.'); return; }
     $('ddPendShare').disabled = true;
     try { await saveBooks(list); toast(`Đã đưa ${list.length} sổ lên trường — giáo viên của trường đăng nhập máy nào cũng thấy.`); autoRefresh(); }
-    catch (e) { toast(e.message); }
+    catch (e) { toast((window.eduErrorText ? eduErrorText(e) : e.message)); }
     finally { $('ddPendShare').disabled = false; }
   }
   /** Gom file + thư mục theo trường. Thư mục khớp trường theo nhãn hoặc tên trường đọc được từ Sheet. */
@@ -1161,7 +1161,7 @@
         const n = T.importText(await f.text());
         toast(`Đã nhập ${n} phần — đang tải lại trang...`);
         setTimeout(() => global.location.reload(), 900);
-      } catch (err) { toast(err.message || 'Tệp không đọc được.'); }
+      } catch (err) { toast((window.eduErrorText ? eduErrorText(err) : err.message) || 'Tệp không đọc được.'); }
     });
   }
 
@@ -1230,7 +1230,7 @@
         const id = un.dataset.unlink;
         if (S.links.some((f) => f.id === id && f.shared)) {
           if (!global.confirm('Gỡ sổ này khỏi trường? Mọi giáo viên của trường sẽ không thấy sổ nữa. (Sheet trên Google không bị ảnh hưởng)')) return;
-          try { await applyBooks(await bookCall('classBookRemove', { id })); toast('Đã gỡ sổ khỏi trường.'); } catch (err) { toast(err.message); }
+          try { await applyBooks(await bookCall('classBookRemove', { id })); toast('Đã gỡ sổ khỏi trường.'); } catch (err) { toast((window.eduErrorText ? eduErrorText(err) : err.message)); }
           return;
         }
         if (!global.confirm('Bỏ sổ lớp này khỏi máy? (Sheet trên Google không bị ảnh hưởng)')) return;

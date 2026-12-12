@@ -116,7 +116,7 @@
         logSchoolChange('update_info', id, { fields: changed });
         toast('Đã lưu thông tin trường');
       } catch (err) {
-        toast('Lỗi: ' + err.message);
+        toast('Lỗi: ' + (window.eduErrorText ? eduErrorText(err) : err.message));
       } finally {
         btn.disabled = false;
       }
@@ -136,7 +136,7 @@
         toast(status === 'inactive' ? 'Đã chuyển trường sang Ngừng' : 'Trường hoạt động trở lại');
       } catch (err) {
         e.target.value = cur.status || 'active';
-        toast('Lỗi: ' + err.message);
+        toast('Lỗi: ' + (window.eduErrorText ? eduErrorText(err) : err.message));
       }
     }));
   }
@@ -173,7 +173,7 @@
       render();
     } catch (err) {
       document.getElementById('schoolRows').innerHTML =
-        `<tr><td colspan="9" class="empty-cell">Không tải được danh mục trường: ${esc(err && err.code === 'permission-denied' ? 'tài khoản chưa có quyền đọc (kiểm tra firestore.rules đã publish chưa).' : (err && err.message) || 'lỗi mạng, thử tải lại trang.')}</td></tr>`;
+        `<tr><td colspan="9" class="empty-cell">Không tải được danh mục trường: ${esc(err && err.code === 'permission-denied' ? 'tài khoản chưa có quyền đọc (kiểm tra firestore.rules đã publish chưa).' : (err && (window.eduErrorText ? eduErrorText(err) : err.message)) || 'lỗi mạng, thử tải lại trang.')}</td></tr>`;
       return;
     }
     // Số học sinh: bản đệm roster dùng chung với Quản lý lớp / Dashboard (chỉ Admin đọc được cả roster).
