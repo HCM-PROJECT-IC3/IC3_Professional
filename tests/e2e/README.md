@@ -25,6 +25,7 @@ Trình chạy tự bật máy chủ tĩnh (`server.mjs`) và tự tìm Chrome đ
 | `plain-text` | 6 hàm lấy chữ thuần: không chạy `onerror`; chữ ra giống hệt cách cũ trên mọi chuỗi HTML của `data/ic3` |
 | `play` | Khu vui chơi và Thành tích: link game có thật, nhiệm vụ ngày, huy hiệu |
 | `minigames` | Mini-game cũ khi đang chơi: câu sai Battle Quiz vào Sổ tay (chưa chọn tên thì không ghi), không emoji hay "!" trong trận, thẻ Cyber Detective nền đặc, Computer Simulator đọc được ở nền sáng, nút Chơi lại của Phòng thủ không bị che |
+| `firebase-reads` | Đếm lượt đọc Firestore (Firestore giả): Trang Social Media mở lần đầu đọc trạng thái Thích 1 lượt/bài, mở lại 0 lượt |
 | `arena-room` | Phòng cả lớp, cả 6 chế độ: 1 máy giáo viên + máy học sinh thật + em giả lập qua PeerJS giả (không cần mạng). Vừa 1 màn 1366×650 và 375px, sửa tên, +10 giây, phím A–F, đấu lại câu sai, 0 request Firebase. Chưa thử đường dự phòng Firestore |
 | `arena-solo` | Trận một mình, cả 12 chế độ: chấm đúng/sai, ô chọn không bị khuất, lời phản hồi không emoji trang trí |
 | `arena-home` | Đấu trường trước và sau trận (vào phòng, cổng giáo viên, bản đồ, thẻ chặng, đấu tự do, mở hộp, kết quả) ở 1366, 375 và nền tối: không tràn ngang, không bóng dày, không dải màu, nút không emoji |

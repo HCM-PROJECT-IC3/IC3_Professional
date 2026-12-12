@@ -31,13 +31,14 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
 - Điều phối: nút "Thử lại phần này" có lại kiểu nút (thiếu class `btn`).
 - **Rà toàn bộ chỗ ghi Firestore** (đợt trước mới rà chỗ đọc), không thấy chỗ lãng phí: đồng bộ sổ lớp chỉ ghi khi dữ liệu khác (so mã băm, ≤ 1 lần/3 phút); bài nộp ghi đúng 1 lần (mã tạo sẵn, gửi lại không trùng), tự xoá sau 45 ngày; đăng nhập không ghi (chỉ lúc đăng ký); cầu dao chặn vòng lặp đọc vẫn bật.
 - **E2E `arena-kinds` hết chập chờn**: 2 chỗ chờ cứng (330 ms sau mỗi thẻ, 300 ms trước khi công bố đáp án) đổi thành chờ theo trạng thái thật (thẻ đã vào ô, máy giáo viên đã nhận câu của em). Trước khi sửa, chạy chung nhiều bộ thì hỏng 4 kiểm tra; sau khi sửa, chạy song song 3 bản cùng lúc 4 vòng liền đều qua. Lỗi nằm ở bộ kiểm thử, không phải ở Đấu trường.
+- **Đo thật lượt đọc ở Trang Social Media** (bộ e2e mới `firebase-reads`, Firestore giả đếm từng lượt đọc): mở lần đầu 24 lượt đọc trạng thái Thích, mở lại **24 → 0** (bản 1efce49 trước khi sửa: mở lại vẫn 24). Bộ này hỏng nếu sau này ai đó bỏ phần nhớ trên máy.
 
 
 ## 13/12/2026 — Mini-game: bỏ vẻ "mẫu AI" lúc đang chơi, chữ đọc được trên màn phòng máy, câu sai Battle Quiz vào Sổ tay
 
 **Firebase: giảm, không tăng.** Apps Script: 0. Không đổi luật chơi, cách tính điểm, câu hỏi, đường dẫn.
 
-- **Bớt lượt đọc Firestore ở Trang Social Media** (`js/portfolio.js`): trạng thái "đã thích" của từng bài được nhớ trên máy (localStorage, theo tài khoản). Trước đây mỗi lần mở feed tốn 1 lượt đọc/bài (tới 12 lượt) chỉ để tô nút Thích; giờ từ lần mở thứ 2 trở đi là 0. Thích ở máy khác thì nút có thể lệch tới khi bấm lại, số lượt thích vẫn đúng vì bấm luôn chạy transaction đọc trạng thái thật.
+- **Bớt lượt đọc Firestore ở Trang Social Media** (`js/portfolio.js`): trạng thái "đã thích" của từng bài được nhớ trên máy (localStorage, theo tài khoản). Trước đây mỗi lần mở trang tốn 1 lượt đọc/bài (2 feed × 12 bài = 24 lượt) chỉ để tô nút Thích; giờ từ lần mở thứ 2 trở đi là 0. Thích ở máy khác thì nút có thể lệch tới khi bấm lại, số lượt thích vẫn đúng vì bấm luôn chạy transaction đọc trạng thái thật.
 - **Battle Quiz**: câu trả lời sai vào **Sổ tay câu sai** của em đang chọn ở trang chủ, như Đấu trường (lịch ôn cách quãng ở Góc học tập). Màn kết quả báo "Sổ tay câu sai: ghi N câu sai mới" kèm link mở Sổ tay. Chưa chọn tên thì không ghi. Chỉ localStorage.
 - **Chữ trong lúc chơi** (bộ đo giao diện cũ chỉ nhìn lúc mở trang nên không thấy): bỏ emoji đầu thông báo, bỏ "ULTIMATE!", "CRITICAL!", "Combo Attack!" (giờ là "Chuỗi 3: đòn kép", "Chuỗi 5: đòn mạnh", "Chuỗi 10: đòn tối đa"), bỏ dấu "!" ở tiêu đề kết quả của 6 game.
 - **Phòng thủ dữ liệu**: emoji vẽ trên bảng chơi (màn hình, máy kéo, mặt trời, ổ khoá, phong thư, đồng hồ) thay bằng hình phẳng tự vẽ. "Sun" đổi thành "gói Dữ liệu" (ô vàng đặc, không phát sáng), "Xe cắt cỏ" đổi thành "Sao lưu khẩn" cho đúng chủ đề tin học. Nút "Chơi lại" không còn bị nút sáng/tối che.
