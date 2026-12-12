@@ -75,6 +75,9 @@
   /** Bìa vẽ 1 màu (màu đầu của gradient). COVERS giữ nguyên vì là giá trị coverGradient đã lưu trong bộ đề. */
   const flatCover = (g) => { const m = /#[0-9a-f]{3,8}\b/i.exec(String(g || '')); return m ? m[0] : g; };
   const COVER_ICONS = ['📝', '💻', '🧠', '🚀', '🎯', '🔐', '🌐', '📚', '🧩', '⭐', '🏆', '🎨', '📊', '🔬', '💡', '🎮'];
+  /** Dữ liệu bộ đề vẫn lưu emoji (link chia sẻ cũ không đổi), nhưng VẼ thành biểu tượng nét phẳng — emoji màu trên Windows là hình 3D bóng. */
+  const ICON_FA = { '📝': 'fa-pen-to-square', '💻': 'fa-laptop', '🧠': 'fa-brain', '🚀': 'fa-rocket', '🎯': 'fa-bullseye', '🔐': 'fa-lock', '🌐': 'fa-globe', '📚': 'fa-book', '🧩': 'fa-puzzle-piece', '⭐': 'fa-star', '🏆': 'fa-trophy', '🎨': 'fa-palette', '📊': 'fa-chart-column', '🔬': 'fa-magnifying-glass', '💡': 'fa-lightbulb', '🎮': 'fa-gamepad' };
+  const iconHtml = (ic) => ICON_FA[ic] ? `<i class="fa-solid ${ICON_FA[ic]}" aria-hidden="true"></i>` : esc(ic || '');
   const MAX_OPTIONS = 6;
   const MAX_ROWS = 8;
   const MAX_ZONES = 4;        // số nhóm của câu Phân loại
@@ -455,7 +458,7 @@
   // ============================================================
   function renderTop() {
     const cover = $('ebCover');
-    cover.textContent = B.theme.icon || '📝';
+    cover.innerHTML = iconHtml(B.theme.icon || '📝');
     cover.style.background = flatCover(COVERS[B.theme.color] || COVERS[0]);
     $('ebTitleText').textContent = B.title.trim() || 'Đề chưa đặt tên';
     const lv = examLevel();
@@ -1224,14 +1227,14 @@
   function openSettings(focusTitle) {
     const body = modal('<i class="fa-solid fa-sliders"></i> Cài đặt đề', `
       <div class="eb-set">
-        <div class="eb-set-cover" id="ebSetCover" style="background:${flatCover(COVERS[B.theme.color] || COVERS[0])}">${esc(B.theme.icon || '📝')}</div>
+        <div class="eb-set-cover" id="ebSetCover" style="background:${flatCover(COVERS[B.theme.color] || COVERS[0])}">${iconHtml(B.theme.icon || '📝')}</div>
         <div class="eb-set-fields">
           <label class="eb-field"><span>Tên đề *</span><input id="ebSetTitle" maxlength="120" value="${esc(B.title)}" placeholder="VD: Kiểm tra giữa kỳ – Khối 7"></label>
           <label class="eb-field"><span>Mô tả ngắn</span><input id="ebSetDesc" maxlength="300" value="${esc(B.desc)}" placeholder="VD: Ôn tập chủ đề 1–3, làm trong tiết 2"></label>
         </div>
       </div>
       <div class="eb-field"><span>Màu bìa</span><div class="eb-swatches">${COVERS.map((g, i) => `<button type="button" class="eb-swatch${i === B.theme.color ? ' is-active' : ''}" data-color="${i}" style="background:${flatCover(g)}" aria-label="Màu ${i + 1}"></button>`).join('')}</div></div>
-      <div class="eb-field"><span>Biểu tượng</span><div class="eb-icons">${COVER_ICONS.map((ic) => `<button type="button" class="eb-icon-pick${ic === B.theme.icon ? ' is-active' : ''}" data-icon="${ic}">${ic}</button>`).join('')}</div></div>
+      <div class="eb-field"><span>Biểu tượng</span><div class="eb-icons">${COVER_ICONS.map((ic) => `<button type="button" class="eb-icon-pick${ic === B.theme.icon ? ' is-active' : ''}" data-icon="${ic}" aria-label="Biểu tượng ${ICON_FA[ic] ? ICON_FA[ic].slice(3) : ''}">${iconHtml(ic)}</button>`).join('')}</div></div>
       <div class="eb-field-row">
         <label class="eb-field"><span>Cấp học</span><select id="ebSetType"><option value="elementary">Tiểu học</option><option value="middle">THCS</option></select></label>
         <label class="eb-field"><span>Thời gian Kiểm tra (phút)</span><input type="number" id="ebSetDur" min="0" max="180" value="${B.duration || ''}" placeholder="Trống = HS tự chọn"></label>
@@ -1244,7 +1247,7 @@
     $('ebSetType').value = B.type || defaultType();
     let color = B.theme.color, icon = B.theme.icon;
     const paint = () => {
-      $('ebSetCover').style.background = flatCover(COVERS[color]); $('ebSetCover').textContent = icon;
+      $('ebSetCover').style.background = flatCover(COVERS[color]); $('ebSetCover').innerHTML = iconHtml(icon);
       body.querySelectorAll('[data-color]').forEach((b) => b.classList.toggle('is-active', +b.dataset.color === color));
       body.querySelectorAll('[data-icon]').forEach((b) => b.classList.toggle('is-active', b.dataset.icon === icon));
     };

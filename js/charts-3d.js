@@ -137,7 +137,9 @@
     },
   };
 
-  if (global.Chart) {
+  // 12/12/2026: TẮT hiệu ứng giả-3D (khối hộp, đĩa dày, bóng đổ) — dự án theo kiểu phẳng, tránh vẻ "mẫu AI".
+  // Muốn bật lại: đặt window.EDU_CHARTS_3D = true trước khi nạp file này.
+  if (global.Chart && global.EDU_CHARTS_3D === true) {
     global.Chart.register(bar3dPlugin, pie3dPlugin, lineShadowPlugin);
   }
 

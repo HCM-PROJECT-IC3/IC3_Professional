@@ -1396,6 +1396,7 @@ function initLobby() {
     refreshMinitests();
     if (![...mtSel.options].some((o) => o.value === name)) return false;
     mtSel.value = name;
+    mtSel.dataset.chonSan = name; // bài được mở đích danh: lobby-today-lesson.js không chọn đè
     refreshMeta();
     return true;
   };
@@ -2230,7 +2231,7 @@ function _ensureGameBreakStyle() {
       height:min(680px,90vh);display:flex;flex-direction:column;overflow:hidden;
       box-shadow:0 20px 60px rgba(0,0,0,.5);}
     .game-break-header{display:flex;align-items:center;justify-content:space-between;
-      gap:12px;padding:12px 16px;background:linear-gradient(90deg,#5b6ee8,#8a5cf6);color:#fff;
+      gap:12px;padding:12px 16px;background:#5b6ee8;color:#fff;
       flex-wrap:wrap;}
     .game-break-title{font-weight:800;font-size:1.05rem;}
     .game-break-continue{background:#fff;color:#4338ca;border:none;border-radius:999px;
@@ -5142,7 +5143,7 @@ function _maybeShowKeyHint() {
   if (window.matchMedia && !window.matchMedia('(pointer: fine)').matches) return; // máy cảm ứng — không có bàn phím
   // Chỉ máy có bàn phím + chuột (điện thoại/máy tính bảng không có phím để dùng mẹo này).
   const hasKeyboard = !window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (hasKeyboard) setTimeout(() => showNotification('Mẹo: phím 1–9 hoặc A–E để chọn đáp án, Enter để kiểm tra / sang câu tiếp, ← → để chuyển câu, F để gắn cờ.', 'info'), 1200);
+  if (hasKeyboard) setTimeout(() => showNotification('Phím tắt: A–E chọn đáp án, Enter sang câu tiếp, F đánh dấu.', 'info'), 1200);
 }
 
 /**

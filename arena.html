@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EduQuiz IC3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Đấu trường EduQuiz — chơi bộ câu hỏi IC3/MOS với nhiều chế độ: Tốc độ, Săn vàng, Đua về đích, sưu tập Linh vật, Phòng cả lớp nhiều người chơi cùng lúc, và hành trình 5 mini-game học IC3. Không cần tài khoản.">
+<meta name="description" content="Đấu trường EduQuiz, chơi bộ câu hỏi IC3/MOS với nhiều chế độ: Tốc độ, Săn vàng, Đua về đích, sưu tập Linh vật, Phòng cả lớp nhiều người chơi cùng lúc, và hành trình 5 mini-game học IC3. Không cần tài khoản.">
 <title>Đấu trường · EduQuiz</title>
 <link rel="stylesheet" href="lib/fonts/fonts.css">
 <link rel="stylesheet" href="css/theme.css">
@@ -19,6 +19,12 @@
 <link rel="stylesheet" href="lib/fontawesome/css/fa.min.css">
 <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/arena.css">
+<link rel="stylesheet" href="css/arena-room.css">
+<link rel="stylesheet" href="css/arena-home.css">
+<link rel="stylesheet" href="css/arena-viet.css">
+<link rel="stylesheet" href="css/arena-kinds.css">
+<link rel="stylesheet" href="css/arena-lv.css">
+<link rel="stylesheet" href="css/arena-san.css">
 <link rel="stylesheet" href="css/ui-select.css">
 <link rel="stylesheet" href="css/modern-ui.css">
 </head>
@@ -29,9 +35,13 @@
 <header class="ar-top">
   <a class="ar-back mu-tip" href="index.html" data-tip="Về trang chọn bài"><i class="fa-solid fa-arrow-left"></i><span> Trang chủ</span></a>
   <div class="ar-brand">Đấu trường</div>
-  <div class="ar-wallet" id="arWallet" title="Xu — kiếm khi chơi, dùng để mở hộp Linh vật"><i class="fa-solid fa-coins" aria-hidden="true"></i> <b id="arCoins">0</b> <span class="ar-wallet-unit">xu</span></div>
+  <!-- Đang ở trong phòng (body.in-room, css/arena-room.css): đầu trang chỉ còn mã phòng, tên em, âm thanh, sáng/tối, Thoát. -->
+  <div class="ar-room-id" id="arRoomCode"></div>
+  <button type="button" class="ar-icon-btn mu-tip" id="arRoomFull" data-tip="Toàn màn hình (máy chiếu)" aria-label="Toàn màn hình"><i class="fa-solid fa-expand"></i></button>
+  <div class="ar-wallet" id="arWallet" title="Xu, kiếm khi chơi, dùng để mở hộp Linh vật"><i class="fa-solid fa-coins" aria-hidden="true"></i> <b id="arCoins">0</b> <span class="ar-wallet-unit">xu</span></div>
   <button type="button" class="ar-icon-btn mu-tip" id="arSound" data-tip="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh"><i class="fa-solid fa-volume-high"></i></button>
   <button type="button" class="ar-icon-btn mu-tip mu-tip-end" id="arTheme" data-tip="Sáng/tối" aria-label="Chuyển sáng/tối"><i class="fa-solid fa-circle-half-stroke"></i></button>
+  <button type="button" class="ar-room-exit" id="arRoomLeave"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Thoát</button>
 </header>
 
 <main id="arMain" class="ar-main" tabindex="-1">
@@ -39,29 +49,39 @@
   <!-- 3 vai: Học sinh · Giáo viên · Chơi một mình (data-role + .only-*/.not-student trong css/arena.css). Link mời ?phong=MÃ → is-invite, chỉ còn ô nhập tên. -->
   <section id="arHome" class="ar-screen" data-role="student">
     <nav class="ar-roles" id="arRoles" role="tablist" aria-label="Em là ai?">
-      <button type="button" class="ar-role" role="tab" data-role="student"><i class="fa-solid fa-user-graduate ar-role-ico" aria-hidden="true"></i><b>Học sinh</b><small>Vào phòng của lớp</small></button>
-      <button type="button" class="ar-role" role="tab" data-role="teacher"><i class="fa-solid fa-chalkboard-user ar-role-ico" aria-hidden="true"></i><b>Giáo viên</b><small>Tạo phòng cho cả lớp</small></button>
-      <button type="button" class="ar-role" role="tab" data-role="solo"><i class="fa-solid fa-gamepad ar-role-ico" aria-hidden="true"></i><b>Chơi một mình</b><small>Hành trình IC3 · đấu tự do</small></button>
+      <button type="button" class="ar-role" role="tab" data-role="student"><b>Học sinh</b></button>
+      <button type="button" class="ar-role" role="tab" data-role="teacher"><b>Giáo viên</b></button>
+      <button type="button" class="ar-role" role="tab" data-role="solo"><b>Chơi một mình</b></button>
     </nav>
+    <!-- Các thẻ trên chỉ còn cho máy cũ đã quen; học sinh đi từ Sân trường vào từng phòng, ở phòng nào cũng có đường về sân (css/arena-san.css) -->
+    <div class="sn-ve" id="arVe"><button type="button" class="ar-btn ar-btn-ghost" data-goto-role="san">Về sân trường</button><b id="arVeTen"></b></div>
+
+    <!-- ── TRANH CẢNH VIỆT NAM: tự đổi theo lễ, hội trong năm hoặc em/thầy cô tự chọn (js/arena/arena-viet.js) ── -->
+    <figure class="vn-canh" id="arCanh">
+      <div class="vn-view" aria-hidden="true"></div>
+      <figcaption class="vn-cap"><p><b id="arCanhName"></b><span id="arCanhFact"></span><br><span class="vn-sukien" id="arSuKien"></span></p>
+        <button type="button" class="vn-change" id="arCanhBtn" aria-haspopup="dialog">Đổi cảnh</button>
+        <button type="button" class="vn-change" id="arLichBtn" aria-haspopup="dialog">Lịch và sổ tem</button></figcaption>
+    </figure>
 
     <!-- ── HỌC SINH: thẻ vào phòng (gọn, không tranh nền — 10/11/2026) ── -->
     <div class="ar-join-stage only-student">
       <div class="ar-card ar-join-card" id="arJoinCard">
-        <h2 class="ar-join-title"><span class="ar-join-face" id="arJoinAvatarFace" aria-hidden="true">🙂</span> Vào phòng của lớp</h2>
-        <p class="ar-join-lead">Nhập họ tên và mã phòng trên bảng — không cần tài khoản.</p>
+        <h2 class="ar-join-title"><span class="ar-join-face" id="arJoinAvatarFace" aria-hidden="true"></span> Vào phòng của lớp</h2>
+        <p class="ar-join-lead">Xem mã phòng trên màn chiếu.</p>
         <form class="ar-join-form" id="arJoinForm" novalidate autocomplete="on">
-          <label class="ar-field ar-join-field" for="arJoinName" id="arJoinNameField"><span><i class="ar-join-num" aria-hidden="true">1</i> Họ và tên <i class="fa-solid fa-circle-check ar-join-ok" aria-hidden="true"></i></span>
-            <input id="arJoinName" class="ar-input ar-join-input" name="name" maxlength="30" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="VD: Nguyễn Văn An"></label>
-          <label class="ar-field ar-join-field" for="arJoinCode" id="arJoinCodeField"><span><i class="ar-join-num" aria-hidden="true">2</i> Mã phòng <em>6 ký tự</em> <i class="fa-solid fa-circle-check ar-join-ok" aria-hidden="true"></i></span>
+          <label class="ar-field ar-join-field" for="arJoinName" id="arJoinNameField"><span>Họ và tên <i class="fa-solid fa-circle-check ar-join-ok" aria-hidden="true"></i></span>
+            <input id="arJoinName" class="ar-input ar-join-input" name="name" maxlength="30" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Nguyễn Văn An"></label>
+          <label class="ar-field ar-join-field" for="arJoinCode" id="arJoinCodeField"><span>Mã phòng <em>6 ký tự</em> <i class="fa-solid fa-circle-check ar-join-ok" aria-hidden="true"></i></span>
             <input id="arJoinCode" class="ar-input ar-code-input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="4H7K9M" inputmode="text" aria-describedby="arJoinCodeHint">
             <small class="ar-join-hint" id="arJoinCodeHint">Mã không có số 0, 1 và chữ O, I, L.</small></label>
-          <p class="ar-join-link" id="arJoinFromLink" hidden><i class="fa-solid fa-circle-check"></i> Mã phòng đã được điền sẵn từ link của thầy/cô — em chỉ cần nhập họ tên.</p>
-          <button type="submit" class="ar-btn ar-btn-play ar-join-go" id="arJoinBtn"><i class="fa-solid fa-right-to-bracket"></i> Vào phòng</button>
+          <p class="ar-join-link" id="arJoinFromLink" hidden><i class="fa-solid fa-circle-check"></i> Mã phòng đã được điền sẵn từ link của thầy cô. Em chỉ cần nhập họ tên.</p>
+          <button type="submit" class="ar-btn ar-btn-play ar-join-go" id="arJoinBtn">Vào phòng</button>
         </form>
         <button type="button" class="ar-join-avatar" id="arJoinAvatar" title="Đổi Linh vật đại diện (không bắt buộc)">
-          <i class="fa-solid fa-egg" aria-hidden="true"></i><span>Đổi Linh vật đại diện</span></button>
+          <span>Đổi Linh vật đại diện</span></button>
       </div>
-      <button type="button" class="ar-join-wait" data-goto-role="minigame"><i class="fa-solid fa-route" aria-hidden="true"></i> Chưa có mã phòng? <b>Chơi Hành trình IC3</b> trong lúc chờ</button>
+      <button type="button" class="ar-join-wait" data-goto-role="san">Chưa có mã phòng? <b>Về sân trường</b> luyện trong lúc chờ</button>
     </div>
 
     <!-- ── CHƠI MỘT MÌNH (+ Mini-game dùng chung biệt danh, ví xu, Linh vật) ── -->
@@ -73,14 +93,19 @@
         <p class="ar-hint">Xu, Linh vật và kỷ lục lưu riêng theo biệt danh, chỉ trên máy này.</p>
         <p class="ar-due" id="arDue" hidden></p>
       </div>
-      <button type="button" class="ar-btn ar-btn-pack" id="arOpenPacks"><i class="fa-solid fa-egg" aria-hidden="true"></i> Linh vật</button>
+      <button type="button" class="ar-btn ar-btn-pack not-san" data-tu-do>Tủ đồ</button>
+      <button type="button" class="ar-btn ar-btn-pack not-san" id="arOpenPacks">Linh vật</button>
     </div>
 
     <!-- ── CHƠI MỘT MÌNH = Hành trình (data-role="minigame") + Đấu tự do (data-role="solo") ── -->
     <div class="ar-solo-switch only-solo also-mini" role="tablist" aria-label="Chơi một mình">
-      <button type="button" role="tab" data-view="minigame"><i class="fa-solid fa-route" aria-hidden="true"></i><b>Hành trình IC3</b><small>7 vùng chủ đề, gom sao, mở rương</small></button>
-      <button type="button" role="tab" data-view="solo"><i class="fa-solid fa-gamepad" aria-hidden="true"></i><b>Đấu tự do</b><small>Tự chọn bộ câu và chế độ</small></button>
+      <button type="button" role="tab" data-view="san"><b>Sân trường</b></button>
+      <button type="button" role="tab" data-view="minigame"><b>Hành trình IC3</b></button>
+      <button type="button" role="tab" data-view="solo"><b>Đấu tự do</b></button>
     </div>
+
+    <!-- ── SÂN TRƯỜNG: em đi tới từng chỗ để mở đấu tự do, bản đồ, mở hộp, tủ đồ, sổ tem; bạn học đố nhanh (js/arena/arena-san.js) ── -->
+    <div class="sn only-san" id="arSan"></div>
 
     <!-- ── HÀNH TRÌNH IC3: bản đồ 7 vùng chủ đề + Trùm cuối, mỗi chặng là 1 trận quiz hoặc 1 mini-game (js/arena/arena-quest.js) ── -->
     <div class="ar-card ar-journey only-mini" id="arMiniCard">
@@ -95,7 +120,7 @@
 
     <!-- ── GIÁO VIÊN + CHƠI MỘT MÌNH: chọn bộ câu hỏi ── -->
     <div class="ar-card not-student needs-teacher" id="arDeckCard">
-      <h2 class="ar-h2"><span class="ar-step only-teacher" aria-hidden="true">1</span><i class="fa-solid fa-book-open"></i> Bộ câu hỏi</h2>
+      <h2 class="ar-h2"><span class="ar-step only-teacher" aria-hidden="true">1</span>Bộ câu hỏi</h2>
       <div id="arSourceDe" class="ar-de" hidden></div>
       <div id="arSourceBank" class="ar-grid3">
         <label class="ar-field"><span>Chương trình</span><select id="arCat" class="ar-input"></select></label>
@@ -107,10 +132,10 @@
     </div>
 
     <div class="ar-card not-student needs-teacher" id="arModeCard">
-      <h2 class="ar-h2"><span class="ar-step only-teacher" aria-hidden="true">2</span><i class="fa-solid fa-gamepad"></i> Chế độ chơi</h2>
+      <h2 class="ar-h2"><span class="ar-step only-teacher" aria-hidden="true">2</span>Chế độ chơi</h2>
       <div class="ar-modes" id="arModes" role="radiogroup" aria-label="Chế độ chơi">
         <button type="button" class="ar-mode m-speed" data-mode="speed" role="radio">
-          <i class="fa-solid fa-bolt ar-mode-ico" aria-hidden="true"></i><b>Tốc độ</b><span class="ar-mode-tag">Đúng nhanh = nhiều điểm</span>
+          <i class="fa-solid fa-bolt ar-mode-ico" aria-hidden="true"></i><b>Tốc độ</b><span class="ar-mode-tag">Đúng nhanh thì nhiều điểm</span>
           <small class="only-solo">Trả lời càng nhanh càng nhiều điểm, đúng liền nhiều câu được thưởng thêm. Có vạch kỷ lục cũ của em để so.</small>
           <small class="only-teacher">Cả lớp trả lời cùng lúc, đúng và nhanh thì nhiều điểm; đúng liền nhiều câu nhận thẻ thưởng.</small></button>
         <button type="button" class="ar-mode m-gold" data-mode="gold" role="radio">
@@ -121,7 +146,7 @@
           <small class="only-solo">Mỗi câu đúng tiến 1 bước, đúng 3 câu liên tiếp được tăng tốc. Về đích trước để thắng.</small>
           <small class="only-teacher">Mỗi câu đúng tiến 1 bước, đúng liền 3 câu được tăng tốc. Ai về đích trước thắng.</small></button>
         <button type="button" class="ar-mode m-survival ar-mode-extra" data-mode="survival" role="radio">
-          <i class="fa-solid fa-heart ar-mode-ico" aria-hidden="true"></i><b>Sinh tồn</b><span class="ar-mode-tag">3 tim — sai mất 1 tim</span>
+          <i class="fa-solid fa-heart ar-mode-ico" aria-hidden="true"></i><b>Sinh tồn</b><span class="ar-mode-tag">3 tim, sai mất 1 tim</span>
           <small>Mỗi người 3 tim, sai mất 1 tim, đúng liền 3 câu hồi 1 tim. Người còn tim cuối cùng thắng.</small></button>
         <button type="button" class="ar-mode m-fish" data-mode="fish" role="radio">
           <i class="fa-solid fa-fish ar-mode-ico" aria-hidden="true"></i><b>Câu cá</b><span class="ar-mode-tag">Đúng thì thả câu bắt cá</span>
@@ -169,19 +194,19 @@
       </div>
       <!-- Tuỳ chọn ít dùng: thu gọn để màn chọn ngắn lại; dòng tóm tắt cho biết đang bật gì. -->
       <details class="ar-more" id="arMore">
-        <summary><i class="fa-solid fa-sliders" aria-hidden="true"></i> Dạng câu hỏi <span class="only-solo">&amp; luật thưởng</span> <span class="ar-more-sum" id="arMoreSum"></span></summary>
-        <div class="ar-field ar-kinds-field"><span>Dạng câu hỏi <em>(bấm để bật/tắt — số nhỏ là số câu có trong bài)</em></span>
+        <summary>Dạng câu hỏi <span class="only-solo">&amp; luật thưởng</span> <span class="ar-more-sum" id="arMoreSum"></span></summary>
+        <div class="ar-field ar-kinds-field"><span>Dạng câu hỏi <em>(bấm để bật/tắt, số nhỏ là số câu có trong bài)</em></span>
           <div class="ar-chips ar-kinds" id="arKinds" role="group" aria-label="Dạng câu hỏi"></div></div>
-        <p class="ar-hint ar-power-note only-solo"><i class="fa-solid fa-gift" aria-hidden="true"></i> <b>Tốc độ</b>, <b>Sinh tồn</b> và <b>Lên Mặt Trăng</b>: đúng liền 3 câu nhận 1 vật phẩm: 50:50, Thêm giờ hoặc Nhân đôi. Bấm để dùng (phím Q, W, E).</p>
-        <p class="ar-hint ar-card-note only-solo"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> <b>Thẻ bài</b> (mọi chế độ): cứ 3 câu, đúng từ 2 câu được bốc 1 trong 3 lá úp — 50:50, Thêm giờ, Nhân đôi, Khiên chuỗi, Câu vàng, Đặt cược, Túi xu, lá hiếm Kho báu. Mỗi trận còn có <b>Câu hỏi vàng</b> và <b>Thử thách tốc độ</b> thưởng xu.</p>
+        <p class="ar-hint ar-power-note only-solo"><b>Tốc độ</b>, <b>Sinh tồn</b> và <b>Lên Mặt Trăng</b>: đúng liền 3 câu nhận 1 vật phẩm: 50:50, Thêm giờ hoặc Nhân đôi. Bấm để dùng (phím Q, W, E).</p>
+        <p class="ar-hint ar-card-note only-solo"><b>Thẻ bài</b> (mọi chế độ): cứ 3 câu, đúng từ 2 câu được bốc 1 trong 3 lá úp: 50:50, Thêm giờ, Nhân đôi, Khiên chuỗi, Câu vàng, Đặt cược, Túi xu, lá hiếm Kho báu. Mỗi trận còn có <b>Câu hỏi vàng</b> và <b>Thử thách tốc độ</b> thưởng xu.</p>
       </details>
       <!-- Chơi một mình: nút Vào trận dính đáy màn hình — chọn chế độ xong bấm luôn, không phải cuộn. -->
       <div class="ar-playbar ar-hostbar only-teacher needs-teacher">
         <p class="ar-hostbar-sum" id="arHostSum"></p>
-        <button type="button" class="ar-btn ar-btn-play" id="arHostQuick"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i> Tạo phòng và lấy mã</button>
+        <button type="button" class="ar-btn ar-btn-play" id="arHostQuick">Tạo phòng và lấy mã</button>
       </div>
       <div class="ar-playbar only-solo">
-        <button type="button" class="ar-btn ar-btn-play" id="arPlay"><i class="fa-solid fa-play"></i> <span id="arPlayLabel">Vào trận</span></button>
+        <button type="button" class="ar-btn ar-btn-play" id="arPlay"><span id="arPlayLabel">Vào trận</span></button>
         <p class="ar-hint ar-center" id="arDeckInfo"></p>
       </div>
     </div>
@@ -190,37 +215,37 @@
     <div class="ar-card ar-room-card only-teacher needs-teacher" id="arRoomCard">
       <!-- 11/2026: nút "Tạo phòng" + "Số học sinh tối đa" chuyển lên thẻ 2 (thanh dính đáy) — trước có 2 nút tạo phòng giống hệt nhau.
            Thẻ này chỉ còn: phòng đang dở, cách tổ chức, lịch sử phòng trên máy. -->
-      <h2 class="ar-h2 ar-h2-quiet"><i class="fa-solid fa-users"></i> Phòng cả lớp</h2>
+      <h2 class="ar-h2 ar-h2-quiet">Phòng cả lớp</h2>
       <div class="ar-room-resume" id="arRoomResume" hidden></div>
       <label class="ar-hint ar-relay-off" for="arRelayOff">
         <input type="checkbox" id="arRelayOff">
         <span><b>Tiết kiệm Firebase:</b> chỉ cho học sinh <b>chung Wi-Fi</b> với máy này vào phòng (tắt đường dự phòng qua Firebase). Học sinh dùng 4G hoặc Wi-Fi khác sẽ không vào được.</span>
       </label>
       <details class="ar-more ar-more-how" id="arRoomHow">
-        <summary><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Cách tổ chức phòng (3 bước)</summary>
+        <summary>Cách tổ chức phòng</summary>
         <ol class="ar-howto" aria-label="Các bước">
-          <li><b>Tạo phòng</b> — máy này hiện mã phòng + mã QR để chiếu lên bảng.</li>
-          <li><b>Học sinh quét QR</b> (hoặc mở link / chọn tab Học sinh), chỉ cần nhập <b>họ và tên</b> — mã phòng điền sẵn.</li>
+          <li><b>Tạo phòng</b>: máy này hiện mã phòng + mã QR để chiếu lên bảng.</li>
+          <li><b>Học sinh quét QR</b> (hoặc mở link / chọn tab Học sinh), chỉ cần nhập <b>họ và tên</b>, mã phòng điền sẵn.</li>
           <li><b>Bấm Bắt đầu</b> khi cả lớp đã vào. Kết quả lưu trên máy này, tải được file CSV.</li>
         </ol>
-        <p class="ar-hint">Máy này làm máy chủ của phòng — giữ tab mở tới hết trận, nên dùng laptop cắm sạc. Học sinh chung Wi-Fi với máy này không tốn lượt Firebase; em dùng 4G/Wi-Fi khác đi đường dự phòng (tối đa 25 em/phòng). Chọn số học sinh tối đa đúng sĩ số lớp để người ngoài lớp không vào được.</p>
+        <p class="ar-hint">Máy này làm máy chủ của phòng, giữ tab mở tới hết trận, nên dùng laptop cắm sạc. Học sinh chung Wi-Fi với máy này không tốn lượt Firebase; em dùng 4G/Wi-Fi khác đi đường dự phòng (tối đa 25 em/phòng). Chọn số học sinh tối đa đúng sĩ số lớp để người ngoài lớp không vào được.</p>
       </details>
       <details class="ar-review" id="arRoomHist" hidden></details>
     </div>
 
     <!-- ── GIÁO VIÊN: Bảng điểm (trình chiếu, không cần máy học sinh — js/arena/arena-board.js) ── -->
     <div class="ar-card ar-room-card only-teacher needs-teacher" id="arBoardCard" hidden>
-      <h2 class="ar-h2"><span class="ar-step" aria-hidden="true">3</span><i class="fa-solid fa-chalkboard"></i> Trình chiếu Bảng điểm <span class="ar-badge">Không cần máy học sinh</span></h2>
+      <h2 class="ar-h2"><span class="ar-step" aria-hidden="true">3</span>Trình chiếu Bảng điểm</h2>
       <div class="ar-field"><span>Số đội</span><div class="ar-chips ar-chips-inline" id="arBoardTeams">
         <button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div></div>
       <div class="ar-field"><span>Tên các đội <em>(bấm để sửa)</em></span><div class="ar-board-names" id="arBoardNames"></div></div>
-      <button type="button" class="ar-btn ar-btn-play ar-host-go" id="arBoardGo"><i class="fa-solid fa-display"></i> Bắt đầu trình chiếu</button>
+      <button type="button" class="ar-btn ar-btn-play ar-host-go" id="arBoardGo">Bắt đầu trình chiếu</button>
       <ol class="ar-howto" aria-label="Cách chơi">
-        <li>Số ô trên bảng = <b>Số câu</b> ở trên. Mỗi ô giấu 1 câu hỏi, giá trị 100 → 500. Ô <b>✖️2</b> gấp đôi điểm, ô <b>⚠️ Rủi ro</b> trừ một nửa nếu trả lời sai.</li>
+        <li>Số ô trên bảng = <b>Số câu</b> ở trên. Mỗi ô giấu 1 câu hỏi, giá trị 100 → 500. Ô <b>×2</b> gấp đôi điểm, ô <b>Rủi ro</b> trừ một nửa nếu trả lời sai.</li>
         <li>Đến lượt đội nào thì đội đó <b>chọn ô</b>. Cả lớp cùng trả lời ra giấy/bảng con trong thời gian quy định.</li>
         <li>Bấm <b>Hiện đáp án</b>, rồi bấm tên các đội trả lời đúng. Màn hình tự cộng điểm.</li>
       </ol>
-      <p class="ar-hint">Chạy hoàn toàn trên máy này — không cần mạng sau khi đã tải bộ câu, không tốn lượt Firebase.</p>
+      <p class="ar-hint">Chạy hoàn toàn trên máy này, không cần mạng sau khi đã tải bộ câu, không tốn lượt Firebase.</p>
     </div>
   </section>
 
@@ -230,14 +255,14 @@
   <!-- ===== LINH VẬT ===== -->
   <section id="arPacks" class="ar-screen" hidden>
     <div class="ar-card">
-      <div class="ar-row"><h2 class="ar-h2"><i class="fa-solid fa-egg" aria-hidden="true"></i> Mở hộp Linh vật</h2>
+      <div class="ar-row"><h2 class="ar-h2">Mở hộp Linh vật</h2>
         <button type="button" class="ar-btn ar-btn-ghost" data-go="home"><i class="fa-solid fa-arrow-left"></i> Quay lại</button></div>
       <div class="ar-quests" id="arQuests"></div>
       <div class="ar-pack-list" id="arPackList"></div>
       <p class="ar-hint ar-pack-rules">Mỗi hộp <b>25 xu</b> · trùng Linh vật thì hoàn xu và lên sao ★ · bấm Linh vật đã có để làm ảnh đại diện.</p>
     </div>
     <div class="ar-reveal" id="arReveal" hidden role="dialog" aria-modal="true" aria-label="Mở hộp Linh vật"></div>
-    <div class="ar-card"><h2 class="ar-h2"><i class="fa-solid fa-table-cells"></i> Bộ sưu tập <span class="ar-muted" id="arCollCount"></span></h2>
+    <div class="ar-card"><h2 class="ar-h2">Bộ sưu tập <span class="ar-muted" id="arCollCount"></span></h2>
       <div id="arCollection"></div></div>
   </section>
 
@@ -250,10 +275,10 @@
       <span class="ar-pill ar-pill-bonus" id="arBonus" hidden></span>
       <span class="ar-pill ar-pill-card" id="arCardFx" hidden></span>
       <span class="ar-pill ar-pill-live" id="arLive" hidden aria-live="polite"></span>
+      <div class="ar-powers" id="arPowers" hidden aria-label="Vật phẩm hỗ trợ"></div>
       <button type="button" class="ar-btn ar-btn-ghost ar-btn-sm" id="arQuit"><i class="fa-solid fa-flag"></i> Bỏ cuộc</button>
     </div>
     <div class="ar-timer" id="arTimerWrap"><i id="arTimer"></i></div>
-    <div class="ar-powers" id="arPowers" hidden aria-label="Vật phẩm hỗ trợ"></div>
     <div class="ar-track" id="arTrack" hidden></div>
     <div class="ar-scene" id="arScene" hidden aria-hidden="true"></div>
     <!-- Mục tiêu trước mắt + lời bình viên sau mỗi lượt (js/arena/arena-hype.js) -->
@@ -275,13 +300,32 @@
 
   <!-- ===== PHÒNG CẢ LỚP (người dẫn + học sinh; nội dung do js/arena/arena-room.js vẽ) ===== -->
   <section id="arRoom" class="ar-screen" hidden>
-    <div class="ar-row ar-room-top">
-      <span class="ar-pill ar-pill-main" id="arRoomCode"></span>
-      <button type="button" class="ar-btn ar-btn-ghost ar-btn-sm" id="arRoomLeave"><i class="fa-solid fa-arrow-left"></i> Thoát phòng</button>
-    </div>
     <div class="ar-room-net" id="arRoomNet" role="status" aria-live="polite" hidden></div>
     <div id="arRoomBody"></div>
   </section>
+  <!-- Bảng chọn cảnh: lễ Tết, hội làng, lịch sử -->
+  <dialog class="vn-pick" id="arCanhPick" aria-labelledby="arCanhPickTitle">
+    <div class="vn-pick-head"><h2 id="arCanhPickTitle">Chọn cảnh cho Đấu trường</h2><button type="button" data-canh-close>Đóng</button></div>
+    <div id="arCanhList"></div>
+  </dialog>
+  <!-- Lịch các dịp trong năm, sổ tem, câu đố lịch sử -->
+  <dialog class="vn-pick" id="arLich" aria-labelledby="arLichTitle">
+    <div class="vn-pick-head"><h2 id="arLichTitle">Lịch sự kiện và sổ tem</h2><button type="button" data-canh-close>Đóng</button></div>
+    <div id="arLichBody"></div>
+  </dialog>
+  <!-- Giáo viên bấm vào tên 1 em (sảnh hoặc giữa trận): sửa tên / mời ra -->
+  <dialog class="ar-who" id="arWho" aria-labelledby="arWhoTitle">
+    <form method="dialog" id="arWhoForm">
+      <h2 id="arWhoTitle">Học sinh trong phòng</h2>
+      <label class="ar-field" for="arWhoName"><span>Tên hiện trên bảng điểm</span>
+        <input id="arWhoName" class="ar-input" maxlength="30" autocomplete="off"></label>
+      <div class="ar-who-acts">
+        <button type="submit" class="ar-btn" value="save">Lưu tên</button>
+        <button type="button" class="ar-btn ar-btn-ghost" id="arWhoClose">Đóng</button>
+        <button type="button" class="ar-who-kick" id="arWhoKick">Mời ra khỏi phòng</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- ===== MINI-GAME đang chơi (màn đối đầu → iframe trò + thanh đua → kết quả; js/arena/arena-mini.js) ===== -->
   <section id="arMini" class="ar-screen" hidden>
@@ -299,13 +343,14 @@
       <div class="ar-q-end" id="arQuestEnd" hidden></div>
       <div class="ar-podium" id="arPodium"></div>
       <div class="ar-end-stats" id="arEndStats"></div>
+      <div id="arTemNote"></div>
       <div id="arBookNote"></div>
       <div class="ar-row ar-center-row">
         <button type="button" class="ar-btn ar-btn-play ar-btn-practice" id="arPractice" hidden></button>
-        <button type="button" class="ar-btn ar-btn-play" id="arAgain"><i class="fa-solid fa-rotate-right"></i> Chơi lại</button>
-        <button type="button" class="ar-btn ar-btn-pack" id="arToMap" hidden><i class="fa-solid fa-route" aria-hidden="true"></i> Về bản đồ</button>
-        <button type="button" class="ar-btn ar-btn-ghost" data-go="home"><i class="fa-solid fa-gamepad"></i> Đổi chế độ</button>
-        <button type="button" class="ar-btn ar-btn-pack" data-go="packs"><i class="fa-solid fa-egg" aria-hidden="true"></i> Mở hộp</button>
+        <button type="button" class="ar-btn ar-btn-play" id="arAgain">Chơi lại</button>
+        <button type="button" class="ar-btn ar-btn-pack" id="arToMap" hidden>Về bản đồ</button>
+        <button type="button" class="ar-btn ar-btn-ghost" data-go="home">Đổi chế độ</button>
+        <button type="button" class="ar-btn ar-btn-pack" data-go="packs">Mở hộp Linh vật</button>
       </div>
       <details class="ar-review" id="arReview"></details>
     </div>
@@ -322,15 +367,29 @@
 <script src="js/gamification.js"></script>
 <script src="js/services/lazy-script-loader.js"></script>
 <script src="js/arena/arena-fx.js"></script>
+<script src="js/arena/arena-kinds-core.js"></script>
 <script src="js/arena/arena-core.js"></script>
+<script src="js/arena/arena-ban-core.js"></script>
+<script src="js/arena/arena-ban-art.js"></script>
+<script src="js/season-core.js"></script>
+<script src="js/arena/arena-san-art.js"></script>
+<script src="js/arena/arena-lv-art.js"></script>
+<script src="js/arena/arena-lv-mua.js"></script>
+<script src="js/arena/arena-lv.js"></script>
 <script src="js/arena/arena-drama.js"></script>
 <script src="js/arena/arena-cards.js"></script>
 <script src="js/arena/arena-hype.js"></script>
 <script src="js/arena/arena-rules.js"></script>
 <script src="js/name-picker/np-art.js"></script>
 <script src="js/name-picker/np-art-extra.js"></script>
+<script src="js/arena/arena-viet-core.js"></script>
+<script src="js/arena/arena-viet-parts.js"></script>
+<script src="js/arena/arena-viet-parts-year.js"></script>
+<script src="js/arena/arena-viet-art.js"></script>
+<script src="js/arena/arena-viet.js"></script>
 <script src="js/arena/arena-covers.js"></script>
 <script src="js/arena/arena-scene.js"></script>
+<script src="js/arena/arena-kinds-play.js"></script>
 <script src="js/arena/arena-kinds.js"></script>
 <script src="js/arena/arena-flash.js"></script>
 <script src="js/services/wrongbook-store.js"></script>
@@ -344,6 +403,7 @@
 <script src="js/arena/arena-room-hype.js"></script>
 <script src="js/arena/arena-words.js"></script>
 <script src="js/arena/arena-lobby-fun.js"></script>
+<script src="js/arena/arena-san.js"></script>
 <script src="js/arena/arena-room.js"></script>
 <script src="js/arena/arena-board.js"></script>
 <script src="js/arena/arena-mini-core.js"></script>

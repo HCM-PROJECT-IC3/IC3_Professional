@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<script src="js/page-transition-guard.js"></script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f40b2">
+<meta name="description" content="KPI Hub: tổng hợp KPI cá nhân, theo dõi Phòng Dự án, cải tiến, biểu mẫu và dạy học dự án.">
+<title>KPI Hub — EduQuiz</title>
+<link rel="stylesheet" href="lib/fonts/fonts.css">
+<link rel="stylesheet" href="lib/fontawesome/css/fa.min.css">
+<link rel="stylesheet" href="css/so-dau-bai.css">
+<link rel="stylesheet" href="css/kpi-hub.css">
+<script src="js/theme-inherit.js"></script>
+</head>
+<body>
+<!-- KPI Hub (js/kpi-hub/): file KPI đọc ngay trên máy, số liệu ở localStorage kpihub_v1:<uid>. Không lên Firebase/Apps Script.
+     Khung trang dùng chung css/so-dau-bai.css. -->
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="kh-logo" aria-hidden="true"><i class="fa-solid fa-gauge"></i></span>
+      <div><div class="brand-name">KPI Hub</div><div class="brand-sub">Phòng Dự án</div></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Các mục"></nav>
+    <div class="side-foot">
+      <div class="me" id="me"></div>
+      <div class="row gap-s">
+        <button class="btn ghost sm" id="backupBtn" type="button">Sao lưu</button>
+        <button class="btn ghost sm" id="restoreBtn" type="button">Khôi phục</button>
+        <button class="btn ghost sm" id="wipeBtn" type="button">Xoá dữ liệu</button>
+      </div>
+      <div class="row gap-s">
+        <a class="btn ghost sm" href="ic3-dashboard.html">← Trang quản lý</a>
+        <button class="btn ghost sm" id="logoutBtn" type="button">Đăng xuất</button>
+      </div>
+    </div>
+  </aside>
+  <div class="main"><main id="view"></main></div>
+  <nav class="bottomnav" id="bottomnav" aria-label="Các mục"></nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="restorePick" accept=".json" hidden>
+
+<script>window.EDU_ALLOWED_ROLES = ['admin', 'teacher', 'coordinator', 'teaching_coordinator'];</script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/auth-guard.js"></script>
+<script src="js/idle-logout.js"></script>
+<!-- ExcelJS, JSZip, jsPDF: chỉ tải khi chọn file hoặc xuất file -->
+<script src="js/services/lazy-script-loader.js"></script>
+<script src="js/so-lop/so-lop-core.js"></script>
+<script src="js/so-dau-bai/sdb-sources.js"></script>
+<script src="js/kpi-hub/kpi-core.js"></script>
+<script src="js/kpi-hub/score-core.js"></script>
+<script src="js/kpi-hub/guide-core.js"></script>
+<script src="js/kpi-hub/kpi-xlsx.js"></script>
+<script src="js/kpi-hub/forms-core.js"></script>
+<script src="js/kpi-hub/project-core.js"></script>
+<script src="js/kpi-hub/kpi-app.js"></script>
+<script src="js/kpi-hub/kpi-score.js"></script>
+<script src="js/kpi-hub/kpi-folder.js"></script>
+<script src="js/kpi-hub/kpi-guide.js"></script>
+<script src="js/kpi-hub/kpi-work.js"></script>
+</body>
+</html>

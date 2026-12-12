@@ -19,7 +19,7 @@ html, body.pz-body { height: 100%; }
 body.pz-body {
   margin: 0;
   font-family: 'Baloo 2', sans-serif;
-  background: radial-gradient(ellipse at top, #1c2140 0%, #0e1024 70%);
+  background: #151933;
   color: #f4eee6;
   overflow: hidden;
   padding: 14px;
@@ -85,11 +85,11 @@ body.pz-body {
   height: 100%;
   width: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #35d18a, #17b3a3);
+  background: #17b3a3;
   transition: width .3s, background .3s;
 }
-.pz-hp-fill.pz-hp-mid { background: linear-gradient(90deg, #ffcf80, #ff9d4d); }
-.pz-hp-fill.pz-hp-low { background: linear-gradient(90deg, #ff6b6b, #e23b3b); }
+.pz-hp-fill.pz-hp-mid { background: #ff9d4d; }
+.pz-hp-fill.pz-hp-low { background: #e23b3b; }
 
 .pz-restart-btn { flex: 0 0 auto; width: auto; }
 
@@ -235,11 +235,11 @@ body.pz-body {
 .pz-upgrade-name { font-weight: 800; font-size: .82rem; padding-right: 14px; margin-bottom: 2px; }
 .pz-upgrade-level { font-size: .68rem; color: #ffcf80; font-weight: 700; margin-bottom: 6px; }
 .pz-upgrade-hpbar { height: 8px; border-radius: 999px; background: rgba(0,0,0,.4); overflow: hidden; margin-bottom: 6px; }
-.pz-upgrade-hpfill { height: 100%; background: linear-gradient(90deg, #4fd67a, #17b3a3); border-radius: 999px; transition: width .25s; }
+.pz-upgrade-hpfill { height: 100%; background: #17b3a3; border-radius: 999px; transition: width .25s; }
 .pz-upgrade-desc { font-size: .64rem; line-height: 1.4; color: #b7bdd6; margin-bottom: 8px; min-height: 2.6em; }
 .pz-upgrade-btn { width: 100%; padding: 7px 8px; font-size: .7rem; }
 .pz-upgrade-btn:disabled { opacity: .45; cursor: not-allowed; filter: none; transform: none; }
-.pz-upgrade-btn.is-maxed { background: linear-gradient(90deg, #ffcf80, #ff8a3d); color: #1a1200; cursor: default; }
+.pz-upgrade-btn.is-maxed { background: #ff8a3d; color: #1a1200; cursor: default; }
 
 /* ── Overlay thắng / thua ── */
 .pz-overlay {
@@ -283,7 +283,7 @@ body.pz-body {
 }
 .pz-btn:hover { background: rgba(255,255,255,.14); transform: translateY(-1px); }
 .pz-btn-primary {
-  background: linear-gradient(90deg, #4f6bff, #17b3a3);
+  background: #4f6bff;
   border: none;
   margin-top: 12px;
 }
@@ -376,7 +376,7 @@ body.pz-body {
   gap: 10px;
   text-align: center;
   padding: 24px;
-  background: radial-gradient(ellipse at top, #1c2140 0%, #0e1024 70%);
+  background: #151933;
 }
 .pz-rotate-icon { font-size: 2.6rem; animation: pzRotatePulse 1.6s ease-in-out infinite; }
 @keyframes pzRotatePulse {

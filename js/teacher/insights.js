@@ -274,6 +274,40 @@
   }
 
   // ============================================================
+  // NHẬN XÉT HỌC SINH — nháp từ số liệu bài nộp, giáo viên sửa rồi chép (js/teacher/student-comment-core.js, không gọi AI)
+  // ============================================================
+  const edited = new Map(); // phạm vi lọc + học sinh → bản giáo viên đã sửa (trong lần mở trang này)
+  const LEVEL = { excel: ['is-top', 'Rất tốt'], good: ['is-ok', 'Đạt'], support: ['is-down', 'Cần hỗ trợ'], few: ['', 'Ít bài'] };
+  let cmLevel = '', cmShow = 10;
+  function renderComments() {
+    const N = global.EduStudentComment, card = $('tiComments');
+    if (!N || !card) return;
+    const f = ctx.filters, scope = [f.school, f.examName, f.rangeDays].join('|') + '|';
+    const all = ctx.scoped.examHistories.map((h) => Object.assign(N.comment(h), { name: h.studentName, cls: h.studentClass || '', key: scope + h.studentKey }))
+      .sort((a, b) => byNatural(a.cls, b.cls) || a.name.localeCompare(b.name, 'vi'));
+    const list = cmLevel ? all.filter((x) => x.level === cmLevel) : all, text = (x) => edited.get(x.key) ?? x.text;
+    const count = (k) => all.filter((x) => x.level === k).length;
+    card.innerHTML = `
+      <div class="ti-head"><h2><i class="fa-solid fa-comment" aria-hidden="true"></i> Nhận xét học sinh</h2><span class="ti-scope">${all.length} em có bài trong phạm vi lọc</span></div>
+      ${all.length ? `<div class="ti-cm-bar"><select id="tiCmLevel" aria-label="Lọc theo mức">${[['', `Mọi mức (${all.length})`]].concat(Object.keys(LEVEL).map((k) => [k, `${LEVEL[k][1]} (${count(k)})`])).map(([k, t]) => `<option value="${k}"${k === cmLevel ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <button type="button" class="ti-mini" id="tiCmCopy"${list.length ? '' : ' disabled'}><i class="fa-solid fa-copy" aria-hidden="true"></i> Chép ${list.length} nhận xét để dán vào Excel</button></div>
+      <ul class="ti-cms">${list.slice(0, cmShow).map((x) => `<li><div class="ti-cm-who"><b>${esc(x.name)}</b><small>${esc(x.cls || '—')}${x.facts.avg == null ? '' : ` · TB ${x.facts.avg}% · ${x.facts.count} bài`}</small><span class="ti-pill ${LEVEL[x.level][0]}">${LEVEL[x.level][1]}</span>
+        ${x.facts.excluded ? `<small class="t-red">Bỏ qua ${x.facts.excluded} bài có cảnh báo toàn vẹn</small>` : ''}</div>
+        <textarea data-ti-cm="${esc(x.key)}" rows="3" aria-label="Nhận xét ${esc(x.name)}">${esc(text(x))}</textarea></li>`).join('') || '<li class="ti-empty">Không có em nào ở mức này.</li>'}</ul>
+      ${list.length > cmShow ? `<button type="button" class="ti-mini" id="tiCmMore">Xem thêm ${Math.min(20, list.length - cmShow)} em</button>` : ''}
+      <p class="ti-note">Nháp viết từ điểm bài nộp đã tải, không gọi AI, 0 lượt Firebase. Đọc lại và sửa trước khi gửi. Phần sửa mất khi đóng trang, nhớ chép ra.</p>` : '<p class="ti-empty">Chưa có bài nộp trong phạm vi này.</p>'}`;
+    if (!all.length) return;
+    $('tiCmLevel').onchange = (e) => { cmLevel = e.target.value; cmShow = 10; renderComments(); };
+    if ($('tiCmMore')) $('tiCmMore').onclick = () => { cmShow += 20; renderComments(); };
+    card.querySelectorAll('[data-ti-cm]').forEach((t) => { t.oninput = () => edited.set(t.dataset.tiCm, t.value); });
+    $('tiCmCopy').onclick = () => {
+      // Ô Excel bắt đầu bằng = + - @ sẽ bị hiểu là công thức (tên do học sinh tự gõ)
+      const cell = (s) => { const v = String(s).replace(/\s+/g, ' ').trim(); return /^[=+\-@]/.test(v) ? "'" + v : v; };
+      copy(['Họ và tên\tLớp\tĐiểm TB (%)\tNhận xét'].concat(list.map((x) => [x.name, x.cls, x.facts.avg ?? '', text(x)].map(cell).join('\t'))).join('\n'), `Đã chép ${list.length} nhận xét.`);
+    };
+  }
+
+  // ============================================================
   function render(c) {
     ctx = c;
     $('tiOverview').hidden = false;
@@ -282,6 +316,7 @@
     renderAssign();
     renderRounds();
     renderAttendance();
+    renderComments();
   }
   function init() {
     if (!$('tiOverview')) return;

@@ -47,7 +47,7 @@ function byScore(list, key) { return list.slice().sort(function (a, b) { return 
   var order = byScore(G.players, 'pos');
   var c = H.commentary(G, H.before(G, order), order);
   assertEq('Đua: có người còn 1 bước → cao trào race', c.climax, 'race');
-  has('Đua: em và bạn cùng sắp về đích', c.text, 'Sát nút');
+  has('Đua: em và bạn cùng sắp về đích', c.text, 'cùng sắp về đích');
   has('Đua: mục tiêu ghi số bước về đích', H.rivalLine(G, order), 'còn 1 bước về đích');
 })();
 

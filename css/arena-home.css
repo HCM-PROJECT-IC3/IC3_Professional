@@ -1,0 +1,291 @@
+/* ============================================================
+   css/arena-home.css — các màn TRƯỚC và SAU trận của Đấu trường: chọn vai, vào phòng, tạo phòng, chơi một mình, Linh vật,
+   kết quả. Nạp SAU arena-room.css, dùng chung màu (--purple, --line, --ok) với màn Phòng cả lớp. Làm 11/12/2026:
+     · Trang là 1 tờ giấy: mục cách nhau bằng kẻ dòng, không thẻ lồng thẻ, không bóng, không đế 3D.
+     · Chữ canh trái, tab là chữ gạch chân, nút cỡ bình thường. Biểu tượng chỉ có ở chỗ chữ không nói được.
+     · Tranh minh hoạ (bìa chế độ, bản đồ) giữ nguyên: đó là nội dung, phần quanh nó lùi lại.
+   ============================================================ */
+
+/* ── Nút + tiêu đề ── */
+.ar-body :is(#arHome, #arPacks, #arEnd) .ar-btn { border-radius: 8px; box-shadow: none; font-weight: 600; transform: none; }
+.ar-body :is(#arHome, #arPacks, #arEnd) .ar-btn-play { background: var(--purple); border: 1px solid var(--purple); color: #fff; font: 700 1.05rem/1.3 Inter, system-ui, sans-serif; animation: none; }
+.ar-body :is(#arHome, #arPacks, #arEnd) .ar-btn-play:hover:not(:disabled) { background: color-mix(in srgb, var(--purple) 86%, #000); transform: none; }
+.ar-body :is(#arHome, #arPacks, #arEnd) .ar-h2 { font: 700 1.1rem/1.35 Inter, system-ui, sans-serif; letter-spacing: 0; }
+.ar-body #arHome > .ar-card, .ar-body #arPacks > .ar-card {
+  margin: 0 0 1.2rem; padding: 1.1rem 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none;
+}
+.ar-body #arPacks > .ar-card:first-child { border-top: 0; padding-top: .4rem; }
+
+/* ── Chọn vai + 2 kiểu chơi một mình: chữ gạch chân ── */
+.ar-body :is(.ar-roles, .ar-solo-switch) {
+  display: flex; gap: 1.8rem; max-width: none; margin: 0 0 1.3rem; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none;
+}
+.ar-body :is(.ar-role, .ar-solo-switch button) {
+  display: block; flex: none; width: auto; min-height: 44px; margin: 0 0 -1px; padding: .55rem 0 .5rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
+  background: none; box-shadow: none; color: var(--muted); text-align: left;
+}
+.ar-body :is(.ar-role, .ar-solo-switch button) > b { font: 600 1.02rem/1.3 Inter, system-ui, sans-serif; color: inherit; }
+.ar-body :is(.ar-role, .ar-solo-switch button):hover { background: none; color: var(--text); }
+.ar-body :is(.ar-role, .ar-solo-switch button).is-on, [data-theme="dark"] .ar-body .ar-solo-switch button.is-on { border-bottom-color: var(--purple); background: none; box-shadow: none; color: var(--text); }
+.ar-body :is(.ar-role, .ar-solo-switch button).is-on > b { font-weight: 700; }
+.ar-body :is(.ar-role, .ar-solo-switch button):focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+.ar-body .ar-solo-switch { gap: 1.4rem; }
+.ar-body .ar-solo-switch button > b { font-size: .96rem; }
+
+/* ── Học sinh vào phòng: 2 ô to, 1 nút ── */
+.ar-body .ar-join-stage { display: block; min-height: 0; padding: 0; background: none; }
+.ar-body .ar-join-card { width: min(27rem, 100%); max-width: none; margin: 1.6rem auto 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; }
+.ar-body .ar-join-title { justify-content: flex-start; margin: 0 0 .2rem; font-size: 1.6rem; font-weight: 700; }
+.ar-body .ar-join-face:empty { display: none; }
+.ar-body .ar-join-lead { margin: 0 0 1.3rem; text-align: left; font-size: 1rem; opacity: 1; color: var(--muted); }
+.ar-body .ar-join-field > span { justify-content: flex-start; font-size: .95rem; font-weight: 600; }
+.ar-body .ar-join-field > span em { font-style: normal; font-weight: 400; }
+.ar-body .ar-join-form .ar-input { border: 2px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: none; }
+.ar-body .ar-join-form .ar-input:focus { border-color: var(--purple); box-shadow: none; outline: 2px solid var(--purple); outline-offset: 0; }
+.ar-body .ar-join-input { padding: .75rem .85rem; font-size: 1.2rem; }
+.ar-body .ar-join-form .ar-code-input { padding: .55rem .85rem; text-align: left; letter-spacing: .22em; font: 700 1.9rem/1.3 'Space Mono', ui-monospace, Consolas, monospace; }
+.ar-body .ar-join-hint { text-align: left; font-size: .88rem; opacity: 1; color: var(--muted); }
+.ar-body .ar-join-go { width: 100%; margin-top: .4rem; padding: .8rem; opacity: 1; }
+.ar-body .ar-join-go:not(.is-ready) { opacity: 1; background: var(--none); border-color: var(--none); }
+.ar-body .ar-join-avatar { display: block; width: auto; min-height: 44px; margin: .5rem 0 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; font-size: .92rem; font-weight: 500; color: var(--purple-ink); text-decoration: underline; text-underline-offset: 3px; }
+.ar-body .ar-join-wait { display: block; width: min(27rem, 100%); margin: 1rem auto 0; padding: .9rem 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; text-align: left; font-size: .95rem; color: var(--muted); }
+.ar-body .ar-join-wait:hover { background: none; }
+
+/* ── Giáo viên chưa đăng nhập ── */
+.ar-body #arHome > .ar-teacher-gate { max-width: 40rem; margin: 1.6rem 0 0; padding: 0; border: 0; text-align: left; }
+.ar-body .ar-gate-title { margin: 0 0 .4rem; font-size: 1.6rem; font-weight: 700; }
+.ar-body .ar-gate-msg { max-width: none; margin: 0 0 1.2rem; font-size: 1rem; line-height: 1.55; text-align: left; }
+.ar-body .ar-teacher-gate .ar-row { justify-content: flex-start; gap: .6rem; }
+.ar-body .ar-gate-go { padding: .7rem 1.2rem; }
+.ar-gate-about { margin: 1.6rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); line-height: 1.55; color: var(--muted); }
+
+/* ── Giáo viên đã vào: số bước là chữ, không phải vòng tròn ── */
+.ar-body #arHome[data-role] .ar-step { display: inline; width: auto; height: auto; margin: 0 .45rem 0 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font: inherit; }
+.ar-body .ar-step::after { content: '.'; }
+
+/* ── Biệt danh: 1 hàng ── */
+.ar-body #arHome .ar-hero { gap: .8rem; margin: 0 0 .9rem; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.ar-body #arHome .ar-hero .ar-avatar-lg { flex: none; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 8px; background: var(--purple-lt); box-shadow: none; color: var(--purple-ink); font: 700 1.35rem/1 Inter, system-ui, sans-serif; animation: none; }
+.ar-body .ar-hero-main { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 0 .9rem; align-items: center; }
+.ar-body .ar-hero-main .ar-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ar-body .ar-hero-main .ar-input { min-height: 46px; padding: .4rem .75rem; border: 1px solid var(--line); border-radius: 8px; font-size: 1.05rem; }
+.ar-body .ar-hero-main .ar-hint { margin: 0; font-size: .85rem; line-height: 1.4; }
+.ar-body .ar-hero-main .ar-due { grid-column: 1 / -1; margin: .4rem 0 0; }
+.ar-body #arHome .ar-btn-pack { min-height: 46px; padding: .4rem 1rem; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 600 .95rem/1.3 Inter, system-ui, sans-serif; }
+
+/* ── Chế độ chơi: tranh ở trên, tên chữ thường ở dưới ── */
+.ar-body #arHome .ar-modes { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .7rem; }
+.ar-body #arHome .ar-mode, .ar-body #arHome .ar-mode.m-tug.has-cover {
+  overflow: hidden; border: 2px solid var(--line); border-radius: 8px; outline: 0; background: var(--card); box-shadow: none; color: var(--text); text-align: left; transform: none;
+}
+.ar-body #arHome .ar-mode:hover { border-color: var(--purple); box-shadow: none; transform: none; }
+.ar-body #arHome .ar-mode.is-on { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple); }
+.ar-body #arHome .ar-mode.is-on::after { top: 0; right: 0; width: 26px; height: 26px; border-radius: 0 0 0 8px; background: var(--purple); box-shadow: none; color: #fff; }
+.ar-body #arHome .ar-mode:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.ar-body #arHome .ar-mode.has-cover > b { padding: .45rem .6rem 0; font: 700 1rem/1.25 Inter, system-ui, sans-serif; }
+.ar-body #arHome .ar-mode.has-cover > .ar-mode-tag { padding: .1rem .6rem .55rem; font-size: .8rem; font-weight: 400; color: var(--muted); opacity: 1; }
+
+/* ── Luật chơi của chế độ đang chọn: không khung ── */
+.ar-body #arHome .ar-mode-desc.ar-rules { margin: 1rem 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.ar-body .ar-rules-tag { padding: 0; border: 0; border-radius: 0; background: none; font-size: .88rem; font-weight: 400; color: var(--muted); }
+.ar-body .ar-rules-tag + .ar-rules-tag::before { content: '· '; }
+.ar-body .ar-rules-steps { counter-reset: luat; }
+.ar-body .ar-rules-steps li { counter-increment: luat; padding: 0; border: 0; background: none; box-shadow: none; }
+.ar-body .ar-rules-steps li::before { content: counter(luat) '.'; flex: none; font-weight: 700; color: var(--muted); }
+
+/* ── Chọn số câu, số giây… ── */
+.ar-body #arHome .ar-chips button { border: 1px solid var(--line); border-radius: 6px; background: var(--card); box-shadow: none; color: var(--text); font-weight: 600; transform: none; }
+.ar-body #arHome .ar-chips button.is-on { border-color: var(--purple); background: var(--purple); color: #fff; }
+.ar-body #arHome :is(.ar-field select, .ar-field .ar-input) { border-radius: 8px; }
+.ar-body #arHome .ar-more { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+.ar-body #arHome .ar-more { padding-inline: 0; }
+.ar-body #arHome .ar-more > summary { padding-inline: 0; }
+
+/* ── Thanh dính đáy ── */
+.ar-body #arHome .ar-playbar { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--bg); box-shadow: none; padding: .7rem 0; }
+.ar-body #arHome .ar-playbar.only-solo { flex-direction: row-reverse; align-items: center; gap: 1rem; }
+.ar-body #arHome:is([data-role="solo"]) .ar-playbar.only-solo { display: flex; }
+.ar-body .ar-playbar.only-solo #arPlay { flex: none; width: auto; min-width: 11rem; padding: .7rem 1.4rem; }
+.ar-body .ar-playbar.only-solo .ar-hint { flex: 1; margin: 0; text-align: left; }
+.ar-body #arHome .ar-hostbar-sum { gap: 0; }
+.ar-body #arHome .ar-hostbar-sum span { padding: 0; border: 0; border-radius: 0; background: none; font-size: .92rem; font-weight: 500; }
+.ar-body #arHome .ar-hostbar-sum span i { display: none; }
+.ar-body #arHome .ar-hostbar-sum span + span::before { content: '·'; margin: 0 .5rem; color: var(--muted); }
+
+/* ── Hành trình: đầu trang + nhiệm vụ ngày ── */
+.ar-body .ar-q-head { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1rem 2.5rem; align-items: start; padding: 0; border: 0; background: none; box-shadow: none; }
+.ar-body .ar-q-badge { display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); }
+.ar-body .ar-q-badge small { color: var(--muted); font-weight: 400; }
+.ar-body .ar-q-badge > div > b { font: 700 1.05rem/1.3 Inter, system-ui, sans-serif; color: var(--text); }
+.ar-body .ar-q-bar { height: 6px; border: 0; border-radius: 3px; background: color-mix(in srgb, var(--line) 55%, transparent); }
+.ar-body .ar-q-bar i { border-radius: 3px; background: var(--purple); }
+.ar-body .ar-q-levels { gap: .4rem; }
+.ar-body .ar-q-lv { border: 1px solid var(--line); border-radius: 6px; background: var(--card); box-shadow: none; color: var(--text); font: 600 .92rem/1.3 Inter, system-ui, sans-serif; transform: none; }
+.ar-body .ar-q-lv.is-on { border-color: var(--purple); background: var(--purple); color: #fff; }
+.ar-body .ar-q-lv.is-on small { color: inherit; }
+.ar-body .ar-q-day { margin: 1rem 0 1.2rem; padding: 0; border: 0; background: none; box-shadow: none; }
+.ar-body .ar-q-h3 { font: 700 1rem/1.35 Inter, system-ui, sans-serif; }
+.ar-body #arHome .ar-q-daily { display: block; margin: .3rem 0 0; padding: 0; }
+.ar-body #arHome .ar-q-daily li { grid-template-rows: auto; display: grid; grid-template-columns: 1.1rem minmax(0, 1fr) 9rem 3rem; gap: .7rem; align-items: center; padding: .45rem 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); border-radius: 0; background: none; box-shadow: none; font-weight: 400; }
+.ar-body #arHome .ar-q-daily li > i { grid-row: 1; visibility: hidden; color: var(--ok); font-size: 1rem; }
+.ar-body #arHome .ar-q-daily li .ar-q-bar { grid-column: 3; grid-row: 1; }
+.ar-body #arHome .ar-q-daily li .ar-q-bar i { background: var(--purple); }
+.ar-body #arHome .ar-q-daily li.is-done > i { visibility: visible; }
+.ar-body #arHome .ar-q-daily li > b { grid-column: 4; grid-row: 1; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── Linh vật: mỗi hộp 1 hàng, ô trống là ô trống ── */
+.ar-body .ar-quests { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem 2rem; margin: .6rem 0 1.3rem; }
+.ar-body .ar-quest, .ar-body .ar-quest.is-season { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.ar-body .ar-qbar { height: 6px; border: 0; border-radius: 3px; }
+.ar-body .ar-qbar i { border-radius: 3px; background: var(--purple); }
+.ar-body .ar-pack-list { display: block; }
+.ar-body .ar-pack-list > .ar-pack, .ar-body .ar-pack-list > .ar-pack.is-season {
+  display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: center; width: 100%; min-height: 52px; padding: .45rem .2rem;
+  border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; color: var(--text); text-align: left; transform: none;
+}
+.ar-body .ar-pack-list > .ar-pack:hover:not(:disabled) { background: var(--purple-lt); transform: none; }
+.ar-body .ar-pack:disabled { opacity: 1; }
+.ar-body .ar-pack > b { font: 600 1.02rem/1.3 Inter, system-ui, sans-serif; }
+.ar-body .ar-pack > small { color: var(--muted); font-size: .9rem; }
+.ar-body .ar-pack .ar-price { min-width: 9.5rem; padding: .4rem .8rem; border: 1px solid var(--purple); border-radius: 6px; background: none; color: var(--purple-ink); font: 600 .92rem/1.3 Inter, system-ui, sans-serif; text-align: center; justify-content: center; }
+.ar-body .ar-pack:disabled .ar-price { border-color: var(--line); color: var(--muted); }
+.ar-body .ar-pack .ar-pack-tag { position: static; order: 1; grid-column: 2; padding: 0; background: none; color: var(--muted); font-size: .85rem; font-weight: 400; }
+.ar-body #arCollection .ar-h3 { margin: 1rem 0 .4rem; font: 600 .95rem/1.3 Inter, system-ui, sans-serif; }
+.ar-body .ar-blooks { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .5rem; }
+.ar-body .ar-blook { padding: .4rem .2rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: none; transform: none; }
+.ar-body .ar-blook.is-locked { border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); background: none; opacity: 1; filter: none; }
+.ar-body .ar-blook.is-locked small { font-weight: 400; color: var(--muted); }
+.ar-body .ar-blook.is-avatar { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
+
+/* ── Hộp vừa mở ── */
+.ar-body .ar-reveal { background: rgba(16, 28, 42, .62); backdrop-filter: none; }
+
+.ar-body .ar-reveal-card { border: 1px solid var(--line); border-top: 6px solid var(--rc, var(--purple)); border-radius: 10px; background: var(--card); box-shadow: none; color: var(--text); }
+.ar-body .ar-reveal-card > b { font: 700 1.4rem/1.3 Inter, system-ui, sans-serif; color: var(--text); }
+.ar-body :is(.ar-reveal-badge, .ar-rarity) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font: 600 .92rem/1.3 Inter, system-ui, sans-serif; text-transform: none; letter-spacing: 0; position: static; transform: none; animation: none; }
+
+/* ── Đầu trang, chi tiết nhỏ ── */
+.ar-body .ar-wallet { padding: .3rem .2rem; border-radius: 0; background: none; font-weight: 700; }
+.ar-body #arHome :is(.ar-solo-switch ~ .ar-journey, .ar-solo-switch ~ #arDeckCard, #arTeacherWho ~ #arDeckCard) { border-top: 0; padding-top: 0; }
+.ar-body #arHome[data-role="teacher"] #arDeckCard { margin-top: .9rem; }
+.ar-body #arHome .ar-playbar { margin-inline: -4px; padding-inline: 4px; }
+.ar-body #arHome .ar-opts .ar-chips { flex-wrap: nowrap; gap: .35rem; }
+.ar-body #arHome .ar-opts .ar-chips button { min-height: 40px; padding: .4rem .3rem; white-space: nowrap; font-size: .95rem; }
+.ar-body .ar-rules-twist { padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); }
+.ar-body .ar-rules-twist b { color: inherit; }
+.ar-body .ar-rstage-cap { font-weight: 600; }
+.ar-body .ar-reveal .ar-btn:not(.ar-btn-play) { border: 1px solid var(--line); background: var(--card); color: var(--text); }
+.ar-body .ar-reveal-ico { color: #fff; }
+.ar-body .ar-journey .ar-q-title .ar-h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* tab ngay trên đã ghi tên */
+.ar-body .ar-journey .ar-q-title > .ar-hint { margin: 0 0 .7rem; font-size: .95rem; }
+
+/* ── Bản đồ: bảng tên vùng là 1 dải giấy, số vùng là chữ ── */
+.ar-body .ar-q-region { border-radius: 10px; }
+.ar-body .ar-q-rhead { border-radius: 6px; box-shadow: none; }
+.ar-body .ar-q-rno { padding: 0 .3rem 0 0; border-radius: 0; background: none; color: #5b4a33; font: 600 .95rem/1.3 Inter, system-ui, sans-serif; }
+.ar-body :is(.ar-q-rhead > b, .ar-q-rstars, .ar-q-nname) { font-family: Inter, system-ui, sans-serif; font-weight: 700; }
+.ar-body .ar-q-rhead > b { font-size: 1.05rem; }
+.ar-body .ar-q-chest { border-radius: 5px; font-weight: 600; }
+.ar-body .ar-q-nname { border-radius: 5px; box-shadow: none; }
+.ar-body .ar-q-stars { border-radius: 5px; }
+.ar-body .ar-q-guide { border-width: 1px; border-radius: 8px; box-shadow: none; }
+.ar-body .ar-q-me { color: #2d2416; font: 700 1.3rem/1 Inter, system-ui, sans-serif; }
+
+/* ── Giáo viên: thẻ chế độ nhỏ, 4 cột; viền như mọi ô khác ── */
+.ar-body #arHome[data-role="teacher"] .ar-modes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ar-body #arHome[data-role="teacher"] :is(.ar-mode, .ar-mode.has-cover, .ar-mode.m-tug.has-cover) { border: 2px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: none; }
+.ar-body #arHome[data-role="teacher"] :is(.ar-mode, .ar-mode.has-cover, .ar-mode.m-tug.has-cover).is-on { border-color: var(--purple); background: var(--purple-lt); box-shadow: 0 0 0 1px var(--purple); }
+.ar-body #arHome[data-role="teacher"] .ar-mode.has-cover > .ar-mode-tag { white-space: normal; }
+.ar-body #arHome[data-role="teacher"] .ar-mode.has-cover.is-on::after { border-radius: 4px; }
+.ar-body #arHome[data-role="teacher"] .ar-opts .ar-chips { padding: 0; border: 0; background: none; box-shadow: none; }
+.ar-body #arHome[data-role="teacher"] .ar-opts .ar-chips button { border: 1px solid var(--line); border-radius: 6px; background: var(--card); box-shadow: none; }
+.ar-body #arHome[data-role="teacher"] .ar-opts .ar-chips button.is-on { border-color: var(--purple); background: var(--purple); color: #fff; }
+
+/* ── Thẻ chặng (bấm 1 chặng trên bản đồ) + thẻ chuyển chặng ── */
+.ar-body :is(.ar-q-sheet, .ar-q-travel) { background: rgba(16, 28, 42, .62); }
+.ar-body :is(.ar-q-sheet-card, .ar-q-travel-card) { border: 1px solid var(--line); border-radius: 10px; box-shadow: none; }
+.ar-body .ar-q-sheet-art { height: 150px; border-bottom: 1px solid var(--line); }
+.ar-body .ar-q-sheet-body { text-align: left; }
+.ar-body .ar-q-sheet-kicker { font-weight: 500; color: var(--muted); }
+.ar-body :is(.ar-q-sheet-body, .ar-q-travel-card) h3 { font: 700 1.35rem/1.3 Inter, system-ui, sans-serif; }
+.ar-body .ar-q-sheet-learn { padding: 0; border-radius: 0; background: none; }
+.ar-body .ar-q-sheet-learn b { color: inherit; }
+.ar-body .ar-q-sheet-rival { justify-content: flex-start; font-weight: 400; }
+.ar-body .ar-q-rules { gap: 0; }
+.ar-body .ar-q-rules li { padding: .4rem 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); border-radius: 0; background: none; color: var(--text); font-weight: 400; }
+.ar-body .ar-q-rules li.is-on { background: none; color: var(--text); font-weight: 700; }
+.ar-body :is(.ar-q-sheet, .ar-q-travel) .ar-row { justify-content: flex-start; }
+.ar-body :is(.ar-q-sheet, .ar-q-travel) .ar-btn { border: 1px solid var(--line); border-radius: 8px; box-shadow: none; background: var(--card); color: var(--text); font: 600 1rem/1.3 Inter, system-ui, sans-serif; transform: none; animation: none; }
+.ar-body :is(.ar-q-sheet, .ar-q-travel) .ar-btn-play { border-color: var(--purple); background: var(--purple); color: #fff; }
+.ar-body .ar-q-travel-kicker { text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+/* ── Hết trận: tên kết quả, bục, rồi 1 bảng số ── */
+.ar-body #arEnd .ar-end { max-width: 46rem; padding: .6rem 0 0; border: 0; background: none; box-shadow: none; text-align: left; }
+.ar-body #arEnd #arEndTitle { display: block; margin: 0 0 .3rem; text-align: left; font-size: 1.6rem; }
+.ar-body #arEnd .ar-end-rival { max-width: none; margin: 0 0 .6rem; padding: 0; border-radius: 0; background: none; text-align: left; color: var(--muted); }
+.ar-body #arEnd .ar-podium { min-height: 0; gap: .35rem; margin: .8rem 0 0; border-bottom: 2px solid var(--line); }
+.ar-body #arEnd .ar-pod { width: min(32%, 190px); }
+.ar-body #arEnd .ar-pod-face { font-size: 2.2rem; }
+.ar-body #arEnd .ar-pod-name { font: 700 1rem/1.3 Inter, system-ui, sans-serif; }
+.ar-body #arEnd .ar-pod-val { font-size: .9rem; font-weight: 400; }
+.ar-body #arEnd .ar-pod-block { border-radius: 4px 4px 0 0; font: 700 1.6rem/1 Inter, system-ui, sans-serif; }
+.ar-body #arEnd .ar-pod .ar-pod-block { background: #8296aa; }
+.ar-body #arEnd .ar-pod.p1 .ar-pod-block { height: 92px; }
+.ar-body #arEnd .ar-pod.p2 .ar-pod-block { height: 66px; }
+.ar-body #arEnd .ar-pod.p3 .ar-pod-block { height: 46px; }
+.ar-body #arEnd .ar-pod.is-me .ar-pod-block { background: var(--purple); }
+.ar-body #arEnd .ar-end-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: .9rem 1rem; margin: 1rem 0 1.1rem; }
+.ar-body #arEnd .ar-end-stats div { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; }
+.ar-body #arEnd .ar-end-stats b { font: 700 1.35rem/1.3 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.ar-body #arEnd .ar-end-stats span { font-size: .88rem; font-weight: 400; }
+.ar-body #arEnd .ar-row { justify-content: flex-start; }
+.ar-body #arEnd .ar-btn:not(.ar-btn-play) { border: 1px solid var(--line); background: var(--card); color: var(--text); font: 600 1rem/1.3 Inter, system-ui, sans-serif; }
+.ar-body .ar-q-res { border-radius: 8px; }
+.ar-body .ar-q-res-parts li { border-radius: 4px; font-weight: 500; }
+
+.ar-body #arEnd .ar-pod-face:empty { display: none; }
+.ar-body .ar-book-note { margin: 0; padding: .7rem 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; text-align: left; font-size: .95rem; }
+.ar-body :is(.ar-book-note, .ar-due) a { color: var(--purple-ink); }
+.ar-body #arEnd #arPractice:not([hidden]) ~ #arAgain { border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 1rem; } /* còn câu sai: nút chính là Luyện lại */
+
+.ar-body .ar-flash { padding: 0; border: 0; border-radius: 0; background: none; }
+.ar-body .ar-fface { border: 1px solid var(--line); border-radius: 8px; box-shadow: none; background: var(--card); color: var(--text); }
+.ar-body .ar-fface.is-back { border-color: var(--ok); }
+
+/* ── Trong trận: nút Bốc thẻ bài và 3 lá bài cùng kiểu phẳng ── */
+.ar-body .ar-hl { padding: 0; background: none; color: inherit; font-weight: 700; }
+.ar-body #arGame .ar-draw, .ar-body .ar-cards-ok { border: 1px solid var(--purple); border-radius: 8px; background: var(--purple); box-shadow: none; color: #fff; font: 700 1.05rem/1.3 Inter, system-ui, sans-serif; transform: none; animation: none; }
+.ar-body .ar-cards { background: rgba(16, 28, 42, .93); }
+.ar-body .ar-card3.is-other { opacity: .62; }
+.ar-body .ar-cards-title { font: 700 1.8rem/1.2 Inter, system-ui, sans-serif; }
+.ar-body .ar-cards-hint { color: #dde7f0; font-weight: 500; }
+.ar-body .ar-card3.is-ready:is(:hover, :focus-visible) .ar-card3-back { outline: 3px solid #fff; }
+
+/* Hàng sao trên nền giấy: sao rỗng màu viền, không cần dải nền tối */
+.ar-body .ar-q-sheet .ar-q-stars { padding: 0; background: none; }
+.ar-body .ar-q-sheet .ar-q-stars i { color: var(--line); }
+.ar-body .ar-q-sheet .ar-q-stars i.is-on { color: #d99a00; }
+
+/* ── Màn hẹp ── */
+@media (max-width: 1000px) { .ar-body #arHome .ar-modes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .ar-body .ar-cards-table { height: 56vw; }
+  .ar-body .ar-card3 { width: 29vw; height: 52vw; margin-left: -14.5vw; }
+  .ar-body #arHome .ar-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .ar-body .ar-roles { justify-content: space-between; gap: .6rem; }
+  .ar-body .ar-role > b { font-size: .98rem; }
+  .ar-body .ar-join-card { margin-top: 1rem; }
+  .ar-body #arHome[data-role="teacher"] .ar-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ar-body .ar-hero-main { grid-template-columns: 1fr; gap: .35rem; }
+  .ar-body .ar-q-head { grid-template-columns: 1fr; }
+  .ar-body #arHome .ar-q-daily li { grid-template-columns: 1.1rem minmax(0, 1fr) 3rem; }
+  .ar-body #arHome .ar-q-daily li .ar-q-bar { display: none; }
+  .ar-body #arHome .ar-q-daily li > b { grid-column: 3; }
+  .ar-body #arHome .ar-hero { flex-wrap: nowrap; align-items: flex-start; }
+  .ar-body #arHome .ar-hero-main { flex: 1; min-width: 0; }
+  .ar-body .ar-pack-list > .ar-pack, .ar-body .ar-pack-list > .ar-pack.is-season { grid-template-columns: minmax(0, 1fr) auto; }
+  .ar-body .ar-pack .ar-price { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+  .ar-body .ar-pack .ar-pack-tag { grid-column: 1; }
+  .ar-body .ar-blooks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ar-body .ar-playbar.only-solo #arPlay { min-width: 8rem; }
+}

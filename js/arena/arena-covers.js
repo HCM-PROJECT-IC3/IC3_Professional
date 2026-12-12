@@ -1,6 +1,7 @@
 /* ============================================================
    js/arena/arena-covers.js — tranh bìa cho thẻ chọn chế độ Đấu trường (kiểu thẻ game Blooket).
-   Mỗi thẻ .ar-mode thay icon emoji bằng 1 khung tranh: cảnh nền của np-art (cắt bằng viewBox)
+   Mỗi thẻ .ar-mode có 1 khung tranh: cảnh nền Việt Nam theo chủ đề đang chọn (arena-viet.js, nhúng bằng <image>; riêng
+   Bảng điểm dùng lớp học của np-art, cắt bằng viewBox)
    + nhân vật/đạo cụ đặt thẳng trong toạ độ cảnh (1000×600), nên co giãn cùng nhau.
    Id gradient/filter trong mỗi tranh được đổi tên riêng (cvN-…): cảnh trong trận (arena-scene.js)
    dùng cùng id, nếu trùng thì khi màn chọn bị ẩn, url(#id) trỏ vào bản bị ẩn và mất màu.
@@ -9,7 +10,7 @@
 (function (global) {
   'use strict';
 
-  const A = global.EduNamePickerArt;
+  const A = global.EduNamePickerArt, VN = global.EduArenaViet, VP = global.EduArenaVietParts;
   if (!A) return;
   const INK = '#3a2a1e';
   const ol = (w) => `stroke="${INK}" stroke-width="${w || 2.4}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -35,6 +36,10 @@
   const rope = (x1, x2, y) => `<path d="M${x1} ${y}q${(x2 - x1) / 2} 10 ${x2 - x1} 0" stroke="#a4723f" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M${x1} ${y}q${(x2 - x1) / 2} 10 ${x2 - x1} 0" stroke="#d9a868" stroke-width="2.5" stroke-dasharray="6 8" fill="none"/>`;
   const fireball = (x, y, s) => `<g class="cv-float"><g transform="translate(${x} ${y}) scale(${s})"><path d="M-70 0q30-30 64-22 30-6 34 22-4 28-34 22-34 8-64-22z" fill="#ff8a2a" opacity=".55"/><circle cx="6" cy="0" r="26" fill="#ff7a1a" ${ol(2.6)}/><circle cx="12" cy="-4" r="14" fill="#ffd23f"/><circle cx="16" cy="-8" r="5" fill="#fff6c4"/></g></g>`;
   const spark = (x, y, s, c) => `<path class="cv-twinkle" d="M${x} ${y - 14 * s}l${3 * s} ${10 * s} ${10 * s} ${3 * s}-${10 * s} ${3 * s}-${3 * s} ${10 * s}-${3 * s}-${10 * s}-${10 * s}-${3 * s} ${10 * s}-${3 * s}z" fill="${c || '#fff6c4'}"/>`;
+  /** Nón lá đội đầu bạn nhỏ (x, gy, flip giống kid). */
+  const non = (x, gy) => (VP ? VP.at(VP.P.non(), x + KW / 2, gy - KH + 30, 1.25) : '');
+  /** Rương gỗ đầy xu. */
+  const chest = (x, gy, s, c) => `<g transform="translate(${x} ${gy}) scale(${s})"><path d="M-44-40q-4-34 22-34h44q26 0 22 34z" fill="${c}" ${ol(2.6)}/><path d="${[-30, -14, 4, 20, 32].map((v, k) => `M${v - 9}-${44 + (k % 2) * 6}a9 9 0 1 0 18 0 9 9 0 1 0-18 0z`).join('')}" fill="#f7c331" ${ol(1.8)}/><path d="M-44-40h88v40h-88z" fill="${c}" ${ol(2.6)}/><path d="M-28-40v40M28-40v40" stroke="#e3b04b" stroke-width="7"/><rect x="-9" y="-34" width="18" height="18" rx="3" fill="#e3b04b" ${ol(2)}/><path d="M0-28v6" ${ol(2.6)}/></g>`;
   const bone = (x, y, s, r) => `<g transform="translate(${x} ${y}) rotate(${r || 0}) scale(${s})"><path d="M-30-6h60a10 10 0 1 1 6 12 10 10 0 1 1-6 12h-60a10 10 0 1 1-6-12 10 10 0 1 1 6-12z" fill="#f4ecd8" ${ol(2.4)}/></g>`;
   const rock = (x, gy, s, c) => `<g transform="translate(${x} ${gy}) scale(${s})"><path d="M-46 0q-6-38 24-46 34-8 54 12 16 16 12 34z" fill="${c || '#9aa0a8'}" ${ol(3)}/><path d="M-30-14q6-18 26-22" stroke="rgba(255,255,255,.45)" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
   const board = (x, y) => {
@@ -47,12 +52,12 @@
       Nhân vật vẽ theo mặt đất y≈564; cảnh có mặt đất khác thì dy dời cả lớp nhân vật. */
   const COVERS = {
     speed: { scene: 'field', vb: [170, 248], art: () => `${kid(6, 320, 512, true)}${kid(1, 460, 516, true, 'cv-lag')}${bolt(650, 300, 1.15)}` },
-    gold: { scene: 'farm', vb: [170, 300], art: () => `${put(A.gift('#2f7be0'), 290, 480, 80, 80, 'cv-bob d1')}${put(A.gift('#f5b301'), 395, 452, 110, 110, 'cv-bob')}${put(A.gift('#e5484d'), 530, 480, 80, 80, 'cv-bob d2')}
-      ${coin(380, 420, 16)}${coin(520, 400, 13)}${coin(455, 380, 11)}${put(A.hen(), 650, 470, 100, 92)}` },
+    gold: { scene: 'farm', vb: [170, 300], art: () => `${kid(8, 210, 564)}${non(210, 564)}${chest(350, 562, .9, '#8a4a2c')}${chest(462, 568, 1.2, '#b8402c')}${chest(578, 562, .9, '#3f6fa8')}
+      ${coin(400, 470, 14)}${coin(526, 452, 12)}${coin(462, 440, 10)}${put(A.hen(), 650, 470, 100, 92)}` },
     race: { scene: 'track', vb: [170, 160], art: () => `${kid(2, 300, 330, true)}${kid(5, 430, 410, true, 'cv-lag')}${flag(700, 400, 150)}` },
     survival: { scene: 'island', vb: [170, 250], dy: -50, art: () => `${kid(4, 380, 564)}${kid(9, 500, 564, false, 'cv-scared', true)}
       ${heart(370, 360, 1.05, 'cv-bob')}${heart(445, 342, 1.2, 'cv-bob d1')}${heart(520, 360, 1.05, 'cv-bob d2')}` },
-    fish: { scene: 'pond', vb: [170, 300], art: () => `${kid(8, 220, 566)}<path d="M290 458q110-80 202-18" stroke="#5b4630" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M492 440v52" stroke="#eee" stroke-width="1.8"/>
+    fish: { scene: 'pond', vb: [170, 300], art: () => `${kid(8, 220, 566)}${non(220, 566)}<path d="M290 458q110-80 202-18" stroke="#5b4630" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M492 440v52" stroke="#eee" stroke-width="1.8"/>
       ${put(A.fish('#f19a1a'), 452, 486, 90, 56, 'cv-flop')}${put(A.fish('#8b4fd6'), 600, 520, 70, 44, 'cv-flop d2')}` },
     tug: { scene: 'sky', vb: [170, 300], art: () => `${rope(300, 700, 500)}<path d="M500 504v40" stroke="${INK}" stroke-width="3"/><path d="M500 504h-26l13 14z" fill="#e5484d" ${ol(2)}/><path d="M500 504h26l-13 14z" fill="#2f7be0" ${ol(2)}/>
       ${kid(3, 210, 562, true, 'is-pull')}${kid(7, 290, 562, true, 'is-pull d1')}${kid(0, 630, 562, true, 'is-pull d1', true)}${kid(5, 710, 562, true, 'is-pull', true)}` },
@@ -71,10 +76,13 @@
   function cover(mode) {
     const c = COVERS[mode];
     if (!c) return '';
+    const cast = `<g class="cv-cast"${c.dy ? ` transform="translate(0 ${c.dy})"` : ''}>${c.art()}</g></svg>`;
     const pre = `cv${++seq}-`;
-    let s = A.scene(c.scene)
+    let s = VN && mode !== 'board'
+      ? `<svg viewBox="${c.vb[0]} ${c.vb[1]} 660 300" preserveAspectRatio="xMidYMid slice"><image href="${VN.coverHref(mode)}" x="-1100" y="0" width="3200" height="600"/>${cast}`
+      : A.scene(c.scene)
       .replace('viewBox="0 0 1000 600"', `viewBox="${c.vb[0]} ${c.vb[1]} 660 300"`)
-      .replace(/<\/svg>\s*$/, `<g class="cv-cast"${c.dy ? ` transform="translate(0 ${c.dy})"` : ''}>${c.art()}</g></svg>`);
+      .replace(/<\/svg>\s*$/, cast);
     // Gradient khối 3D dùng chung (npSph, npCyl… — np-art.js gắn 1 lần vào trang) giữ nguyên id
     s = s.replace(/\bid="([^"]+)"/g, `id="${pre}$1"`).replace(/url\(#(?!np(?:Sph|SphSoft|Cyl|Light)\b)([^)]+)\)/g, `url(#${pre}$1)`);
     return s;
@@ -82,9 +90,11 @@
 
   function paint(root) {
     (root || document).querySelectorAll('.ar-mode[data-mode]').forEach((b) => {
-      if (b.querySelector('.ar-cover')) return;
+      const old = b.querySelector('.ar-cover');
+      if (old && b.dataset.mode === 'board') return;
       const html = cover(b.dataset.mode);
       if (!html) return;
+      if (old) { old.innerHTML = html; return; }
       const ico = b.querySelector('.ar-mode-ico');
       const box = document.createElement('span');
       box.className = 'ar-cover';
@@ -96,6 +106,7 @@
   }
 
   global.EduArenaCovers = { paint, cover };
+  document.addEventListener('arena:canh', () => paint());
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => paint());
   else paint();
 })(typeof window !== 'undefined' ? window : globalThis);

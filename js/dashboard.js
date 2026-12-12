@@ -52,6 +52,9 @@ function renderDeckIcon(set) {
   if (/\.(png|jpg|jpeg|webp|svg)$/i.test(icon)) {
     return `<img src="${icon}" alt="${set.title}" loading="lazy">`;
   }
+  // Emoji đã lưu → vẽ thành biểu tượng nét phẳng (emoji màu trên Windows là hình 3D bóng)
+  const FA = { '📝': 'fa-pen-to-square', '💻': 'fa-laptop', '🧠': 'fa-brain', '🚀': 'fa-rocket', '🎯': 'fa-bullseye', '🔐': 'fa-lock', '🌐': 'fa-globe', '📚': 'fa-book', '🧩': 'fa-puzzle-piece', '⭐': 'fa-star', '🏆': 'fa-trophy', '🎨': 'fa-palette', '📊': 'fa-chart-column', '🔬': 'fa-magnifying-glass', '💡': 'fa-lightbulb', '🎮': 'fa-gamepad' };
+  if (FA[icon]) return `<span class="cover-icon-emoji"><i class="fa-solid ${FA[icon]}" aria-hidden="true"></i></span>`;
   return `<span class="cover-icon-emoji">${icon}</span>`;
 }
 
@@ -927,9 +930,7 @@ function renderReportCharts(rows) {
         label: 'Điểm TB theo ngày (%)',
         data: dayEntries.map(e => e.avg),
         borderColor: '#17b3a3',
-        backgroundColor: (ctx) => window.EduCharts3D.verticalGradient(
-          ctx.chart.ctx, ctx.chart.chartArea, 'rgba(23,179,163,.05)', 'rgba(23,179,163,.45)'
-        ),
+        backgroundColor: 'rgba(23,179,163,.14)', // vùng tô 1 màu phẳng (trước: loang dọc)
         fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
         pointBackgroundColor: '#17b3a3', pointBorderColor: '#fff', pointBorderWidth: 2,
         borderWidth: 3,

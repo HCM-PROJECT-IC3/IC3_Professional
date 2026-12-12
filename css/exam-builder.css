@@ -615,3 +615,7 @@ ol[type="a"].eb-opts { list-style: lower-alpha; padding-left: 20px; }
   .eb-row-cls { flex-wrap: wrap; }
   .eb-zone-pick { flex: 1 1 100%; max-width: 100%; }
 }
+
+/* Biểu tượng bìa: nét phẳng (Font Awesome) thay emoji màu */
+.eb-cover i, .eb-set-cover i, .eb-icon-pick i { color: #2b3a4d; }
+.eb-cover i { font-size: 20px; } .eb-set-cover i { font-size: 38px; } .eb-icon-pick i { font-size: 16px; }

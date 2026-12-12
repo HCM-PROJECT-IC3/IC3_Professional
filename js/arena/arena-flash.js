@@ -15,15 +15,15 @@
   const reduced = () => { try { return global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
   function html(wrong) {
-    const list = (wrong || []).filter((x) => x && x.q);
+    const list = (wrong || []).filter((x) => x && x.q && x.q.kind !== 'spot'); // Bấm vào hình: cần nhìn hình, xem ở danh sách đáp án
     if (!list.length) return '';
     const cards = list.map((x, i) => `<div class="ar-fcard" data-fc="${i}">
         <button type="button" class="ar-fcard-in" aria-label="Lật thẻ xem đáp án">
           <span class="ar-fface is-front"><small>Câu hỏi · em nhớ đáp án không?</small><b>${esc(x.q.text)}</b><i><i class="fa-solid fa-rotate" aria-hidden="true"></i> Bấm để lật</i></span>
-          <span class="ar-fface is-back"><small>Đáp án đúng</small><b>${C.answerLines(x.q).map(esc).join(' · ')}</b>${x.q.expl ? `<em>💡 ${esc(x.q.expl)}</em>` : ''}</span>
+          <span class="ar-fface is-back"><small>Đáp án đúng</small><b>${C.answerLines(x.q).map(esc).join(' · ')}</b>${x.q.expl ? `<em>${esc(x.q.expl)}</em>` : ''}</span>
         </button></div>`).join('');
     return `<div class="ar-flash" data-total="${list.length}">
-      <p class="ar-flash-head"><span>🧠 Lật thẻ ôn nhanh</span><span class="ar-flash-prog">Đã nhớ <b>0</b>/${list.length}</span></p>
+      <p class="ar-flash-head"><span>Lật thẻ ôn nhanh</span><span class="ar-flash-prog">Đã nhớ <b>0</b>/${list.length}</span></p>
       <div class="ar-flash-deck">${cards}</div>
       <div class="ar-flash-acts" hidden>
         <button type="button" class="ar-btn ar-btn-ghost" data-fl="again"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Chưa nhớ <kbd>1</kbd></button>
@@ -56,7 +56,7 @@
       if (!left) {
         const d = fl.querySelector('.ar-flash-done');
         d.hidden = false;
-        d.textContent = `🎉 Em đã nhớ hết ${total} câu! Đỉnh nóc, kịch trần!`;
+        d.textContent = `Em đã nhớ hết ${total} câu.`;
         sfx('win');
         if (global.EduFX) global.EduFX.confetti({ count: 90 });
       }

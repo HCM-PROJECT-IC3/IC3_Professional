@@ -708,6 +708,10 @@
       prog.querySelector('span').textContent = `${Math.min(done, goal)}/${goal}`;
     } else prog.hidden = true;
     btn.title = n ? `${n} câu trong Sổ tay đến hạn ôn` : 'Tiến độ học tập, bài cần củng cố, Sổ tay câu sai';
+    // Dòng nhỏ dưới tên nút: việc cần làm ngay (câu đến hạn ôn), rồi tới mục tiêu tuần
+    const sub = btn.querySelector('.ls-t small');
+    if (sub) sub.textContent = n ? `${n} câu đến hạn ôn` : goal ? `Tuần này ${Math.min(weekDone(studentRecords(st.key)), goal)}/${goal} bài` : 'Sổ tay câu sai, lộ trình';
+    btn.classList.toggle('is-can-on', !!n);
   }
   function mountButton() {
     const more = $('lobbyMoreBtn');
@@ -716,7 +720,7 @@
     btn.type = 'button';
     btn.id = 'learningHubBtn';
     btn.className = 'btn-secondary lh-open';
-    btn.innerHTML = '<i class="fa-solid fa-seedling"></i> Góc học tập <span class="lh-badge" hidden></span>'
+    btn.innerHTML = '<i class="fa-solid fa-seedling"></i> <span class="ls-t"><b>Góc học tập</b><small>Sổ tay câu sai, lộ trình</small></span> <span class="lh-badge" hidden></span>'
       + '<span class="lh-open-goal" hidden><b><i></i></b><span></span></span>';
     btn.addEventListener('click', () => open());
     more.before(btn);

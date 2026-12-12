@@ -316,3 +316,6 @@
    duyệt → phần tử "đã ẩn" vẫn hiện (vd đồng hồ 50:00 ở chế độ Ôn luyện, bảng KPI rỗng
    trước khi tải xong). Có ở theme.css + motion.css để phủ mọi trang. */
 [hidden] { display: none !important; }
+
+/* Emoji trong chữ vẽ dạng nét một màu (theo màu chữ) thay vì hình 3D bóng của Windows — tránh vẻ "mẫu AI". */
+html, html *, html *::before, html *::after { font-variant-emoji: text !important; }

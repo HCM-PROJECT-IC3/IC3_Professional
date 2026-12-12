@@ -74,6 +74,9 @@
     $('lobbyStep1')?.classList.toggle('is-done', done1);
     $('lobbyStep2')?.classList.toggle('is-done', done2);
     $('lobbyStep3')?.classList.toggle('is-done', done3);
+    // Khung cần làm tiếp sáng nhẹ, giống cửa phòng cần đến trong Sân trường
+    const buoc = !done1 ? 1 : !done2 ? 2 : !done3 ? 3 : 0;
+    [1, 2, 3].forEach((n) => document.querySelector('#lobby .lobby-col-' + n)?.classList.toggle('is-buoc', n === buoc));
     renderMe();
     renderModeNote();
     document.querySelectorAll('.lobby-card .is-next-field').forEach((el) => el.classList.remove('is-next-field'));
@@ -229,12 +232,41 @@
     });
   }
 
+  /** Cành cây nhỏ cạnh tiêu đề, đổi theo mùa (đào, mai mùa xuân; phượng mùa hè; lá vàng mùa thu; cành khô mùa đông)
+      + mặt trời / trăng / mây mưa theo buổi và thời tiết. SVG phẳng tự vẽ, vẽ 1 lần mỗi khi cảnh đổi. */
+  function veMua(c) {
+    const hero = document.querySelector('#lobby .lobby-hero-text');
+    if (!hero || !c) return;
+    const key = [c.mua, c.buoi, c.troi, c.dip].join('|');
+    let el = document.getElementById('lobbyMua');
+    if (el && el.dataset.k === key) return;
+    if (!el) { el = document.createElement('span'); el.id = 'lobbyMua'; el.className = 'lobby-mua'; el.setAttribute('aria-hidden', 'true'); hero.prepend(el); }
+    el.dataset.k = key;
+    el.title = c.ten;
+    const hoa = (pts, col, r) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r || 3.2}" fill="${col}" stroke="#3a2a1e" stroke-width=".8"/>`).join('');
+    const la = (pts, col) => pts.map(([x, y, a]) => `<path d="M0 0q4-5 9 0-5 5-9 0z" transform="translate(${x} ${y}) rotate(${a})" fill="${col}" stroke="#3a2a1e" stroke-width=".8"/>`).join('');
+    const canh = '<path d="M2 44Q22 36 34 24T58 8M22 36q-2-10 4-16M40 20q8 2 12 8" fill="none" stroke="#6b4a3c" stroke-width="2.6" stroke-linecap="round"/>';
+    const DIEM = [[26, 19], [33, 26], [45, 15], [52, 27], [57, 9], [14, 39]];
+    const tren = c.mua === 'xuan' ? hoa(DIEM, c.dip === 'tet' ? '#f2c14f' : '#f2a7b8') + hoa([[40, 22], [20, 34]], '#fbd0da', 2.4)
+      : c.mua === 'he' ? hoa(DIEM, '#e2452f', 3.6) + la([[18, 32, -30], [48, 12, 20]], '#5fa04a')
+        : c.mua === 'thu' ? la(DIEM.map(([x, y], i) => [x - 4, y, i * 40]), '#d9a93a') + la([[36, 30, 120]], '#c98a2c')
+          : la([[44, 14, 30], [55, 25, 150]], '#c4572f');
+    const bau = c.troi === 'mua' || c.troi === 'phun'
+      ? '<path d="M66 16q-1-7 6-7 3-6 10-4 6-2 8 4 6 0 5 7z" fill="#c3d0d6" stroke="#3a2a1e" stroke-width=".9"/><path d="M70 21l-2 5M77 21l-2 5M84 21l-2 5" stroke="#5a7d92" stroke-width="1.6" stroke-linecap="round"/>'
+      : c.buoi === 'toi' ? '<circle cx="78" cy="12" r="7" fill="#f4ead2" stroke="#3a2a1e" stroke-width=".9"/><circle cx="81" cy="10" r="6" fill="var(--glass, #fff)"/>'
+        : `<circle cx="78" cy="12" r="6.5" fill="${c.buoi === 'chieu' ? '#f6b04a' : '#ffd23f'}" stroke="#3a2a1e" stroke-width=".9"/>`;
+    el.innerHTML = `<svg viewBox="0 0 92 48" width="92" height="48">${canh}${tren}${bau}</svg>`;
+  }
+
   /** Lời chào ở thanh tiêu đề: học sinh thấy ngay máy đang ghi bài cho AI (máy dùng chung: tránh làm bài dưới tên bạn khác). */
   function renderHello(m) {
     const h = $('lobbyHello'), sub = $('lobbyHelloSub');
     if (!h) return;
     const name = $('studentName')?.value || '';
-    if (!name) { h.textContent = 'Luyện tập và kiểm tra'; if (sub) sub.textContent = ''; return; }
+    const canh = window.EduSeason ? window.EduSeason.tuUrl(location.search) : null;
+    veMua(canh);
+    // Chưa chọn tên: dòng phụ là lời chào theo buổi + thời tiết (js/season-core.js, không gọi mạng)
+    if (!name) { h.textContent = 'Luyện tập và kiểm tra'; if (sub) sub.textContent = canh ? window.EduSeason.loiChao(canh) : ''; return; }
     h.textContent = name.trim();
     if (sub) {
       const cls = $('studentClass')?.value, sch = $('studentSchool')?.value;

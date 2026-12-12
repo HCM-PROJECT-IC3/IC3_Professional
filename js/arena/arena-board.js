@@ -18,7 +18,7 @@
   const esc = A.esc;
   const SHAPES = A.SHAPES;
   const FACES = ['🦊', '🐼', '🐯', '🐸', '🦉', '🐙'];
-  const SPECIAL = { x2: { icon: '✖️2', name: 'Ô nhân đôi — điểm gấp đôi!' }, risk: { icon: '⚠️', name: 'Ô rủi ro — đội trả lời sai bị trừ một nửa!' } };
+  const SPECIAL = { x2: { icon: '×2', name: 'Ô nhân đôi: điểm gấp đôi' }, risk: { icon: 'Rủi ro', name: 'đội trả lời sai bị trừ một nửa' } };
   const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
   let B = null;
 
@@ -103,7 +103,7 @@
   function renderBoard() {
     const left = B.tiles.filter((t) => !t.open).length;
     $('arBoard').innerHTML = `<div class="ar-hud ar-bhud">
-        <span class="ar-pill ar-pill-main">🧩 Bảng điểm${B.title ? ' · ' + esc(B.title) : ''}</span>
+        <span class="ar-pill ar-pill-main">Bảng điểm${B.title ? ' · ' + esc(B.title) : ''}</span>
         <span class="ar-pill">Còn ${left}/${B.tiles.length} ô</span>
         <button type="button" class="ar-btn ar-btn-ghost ar-btn-sm" data-bact="full"><i class="fa-solid fa-expand"></i> Toàn màn hình</button>
         <button type="button" class="ar-btn ar-btn-ghost ar-btn-sm" data-bact="end"><i class="fa-solid fa-flag-checkered"></i> Kết thúc</button></div>
@@ -160,8 +160,8 @@
       ${t.special ? `<p class="ar-bspecial sp-${t.special}">${SPECIAL[t.special].icon} ${SPECIAL[t.special].name}</p>` : ''}
       ${mark ? '' : '<div class="ar-timer"><i id="arBTimer"></i></div>'}
       <div class="ar-room-stage ar-bstage">${qHtml(q, mark)}
-        ${mark && C.kindOf(q) !== 'choice' ? `<div class="ar-fb-ans">Đáp án đúng:<ul class="ar-fb-list">${C.answerLines(q).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-        ${mark && q.expl ? `<div class="ar-feedback is-ok"><div class="ar-fb-expl">💡 ${esc(q.expl)}</div></div>` : ''}</div>
+        ${mark && C.BASE_KINDS.includes(C.kindOf(q)) && C.kindOf(q) !== 'choice' ? `<div class="ar-fb-ans">Đáp án đúng:<ul class="ar-fb-list">${C.answerLines(q).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+        ${mark && q.expl ? `<div class="ar-feedback is-ok"><div class="ar-fb-expl">${esc(q.expl)}</div></div>` : ''}</div>
       ${mark ? `<div class="ar-card ar-bmark"><h3 class="ar-h3">Đội nào trả lời đúng? <small class="ar-muted">(bấm tên đội hoặc phím 1–${B.teams.length})</small></h3>
           <div class="ar-bpick">${B.teams.map((tm, i) => `<button type="button" class="ar-bpick-btn c${i}${B.right.includes(tm.id) ? ' is-on' : ''}" data-bteam="${tm.id}" aria-pressed="${B.right.includes(tm.id)}">
             <span aria-hidden="true">${tm.face}</span> ${esc(tm.name)}<kbd>${i + 1}</kbd></button>`).join('')}</div>
@@ -175,7 +175,7 @@
         if (!bar) { clearInterval(B.timer); return; }
         bar.style.width = (left / limit) * 100 + '%';
         bar.classList.toggle('is-low', left < limit / 4);
-        s.textContent = left > 0 ? `⏱ ${Math.ceil(left / 1000)} giây` : '⏰ Hết giờ';
+        s.textContent = left > 0 ? `${Math.ceil(left / 1000)} giây` : 'Hết giờ';
         if (left <= 0) { clearInterval(B.timer); A.sfx('wrong'); }
       };
       tick();
@@ -221,13 +221,13 @@
     const order = [1, 0, 2].filter((i) => top[i]);
     const hard = B.tiles.filter((t) => t.open).sort((a, b) => a.right.length - b.right.length).slice(0, 3);
     $('arBoard').innerHTML = `<div class="ar-card ar-end">
-      <h2 class="ar-h2 ar-center">🏆 ${esc(board[0].name)} thắng Bảng điểm!</h2>
+      <h2 class="ar-h2 ar-center">${esc(board[0].name)} thắng Bảng điểm</h2>
       <div class="ar-podium">${order.map((i) => `<div class="ar-pod p${i + 1}" style="--d:${(2 - i) * 0.35}s">
-        <span class="ar-pod-face">${top[i].face}</span><b class="ar-pod-name">${esc(top[i].name)}</b>
-        <span class="ar-pod-val">${fmt(top[i].score)} điểm</span><div class="ar-pod-block">${i + 1}</div></div>`).join('')}</div>
+        <b class="ar-pod-name">${esc(top[i].name)}</b><span class="ar-pod-val">${fmt(top[i].score)} điểm</span>
+        <span class="ar-pod-lv" aria-hidden="true">${global.EduArenaLv ? global.EduArenaLv.dung(top[i].face, top[i].name) : ''}</span><div class="ar-pod-block">${i + 1}</div></div>`).join('')}</div>
       <div class="ar-room-table-wrap"><table class="ar-room-table"><thead><tr><th>Hạng</th><th>Đội</th><th>Điểm</th><th>Số ô trả lời đúng</th></tr></thead>
         <tbody>${board.map((t, i) => `<tr><td>${i + 1}</td><td>${t.face} ${esc(t.name)}</td><td>${fmt(t.score)}</td><td>${t.right}/${B.tiles.filter((x) => x.open).length}</td></tr>`).join('')}</tbody></table></div>
-      ${hard.length ? `<h3 class="ar-h3">Câu nhiều đội sai nhất</h3><ol class="ar-room-hard">${hard.map((t) => `<li>${esc(t.q.text)} <span class="ar-muted">— ${t.right.length}/${B.teams.length} đội đúng · đáp án: ${esc(C.answerLines(t.q).join(' · '))}</span></li>`).join('')}</ol>` : ''}
+      ${hard.length ? `<h3 class="ar-h3">Câu nhiều đội sai nhất</h3><ol class="ar-room-hard">${hard.map((t) => `<li>${esc(t.q.text)} <span class="ar-muted">· ${t.right.length}/${B.teams.length} đội đúng · đáp án: ${esc(C.answerLines(t.q).join(' · '))}</span></li>`).join('')}</ol>` : ''}
       <div class="ar-row ar-center-row">
         <button type="button" class="ar-btn ar-btn-play" data-bact="again"><i class="fa-solid fa-rotate-right"></i> Bảng mới</button>
         <button type="button" class="ar-btn ar-btn-ghost" data-bact="home"><i class="fa-solid fa-gamepad"></i> Về Đấu trường</button></div></div>`;

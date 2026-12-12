@@ -25,7 +25,7 @@ const PAGES = [
   'index.html', 'login.html', 'arena.html', 'quiz-shelf.html', 'portfolio.html', 'thi-dua.html', 'goi-ten.html',
   'battle-quiz.html', 'memory-game.html', 'cyber-detective.html', 'computer-simulator.html', 'mario-flappy.html',
   'pz-defense.html', 'live-quiz.html', 'teacher-dashboard.html', 'coordinator-dashboard.html', 'ic3-dashboard.html',
-  'diem-danh.html', 'so-dau-bai.html', 'teaching-schedule.html', 'tai-lieu-nam-hoc.html', 'roster-manager.html',
+  'diem-danh.html', 'so-dau-bai.html', 'kpi-hub.html', 'teaching-schedule.html', 'tai-lieu-nam-hoc.html', 'roster-manager.html',
   'admin-users.html', 'admin-schools.html', 'image-manager.html', 'gom-ket-qua.html', 'hotspot-editor.html',
   'app/', 'app/#/techrealm',
 ];

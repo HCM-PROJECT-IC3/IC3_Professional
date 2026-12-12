@@ -45,7 +45,7 @@
     return out.sort((a, b) => a.ms - b.ms).slice(0, TOP_N);
   }
   function reflexLine(ms) {
-    return ms < 220 ? 'Phản xạ siêu nhân! ⚡' : ms < 280 ? 'Nhanh như chớp!' : ms < 350 ? 'Tay nhanh đấy!' : ms < 450 ? 'Ổn áp — thử lần nữa?' : 'Khởi động tiếp nào!';
+    return ms < 220 ? 'Rất nhanh' : ms < 280 ? 'Nhanh hơn phần lớn các bạn' : ms < 350 ? 'Khá nhanh' : ms < 450 ? 'Mức bình thường' : 'Hơi chậm, thử lại xem';
   }
   /** Nối từ: thời gian cho lượt thứ n (0, 1, 2...) — 7 giây, ngắn dần 0,35 giây mỗi từ, tối thiểu 2,8 giây. */
   function chainMs(n) { return Math.max(2800, 7000 - n * 350); }
@@ -60,14 +60,14 @@
     F = { box, ctx, timers: [], ivals: [], lastReact: 0, tab: 'reflex' };
     box.innerHTML = `<div class="ar-fun">
       <div class="ar-fun-tabs" role="tablist" aria-label="Trò khởi động trong lúc chờ">
-        <button type="button" role="tab" data-fun="reflex" class="is-on"><span aria-hidden="true">⚡</span> Phản xạ</button>
-        <button type="button" role="tab" data-fun="chain"><span aria-hidden="true">🔗</span> Nối từ</button>
-        <button type="button" role="tab" data-fun="word"><span aria-hidden="true">🔤</span> Ghép chữ</button>
+        <button type="button" role="tab" data-fun="reflex" class="is-on">Phản xạ</button>
+        <button type="button" role="tab" data-fun="chain">Nối từ</button>
+        <button type="button" role="tab" data-fun="word">Ghép chữ</button>
       </div>
       <div class="ar-fun-body" id="arFunBody"></div>
       ${ctx.send ? `<div class="ar-fun-react" aria-label="Thả cảm xúc lên màn chiếu"><small>Thả cảm xúc lên màn chiếu:</small>
         ${REACTS.map((e, i) => `<button type="button" data-react="${i}" aria-label="Thả ${e}">${e}</button>`).join('')}</div>`
-        : '<p class="ar-hint ar-fun-note">Máy em đang đi đường dự phòng — trò khởi động vẫn chơi được, nhưng không gửi lên màn chiếu (để tiết kiệm mạng của trường).</p>'}
+        : '<p class="ar-hint ar-fun-note">Máy em đang đi đường dự phòng, trò khởi động vẫn chơi được, nhưng không gửi lên màn chiếu (để tiết kiệm mạng của trường).</p>'}
     </div>`;
     box.addEventListener('click', onClick);
     box.addEventListener('pointerdown', onDown);
@@ -122,7 +122,7 @@
   }
   function bestLine(game) {
     const me = wordBest(game)[norm(F.ctx.name)];
-    return `<p class="ar-fun-best">${me ? `Kỷ lục của em: <b>${me} ${GAMES[game].unit}</b>` : 'Chưa có kỷ lục — thử ngay!'}</p>`;
+    return `<p class="ar-fun-best">${me ? `Kỷ lục của em: <b>${me} ${GAMES[game].unit}</b>` : 'Chưa có kỷ lục'}</p>`;
   }
 
   // ── Thử phản xạ ──
@@ -130,8 +130,8 @@
   function paintReflex(b) {
     const s = store(), me = F.ctx.name;
     const best = s.best[norm(me)];
-    b.innerHTML = `<button type="button" class="ar-fun-pad is-idle" id="arFunPad"><b>Bấm để bắt đầu</b><small>Ô chuyển <span class="ar-fun-green">xanh</span> thì bấm thật nhanh!</small></button>
-      <p class="ar-fun-best">${best ? `Kỷ lục của em: <b>${best} ms</b>` : 'Chưa có kỷ lục — thử ngay!'}</p>
+    b.innerHTML = `<button type="button" class="ar-fun-pad is-idle" id="arFunPad"><b>Bấm để bắt đầu</b><small>Ô chuyển <span class="ar-fun-green">xanh</span> thì bấm thật nhanh</small></button>
+      <p class="ar-fun-best">${best ? `Kỷ lục của em: <b>${best} ms</b>` : 'Chưa có kỷ lục'}</p>
       ${s.top.length ? `<ol class="ar-fun-top" aria-label="Tay nhanh nhất máy này">${s.top.map((r) => `<li${norm(r.name) === norm(me) ? ' class="is-me"' : ''}><span>${esc(r.name)}</span><b>${r.ms} ms</b></li>`).join('')}</ol>` : ''}`;
     F.reflex = { state: 'idle', t0: 0 };
   }
@@ -153,14 +153,14 @@
     if (R.state === 'wait') {
       clearTimeout(R.timer);
       R.state = 'done';
-      set('is-early', '<b>Sớm quá! 😅</b><small>Bấm để thử lại</small>');
+      set('is-early', '<b>Sớm quá</b><small>Bấm để thử lại</small>');
       F.ctx.sfx('wrong');
       return;
     }
     if (R.state === 'go') {
       const ms = Math.round(performance.now() - R.t0);
       // < 100 ms là đoán trước chứ không phải phản xạ (như các bài đo chuẩn) → tính như bấm sớm
-      if (ms < 100) { R.state = 'done'; set('is-early', '<b>Đoán trước rồi! 😄</b><small>Phải thấy xanh mới bấm — thử lại nhé</small>'); F.ctx.sfx('wrong'); return; }
+      if (ms < 100) { R.state = 'done'; set('is-early', '<b>Em bấm trước khi có màu xanh</b><small>Thấy xanh rồi mới bấm nhé</small>'); F.ctx.sfx('wrong'); return; }
       const s = store(), k = norm(F.ctx.name);
       const isBest = !s.best[k] || ms < s.best[k];
       if (isBest) { s.best[k] = ms; s.top = reflexRank(s.top, F.ctx.name, ms); lsSet(REFLEX_KEY, s); }
@@ -170,7 +170,7 @@
       paintReflex(body());
       const p2 = F.box.querySelector('#arFunPad');
       p2.className = 'ar-fun-pad is-done';
-      p2.innerHTML = `<b>${ms} ms</b><small>${isBest ? '🏆 Kỷ lục mới! ' : ''}${esc(reflexLine(ms))} · Bấm để thử lại</small>`;
+      p2.innerHTML = `<b>${ms} ms</b><small>${isBest ? 'Kỷ lục mới. ' : ''}${esc(reflexLine(ms))} · Bấm để thử lại</small>`;
       F.reflex.state = 'done';
     }
   }
@@ -178,7 +178,7 @@
   // ── Nối từ ──
   function chainIntro(b) {
     b.innerHTML = `<div class="ar-fun-game">
-      <p class="ar-fun-rule">Chọn từ <b>bắt đầu bằng tiếng cuối</b> của từ trước:<br><span class="ar-fun-eg">máy <u>tính</u> → <u>tính</u> năng → <u>năng</u> lượng...</span><br>Đồng hồ ngắn dần — coi chừng từ <b>khác dấu</b> (tính / tình / tin)!</p>
+      <p class="ar-fun-rule">Chọn từ <b>bắt đầu bằng tiếng cuối</b> của từ trước:<br><span class="ar-fun-eg">máy <u>tính</u> → <u>tính</u> năng → <u>năng</u> lượng...</span><br>Thời gian ngắn dần. Để ý từ <b>khác dấu</b> (tính / tình / tin).</p>
       <button type="button" class="ar-btn ar-btn-play" data-chain-go><i class="fa-solid fa-link" aria-hidden="true"></i> Bắt đầu nối</button>
       ${bestLine('chain')}</div>`;
   }
@@ -194,7 +194,7 @@
     let reset = '';
     if (!turn.next) {
       // Hết từ nối được → đổi sang từ mới, giữ nguyên chuỗi (thưởng cho em đi tới tận cùng)
-      reset = `Hết đường nối từ “${Ch.word}” — đổi từ mới!`;
+      reset = `Hết đường nối từ “${Ch.word}”, đổi từ mới`;
       Ch.word = WD.chainStart(rnd);
       Ch.used.add(Ch.word);
       Ch.trail.push('…', Ch.word);
@@ -205,7 +205,7 @@
     const tail = WD.last(Ch.word);
     const head = Ch.word.slice(0, Ch.word.length - tail.length);
     body().innerHTML = `<div class="ar-fun-game">
-      <p class="ar-fun-chain-n">🔗 Chuỗi <b>${Ch.n}</b> từ</p>
+      <p class="ar-fun-chain-n">Đã nối <b>${Ch.n}</b> từ</p>
       <p class="ar-fun-trail">${Ch.trail.slice(-4).map((w) => esc(w)).join(' <span aria-hidden="true">→</span> ')}</p>
       <p class="ar-fun-word">${esc(head)}<mark>${esc(tail)}</mark></p>
       ${reset ? `<p class="ar-hint">${esc(reset)}</p>` : ''}
@@ -246,8 +246,8 @@
     later(() => {
       if (!alive(box) || F.chain !== Ch) return;
       body().innerHTML = `<div class="ar-fun-game">
-        <p class="ar-fun-score">${k === null ? '⏰ Hết giờ!' : '❌ Chưa đúng!'} Từ nối được: <b>${esc(Ch.turn.next)}</b></p>
-        <p class="ar-fun-big">🔗 ${Ch.n} từ${isBest ? ' · 🏆 Kỷ lục mới!' : ''}</p>
+        <p class="ar-fun-score">${k === null ? 'Hết giờ.' : 'Chưa đúng.'} Từ nối được: <b>${esc(Ch.turn.next)}</b></p>
+        <p class="ar-fun-big">${Ch.n} từ${isBest ? ' · kỷ lục mới' : ''}</p>
         <p class="ar-fun-trail">${Ch.trail.slice(-6).map(esc).join(' → ')}</p>
         <button type="button" class="ar-btn ar-btn-play" data-chain-go><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Nối lại</button>
         ${bestLine('chain')}</div>`;
@@ -258,7 +258,7 @@
   // ── Ghép chữ ──
   function wordIntro(b) {
     b.innerHTML = `<div class="ar-fun-game">
-      <p class="ar-fun-rule">Xếp chữ cái thành <b>thuật ngữ tin học tiếng Anh</b> theo nghĩa cho sẵn.<br>${WORD_ROUND_MS / 1000} giây — ghép được càng nhiều càng giỏi! (Bỏ qua: −${WORD_SKIP_MS / 1000} giây)</p>
+      <p class="ar-fun-rule">Xếp chữ cái thành <b>thuật ngữ tin học tiếng Anh</b> theo nghĩa cho sẵn.<br>${WORD_ROUND_MS / 1000} giây, ghép được càng nhiều càng tốt. (Bỏ qua: −${WORD_SKIP_MS / 1000} giây)</p>
       <button type="button" class="ar-btn ar-btn-play" data-word-go><i class="fa-solid fa-font" aria-hidden="true"></i> Bắt đầu ghép</button>
       ${bestLine('word')}</div>`;
   }
@@ -287,7 +287,7 @@
   function wordPaint() {
     const W = F.word;
     body().innerHTML = `<div class="ar-fun-game">
-      <p class="ar-fun-chain-n">🔤 Ghép được <b>${W.n}</b> từ · ⏱ <span id="arWordLeft">${Math.ceil(Math.max(0, W.end - performance.now()) / 1000)} giây</span></p>
+      <p class="ar-fun-chain-n">Ghép được <b>${W.n}</b> từ · còn <span id="arWordLeft">${Math.ceil(Math.max(0, W.end - performance.now()) / 1000)} giây</span></p>
       <p class="ar-fun-hint">“${esc(W.hint)}”</p>
       <div class="ar-fun-slots" aria-label="Từ em đang ghép">${W.term.split('').map((_, i) => {
         const t = W.picked[i];
@@ -342,8 +342,8 @@
     const isBest = saveWordBest('word', W.n);
     F.ctx.sfx(isBest ? 'combo' : 'flip');
     body().innerHTML = `<div class="ar-fun-game">
-      <p class="ar-fun-score">⏰ Hết giờ! Từ đang ghép: <b>${esc(W.term)}</b> — ${esc(W.hint)}</p>
-      <p class="ar-fun-big">🔤 ${W.n} từ${isBest ? ' · 🏆 Kỷ lục mới!' : ''}</p>
+      <p class="ar-fun-score">Hết giờ. Từ đang ghép: <b>${esc(W.term)}</b>, ${esc(W.hint)}</p>
+      <p class="ar-fun-big">${W.n} từ${isBest ? ' · kỷ lục mới' : ''}</p>
       <button type="button" class="ar-btn ar-btn-play" data-word-go><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Chơi lại</button>
       ${bestLine('word')}</div>`;
   }

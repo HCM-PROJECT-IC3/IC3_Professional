@@ -23,6 +23,240 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 12/12/2026 — Sân trường theo mùa, thời tiết, giờ trong ngày; sửa lỗi em đi ra ngoài sân
+
+0 Firebase, 0 Apps Script, 0 mạng. Thời tiết KHÔNG lấy từ dịch vụ ngoài (không tốn quota, chạy khi mất mạng, không hỏi vị trí học sinh): mỗi ngày một kiểu theo mùa, mọi máy cùng ngày thấy giống nhau. Thêm 1 file nhỏ js/season-core.js (khoảng 2 KB nén), nạp ở arena.html và index.html.
+
+- **Sửa lỗi** em bị vẽ ở góc trái trên mái nhà. Nguyên nhân: khung hình đầu tiên có thể đến sớm hơn lúc bắt đầu đi, thời gian bị âm; nếu lúc đó em đã đứng đúng đích thì phép tính thành 0/0. Nay thời gian không bao giờ âm, mỗi bước đi đều giữ em trong sân, và có chốt chặn cuối đưa em về giữa sân nếu vị trí hỏng.
+- **Bốn mùa**: lá phượng xanh mùa xuân, đỏ rực mùa hè; bàng chuyển vàng mùa thu, đỏ mùa đông. Mặt đất có cánh hoa đào (xuân), cánh phượng (hè), lá vàng (thu), lá bàng khô (đông).
+- **Giờ trong ngày**: buổi sáng mặt trời bên trái, buổi trưa giữa trời, buổi chiều nắng vàng. Buổi tối trời đêm có sao và trăng, các phòng học sáng đèn, người trong sân tối theo.
+- **Thời tiết**: nắng, nhiều mây, mưa rào (mây xám, vũng nước, hạt mưa), mưa phùn, gió heo may (lá bay). Hạt mưa và lá rơi chạy vài chục giây rồi dừng. Máy đặt giảm chuyển động thì không có hạt.
+- **Dịp của trường**: Tết (đèn lồng, chậu mai đào, băng rôn "CHÚC MỪNG NĂM MỚI"), Khai giảng (cờ dây, "CHÀO MỪNG NĂM HỌC MỚI"), Trung thu (đèn ông sao, trăng tròn), 20/11 (băng rôn, chậu hoa). Cổng trường cũng trang trí theo.
+- Góc trên phải sân có nhãn nhỏ "Mùa thu · Buổi chiều · Gió heo may". Bác bảo vệ chào theo buổi và thời tiết ("Trời mưa, cháu nhớ mang áo mưa").
+- **Trang chủ**: khi chưa chọn tên, dòng dưới tiêu đề là lời chào theo buổi. Cạnh tiêu đề có cành cây nhỏ đổi theo mùa, kèm mặt trời, trăng hoặc mây mưa.
+- Xem trước một cảnh bất kỳ: thêm `?canh=thu,toi,mua,trungthu` vào địa chỉ arena.html hoặc index.html.
+- Kiểm thử: js/__tests__/season-core.test.js (mùa, buổi, thời tiết ổn định theo ngày, dịp lễ, mọi cảnh vẽ được, không gradient). Bộ e2e arena-san thêm: cảnh qua ?canh=, hạt không chạy mãi, em không ra ngoài sân kể cả khi vị trí hỏng.
+
+## 12/12/2026 — Rà soát vẻ "mẫu AI" toàn dự án: CSS, biểu đồ, emoji
+
+0 Firebase, 0 Apps Script: chỉ đổi CSS và cách vẽ trên máy. Dữ liệu bộ đề (emoji, màu bìa) giữ nguyên nên link chia sẻ cũ vẫn mở được.
+
+- Công cụ mới **scripts/check-ai-look.js** đọc cả 52 tệp CSS, chặn gradient loang màu và bóng phát sáng. Dải cắt thẳng, vạch đứt, sọc kẻ vẫn cho qua. Nay báo sạch.
+- Đã quét lúc chạy cả 31 trang (sáng và tối), tính luôn hộp thoại và phần đang ẩn: không còn gradient loang nào hiện ra.
+- Nút sáng/tối kiểu nổi khối (bóng 3D, mặt trời vẽ bằng gradient) trên 19 trang (đăng nhập, quản trị, giáo viên, trò chơi, giá sách đề) nay là ô vuông phẳng, hình nét đơn, giống trang chủ.
+- Bỏ đốm màu loang ở nền trang đăng nhập và nền cũ của trang chủ. Thanh chọn và nút ở trang đăng nhập bỏ dải ba màu loang, còn một màu. Giá sách đề bỏ lớp phủ tối mờ và bóng lớn.
+- Nền các trò chơi lẻ (đấu trí, thám tử mạng, chim vượt ải, trí nhớ, phòng thủ) và thanh tiến độ, thanh máu: một màu phẳng thay cho loang.
+- Đấu trường và Gọi tên: bỏ vệt sáng quét ngang, viền tối mờ quanh sân, viền đỏ nhấp nháy theo nhịp tim (nay là viền đỏ đứng yên), tia sáng khi trúng đích (nay là vòng tròn phẳng). Bỏ vầng tia sáng xoay mãi phía sau người được gọi tên.
+- Biểu đồ báo cáo (ic3-dashboard, điều phối): tắt hiệu ứng giả 3D (cột hình khối, bánh có độ dày, bóng đổ). Vùng tô của biểu đồ xu hướng là một màu. Muốn bật lại: đặt `window.EDU_CHARTS_3D = true` trước khi nạp js/charts-3d.js.
+- Biểu tượng bìa bộ đề tự soạn: vẽ bằng biểu tượng nét phẳng thay cho emoji màu.
+- Emoji còn lại trong chữ (thông báo trò chơi, trang quản trị, Gọi tên…) vẽ dạng nét một màu theo màu chữ (`font-variant-emoji: text !important` cho mọi phần tử, vì nút và tiêu đề khai báo font gộp sẽ đặt lại giá trị này). Đã đo lúc chạy trên 28 trang: mọi phần tử có chữ đều nhận. Đấu trường vẫn dùng bộ hình tự vẽ riêng như trước.
+- CSS viết trong JS: thanh kinh nghiệm và dải tiêu đề giờ nghỉ chơi game thành một màu, hiệu ứng lóe viền màn hình khi trả lời đúng/sai thành viền phẳng, bỏ style vầng tia sáng.
+- scripts/check-ai-look.js nay kiểm cả 3 thứ: 52 tệp CSS, 216 tệp JS (chuỗi style chèn lúc chạy) và mọi trang HTML phải vẽ emoji phẳng. Bộ e2e `pages` thêm phép đo emoji lúc chạy cho từng trang.
+- Sửa unit test grading-guard (thiếu hàm giả `document.getElementById` mà mã nộp bài có dùng): `node --test js/` nay đạt 76/76.
+
+## 12/12/2026 — Trang chủ gọn hơn, nút nói rõ việc cần làm
+
+0 Firebase, 0 Apps Script: chỉ đổi CSS và dòng chữ trên máy học sinh, đọc số liệu đã có trên máy (Sổ tay câu sai, chuỗi ngày, bài đang chọn). Không thêm file, không cần deploy gì thêm.
+
+- Khung "Công cụ hỗ trợ" thành một khung phẳng duy nhất: hàng trên Sân trường, hàng dưới 4 lối đi tiếp, ngăn bằng đường kẻ mảnh. Bỏ nền be và viền dày dưới dải Sân trường, bỏ ô viền quanh từng nút (trước là ô lồng trong khung).
+- Dòng chữ nhỏ dưới mỗi nút nói việc cần làm ngay: **Góc học tập** báo "N câu đến hạn ôn" (chữ cam) thay cho huy hiệu số; **Thử thách hôm nay** báo "chuỗi N ngày" thay cho ô lửa; **Đấu trường** báo bài đang chọn ("Luyện Bài 18").
+- Nút **Thêm** cùng kiểu với ba nút kia ("Ngày thi, tải về máy"). Ngăn Thêm mở ra là các dòng phẳng; nút sửa ngày thi hiện lại hình cây bút (trước là ô trống).
+- Điện thoại: các lối đi tiếp thành danh sách một cột, mỗi dòng có dấu › ở cuối, cao đủ để bấm.
+- Đấu trường: cửa phòng cần đến sáng lên vài nhịp rồi đứng yên, không nhấp nháy mãi (đỡ tốn máy phòng tin). Công cụ rà soát giao diện (tests/e2e/ui-audit.mjs) nay sạch trên cả 30 trang: 0 gradient, 0 phát sáng, 0 emoji, 0 hiệu ứng chạy mãi.
+
+## 12/12/2026 — Trang chủ nối với Sân trường
+
+0 Firebase, 0 Apps Script: trang chủ chỉ đọc hồ sơ Đấu trường đã có trên máy (localStorage). Trang chủ tải thêm 2 file nhỏ của Đấu trường (khoảng 10 KB nén) để vẽ nhân vật. Không cần deploy gì thêm.
+
+- Hàng "Công cụ hỗ trợ" ở trang chủ mở đầu bằng dải **Sân trường**: nhân vật của em (cùng bộ đồ trong Tủ đồ) và dòng "Việc của em" giống hệt trong Đấu trường. Bấm vào là vào sân.
+- Các nút đi tiếp mang biển giống phòng trong sân: **Đấu trường** biển xanh dương như Phòng Tin học (mở thẳng bài đang chọn), **Góc học tập** biển xanh lá như Thư viện (Sổ tay câu sai, lộ trình; Thư viện trong sân cũng mở vào đây), **Thử thách hôm nay** biển vàng. Mỗi nút có dòng nhỏ nói rõ bấm vào để làm gì. Bỏ biểu tượng cúp.
+- Ba khung chính dùng cùng kiểu biển phòng: **Thông tin học sinh** biển đỏ như Lớp học, **Nội dung bài** biển xanh lá như Thư viện, **Cách làm bài** biển xanh dương như Phòng Tin học. Bỏ số thứ tự trong vòng tròn.
+- Khung em cần làm tiếp sáng nhẹ màu vàng và có dấu "Làm bước này", giống cửa phòng cần đến trong sân. Bước đã làm hiện chữ "Xong".
+- Điện thoại: các nút xếp 2 cột cho dễ bấm.
+
+
+## 12/12/2026 — Sân trường dẫn đường: phòng chức năng, thầy cô hướng dẫn, mở phòng dần
+
+0 Firebase, 0 Apps Script: tiến trình tính từ số trận đã lưu trên máy em, thêm vài trường nhỏ vào hồ sơ biệt danh (phòng đã ghé, nhiệm vụ đã nhắc). Trang Đấu trường nặng thêm khoảng 9 KB, không thêm file. Không cần deploy gì thêm.
+
+- Mở Đấu trường là vào thẳng **Sân trường**. Bỏ các thẻ Học sinh / Giáo viên / Chơi một mình và Sân trường / Hành trình IC3 / Đấu tự do; bỏ nút Tủ đồ, Linh vật ở sân (đã có chỗ trong cổng trường). Phòng nào cũng có nút "Về sân trường".
+- Dãy lớp có 4 phòng, mỗi phòng một biển tên lớn, biểu tượng và màu riêng: **Lớp học** (đỏ, vào phòng cả lớp bằng mã), **Phòng Tin học** (xanh dương, luyện theo bài), **Thư viện** (xanh lá, Sổ tay câu sai), **Phòng Truyền thống** (tím, Hành trình IC3). Thêm **Bảng tin** (lịch và sổ tem). Cửa phòng nào chỉ mở đúng nội dung phòng đó.
+- **Mở dần**: em mới chỉ có Lớp học và Phòng Tin học. Thư viện mở sau 1 trận, Phòng Truyền thống sau 2 trận, Bảng tin sau 3 trận. Em đã chơi từ trước thì các phòng mở sẵn.
+- **Nhiệm vụ**: cô Tổng phụ trách (trong sân) hoặc bác bảo vệ (ở cổng) nhắc việc một lần khi có việc mới. Phòng cần đến sáng nhẹ, có dấu "Đến đây" và vạch chấm vàng từ chân em tới cửa. Dòng "Việc của em" dưới tranh có nút "Đưa em tới".
+- **Vào nhầm phòng**: thầy cô của phòng đó giải thích lịch sự phòng này để làm gì, chỉ đường tới đúng phòng, không trừ xu hay điểm. Phòng đã mở thì em vẫn được vào nếu muốn.
+- Thêm 8 người lớn (cô chủ nhiệm, thầy Tin học, cô Tổng phụ trách, cô thủ thư, thầy Phòng Truyền thống, bác bảo vệ, cô bán bánh mì, cô căn-tin) và thêm các bạn. Bấm vào ai thì em đi tới hỏi chuyện. Mọi người đứng yên, chỉ em di chuyển khi em bấm.
+- Sửa lỗi: sân được vẽ lúc đang ẩn rồi mới hiện thì em có thể bị vẽ lệch ra góc trên, ra ngoài sân. Lời nói luôn nằm trọn trong khung tranh, cả trên điện thoại.
+
+
+## 12/12/2026 — Đấu trường: sân trường đi lại được, nhân vật của em, Tủ đồ
+
+0 Firebase, 0 Apps Script. Đồ và xu lưu trên máy em theo biệt danh. Phòng cả lớp gửi thêm một chuỗi ngắn (bộ đồ) qua kết nối thẳng giữa các máy; máy chưa tải bản mới vẫn vào phòng được. Trang Đấu trường nặng thêm khoảng 24 KB (5 file). Không cần deploy gì thêm.
+
+Chơi một mình
+- Tab "Chơi một mình" mở ở **Sân trường**: em bấm vào chỗ muốn tới (hoặc dùng phím mũi tên) để mở Tủ đồ, căn-tin mở hộp Linh vật, bản đồ Hành trình IC3, phòng Tin học vào đấu, bảng tin lịch và sổ tem, thư viện mở Sổ tay câu sai. Hành trình IC3 và Đấu tự do vẫn có tab riêng như cũ.
+- **Nhân vật của em**: mỗi biệt danh có một bạn học sinh riêng, đứng trên sân đấu, trong bảng điểm và trên bục. Em nào đang dùng Linh vật thì giữ nguyên Linh vật.
+- **Tủ đồ**: 40 món (tóc, màu da, quần áo, đội đầu, kính, cầm tay). 20 món có sẵn, 20 món đổi bằng xu từ câu trả lời đúng; ướm thử trước khi mua.
+- **Bạn đố em**: bạn trong sân đố một câu ngắn lấy từ bộ câu em đang chọn. Đúng được 2 xu, tối đa 5 câu mỗi ngày. Câu sai ghi vào Sổ tay câu sai.
+- Lúc em đọc câu hỏi, cảnh nền và nhân vật đứng yên; chốt đáp án xong mới động lại.
+
+Phòng cả lớp
+- Sảnh trên màn chiếu: các em vào phòng đứng trong sân trường kèm tên. Nút "Xem danh sách" đổi về danh sách tên; lớp trên 48 em tự dùng danh sách. Bấm vào bạn nào vẫn sửa tên hoặc mời ra được.
+- Máy học sinh: em đổi đồ trong lúc chờ, màn chiếu đổi theo.
+
+Sảnh làm bài
+- Sửa lỗi: bấm "Làm bài này" ở Lộ trình (hoặc "Ôn ngay") mở sảnh nhưng ô bài nhảy về bài theo lịch hôm nay. Giờ giữ đúng bài em vừa bấm.
+
+
+## 11/12/2026 — Đấu trường vẽ lại hình và chuyển động, trang làm bài kiểu phẳng
+
+0 Firebase, 0 Apps Script: chỉ đổi cách vẽ, phòng cả lớp vẫn gửi đúng tin nhắn cũ (máy chưa tải bản mới vẫn vào phòng được). Trang Đấu trường nặng thêm khoảng 33 KB. Không cần deploy gì thêm.
+
+Đấu trường
+- 72 Linh vật và 8 bạn máy có hình vẽ riêng thay cho emoji của Windows; chớp mắt, vẫy tay, chạy trên sân đấu. Con chưa có hiện thành bóng xám.
+- Mở hộp: hộp rơi xuống, rung, bật nắp, Linh vật nhảy ra thành bóng đen rồi lên màu. Độ hiếm càng cao càng hồi hộp lâu hơn.
+- Dải chữ giữa trận quét ngang màn hình, Linh vật của em chạy theo. Bục nhận giải có Linh vật đứng thật trên bục.
+- Thẻ bài: lưng vẽ ngôi sao và vành răng cưa kiểu mặt trống đồng. Bỏ bóng khối, viên thuốc, vòng tròn còn sót.
+- Vật phẩm (50:50, Thêm giờ) lên hàng trên cùng, không đẩy câu hỏi xuống. Pháo hoa và hình bay cuối trận giảm còn một nửa.
+- Bảng chọn cảnh không còn ô lẻ một mình một hàng; thanh cuộn theo màu nền.
+
+Trang làm bài và trang chủ
+- Sửa lỗi: bật "Chữ to" ở nền sáng thì đáp án em vừa chọn bị chữ trắng trên nền trắng, không đọc được.
+- Trang làm bài cùng kiểu với trang chủ: bỏ chấm bi, bóng khối, nút viên thuốc, chữ cái trong vòng tròn. Ba số đếm Đã làm, Đánh dấu, Chưa làm không tràn ô nữa.
+- Mẹo phím tắt nằm sát thanh nút, không che đề bài.
+- Nền tối: thanh cuộn tối theo, hết thanh cuộn ngang ở cột trái trang chủ. Nút sáng/tối là hình mặt trời, trăng khuyết nét đơn.
+
+## 11/12/2026 — Đấu trường: 4 dạng câu không phải trắc nghiệm
+
+0 Firebase, 0 Apps Script: câu mới đổi từ ngân hàng sẵn có ngay trên máy, trong phòng cả lớp chỉ thêm vài trường vào tin nhắn đã gửi. Không cần deploy gì thêm.
+
+- Vuốt thẻ: kéo từng thẻ sang trái hoặc phải (Đúng/Sai, Có/Không) hay bấm vào nhóm; dùng được chuột, ngón tay, phím mũi tên. Làm từ câu Đúng/Sai, phân loại, chọn từ danh sách (khoảng 240 câu).
+- Ghép chữ: xếp chữ cái thành thuật ngữ hoặc bấm đúng phím tắt, gõ bằng bàn phím cũng được (khoảng 280 câu). Câu phải nhìn phương án mới trả lời được thì vẫn để trắc nghiệm.
+- Bấm vào hình: cắm ghim lên ảnh chụp màn hình (36 câu). Trong phòng, màn chiếu hiện ghim của cả lớp khi chốt.
+- Điền từ: đưa từ vào chỗ trống trong đoạn văn (ngân hàng mới có khoảng 7 câu không trùng).
+- Một trận xen kẽ các dạng, trắc nghiệm chiếm dưới một nửa, không có 2 câu liền cùng dạng khi còn dạng khác. Muốn chỉ trắc nghiệm thì tắt các dạng kia ở phần cài đặt trận. Máy từng lưu "tất cả dạng" tự có dạng mới.
+- Câu nhiều bước được thêm 40 đến 60% thời gian. Làm đúng một phần thì báo đúng mấy ý, tô chỗ sai; câu vẫn tính là sai.
+- Phòng cả lớp và Bảng điểm chơi được cả 4 dạng; màn chiếu ghi số em đúng ở từng ý. Máy học sinh không nhận đáp án trước khi chốt.
+- Ghép đôi có dây nối hai vế. Câu "Thử thách tốc độ" chỉ ra ở câu trắc nghiệm.
+- Trong sân có lá tre, cánh đào, cánh mai, hoa phượng, tuyết, đom đóm bay theo chủ đề.
+- Máy yếu: hai giây đầu trận tự đo, dưới 24 khung hình/giây thì nền đứng yên, nhân vật vẫn động.
+- Màn thấp 650–760px: câu có hình, đoạn văn hoặc đề dài thì tạm cất dải sân; hình tự co để nút Chốt luôn nhìn thấy.
+
+## 11/12/2026 — Đấu trường: sự kiện trong năm, sổ tem, câu đố lịch sử
+
+0 Firebase, 0 Apps Script. Tem, câu đố và xu lưu trên máy theo biệt danh như xu hiện nay, không gửi đi đâu. Không cần deploy gì thêm.
+
+- Thêm 11 cảnh, tổng cộng 26: Năm mới dương lịch, Ngày của bà, của mẹ (8/3 và 20/10), thành lập Đoàn 26/3, Sách và Văn hoá đọc 21/4,
+  thành lập Đội 15/5, Sinh nhật Bác Hồ 19/5, Quốc tế Thiếu nhi 1/6, Nghỉ hè, Khai giảng 5/9, Chuyển đổi số 10/10, Giáng sinh.
+- Dưới tranh có 1 dòng cho biết đang là dịp gì, hoặc còn mấy ngày tới dịp kế tiếp.
+- "Lịch và sổ tem": các dịp trong 12 tháng tới xếp theo tháng, ngày âm lịch đã đổi sang dương. Thầy cô chỉ thấy phần lịch.
+- Sổ tem: trả lời đúng 20 câu trong một dịp thì nhận tem của dịp đó và 20 xu, chơi một mình hay trong phòng của lớp đều tính. Mỗi năm 1 tem.
+- Câu đố: mỗi cảnh 1 câu về lịch sử, phong tục, đúng được 5 xu. Trả lời xong mới hiện đoạn kể; sai thì ngày mai làm lại.
+- Thông báo dài trên điện thoại không còn bị bo tròn thành hình quả trứng.
+- Muốn sửa ngày, đoạn kể, câu đố: `THEMES` trong `js/arena/arena-viet-core.js`.
+
+## 11/12/2026 — Đấu trường: cảnh Việt Nam theo lễ, hội, lịch sử
+
+0 Firebase, 0 Apps Script, không tải ảnh: mọi hình là SVG tự vẽ trong `js/arena/arena-viet-*.js`. Phòng cả lớp gửi thêm
+vài byte tên cảnh trong tin nhắn sảnh đã có sẵn, không thêm lượt đọc hay ghi. Không cần deploy gì thêm.
+
+- 15 cảnh. Lễ, Tết: Tết Nguyên đán, Trung thu, Quốc khánh, Nhà giáo Việt Nam, Giỗ Tổ Hùng Vương. Hội: Làng quê, Hội Gióng,
+  đua ghe ngo. Lịch sử: Hai Bà Trưng, Bạch Đằng 938, Ngọc Hồi và Đống Đa, Điện Biên Phủ, Ngày Thống nhất, Quân đội Nhân dân, Biển đảo.
+- Cảnh tự đổi theo ngày (có tính âm lịch), ngày thường là Làng quê. Bấm "Đổi cảnh" để chọn tay, nhớ trên máy đó.
+  Mỗi cảnh kèm 1, 2 câu chuyện lịch sử ngắn.
+- 12 chế độ đều có nền mới: sân đình, cổng làng, ao sen, Ngọ Môn, phố cổ Hội An, ruộng bậc thang, đảo có hải đăng, đêm rằm
+  có chú Cuội, phòng máy có mặt trống đồng, sân vận động cờ đỏ sao vàng.
+- Lúc gay cấn: trống hội đếm 3, 2, 1; voi trận, lân, ngựa sắt, ghe ngo chạy ngang sân khi đúng liền 3 câu, vượt lên dẫn đầu hoặc tới
+  câu cuối; rồng bay khi đúng liền từ 5 câu. Về nhất thì rồng và đoàn rước đi qua màn hình.
+- Phòng cả lớp: máy học sinh dùng cùng cảnh với máy thầy cô. Tranh trên màn chiếu nằm dưới danh sách tên, lớp đông thì tự ẩn.
+- Máy yếu: cử động chạy theo bậc, tranh tĩnh chỉ vẽ 1 lần. Máy đặt "giảm chuyển động" thì không có hình chạy.
+- Muốn sửa chuyện kể, ngày, tên cảnh: `THEMES` trong `js/arena/arena-viet-core.js`.
+
+## 11/12/2026 — Đấu trường: các màn trước và sau trận cùng kiểu với Phòng cả lớp
+
+0 Firebase, 0 Apps Script. Chỉ đổi giao diện và câu chữ (`css/arena-home.css`), không đổi luật chơi, không cần deploy gì thêm.
+
+- Vào phòng: 2 ô to (họ tên, mã phòng) và 1 nút, vừa 1 màn 1366×650. Bỏ số trong vòng tròn và mặt cười mặc định.
+- Giáo viên chưa đăng nhập: 1 tiêu đề, 1 nút đăng nhập. Bỏ biểu tượng khoá và 4 ô giới thiệu tính năng.
+- Chọn chế độ: thẻ trắng, tranh ở trên, tên ở dưới, 6 thẻ 1 hàng. Nút "Vào trận" nằm gọn bên phải thanh dưới cùng.
+- Hành trình IC3: danh hiệu và nhiệm vụ ngày thành dòng chữ. Chưa chọn Linh vật thì quân cờ là chữ cái đầu của tên.
+- Linh vật: mỗi hộp 1 hàng kèm số đã có và nút mở. Ô chưa có để trống, không còn hàng loạt dấu "❔".
+- Bốc thẻ bài và màn kết quả: phẳng, canh trái. Còn câu sai thì nút chính là "Luyện lại câu sai".
+- Nền tối: sửa 2 chỗ khó đọc là đáp án đúng trong khung phản hồi và link Sổ tay ở màn kết quả.
+- Câu chữ: bỏ khoảng 100 dấu gạch ngang dài trong lời nhắc của Đấu trường.
+
+## 11/12/2026 — Đấu trường: làm lại màn Phòng cả lớp theo ảnh chụp ở phòng máy
+
+Máy nối thẳng: 0 Firebase, 0 Apps Script. Đường dự phòng: mỗi lần bấm "+10 giây" hoặc sửa tên tốn khoảng 1 lượt ghi
+và 1 lượt đọc cho mỗi em đang đi đường dự phòng. Không đổi luật, không cần deploy gì thêm.
+
+**Màn chiếu và máy học sinh**
+- Câu hỏi và kết quả vừa 1 màn 1366×768. Ô đáp án có dải chữ cái màu đặc và viền đậm, nhìn rõ trên màn LCD cũ.
+- Sau mỗi câu, học sinh đọc lại được câu hỏi, đáp án đúng và ô mình đã chọn; em ngoài Top 5 vẫn thấy dòng của mình.
+- Màn chiếu ghi số em đúng và phương án sai nhiều em chọn nhất. Tên em cần hỏi thăm để thu gọn, không hiện sẵn lên màn chiếu.
+- Bỏ nút nổi "Toàn màn hình" che góc; nút này nằm trên thanh đầu trang.
+
+**Việc thầy cô làm được thêm**
+- Còn từ 6 em chưa trả lời trở xuống thì hiện tên các em đó.
+- "+10 giây": cộng giờ cho câu đang hỏi, tối đa 60 giây mỗi câu. Đúng trong giờ cộng thêm được mức điểm thấp nhất của câu đúng.
+- Bấm vào tên để sửa tên hoặc mời ra. Tên gõ toàn chữ thường hoặc toàn chữ hoa được viết hoa lại.
+- Học sinh chọn đáp án bằng phím A–F.
+
+**Trận một mình và trò trong Đấu trường**
+- Trên màn thấp, ô chọn rương/phép và nút "Câu tiếp" luôn thấy, không phải cuộn.
+- Bỏ emoji trang trí và câu hô khẩu hiệu ở phản hồi, kết quả, thẻ ôn, trò lúc chờ và mini-game. Linh vật và hình trong trò giữ nguyên.
+
+## 10/12/2026 — KPI Hub hiểu thư mục KPI thật (DA_…/THANG 01–12)
+
+0 Firebase, 0 Apps Script. Nối thư mục `KPI` một lần (Chrome, Edge trên máy tính).
+
+- Tự nhận file KPI cá nhân ở ngoài và `DA_GVTH_<mã>_<tên>/THANG 01…12` bên trong. Lần đầu đọc hết, sau đó chỉ đọc file mới hoặc vừa sửa.
+- **Kho minh chứng** cả năm: file nào đạt, thiếu, đặt nhầm tên, còn lộ dữ liệu người khác, hoặc số khác số mới nhất.
+- **Tự tạo minh chứng** còn thiếu của tháng khi đã có file nguồn được xác nhận, ghi đúng vào `THANG mm`. Không ghi đè, không xoá; có ô tắt. Nút "Bù file còn thiếu" cho cả năm.
+- **Làm trọn bộ** làm lại file chưa đạt (hỏi trước) và ghi bản KPI đã điền vào `DA DIEN`.
+- Nối thêm được một thư mục nguồn chung (ví dụ thư mục Báo cáo KPI đồng bộ bằng OneDrive), chỉ đọc.
+- Ảnh BM03 nhận cả `KPI_6.png` lẫn `KPI_6.pdf`.
+
+File mới: `js/kpi-hub/kpi-folder.js`.
+
+## 10/12/2026 — KPI Hub: thẻ Làm KPI tháng, tự động qua thư mục
+
+0 Firebase, 0 Apps Script. Mở trang tốn nhiều nhất 1 lượt đọc hồ sơ đăng nhập, dùng lại 5–15 phút (`js/auth.js`).
+
+- **Làm KPI tháng** (thẻ mở đầu): 6 bước tự nhận trạng thái từ số liệu, nói rõ còn thiếu gì. Sang tháng mới tự mở tháng vừa kết thúc.
+- **Nối thư mục KPI** (Chrome, Edge trên máy tính): tự đọc file mới hoặc vừa sửa khi mở trang và khi quay lại trang. **Làm trọn bộ** ghi minh chứng và bản sao file KPI đã điền vào thư mục con `THANG mm`; hỏi trước khi ghi đè. Trình duyệt khác tải về .zip.
+- **Kiểm tra bộ minh chứng**: đủ file, đúng tên, mở được, đúng tháng, chỉ hiện dữ liệu của mình.
+- **Hạn nộp**: đặt ngày, tải lịch nhắc `.ics` cho Google Calendar, Outlook, điện thoại.
+- **Chuẩn làm từng KPI**: lấy số ở đâu, cách điền, minh chứng, lỗi cần tránh, ngưỡng mất điểm.
+
+File mới: `js/kpi-hub/guide-core.js`, `js/kpi-hub/kpi-guide.js`.
+
+## 10/12/2026 — KPI Hub đọc và điền thẳng file KPI cá nhân (.xlsm)
+
+0 Firebase, 0 Apps Script. Chọn file "Bảng KPI và báo cáo kết quả KPI cá nhân" cùng lúc với các file nguồn.
+
+- Thẻ mới **Điểm KPI**: điểm từng tháng, điểm năm hiện có, dự kiến và cao nhất còn đạt được, tính theo đúng tỷ trọng, ngưỡng, trần và công thức trong file. Sửa cột Giả định để thử kết quả các tháng còn trống.
+- **Cần soát lại trong file**: ô đến hạn chưa điền, thiếu minh chứng, link mở nhầm file KPI khác, link dùng trùng, số khác file nguồn, số CBQL ghi nhận khác.
+- **Tải file KPI đã điền**: ghi số và link vào ô trống của tháng trong một bản sao. Macro, khoá trang, công thức giữ nguyên; ô đã có số không bị ghi đè.
+- Link minh chứng tự suy từ địa chỉ thư mục SharePoint, hoặc dán tay từng KPI.
+- Phòng Dự án: chọn nhiều file .xlsm để có bảng điểm từng người.
+
+File mới: `js/kpi-hub/score-core.js`, `js/kpi-hub/kpi-score.js`.
+
+## 10/12/2026 — KPI Hub: KPI cá nhân, Phòng Dự án, cải tiến, biểu mẫu, dạy học dự án + nhận xét học sinh
+
+0 Firebase, 0 Apps Script (ngoài lượt đọc hồ sơ khi đăng nhập như mọi trang nhân sự). Dữ liệu ở localStorage `kpihub_v1:<uid>` trên từng máy, có nút Sao lưu/Khôi phục. Không có gì cần triển khai ngoài đẩy web.
+File mới: `kpi-hub.html`, `css/kpi-hub.css`, `js/kpi-hub/*`, `js/teacher/student-comment-core.js`, `tests/e2e/suites/kpi.mjs`.
+
+Giáo viên thấy (Trang quản lý → KPI Hub):
+- **KPI của tôi**: chọn cùng lúc các file KPI tải từ SharePoint + ảnh BM03 → trang tự nhận loại, lọc tên mình, tính 10 KPI theo lịch điền (KPI 1, 5, 6, 8, 9 hàng tháng; KPI 2, 3 cuối quý; KPI 4, 7, 10 tháng 12). "Chép cột Txx-TH" để dán vào bảng KPI cá nhân; "Tải bộ minh chứng" ra thư mục THANG xx với KPI_1, 2, 5… đã lọc tên, ẩn cột và ẩn tháng đúng Hướng dẫn KPI. Ô nguồn trống báo "Còn thiếu", không tự thành 0 hay 100.
+- **Phòng Dự án**: bảng cả phòng theo tháng và team, biểu đồ theo tháng, nêu người có lỗi, phàn nàn, chưa xác nhận hoặc thiếu tên ở một file. Xuất CSV.
+- **Cải tiến**: ghi giải pháp theo năm học, căn cứ KPI 7 (chỉ đếm giải pháp đã triển khai và đã được phê duyệt), xuất báo cáo đóng góp + kế hoạch ra Word/PDF.
+- **Biểu mẫu**: 5 mẫu có sẵn, mẫu tự soạn, hoặc nạp mẫu Word có ô `{{ho_ten}}`; nhớ thông tin cá nhân, lưu 50 đơn gần nhất. Nghỉ phép và Phiếu công tác vẫn ở Lịch giảng dạy.
+- **Dạy học dự án**: 6 dự án mẫu theo chủ đề IC3, chia nhóm, mốc, chấm 4 tiêu chí, xuất kế hoạch Word.
+- **Kết quả lớp của tôi → Nhận xét học sinh**: nháp nhận xét từng em từ điểm bài nộp (bài mạnh, bài cần ôn, tiến bộ, bỏ trống), sửa rồi chép sang Excel. Không gọi AI.
+
+File KPI chứa tên nhân sự: không đưa vào repo (trang web công khai).
+
 ## 07/12/2026 — Nộp bài không còn bị chặn + bảng số câu hỏi dễ nhìn trên màn hình trường
 
 0 Firebase, 0 Apps Script. Sửa `js/quiz-engine.js`, `css/quiz-play.css`, `sw.js` (v4→v5, xoá bản lưu cũ trên máy trường), `VERSION`.

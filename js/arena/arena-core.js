@@ -54,9 +54,15 @@
   const MAX_OPTIONS = 6;
   const MAX_PAIRS = 6;   // = số màu ô đáp án
   const MAX_STEPS = 6;
-  const KINDS = ['choice', 'multi', 'order', 'match'];
-  const KIND_LABEL = { choice: 'Chọn 1', multi: 'Chọn nhiều', order: 'Sắp xếp', match: 'Ghép đôi' };
-  const KIND_ICON = { choice: '🔘', multi: '☑️', order: '🔢', match: '🔗' };
+  // 4 dạng không phải trắc nghiệm (Vuốt thẻ, Điền từ, Bấm vào hình, Ghép chữ): js/arena/arena-kinds-core.js, nạp trước file này.
+  const X = global.EduArenaKindsCore || null;
+  const extra = (q) => !!X && !!q && X.has(q.kind);
+  const BASE_KINDS = ['choice', 'multi', 'order', 'match'];
+  const KINDS = BASE_KINDS.concat(X ? X.KINDS : []);
+  const KIND_LABEL = Object.assign({ choice: 'Chọn 1', multi: 'Chọn nhiều', order: 'Sắp xếp', match: 'Ghép đôi' }, X ? X.LABEL : {});
+  const KIND_UNIT = Object.assign({ multi: 'đáp án', order: 'bước', match: 'cặp' }, X ? X.UNIT : {});
+  /** Dạng nhiều thao tác được thêm giờ (hệ số nhân với số giây đã chọn). */
+  const timeFactor = (q) => (X ? X.timeFactor(kindOf(q)) : 1);
   function strip(html) {
     return String(html ?? '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '')
       .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
@@ -156,6 +162,7 @@
   }
   /** Câu đã đổi (convert) → câu chơi: xáo đáp án, tính chỉ số đáp án đúng. */
   function finalize(c, rng) {
+    if (extra(c)) return X.finalize(c, rng);
     const common = { text: c.text, img: c.img, uid: c.uid, expl: c.expl };
     if (c.kind === 'multi') {
       const options = shuffle(c.options, rng);
@@ -184,7 +191,7 @@
   }
   /** Khoá trùng của 1 câu: đề + đáp án (chuẩn hoá). Cùng đề + cùng đáp án = 1 câu, dù khác phương án nhiễu/thứ tự. */
   function dedupeKey(c) {
-    const ans = c.answer ?? c.answers ?? c.items ?? c.right;
+    const ans = c.answer ?? c.answers ?? c.items ?? c.right ?? (c.rows ? c.rows.concat(c.imgs || []) : c.tokens ?? c.segs ?? c.pic);
     const norm = (v) => (Array.isArray(v) ? v.map(norm) : v && typeof v === 'object' ? JSON.stringify(v) : normText(v));
     const a = norm(ans);
     // Chọn nhiều: thứ tự đáp án không quan trọng
@@ -195,12 +202,15 @@
     const out = [];
     const seen = new Set();
     const want = Array.isArray(kinds) && kinds.length ? new Set(kinds) : null;
-    (questions || []).forEach((q) => convert(q).forEach((c) => {
+    // Câu đổi được sang dạng mới thì dùng dạng mới (cả câu), không thì đổi kiểu cũ (câu nhiều ý tách thành từng câu chọn 1).
+    const forms = (q) => { const l = X ? X.convert(q, want) : []; return l.length ? l : convert(q); };
+    (questions || []).forEach((q) => forms(q).forEach((c) => {
       if (want && !want.has(c.kind || 'choice')) return;
       const k = dedupeKey(c);
       if (!seen.has(k)) { seen.add(k); out.push(c); }
     }));
-    return shuffle(out, rng).slice(0, max || out.length).map((c) => finalize(c, rng));
+    const list = shuffle(out, rng);
+    return (X ? X.mix(list, rng) : list).slice(0, max || out.length).map((c) => finalize(c, rng));
   }
   /** Số câu thật của trận: want = số câu chọn (0 = "Tất cả"), không vượt số câu bộ có — KHÔNG lặp câu. */
   function playCount(want, available) {
@@ -225,15 +235,17 @@
     }
     return out;
   }
-  /** Đếm số câu chơi được theo từng dạng: { choice, multi, order, match }. */
+  /** Đếm số câu chơi được theo từng dạng: { choice, multi, order, match, ... }. */
   function countKinds(questions) {
-    const n = { choice: 0, multi: 0, order: 0, match: 0 };
+    const n = {};
+    KINDS.forEach((k) => { n[k] = 0; });
     buildDeck(questions, rngFrom(1)).forEach((q) => { n[kindOf(q)]++; });
     return n;
   }
 
   /** Câu trả lời có đúng khuôn dạng của câu không (máy chủ phòng kiểm tra trước khi nhận). */
   function isAnswer(q, a) {
+    if (extra(q)) return X.isAnswer(q, a);
     const n = (q.options || []).length;
     const inRange = (v) => Number.isInteger(v) && v >= 0 && v < n;
     switch (kindOf(q)) {
@@ -247,6 +259,7 @@
   /** Chấm đúng/sai (cả câu — kiểu Kahoot: sai 1 phần là sai). */
   function grade(q, a) {
     if (a === null || a === undefined || !isAnswer(q, a)) return false;
+    if (extra(q)) return X.grade(q, a);
     if (kindOf(q) === 'choice') return a === q.correctIdx;
     const want = q.correct || [];
     const got = kindOf(q) === 'multi' ? a.slice().sort((x, y) => x - y) : a;
@@ -255,6 +268,7 @@
   /** Đúng bao nhiêu phần (để báo "đúng 3/4 cặp"): { right, of }. Câu chọn 1 → 0/1 hoặc 1/1. */
   function partial(q, a) {
     const k = kindOf(q);
+    if (extra(q)) return X.partial(q, a);
     if (k === 'choice') return { right: grade(q, a) ? 1 : 0, of: 1 };
     const want = q.correct || [];
     if (!Array.isArray(a)) return { right: 0, of: want.length };
@@ -263,6 +277,7 @@
   }
   /** Các dòng mô tả đáp án đúng (hiện ở phần xem lại / CSV). */
   function answerLines(q) {
+    if (extra(q)) return X.answerLines(q);
     const o = q.options || [];
     switch (kindOf(q)) {
       case 'multi': return (q.correct || []).map((i) => o[i]);
@@ -274,6 +289,7 @@
   /** Các dòng mô tả câu trả lời của em (rỗng nếu không trả lời). */
   function chosenLines(q, a) {
     if (a === null || a === undefined || !isAnswer(q, a)) return [];
+    if (extra(q)) return X.chosenLines(q, a);
     const o = q.options || [];
     switch (kindOf(q)) {
       case 'multi': return a.map((i) => o[i]);
@@ -304,6 +320,7 @@
       }
       if (!Array.isArray(q.correct) || (k === 'match' && !Array.isArray(q.left))) return;
       seen.add(q.text);
+      if (extra(q)) { out.push(X.finalize(X.rebuild(q), rng)); return; }
       // Dựng lại dạng gốc rồi xáo lại như lúc tạo bộ câu.
       const o = q.options;
       const c = k === 'multi' ? { kind: k, options: o.slice(), answers: q.correct.map((i) => o[i]) }
@@ -364,7 +381,7 @@
   function questionLoad(q) {
     if (!q) return { hard: 0.3, readMs: 2500 };
     const text = String(q.text || '');
-    const opts = Array.isArray(q.options) ? q.options : [];
+    const opts = (Array.isArray(q.options) ? q.options : []).concat(q.rows || []); // Vuốt thẻ: phải đọc từng thẻ
     const optChars = opts.reduce((s, o) => s + String(o || '').length, 0);
     const kind = kindOf(q);
     const hard = clamp01(text.length / 260 * 0.45 + Math.max(0, opts.length - 2) * 0.08 + optChars / 400 * 0.2 + (kind === 'choice' ? 0 : 0.25), 0, 1);
@@ -560,7 +577,7 @@
     { id: 'octo', icon: '🐙', name: 'Bạch tuộc', min: 6, max: 12, w: 7 },
     { id: 'shark', icon: '🦈', name: 'Cá mập', min: 15, max: 30, w: 4 },
     { id: 'whale', icon: '🐋', name: 'Cá voi xanh', min: 40, max: 60, w: 1 },
-    { id: 'frenzy', icon: '⚡', name: 'Mồi thần — 3 lần câu tới nhân đôi!', min: 2, max: 4, w: 4, frenzy: 3 },
+    { id: 'frenzy', icon: '⚡', name: 'Mồi thần, 3 lần câu tới nhân đôi', min: 2, max: 4, w: 4, frenzy: 3 },
   ];
   /**
    * Thả câu 1 lần. frenzy = số lần còn được nhân đôi. Trả { fish, kg, frenzy } (frenzy mới, đã trừ lần này).
@@ -596,14 +613,14 @@
   const CARD_EVERY = 3, CARD_NEED = 2;
   /** tone: màu mặt lá · w: trọng số rút (càng nhỏ càng hiếm) · fa: icon Font Awesome. */
   const CARDS = {
-    fifty: { name: '50:50', fa: 'fa-scissors', tone: 'power', w: 16, desc: 'Bỏ bớt 2 đáp án sai ở 1 câu — bấm để dùng' },
-    time: { name: 'Thêm giờ', fa: 'fa-hourglass-half', tone: 'power', w: 14, desc: 'Thêm nửa thời gian cho 1 câu — bấm để dùng' },
+    fifty: { name: '50:50', fa: 'fa-scissors', tone: 'power', w: 16, desc: 'Bỏ bớt 2 đáp án sai ở 1 câu. Bấm để dùng' },
+    time: { name: 'Thêm giờ', fa: 'fa-hourglass-half', tone: 'power', w: 14, desc: 'Thêm nửa thời gian cho 1 câu. Bấm để dùng' },
     x2: { name: 'Nhân đôi', fa: 'fa-angles-up', tone: 'power', w: 12, desc: 'Câu đúng kế tiếp được gấp đôi điểm' },
     shield: { name: 'Khiên chuỗi', fa: 'fa-shield-halved', tone: 'guard', w: 12, desc: 'Sai 1 câu vẫn giữ nguyên chuỗi đúng' },
-    gold: { name: 'Câu vàng', fa: 'fa-crown', tone: 'gold', w: 12, desc: 'Câu kế tiếp thành Câu hỏi vàng — đúng +5 xu' },
+    gold: { name: 'Câu vàng', fa: 'fa-crown', tone: 'gold', w: 12, desc: 'Câu kế tiếp thành Câu hỏi vàng, đúng +5 xu' },
     bet: { name: 'Đặt cược', fa: 'fa-dice', tone: 'risk', w: 9, desc: 'Câu kế tiếp: đúng +8 xu, sai −3 xu thưởng' },
     coins: { name: 'Túi xu', fa: 'fa-sack-dollar', tone: 'coin', w: 18, desc: '+3 xu thưởng ngay' },
-    jackpot: { name: 'Kho báu', fa: 'fa-gem', tone: 'rare', w: 4, desc: '+10 xu thưởng ngay — lá hiếm!' },
+    jackpot: { name: 'Kho báu', fa: 'fa-gem', tone: 'rare', w: 4, desc: '+10 xu thưởng ngay (lá hiếm)' },
   };
   const CARD_XU = { coins: 3, jackpot: 10, betWin: 8, betLose: 3 };
   /** Vừa xong 1 nhóm CARD_EVERY câu và đúng đủ CARD_NEED câu trong nhóm đó? log: [{ ok }]. */
@@ -907,9 +924,9 @@
   const BOSS_PER = 7;        // máu Virus = số câu × số người × BOSS_PER (đội đúng ~70% thì thường hạ được)
   const BOSS_HEAL = 0.06;
   const BOSS_PHASES = [
-    { name: 'Trùm Virus', sub: 'Cả đội trả lời đúng để tấn công!' },
-    { name: 'NỔI GIẬN', sub: 'Đội đúng chưa tới một nửa → Virus tự nhân bản hồi máu' },
-    { name: 'LIỀU CHẾT', sub: 'Virus sắp gục — chí mạng dễ hơn, dồn sức!' },
+    { name: 'Trùm Virus', sub: 'Cả đội trả lời đúng để tấn công' },
+    { name: 'nổi giận', sub: 'Đội đúng chưa tới một nửa thì Virus hồi máu' },
+    { name: 'sắp gục', sub: 'Đòn chí mạng dễ trúng hơn' },
   ];
   function bossMaxHp(n, team) { return Math.max(40, Math.round(n * team * BOSS_PER)); }
   function bossPhase(hp, max) { const r = hp / max; return r <= 0.25 ? 2 : r <= 0.6 ? 1 : 0; }
@@ -1006,22 +1023,22 @@
   };
   // fa: TÊN ĐẦY ĐỦ class Font Awesome ('fa-paw', không ghép 'fa-' + tên: scripts/build-fa-subset.py chỉ dò chuỗi fa-<tên>) — icon vẽ ở giao diện (phẳng, 1 màu — 15/11/2026); icon emoji giữ cho chỗ cũ/ghi chép.
   const PACKS = [
-    { id: 'hardware', name: 'Hộp Phần cứng', icon: '💻', fa: 'fa-laptop', blooks: [
+    { id: 'hardware', name: 'Hộp Phần cứng', fa: 'fa-laptop', blooks: [
       ['mouse', 'Chuột Click', '🖱️', 'common'], ['keyboard', 'Bàn Phím', '⌨️', 'common'], ['printer', 'Máy In', '🖨️', 'common'],
       ['disk', 'Đĩa Mềm', '💾', 'common'], ['battery', 'Pin Năng Lượng', '🔋', 'rare'], ['monitor', 'Màn Hình', '🖥️', 'rare'],
       ['chip', 'Chip Thông Minh', '🧠', 'epic'], ['robot', 'Rô-bốt IC3', '🤖', 'legendary'], ['alien', 'Bọ Lỗi Ngoài Hành Tinh', '👾', 'mystery'],
     ] },
-    { id: 'internet', name: 'Hộp Internet', icon: '🌐', fa: 'fa-globe', blooks: [
+    { id: 'internet', name: 'Hộp Internet', fa: 'fa-globe', blooks: [
       ['mail', 'Thư Điện Tử', '📧', 'common'], ['link', 'Liên Kết', '🔗', 'common'], ['cloud', 'Đám Mây', '☁️', 'common'],
       ['phone', 'Điện Thoại', '📱', 'common'], ['satellite', 'Vệ Tinh', '🛰️', 'rare'], ['compass', 'La Bàn Web', '🧭', 'rare'],
       ['rocket', 'Tên Lửa 5G', '🚀', 'epic'], ['owl', 'Cú Tra Cứu', '🦉', 'legendary'], ['ufo', 'Đĩa Bay Wi-Fi', '🛸', 'mystery'],
     ] },
-    { id: 'security', name: 'Hộp An toàn', icon: '🛡️', fa: 'fa-shield-halved', blooks: [
+    { id: 'security', name: 'Hộp An toàn', fa: 'fa-shield-halved', blooks: [
       ['lock', 'Ổ Khoá', '🔒', 'common'], ['key', 'Chìa Khoá', '🔑', 'common'], ['shield', 'Khiên Chắn', '🛡️', 'common'],
       ['bug', 'Sâu Máy Tính', '🐛', 'common'], ['detective', 'Thám Tử Mạng', '🕵️', 'rare'], ['virus', 'Vi-rút Bị Bắt', '🦠', 'rare'],
       ['fire', 'Tường Lửa', '🧯', 'epic'], ['dragon', 'Rồng Bảo Mật', '🐉', 'legendary'], ['ghost', 'Bóng Ma Hacker', '👻', 'mystery'],
     ] },
-    { id: 'pets', name: 'Hộp Thú cưng', icon: '🐾', fa: 'fa-paw', blooks: [
+    { id: 'pets', name: 'Hộp Thú cưng', fa: 'fa-paw', blooks: [
       ['cat', 'Mèo', '🐱', 'common'], ['dog', 'Cún', '🐶', 'common'], ['frog', 'Ếch', '🐸', 'common'], ['penguin', 'Chim Cánh Cụt', '🐧', 'common'],
       ['fox', 'Cáo', '🦊', 'rare'], ['panda', 'Gấu Trúc', '🐼', 'rare'], ['tiger', 'Hổ', '🐯', 'epic'],
       ['unicorn', 'Kỳ Lân', '🦄', 'legendary'], ['dragonpet', 'Rồng Con', '🐲', 'mystery'],
@@ -1031,22 +1048,22 @@
   // qua năm mới). Linh vật đã có GIỮ MÃI (blookById vẫn tra được → làm ảnh đại diện cả năm). Khung KHÔNG chồng nhau
   // (test kiểm từng ngày). Tết theo âm lịch xê dịch 21/1–20/2 → khung 15/1–28/2 phủ mọi năm. Chỉ localStorage, 0 Firebase.
   const SEASONS = [
-    { season: 'teacher', name: 'Hộp Tri ân 20/11', icon: '💐', fa: 'fa-chalkboard-user', note: 'Mừng Ngày Nhà giáo Việt Nam', from: '11-10', to: '11-30', blooks: [
+    { season: 'teacher', name: 'Hộp Tri ân 20/11', fa: 'fa-chalkboard-user', note: 'Mừng Ngày Nhà giáo Việt Nam', from: '11-10', to: '11-30', blooks: [
       ['pen', 'Bút Mực Tím', '🖊️', 'common'], ['book', 'Sách Giáo Khoa', '📘', 'common'], ['ruler', 'Thước Kẻ', '📏', 'common'],
       ['bell', 'Trống Trường', '🔔', 'common'], ['card', 'Thiệp Cảm Ơn', '💌', 'rare'], ['flower', 'Bó Hoa Tri Ân', '💐', 'rare'],
       ['globe', 'Quả Địa Cầu', '🌏', 'epic'], ['owlteach', 'Cú Thầy Giáo', '🦉', 'legendary'], ['star', 'Ngôi Sao Bục Giảng', '🌟', 'mystery'],
     ] },
-    { season: 'noel', name: 'Hộp Giáng sinh', icon: '🎄', fa: 'fa-snowflake', note: 'Giáng sinh & năm mới', from: '12-15', to: '01-05', blooks: [
+    { season: 'noel', name: 'Hộp Giáng sinh', fa: 'fa-snowflake', note: 'Giáng sinh & năm mới', from: '12-15', to: '01-05', blooks: [
       ['sock', 'Tất Quà', '🧦', 'common'], ['bellx', 'Chuông Bạc', '🛎️', 'common'], ['candy', 'Kẹo Gậy', '🍬', 'common'],
       ['snowman', 'Người Tuyết', '⛄', 'common'], ['gift', 'Hộp Quà', '🎁', 'rare'], ['tree', 'Cây Thông', '🎄', 'rare'],
       ['deer', 'Tuần Lộc', '🦌', 'epic'], ['santa', 'Ông Già Tuyết', '🎅', 'legendary'], ['comet', 'Sao Băng Đêm Đông', '🌠', 'mystery'],
     ] },
-    { season: 'tet', name: 'Hộp Tết', icon: '🧧', fa: 'fa-envelope', note: 'Xuân về — chúc mừng năm mới', from: '01-15', to: '02-28', blooks: [
+    { season: 'tet', name: 'Hộp Tết', fa: 'fa-envelope', note: 'Xuân về, chúc mừng năm mới', from: '01-15', to: '02-28', blooks: [
       ['envelope', 'Bao Lì Xì', '🧧', 'common'], ['lantern', 'Đèn Lồng', '🏮', 'common'], ['peach', 'Cành Đào', '🌸', 'common'],
       ['tangerine', 'Cây Quất', '🍊', 'common'], ['firework', 'Pháo Hoa', '🎆', 'rare'], ['kite', 'Diều Giấy', '🪁', 'rare'],
       ['cat', 'Mèo Vàng', '🐈', 'epic'], ['lion', 'Lân Múa', '🦁', 'legendary'], ['firecracker', 'Pháo Giao Thừa', '🧨', 'mystery'],
     ] },
-    { season: 'summer', name: 'Hộp Mùa hè', icon: '🏖️', fa: 'fa-sun', note: 'Hè vui — vẫn ôn đều tay', from: '06-01', to: '08-15', blooks: [
+    { season: 'summer', name: 'Hộp Mùa hè', fa: 'fa-sun', note: 'Hè vui, vẫn ôn đều tay', from: '06-01', to: '08-15', blooks: [
       ['shell', 'Vỏ Sò', '🐚', 'common'], ['icecream', 'Kem Que', '🍦', 'common'], ['crab', 'Cua Biển', '🦀', 'common'],
       ['sun', 'Ông Mặt Trời', '☀️', 'common'], ['surf', 'Ván Lướt Sóng', '🏄', 'rare'], ['turtle', 'Rùa Biển', '🐢', 'rare'],
       ['dolphin', 'Cá Heo', '🐬', 'epic'], ['island', 'Đảo Thần Tiên', '🏝️', 'legendary'], ['mermaid', 'Tiên Cá', '🧜', 'mystery'],
@@ -1161,7 +1178,7 @@
 
   global.EduArenaCore = {
     rngFrom, shuffle, strip, convert, buildDeck, practiceDeck, normText, dedupeKey, playCount, extendDeck,
-    KINDS, KIND_LABEL, KIND_ICON, kindOf, countKinds, isAnswer, grade, partial, answerLines, chosenLines, answerText,
+    KINDS, BASE_KINDS, KIND_LABEL, KIND_UNIT, kindOf, timeFactor, countKinds, isAnswer, grade, partial, answerLines, chosenLines, answerText,
     speedPoints, streakBonus, makeBots, botAnswer, botPlan, botMood, questionLoad, PERSONAS, settleRivals, featuredRival, rivalTalk,
     CHESTS, rollChests, applyChest, chestLabel, raceStep, rank,
     LIVES, HEAL_EVERY, survivalStep, survivalOrder, hearts, FISH, castLine,

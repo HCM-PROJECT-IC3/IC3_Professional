@@ -25,6 +25,7 @@
 
   function apply() {
     if (!data || touched || applying || sel.closest('[hidden]')) return;
+    if (sel.dataset.chonSan && sel.dataset.chonSan === sel.value) return; // mở từ Lộ trình / Ôn ngay: giữ đúng bài đó
     const key = (level.options[level.selectedIndex]?.text || '').trim().replace(/\s+LV/, '__LV');
     const tiet = periodFor(new Date(), data.marks);
     const row = tiet && data.ppct[key]?.rows.find((r) => covers(r.tiet, tiet));

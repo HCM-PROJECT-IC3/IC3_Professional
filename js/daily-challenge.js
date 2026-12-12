@@ -448,7 +448,7 @@
     btn.classList.toggle('is-done', !!done);
     btn.querySelector('.dc-open-sub').textContent = done
       ? `Hôm nay: ${done.correct}/${done.total} câu, ${done.score.toLocaleString('vi-VN')} điểm`
-      : '5 câu';
+      : streak > 0 ? `5 câu · chuỗi ${streak} ngày` : '5 câu';
     const fire = btn.querySelector('.dc-open-streak');
     fire.hidden = streak < 1;
     fire.innerHTML = `<i class="fa-solid fa-fire" aria-hidden="true"></i> ${streak}`;

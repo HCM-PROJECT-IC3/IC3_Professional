@@ -366,3 +366,6 @@ table.wk-gen td,table.wk-gen th{padding:8px 10px;font-size:13px}
 @media (min-width:1101px){ .home-side{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:thin} }
 /* Màn rộng: nội dung không dồn về trái để lại mảng trống bên phải */
 main#view{max-width:1440px;margin-inline:auto}
+
+/* Emoji trong chữ vẽ dạng nét một màu (theo màu chữ) thay vì hình 3D bóng của Windows — tránh vẻ "mẫu AI". */
+html, html *, html *::before, html *::after { font-variant-emoji: text !important; }

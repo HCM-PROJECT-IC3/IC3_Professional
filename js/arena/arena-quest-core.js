@@ -36,7 +36,7 @@
     { id: 'r7', no: 7, mt: '7.', name: 'An toàn và bảo mật', scene: 'castle', mode: 'survival', minis: ['cyber-detective', 'pz-defense'],
       lead: 'Mật khẩu, lừa đảo, mã độc và cách phòng thủ.' },
     { id: 'fin', no: 8, mt: ALL, name: 'Trùm cuối', scene: 'space', mode: 'boss', minis: ['battle-quiz'], final: true,
-      lead: 'Trộn câu hỏi của cả 7 chủ đề — trận cuối của hành trình.' },
+      lead: 'Trộn câu hỏi của cả 7 chủ đề, trận cuối của hành trình.' },
   ];
 
   const TITLES = [
@@ -177,7 +177,7 @@
     if (m.chest[n.region] !== 2 && reg.every((x) => starsOf(q, key, x.id) >= 3)) {
       m.chest[n.region] = 2;
       res.chest = 'gold';
-      res.parts.push({ label: 'Rương vàng — cả vùng 3 sao', xu: GOLD_CHEST_XU });
+      res.parts.push({ label: 'Rương vàng, cả vùng 3 sao', xu: GOLD_CHEST_XU });
     }
     questsOf(day).forEach((qt) => {
       if (d.done.includes(qt.id) || num(d[qt.id]) < qt.goal) return;

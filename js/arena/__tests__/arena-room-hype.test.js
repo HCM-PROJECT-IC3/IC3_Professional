@@ -35,15 +35,16 @@ function play(room, answers) {
 (function () {
   var room = makeRoom('speed', 10, ['An', 'Bình', 'Chi']);
   var st = play(room, { c0: [0, 3000], c1: [0, 1200], c2: [0, 8000] });
-  has('Tia chớp = đúng nhanh nhất', JSON.stringify(st.shouts), 'Bình · 1,2 giây');
-  assertEq('cả lớp đúng hết → câu khen cả lớp', HY.TREND.classGreat.indexOf(st.mood) >= 0, true);
+  has('Nhanh nhất = đúng và nhanh nhất', JSON.stringify(st.shouts), 'Bình · 1,2 giây');
+  assertEq('cả lớp đúng hết → nói đúng số bạn', st.mood, 'Cả 3 em đều đúng');
   play(room, { c0: [0, 1000], c1: [1, 1000], c2: [0, 2000] });
   st = play(room, { c0: [0, 1000], c1: [1, 1000], c2: [1, 2000] });
-  has('đúng liền 3 câu → Chuỗi nóng', JSON.stringify(st.shouts), 'An · 3 câu liền');
-  assertEq('đa số sai → câu khó, nhắc xem giải thích', HY.TREND.classHard.indexOf(st.mood) >= 0, true);
+  has('đúng liền 3 câu', JSON.stringify(st.shouts), 'An · 3 câu liền');
+  assertEq('đa số sai → nêu tỉ lệ', st.mood, '1/3 em trả lời đúng');
+  has('2 bạn cùng chọn B → nêu chỗ hay nhầm', JSON.stringify(st.shouts), '2 em chọn B. b');
   var empty = (function () { R.openNext(room, 1000); var p = RH.snap(room); R.reveal(room); return RH.revealStory(room, p); })();
   has('không ai trả lời', empty.mood, 'Chưa ai kịp trả lời');
-  assertEq('không ai trả lời → không có Tia chớp', JSON.stringify(empty.shouts).indexOf('Tia chớp'), -1);
+  assertEq('không ai trả lời → không có Nhanh nhất', JSON.stringify(empty.shouts).indexOf('Nhanh nhất'), -1);
 })();
 
 // ── Sinh tồn: còn 2 người → đấu tay đôi; báo số bị loại ──
@@ -52,7 +53,7 @@ function play(room, answers) {
   room.players.c2.hp = 1; room.players.c1.hp = 3; room.players.c0.hp = 3;
   var st = play(room, { c0: [0, 1000], c1: [0, 2000], c2: [1, 3000] });
   assertEq('Sinh tồn: Chi hết tim → còn 2 → duel', st.climax, 'duel');
-  has('Sinh tồn: vinh danh số bị loại', JSON.stringify(st.shouts), 'còn 2 chiến binh');
+  has('Sinh tồn: vinh danh số bị loại', JSON.stringify(st.shouts), 'còn 2 em trụ lại');
 })();
 
 // ── Kéo co: dây lệch ≥ 70% → cao trào ──
@@ -76,11 +77,11 @@ function play(room, answers) {
 (function () {
   var room = makeRoom('speed', 4, ['An', 'Bình']);
   R.openNext(room, 0);
-  assertEq('câu 1 → BẮT ĐẦU!', RH.openBanner(room, '').title, 'BẮT ĐẦU!');
+  assertEq('câu 1 → Bắt đầu', RH.openBanner(room, '').title, 'Bắt đầu');
   room.i = 2;
-  assertEq('giữa trận + có cao trào chờ → chữ cao trào', RH.openBanner(room, 'final3').title, '3 CÂU CUỐI!');
+  assertEq('giữa trận + có cao trào chờ → chữ cao trào', RH.openBanner(room, 'final3').title, 'Còn 3 câu');
   room.i = 3;
-  assertEq('câu cuối → CÂU CUỐI!', RH.openBanner(room, '').title, 'CÂU CUỐI!');
+  assertEq('câu cuối', RH.openBanner(room, '').title, 'Câu cuối');
   room.i = 1;
   assertEq('câu thường → không có chữ lớn', RH.openBanner(room, ''), null);
 })();
@@ -91,26 +92,26 @@ function play(room, answers) {
   for (var k = 0; k < 4; k++) play(room, { c0: [0, 5000], c1: [0, 900], c2: [k < 3 ? 1 : 0, 1000] });
   var aw = RH.endAwards(room);
   var by = {}; aw.forEach(function (a) { by[a.label] = a.name; });
-  assertEq('Chính xác nhất = đúng nhiều nhất (người vào trước khi bằng)', by['Chính xác nhất'], 'An');
-  assertEq('Tia chớp = nhanh nhất trung bình', by['Tia chớp'], 'Bình');
-  assertEq('Chuỗi dài nhất có trong danh hiệu', !!by['Chuỗi dài nhất'], true);
-  assertEq('Chi chỉ đúng 1/4 → không đủ điều kiện Tia chớp', aw.some(function (a) { return a.label === 'Tia chớp' && a.name === 'Chi'; }), false);
+  assertEq('Đúng nhiều nhất (bằng nhau: người vào trước)', by['Đúng nhiều nhất'], 'An');
+  assertEq('Nhanh nhất = trung bình nhanh nhất', by['Nhanh nhất'], 'Bình');
+  assertEq('Đúng liền dài nhất có trong danh hiệu', !!by['Đúng liền dài nhất'], true);
+  assertEq('Chi chỉ đúng 1/4 → không đủ điều kiện Nhanh nhất', aw.some(function (a) { return a.label === 'Nhanh nhất' && a.name === 'Chi'; }), false);
 })();
 
 // ── Máy học sinh: mục tiêu + câu trend ──
 (function () {
   var top = [{ name: 'An', face: '🐱', value: 3000 }, { name: 'Bình', face: '🦊', value: 2500 }, { name: 'Chi', face: '🐻', value: 2000 }];
-  has('hạng 2: còn N để dẫn đầu', RH.studentRival({ mode: 'speed', top: top }, { rank: 2, value: 2500 }), 'Còn 500 điểm nữa là vượt 🐱 An để dẫn đầu');
-  has('hạng 1: dẫn trước người thứ 2', RH.studentRival({ mode: 'speed', top: top }, { rank: 1, value: 3000 }), 'hơn 🦊 Bình 500 điểm');
+  has('hạng 2: còn N để dẫn đầu', RH.studentRival({ mode: 'speed', top: top }, { rank: 2, value: 2500 }), 'Kém An 500 điểm');
+  has('hạng 1: dẫn trước người thứ 2', RH.studentRival({ mode: 'speed', top: top }, { rank: 1, value: 3000 }), 'hơn Bình 500 điểm');
   has('ngoài Top: còn N để vào Top', RH.studentRival({ mode: 'speed', top: top }, { rank: 7, value: 1200 }), 'vào Top 3');
   has('Kéo co Đội Xanh, dây +20 → đội em kém', RH.studentRival({ mode: 'tug', rope: 20, top: [] }, { rank: 1, team: 'blue' }), 'kém 20 vạch');
-  has('Kéo co: đội bạn chạm vạch → hẹn phục thù, không giục kéo', RH.studentRival({ mode: 'tug', rope: -100, top: [] }, { rank: 2, team: 'red' }), 'phục thù');
+  has('Kéo co: đội bạn chạm vạch → báo kết quả, không giục kéo', RH.studentRival({ mode: 'tug', rope: -100, top: [] }, { rank: 2, team: 'red' }), 'tới vạch');
   assertEq('sai → câu động viên', HY.TREND.wrong.indexOf(RH.studentCheer({ i: 1 }, { ok: false, k: 2, rank: 3 }).text) >= 0, true);
   assertEq('hết giờ → nhắc canh giờ', HY.TREND.timeout.indexOf(RH.studentCheer({ i: 1 }, { ok: false, k: null, rank: 3 }).text) >= 0, true);
   assertEq('chuỗi 5 → câu cháy', RH.studentCheer({ i: 4 }, { ok: true, streak: 5, rank: 2 }).tone, 'fire');
   assertEq('đúng nhanh → câu tốc độ', HY.TREND.fast.indexOf(RH.studentCheer({ i: 2 }, { ok: true, streak: 1, rank: 4 }, true).text) >= 0, true);
   var ec = RH.endCheer('speed', { rank: 1, correct: 10, total: 10, bestStreak: 10 });
-  assertEq('vô địch, không sai câu nào → 3 huy hiệu trở lên', ec.badges.length >= 3, true);
+  assertEq('vô địch, không sai câu nào → 3 huy hiệu', ec.badges.length >= 3, true);
   assertEq('Sinh tồn bị loại → không gọi là vô địch', HY.TREND.endWin.indexOf(RH.endCheer('survival', { rank: 1, correct: 2, total: 10, hp: 0 }).text), -1);
 })();
 
@@ -126,6 +127,8 @@ function play(room, answers) {
     return words.some(function (w) { return badWords.indexOf(w) >= 0; }) || badPhrases.some(function (ph) { return low.indexOf(ph) >= 0; });
   });
   assertEq('kho câu trend không chứa từ cấm', hits, []);
+  var shout = all.concat(Object.keys(RH.TAGLINE).map(function (k) { return RH.TAGLINE[k]; })).filter(function (t) { return /[!]|\p{Extended_Pictographic}/u.test(t); });
+  assertEq('lời trong phòng không hô khẩu hiệu (dấu !) và không emoji', shout, []);
   assertEq('câu cho trường hợp sai/hết giờ luôn có', HY.TREND.wrong.length >= 3 && HY.TREND.timeout.length >= 2, true);
 })();
 

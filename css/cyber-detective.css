@@ -12,7 +12,7 @@ html, body.cd-body { height: 100%; }
 body.cd-body {
   margin: 0;
   font-family: 'Baloo 2', sans-serif;
-  background: radial-gradient(ellipse at top, #1c2140 0%, #0e1024 70%);
+  background: #151933;
   color: #f4eee6;
   padding: 14px;
   overflow-y: auto;
@@ -141,7 +141,7 @@ body.cd-body {
   transition: .15s;
   width: 100%;
 }
-.cd-btn-primary { background: linear-gradient(90deg, #8fa4ff, #66e0d0); color: #0e1024; }
+.cd-btn-primary { background: #66e0d0; color: #0e1024; }
 .cd-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
 .cd-btn-primary:disabled { opacity: .4; cursor: not-allowed; }
 

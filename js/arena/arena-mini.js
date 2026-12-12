@@ -66,17 +66,17 @@
       <div class="ar-mg-vs" style="--tc:${r.tierInfo.color}">
         <div class="ar-mg-vs-bg" aria-hidden="true">${sceneSvg(g.scene)}</div>
         <div class="ar-mg-vs-art" aria-hidden="true">${ART3D ? ART3D.draw(g.id) : ''}</div>
-        <p class="ar-mg-vs-kicker">${esc(regionLabel(g.id))} · <i class="fa-solid ${g.fa}" aria-hidden="true"></i> ${esc(g.name)} · ${r.champ ? 'Giữ ngai vàng' : 'Hạng ' + esc(r.tierInfo.name) + ' — đối thủ ' + (r.tier + 1) + '/5'}</p>
+        <p class="ar-mg-vs-kicker">${esc(regionLabel(g.id))} · <i class="fa-solid ${g.fa}" aria-hidden="true"></i> ${esc(g.name)} · ${r.champ ? 'Giữ ngai vàng' : 'Hạng ' + esc(r.tierInfo.name) + ', đối thủ ' + (r.tier + 1) + '/5'}</p>
         <div class="ar-mg-vs-row">
-          <div class="ar-mg-fighter is-me"><span class="ar-mg-face">${esc(A.avatar())}</span><b>${esc(nick)}</b><small>Kỷ lục: ${fmt(M.gameProg(P, g.id).best)}</small></div>
-          <div class="ar-mg-vs-mid" aria-hidden="true">VS</div>
+          <div class="ar-mg-fighter is-me"><span class="ar-mg-face">${esc(A.mark())}</span><b>${esc(nick)}</b><small>Kỷ lục: ${fmt(M.gameProg(P, g.id).best)}</small></div>
+          <div class="ar-mg-vs-mid" aria-hidden="true">gặp</div>
           <div class="ar-mg-fighter is-rival"><span class="ar-mg-face">${esc(r.face)}</span><b>${esc(r.name)}</b><small>Mốc: ${fmt(r.target)} điểm</small></div>
         </div>
-        <p class="ar-mg-vs-learn"><i class="fa-solid fa-book-open" aria-hidden="true"></i> IC3 · ${esc(g.topic)} — ${esc(g.learn)}</p>
-        <p class="ar-mg-vs-goal">${r.champ ? 'Vượt kỷ lục <b>' + fmt(r.target) + '</b> của chính em để giữ ngai vàng!' : 'Đạt từ <b>' + fmt(r.target) + ' điểm</b> để hạ ' + esc(r.name) + ' và lên hạng.'}</p>
+        <p class="ar-mg-vs-learn"><i class="fa-solid fa-book-open" aria-hidden="true"></i> IC3 · ${esc(g.topic)}, ${esc(g.learn)}</p>
+        <p class="ar-mg-vs-goal">${r.champ ? 'Vượt kỷ lục <b>' + fmt(r.target) + '</b> của chính em để giữ ngai vàng.' : 'Đạt từ <b>' + fmt(r.target) + ' điểm</b> để hạ ' + esc(r.name) + ' và lên hạng.'}</p>
         <p class="ar-mg-vs-prize"><i class="fa-solid fa-coins" aria-hidden="true"></i> Thắng: <b>+${winXu * (isFeat ? 2 : 1)} xu</b>${isFeat ? ' (Trò của ngày ×2)' : ''} · Phá kỷ lục: +5 · Thắng liền 3 trận: thưởng thêm</p>
         <div class="ar-row ar-center-row">
-          <button type="button" class="ar-btn ar-btn-play" id="arMgGo"><i class="fa-solid fa-play" aria-hidden="true"></i> Vào trận!</button>
+          <button type="button" class="ar-btn ar-btn-play" id="arMgGo"><i class="fa-solid fa-play" aria-hidden="true"></i> Vào trận</button>
           <button type="button" class="ar-btn ar-btn-ghost" id="arMgBack"><i class="fa-solid fa-route" aria-hidden="true"></i> Về bản đồ</button>
         </div>
         <div class="ar-mg-count" id="arMgCount" aria-live="assertive" hidden></div>
@@ -104,7 +104,7 @@
     let n = 3;
     const tick = () => {
       if (!cur) return;
-      if (n === 0) { box.textContent = 'Bắt đầu!'; A.sfx('go'); setTimeout(play, 450); return; }
+      if (n === 0) { box.textContent = 'Bắt đầu'; A.sfx('go'); setTimeout(play, 450); return; }
       box.textContent = n; box.classList.remove('is-pop'); void box.offsetWidth; box.classList.add('is-pop');
       A.sfx('count'); n--; setTimeout(tick, 650);
     };
@@ -121,7 +121,7 @@
     $('arMiniBody').innerHTML = `
       <div class="ar-mg-hud" id="arMgHud">
         <div class="ar-mg-race" aria-label="Đua điểm với đối thủ">
-          <div class="ar-mg-lane is-me"><span class="ar-mg-who">${esc(A.avatar())}</span><span class="ar-mg-bar"><i id="arMgMeBar"></i></span><b id="arMgMe">0</b></div>
+          <div class="ar-mg-lane is-me"><span class="ar-mg-who">${esc(A.mark())}</span><span class="ar-mg-bar"><i id="arMgMeBar"></i></span><b id="arMgMe">0</b></div>
           <div class="ar-mg-lane is-rival"><span class="ar-mg-who">${esc(rival.face)}</span><span class="ar-mg-bar"><i id="arMgGhostBar"></i></span><b id="arMgGhost">${g.live ? '0' : fmt(rival.target)}</b></div>
         </div>
         <span class="ar-pill ar-mg-combo" id="arMgCombo" hidden></span>
@@ -166,8 +166,8 @@
       paintRace(race.me, rival.target);
       const behind = race.me < rival.target;
       $('arMgVig').classList.toggle('is-danger', behind);
-      line(behind ? { tone: 'final', text: 'Điểm tối đa đã thấp hơn mốc — kết luận chính xác vẫn có xu khích lệ!' }
-        : { tone: 'up', text: 'Điểm tối đa còn ' + fmt(race.me) + ' — vẫn hơn mốc ' + fmt(rival.target) + ', chốt nhanh nào!' }, 3000);
+      line(behind ? { tone: 'final', text: 'Điểm tối đa đã thấp hơn mốc, kết luận đúng vẫn có xu' }
+        : { tone: 'up', text: 'Điểm tối đa còn ' + fmt(race.me) + ', vẫn hơn mốc ' + fmt(rival.target) + '' }, 3000);
       return;
     }
     if (!race.started) return;
@@ -176,8 +176,8 @@
     paintRace(race.me, ghost);
     const lead = race.me > ghost ? 'me' : race.me < ghost ? 'rival' : race.lead;
     if (lead && race.lead && lead !== race.lead && race.me > 0) {
-      if (lead === 'me') { line({ tone: 'up', text: 'Vượt mặt ' + rival.name + ' rồi! ' + say('rankup', race.me) }, 0); A.sfx('sparkle'); }
-      else line({ tone: 'down', text: rival.face + ' ' + rival.name + ' vừa vượt lên — tăng tốc!' }, 0);
+      if (lead === 'me') { line({ tone: 'up', text: 'Em vượt ' + rival.name + '. ' + say('rankup', race.me) }, 0); A.sfx('sparkle'); }
+      else line({ tone: 'down', text: rival.face + ' ' + rival.name + ' vừa vượt lên' }, 0);
     }
     race.lead = lead;
     const danger = done && race.me < rival.target;
@@ -220,7 +220,7 @@
     if (name === 'flip') { race.flips++; return; }
     if (BAD.includes(name)) {
       race.wrongs++;
-      if (race.combo >= 3) line({ tone: 'down', text: 'Đứt chuỗi ' + race.combo + ' rồi — ' + say('wrong', race.wrongs) }, 0);
+      if (race.combo >= 3) line({ tone: 'down', text: 'Đứt chuỗi ' + race.combo + ' rồi, ' + say('wrong', race.wrongs) }, 0);
       else line({ tone: 'down', text: say('wrong', race.wrongs) }, 2500);
       race.combo = 0;
       flash('bad');
@@ -236,7 +236,7 @@
     if (c === 3 || c === 5 || c === 8 || (c > 8 && c % 5 === 0)) {
       const kind = c >= 8 ? 'streak8' : c >= 5 ? 'streak5' : 'streak3';
       line({ tone: 'fire', text: 'Chuỗi ' + c + '! ' + say(kind, c) }, 0);
-      if (D && c >= 5) D.banner('CHUỖI ' + c, { tone: 'fire', icon: 'fa-fire', sub: say(kind, c + 1), ms: 1100 });
+      if (D && c >= 5) D.banner('Đúng ' + c + ' lần liền', { tone: 'fire', icon: 'fa-fire', sub: say(kind, c + 1), ms: 1100 });
       A.sfx('combo');
     }
   }
@@ -266,7 +266,7 @@
     if (cur.race && cur.race.settled) return;
     const a = (session && session.arena) || {};
     if (a.final === false) { // Chim Vượt Ải qua 1 màn: mốc giữa chừng, chưa chốt
-      if (D) D.banner('QUA MÀN ' + (a.level || ''), { tone: 'up', icon: 'fa-flag-checkered', sub: fmt(M.points(game, session)) + ' điểm', ms: 1200 });
+      if (D) D.banner('Qua màn ' + (a.level || ''), { tone: 'up', icon: 'fa-flag-checkered', sub: fmt(M.points(game, session)) + ' điểm', ms: 1200 });
       return;
     }
     const pts = M.points(game, session);
@@ -279,7 +279,7 @@
     const qr = global.EduArenaQuest ? global.EduArenaQuest.onMiniEnd(game, pts) : null;
     cur.race.settled = true;
     $('arMgVig').classList.remove('is-danger');
-    line({ tone: 'up', text: 'Hết ván — cùng xem ai thắng!' }, 0);
+    line({ tone: 'up', text: 'Hết ván' }, 0);
     setTimeout(() => showResult(r, before, qr), 1100); // để màn kết quả của chính trò hiện một nhịp
   }
 
@@ -290,17 +290,17 @@
     const box = $('arMgResult');
     if (!box || !cur) return;
     const next = M.rivalFor(cur.g.id, prog());
-    const title = r.win ? (rival.champ ? 'GIỮ VỮNG NGAI VÀNG!' : 'CHIẾN THẮNG!') : r.near ? 'SÁT NÚT!' : 'CHƯA HẠ ĐƯỢC';
+    const title = r.win ? (rival.champ ? 'Giữ được ngai vàng' : 'Em thắng') : r.near ? 'Còn một chút nữa' : 'Chưa hạ được';
     const tone = r.win ? 'win' : r.near ? 'near' : 'lose';
     const sub = r.win
-      ? (rival.champ ? 'Kỷ lục mới: ' + fmt(r.pts) : r.tierUp && next.champ ? 'Em đã hạ cả 5 đối thủ — lên Huyền thoại!' : 'Lên hạng ' + next.tierInfo.name + ' — đối thủ kế: ' + next.face + ' ' + next.name)
+      ? (rival.champ ? 'Kỷ lục mới: ' + fmt(r.pts) : r.tierUp && next.champ ? 'Em đã hạ cả 5 đối thủ, lên Huyền thoại' : 'Lên hạng ' + next.tierInfo.name + ', đối thủ kế: ' + next.face + ' ' + next.name)
       : 'Còn thiếu ' + fmt(r.gap) + ' điểm để hạ ' + rival.face + ' ' + rival.name;
     const maxV = Math.max(r.pts, rival.target) || 1;
     box.innerHTML = `
       <div class="ar-mg-res-card t-${tone}">
         <p class="ar-mg-res-kicker">${esc(cur.g.name)}</p>
         <div class="ar-mg-res-cols">
-          <div class="ar-mg-col is-me"><span class="ar-mg-col-val" data-to="${r.pts}">0</span><span class="ar-mg-col-bar"><i style="--h:${Math.round((r.pts / maxV) * 100)}%"></i></span><span class="ar-mg-col-who">${esc(A.avatar())} ${esc(A.nickName())}</span></div>
+          <div class="ar-mg-col is-me"><span class="ar-mg-col-val" data-to="${r.pts}">0</span><span class="ar-mg-col-bar"><i style="--h:${Math.round((r.pts / maxV) * 100)}%"></i></span><span class="ar-mg-col-who">${esc(A.mark())} ${esc(A.nickName())}</span></div>
           <div class="ar-mg-col is-rival"><span class="ar-mg-col-val" data-to="${rival.target}">0</span><span class="ar-mg-col-bar"><i style="--h:${Math.round((rival.target / maxV) * 100)}%"></i></span><span class="ar-mg-col-who">${esc(rival.face)} ${esc(rival.name)}</span></div>
         </div>
         <div class="ar-mg-res-verdict" id="arMgVerdict">
@@ -309,9 +309,9 @@
           <p class="ar-mg-res-say">${esc(M.verdictLine(r, r.pts + prog().g[cur.g.id].plays))}</p>
           ${qr ? '<div class="ar-mg-res-quest" id="arMgQuest">' + global.EduArenaQuest.resultHtml(qr) + '</div>' : ''}
           ${r.parts.length ? `<ul class="ar-mg-res-xu">${r.parts.map((x) => `<li><span>${esc(x.label)}</span><b>+${x.xu}</b></li>`).join('')}</ul>` : ''}
-          <p class="ar-mg-res-total" id="arMgXu"><i class="fa-solid fa-coins" aria-hidden="true"></i> +${r.xu} xu${r.capped ? ' <small>(đã chạm trần ' + M.DAILY_CAP + ' xu hôm nay — vẫn tính hạng và kỷ lục)</small>' : ''}</p>
+          <p class="ar-mg-res-total" id="arMgXu"><i class="fa-solid fa-coins" aria-hidden="true"></i> +${r.xu} xu${r.capped ? ' <small>(đã chạm trần ' + M.DAILY_CAP + ' xu hôm nay, vẫn tính hạng và kỷ lục)</small>' : ''}</p>
           <div class="ar-row ar-center-row">
-            <button type="button" class="ar-btn ar-btn-play" id="arMgAgain"><i class="fa-solid ${r.win ? 'fa-forward' : 'fa-rotate-right'}" aria-hidden="true"></i> ${r.win ? (next.champ ? 'Giữ ngai vàng' : 'Đấu ' + esc(next.name)) : 'Phục thù ngay'}</button>
+            <button type="button" class="ar-btn ar-btn-play" id="arMgAgain"><i class="fa-solid ${r.win ? 'fa-forward' : 'fa-rotate-right'}" aria-hidden="true"></i> ${r.win ? (next.champ ? 'Giữ ngai vàng' : 'Đấu ' + esc(next.name)) : 'Đấu lại'}</button>
             <button type="button" class="ar-btn ar-btn-ghost" id="arMgPeek"><i class="fa-solid fa-eye" aria-hidden="true"></i> Xem màn của trò</button>
             <button type="button" class="ar-btn ar-btn-ghost" id="arMgOther"><i class="fa-solid fa-route" aria-hidden="true"></i> Về bản đồ</button>
           </div>
@@ -361,7 +361,7 @@
     }
     paintRace(0, cur.g.live ? 0 : cur.rival.target);
     paintCombo();
-    line({ tone: 'up', text: 'Ván mới: đối thủ ' + cur.rival.face + ' ' + cur.rival.name + ' — mốc ' + fmt(cur.rival.target) + ' điểm.' }, 0);
+    line({ tone: 'up', text: 'Ván mới: đối thủ ' + cur.rival.face + ' ' + cur.rival.name + ', mốc ' + fmt(cur.rival.target) + ' điểm.' }, 0);
   }
 
   function leave() {

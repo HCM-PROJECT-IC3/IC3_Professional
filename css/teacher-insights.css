@@ -148,3 +148,18 @@
 #tiAttend .ti-rounds li { grid-template-columns: 52px minmax(0, 1fr) 4.2rem; }
 #tiAttend .ti-cls-meta small { display: inline; margin-left: 4px; }
 #tiAttend .ti-bar { margin: 0; }
+
+/* Nhận xét học sinh */
+.ti-wide { grid-column: 1 / -1; }
+.ti-cm-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.ti-cm-bar select { width: auto; max-width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: .86rem; }
+.ti-cms { list-style: none; margin: 0 0 10px; padding: 0; }
+.ti-cms li { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 14px; padding: 10px 0; border-top: 1px solid var(--border); }
+.ti-cms li.ti-empty { display: block; }
+.ti-cm-who { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.ti-cm-who b { font-size: .92rem; overflow-wrap: anywhere; }
+.ti-cm-who small { font-size: .78rem; color: var(--muted); }
+.ti-cm-who small.t-red { color: var(--red); }
+.ti-cms textarea { width: 100%; box-sizing: border-box; resize: vertical; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--card); color: var(--text); font: inherit; font-size: .88rem; line-height: 1.5; }
+.ti-cms textarea:focus-visible, .ti-cm-bar select:focus-visible { outline: 2px solid var(--purple); outline-offset: 1px; }
+@media (max-width: 640px) { .ti-cms li { grid-template-columns: minmax(0, 1fr); } }

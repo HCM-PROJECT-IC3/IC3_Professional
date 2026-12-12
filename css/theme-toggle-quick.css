@@ -44,3 +44,21 @@ body:not(.game-dark-bg) { background: #e9ecf2 !important; }
     repeating-conic-gradient(#aab0c4 0deg 7deg, transparent 7deg 45deg);
   box-shadow: 2px 3px 6px rgba(0,0,0,.6), -1px -1px 3px rgba(255,255,255,.08);
 }
+
+
+/* ══ Nút sáng/tối phẳng, cùng kiểu trang chủ (css/lobby-flat.css): ô vuông viền mảnh, hình mặt trời / mặt trăng nét đơn.
+   Thay kiểu nổi khối cũ (bóng đổ 3D, mặt trời vẽ bằng gradient). ══ */
+.theme-toggle-quick { width: 40px; height: 40px; border-radius: 6px; border: 1px solid #d9d6ce; background: #fff; color: #1d2733; box-shadow: none !important; transition: none; }
+[data-theme="dark"] .theme-toggle-quick { border-color: #343c46; background: #1d232a; color: #eef1f4; box-shadow: none !important; }
+.theme-toggle-quick:hover { border-color: #17618f; box-shadow: none !important; }
+.theme-toggle-quick::after, [data-theme="dark"] .theme-toggle-quick::after {
+  content: ''; position: absolute; inset: 0; top: 0; left: 0; width: 20px; height: 20px; margin: auto; border-radius: 0; box-shadow: none; transform: none;
+  background: currentColor; transition: rotate .35s ease;
+  -webkit-mask: var(--tt) center / contain no-repeat; mask: var(--tt) center / contain no-repeat;
+  --tt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.4'/%3E%3Cpath d='M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .theme-toggle-quick::after { rotate: -20deg; --tt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { .theme-toggle-quick::after { transition: none; } }
+
+/* Emoji trong chữ vẽ dạng nét một màu (theo màu chữ) thay vì hình 3D bóng của Windows — tránh vẻ "mẫu AI". */
+html, html *, html *::before, html *::after { font-variant-emoji: text !important; }
