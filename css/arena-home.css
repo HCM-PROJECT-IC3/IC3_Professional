@@ -289,3 +289,36 @@
   .ar-body .ar-blooks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ar-body .ar-playbar.only-solo #arPlay { min-width: 8rem; }
 }
+
+/* ── Thẻ chế độ (12/12/2026): tranh lớn, viền vàng dưới tranh, dải tên xanh đậm, ô biểu tượng màu riêng từng chế độ.
+   Mảng phẳng, không gradient, không bóng mờ. Màn thầy cô giữ kiểu cũ. ── */
+#arHome .ar-mode.m-speed { --mc: #4540c4; } #arHome .ar-mode.m-gold { --mc: #df8900; } #arHome .ar-mode.m-race { --mc: #128984; }
+#arHome .ar-mode.m-survival { --mc: #b8163e; } #arHome .ar-mode.m-fish { --mc: #167ae0; } #arHome .ar-mode.m-tug { --mc: #c8402f; }
+#arHome .ar-mode.m-spell { --mc: #8a4fa8; } #arHome .ar-mode.m-heist { --mc: #5b6b7d; } #arHome .ar-mode.m-dino { --mc: #3f9a62; }
+#arHome .ar-mode.m-moon { --mc: #c08a1e; } #arHome .ar-mode.m-boss { --mc: #2f9a8a; } #arHome .ar-mode.m-goal { --mc: #2f7be0; }
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover, .ar-body #arHome:not([data-role="teacher"]) .ar-mode.m-tug.has-cover {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: start; column-gap: .55rem;
+  padding: 0; border: 2px solid #c9d6e6; border-radius: 12px; background: #1f3d6e; color: #fff; transition: transform .15s ease, border-color .15s ease;
+}
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover > .ar-cover { grid-column: 1 / -1; border-bottom: 3px solid #f2b632; }
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover > .ar-mode-ico {
+  grid-row: 2 / span 2; align-self: start; display: grid; place-items: center; width: 34px; height: 34px; margin: .55rem 0 .55rem .55rem;
+  border: 2px solid rgba(255, 255, 255, .85); border-radius: 9px; background: var(--mc, #4540c4); color: #fff; font-size: 1rem;
+}
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover > b { padding: .5rem .55rem 0 0; font: 700 1.02rem/1.2 'Baloo 2', Inter, system-ui, sans-serif; color: #fff; }
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover > .ar-mode-tag { padding: .05rem .55rem .6rem 0; font-size: .78rem; line-height: 1.3; color: #c9d8ee; }
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover:hover { transform: translateY(-3px); border-color: #f2b632; }
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover.is-on { border-color: #f2b632; box-shadow: 0 0 0 2px #f2b632; }
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover.is-on::after { background: #f2b632; color: #1f3d6e; }
+.ar-body #arHome[data-role="teacher"] .ar-mode.has-cover > .ar-mode-ico { display: none; }
+[data-theme="dark"] .ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover { border-color: #33465f; background: #17263f; }
+@media (prefers-reduced-motion: reduce) { .ar-body #arHome .ar-mode.has-cover:hover { transform: none; } }
+/* Tiêu đề "Chế độ chơi": băng rôn xanh, ô sao vàng */
+.ar-body #arHome:not([data-role="teacher"]) #arModeCard > .ar-h2 {
+  display: inline-flex; align-items: center; gap: .5rem; margin-bottom: .8rem; padding: .3rem 1.4rem .3rem .35rem;
+  border-radius: 10px; background: #1f3d6e; color: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%);
+}
+.ar-body #arHome:not([data-role="teacher"]) #arModeCard > .ar-h2::before {
+  content: ''; width: 28px; height: 28px; border-radius: 7px; background: #f2b632 no-repeat center / 20px 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0-11L3.2-4.400 10.500-3.400 5.200 1.700 6.500 9 0 5.500-6.500 9-5.200 1.700-10.500-3.400-3.200-4.400z' fill='%23fff' stroke='%239a5b00' stroke-width='1.400' stroke-linejoin='round'/%3E%3C/svg%3E");
+}

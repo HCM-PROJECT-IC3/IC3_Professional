@@ -1,0 +1,122 @@
+/* ============================================================
+   css/result-flat.css — màn Kết quả kiểu "phiếu điểm", cùng ngôn ngữ với trang chủ (css/lobby-flat.css):
+   nền kem, khung trắng viền mảnh, không ô lồng ô, không bóng lớn, không viên thuốc.
+   Thứ tự theo việc em cần: điểm → Làm tiếp → Xem lại từng câu → Thêm (trò chơi, lịch sử, nộp bằng mã).
+   Mọi quy tắc bắt đầu bằng #result để thắng các lớp "html body .result-*" cũ trong style.css.
+   ============================================================ */
+#result { background: var(--sky-1, #f3f2ee); }
+#result .result-card {
+  max-width: 760px; padding: 1.2rem 1.4rem 1.3rem; text-align: left;
+  background: var(--glass, #fff); border: 1px solid var(--glass-line, #d9d6ce); border-radius: 8px;
+  box-shadow: none; color: var(--sky-ink, #1d2733);
+}
+
+/* ── Phiếu điểm: vòng điểm trái, tóm tắt phải ── */
+#result .rc-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.4rem; align-items: center; }
+#result .result-ring-wrap { width: 8.25rem; height: 8.25rem; margin: 0; }
+#result .result-ring-track { stroke: var(--glass-line, #d9d6ce); }
+#result .result-ring-progress { stroke-linecap: butt; }
+#result .result-score { font-size: 2.3rem; color: var(--sky-ink, #1d2733); }
+#result .result-label { margin: 0 0 .25rem; font-size: 1.05rem; font-weight: 700; line-height: 1.4; color: var(--sky-ink, #1d2733); text-align: left; }
+#result .result-compare { margin: 0 0 .5rem; justify-content: flex-start; text-align: left; font-size: .88rem; color: var(--sky-sub, #53606e); }
+
+/* Ba con số trên một dòng sổ điểm, ngăn bằng vạch mảnh — không phải 3 thẻ */
+#result .result-stats { display: flex; gap: 0; margin: .55rem 0 .5rem; }
+#result .result-stat {
+  flex: 1 1 0; display: flex; align-items: baseline; gap: .4rem; padding: 0 .9rem; margin: 0;
+  background: none; border: 0; border-left: 1px solid var(--glass-line, #d9d6ce); border-radius: 0; text-align: left;
+}
+#result .result-stat:first-child { border-left: 0; padding-left: 0; }
+#result .result-stat-val { font-size: 1.6rem; line-height: 1.1; margin: 0; }
+#result .result-stat-lbl { font-size: .9rem; font-weight: 600; color: var(--sky-sub, #53606e); white-space: nowrap; }
+#result .result-stat-lbl i { display: none; }
+#result .result-stat.correct .result-stat-val { color: #2f7a4a; }
+#result .result-stat.incorrect .result-stat-val { color: #b83a2a; }
+#result .result-stat.skipped .result-stat-val { color: #9a5b00; }
+[data-theme="dark"] #result .result-stat.correct .result-stat-val { color: #7fd19b; }
+[data-theme="dark"] #result .result-stat.incorrect .result-stat-val { color: #f08a7a; }
+[data-theme="dark"] #result .result-stat.skipped .result-stat-val { color: #f2c14f; }
+
+#result .result-bar { height: 8px; margin: 0 0 .55rem; border-radius: 2px; background: var(--sky-1, #f3f2ee); gap: 2px; }
+#result .result-bar-seg { border-radius: 0; }
+#result .result-bar-seg.correct { background: #3f9a62; }
+#result .result-bar-seg.incorrect { background: #c8402f; }
+#result .result-bar-seg.skipped { background: #e2a42c; }
+
+/* "Bài làm hợp lệ": một dòng chữ nhỏ có dấu khiên; cảnh báo vẫn là khung vàng (JS gắn is-warn) */
+#result .integrity-badge.is-ok { display: inline-flex; gap: .35rem; margin: 0; padding: 0; border: 0; background: none; font-size: .85rem; font-weight: 600; color: #2f7a4a; }
+[data-theme="dark"] #result .integrity-badge.is-ok { color: #7fd19b; }
+#result .integrity-badge.is-warn { margin: .2rem 0 0; padding: .45rem .7rem; border: 1px solid #e2c27a; border-radius: 6px; background: #fff8e6; color: #7a4e00; font-size: .88rem; }
+[data-theme="dark"] #result .integrity-badge.is-warn { background: #2e2717; border-color: #6b5a2e; color: #f2c14f; }
+
+/* ── Bảng theo chủ đề (bài Tổng hợp) ── */
+#result .result-topics { margin: 1rem 0 0; padding: .8rem 0 0; border: 0; border-top: 1px solid var(--glass-line, #d9d6ce); border-radius: 0; background: none; box-shadow: none; }
+#result .result-topics .rt-fill { border-radius: 0; background: #3f9a62; }
+#result .result-topics .rt-row.mid .rt-fill { background: #e2a42c; }
+#result .result-topics .rt-row.low .rt-fill { background: #c8402f; }
+#result .result-topics .rt-track { border-radius: 2px; background: var(--sky-1, #f3f2ee); }
+#result .result-topics .rt-practice { border-color: var(--accent, #17618f); color: var(--accent, #17618f); border-radius: 6px; }
+#result .result-topics .rt-practice:hover { background: var(--sky-1, #f3f2ee); }
+
+/* ── Làm tiếp: nút chính đặc, việc ôn câu sai là nút viền; nằm TRƯỚC danh sách câu ── */
+#result .rc-next { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--glass-line, #d9d6ce); }
+#result .rc-next > .btn-retry {
+  flex: 1 1 13rem; width: auto; min-height: 48px; margin: 0; padding: .6rem 1rem; border-radius: 6px; box-shadow: none; transform: none;
+  font: 700 1rem/1.25 Inter, system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+}
+#result .rc-next > .btn-retry[hidden] { display: none; }
+#result .rc-next > .btn-retry:not(.btn-retry-wrong):not(.btn-memory-cards) { background: var(--accent, #17618f); color: #fff; border: 1px solid var(--accent, #17618f); }
+[data-theme="dark"] #result .rc-next > .btn-retry:not(.btn-retry-wrong):not(.btn-memory-cards) { background: #2474a8; border-color: #2474a8; }
+#result .rc-next > .btn-retry:not(.btn-retry-wrong):not(.btn-memory-cards):hover { background: #114d73; }
+#result .rc-next > .btn-memory-cards { background: var(--glass, #fff); color: #1f5f8b; border: 1px solid #8fb6d3; }
+#result .rc-next > .btn-retry-wrong { background: var(--glass, #fff); color: #8a5300; border: 1px solid #e2c27a; }
+#result .rc-next > :is(.btn-memory-cards, .btn-retry-wrong):hover { background: var(--sky-1, #f3f2ee); }
+[data-theme="dark"] #result .rc-next > .btn-memory-cards { color: #8cc4ec; border-color: #3d6585; }
+[data-theme="dark"] #result .rc-next > .btn-retry-wrong { color: #f2c14f; border-color: #6b5a2e; }
+#result .rc-next > .btn-retry { justify-content: flex-start; text-align: left; padding: .5rem .9rem; }
+#result .rc-bt { display: grid; min-width: 0; line-height: 1.25; }
+#result .rc-bt b { font-weight: 700; font-size: .98rem; }
+#result .rc-bt small { font-size: .8rem; font-weight: 500; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Nhãn nhóm xám, giống "Huy hiệu của em" ở trang chủ ── */
+#result .rc-cap { margin: 1.1rem 0 .45rem; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-sub, #53606e); }
+#result .review-list { margin: 0; max-height: 260px; border: 1px solid var(--glass-line, #d9d6ce); border-radius: 6px; }
+#result .review-list:empty { display: none; }
+#result .rc-cap:has(+ .review-list:empty) { display: none; }
+
+/* ── Thêm: các dòng phẳng có ô biểu tượng màu, như hàng "Công cụ hỗ trợ" ở trang chủ ── */
+#result .rc-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; border-top: 1px solid var(--glass-line, #d9d6ce); }
+#result .rc-row {
+  display: flex; align-items: center; justify-content: flex-start; gap: .65rem; width: 100%; min-height: 3.3rem; margin: 0; padding: .45rem .4rem;
+  background: none; border: 0; border-bottom: 1px solid var(--glass-line, #d9d6ce); border-radius: 0; box-shadow: none; transform: none;
+  color: var(--sky-ink, #1d2733); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+}
+#result .rc-row:hover { background: var(--sky-1, #f3f2ee); transform: none; box-shadow: none; }
+#result .rc-row:focus-visible { outline: 2px solid var(--accent, #17618f); outline-offset: -2px; }
+#result .rc-row[hidden] { display: none; }
+#result .rc-ic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 5px; color: #fff; font-size: .95rem; margin: 0; }
+#result .rc-ic.is-blue { background: #2f7fc4; } #result .rc-ic.is-yellow { background: #c98a1c; }
+#result .rc-ic.is-green { background: #3f9a62; } #result .rc-ic.is-gray { background: #6b7785; }
+#result .rc-t { display: grid; min-width: 0; line-height: 1.25; }
+#result .rc-t b { font-size: .95rem; font-weight: 600; }
+#result .rc-t small { font-size: .8rem; color: var(--sky-sub, #53606e); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#result .rc-more > .result-pack { margin: 0; }
+#result .rc-more > .result-pack:has(.result-pack-panel:not([hidden])) { grid-column: 1 / -1; }
+#result .result-pack-panel { margin: .5rem 0 .6rem; border-radius: 6px; border-color: var(--glass-line, #d9d6ce); }
+
+/* ── Điện thoại: vòng điểm nhỏ lại nhưng vẫn đứng cạnh tóm tắt; Thêm thành danh sách một cột có dấu › ── */
+@media (max-width: 600px) {
+  #result { padding: 3.6rem .5rem 1rem !important; } /* chừa chỗ cho nút sáng/tối cố định ở góc phải trên */
+  #result .result-card { padding: .9rem .85rem 1rem; }
+  #result .rc-head { gap: .85rem; align-items: start; }
+  #result .result-ring-wrap { width: 5.6rem; height: 5.6rem; }
+  #result .result-score { font-size: 1.55rem; letter-spacing: -.5px; }
+  #result .result-label { font-size: .95rem; }
+  #result .result-stat { flex-direction: column; gap: 0; padding: 0 .6rem; }
+  #result .result-stat-val { font-size: 1.3rem; }
+  #result .result-stat-lbl { font-size: .8rem; }
+  #result .rc-next > .btn-retry { flex-basis: 100%; }
+  #result .rc-more { grid-template-columns: 1fr; }
+  #result .rc-row::after { content: "›"; margin-left: auto; font-size: 1.3rem; color: var(--sky-sub, #53606e); }
+}
+@media (prefers-reduced-motion: reduce) { #result .result-ring-progress, #result .result-bar-seg { transition: none; } }

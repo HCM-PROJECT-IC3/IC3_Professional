@@ -85,7 +85,7 @@
   P.banhchung = () => `<g><path d="M-26-40h52v40h-52z" fill="#4d8a3a" ${o(1.8)}/><path d="M-26-40l8-8h52l-8 8zM26-40l8-8v40l-8 8z" fill="#6aa84a" ${o(1.6)}/><path d="M-9-40v40M9-40v40M-26-27h52M-26-13h52M-9-40l8-8M9-40l8-8M26-27l8-8M26-13l8-8" stroke="#e9d3a2" stroke-width="2.4"/></g>`;
   P.phaohoa = (c, r) => `<g class="vn-firework"><path d="${rep(12, (k) => { const a = (k * Math.PI) / 6; return `M${R1(Math.sin(a) * r * .36)} ${R1(-Math.cos(a) * r * .36)}L${R1(Math.sin(a) * r)} ${R1(-Math.cos(a) * r)}`; })}" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="${R1(r * .3)} ${R1(r * .1)}"/><circle r="4" fill="#fff6c4"/></g>`;
   /** Mây cuộn kiểu chạm khắc đình chùa. */
-  P.may = (c, l) => `<g class="vn-cloud"><path d="M-70 20q-22-2-20-20 4-16 22-14 2-24 28-24 20 0 26 16 10-12 26-8 16 4 16 20 22-4 26 12 2 16-18 18z" fill="${c}"/><path d="M-70 4q-4-10 8-10 8 2 6 10M-40-4q-12-2-8-14 8-12 20-4 8 10-2 18M8-2q-6-10 4-16 12-2 14 10M40 6q0-10 10-8 8 4 2 12" stroke="${l}" stroke-width="2.8" fill="none" stroke-linecap="round"/></g>`;
+  P.may = (c = '#fff6e2', l = '#d9a441') => `<g class="vn-cloud"><path d="M-70 20q-22-2-20-20 4-16 22-14 2-24 28-24 20 0 26 16 10-12 26-8 16 4 16 20 22-4 26 12 2 16-18 18z" fill="${c}"/><path d="M-70 4q-4-10 8-10 8 2 6 10M-40-4q-12-2-8-14 8-12 20-4 8 10-2 18M8-2q-6-10 4-16 12-2 14 10M40 6q0-10 10-8 8 4 2 12" stroke="${l}" stroke-width="2.8" fill="none" stroke-linecap="round"/></g>`;
 
   // ── Di tích, địa danh ──
   P.denhung = () => `<g><path d="M-320 0Q-230-30-160-88T-20-168q36-8 70 20 70 60 130 96t140 52z" fill="#4c8a45" ${o(1.8)}/><path d="M-230-24q60-18 96-62M190-32q-50-22-84-62" stroke="#6aa85a" stroke-width="9" fill="none" stroke-linecap="round"/>
@@ -143,17 +143,71 @@
   /** Lân múa: đầu lân + thân vải, 2 người múa. */
   P.lan = () => `<g class="vn-dance"><path d="M-84-20l-4 20h13l5-20zM-58-20l2 20h13l-1-20zM10-20l-5 20h13l4-20zM32-22l4 22h13l-3-22z" fill="#f2b632" ${o(1.8)}/><path d="M-96-58q-24-12-18-36 14 4 26 22z" fill="#f2b632" ${o(1.5)}/><path d="M-100-40q-6-34 34-40 40-10 84 4l12 48q-40 16-70 4-34 14-58-2z" fill="#d8372c" ${o(1.8)}/><path d="M-92-36q20 14 40 2t40 2 36-2M-80-62q24 12 44 0t44 2" stroke="#f2b632" stroke-width="6" fill="none" stroke-linecap="round"/>
     <g ${o(1.9)}><path d="M30-96q6-26 24-18-4 10-2 14M78-96q14-18 24-4-10 4-14 16" fill="#3c9a48"/><path d="M14-48q-8-46 34-54 46-4 50 34 2 18-10 28-34 16-64 6-8-4-10-14z" fill="#f2b632"/><circle cx="50" cy="-74" r="12" fill="#fffdf6"/><circle cx="80" cy="-74" r="11" fill="#fffdf6"/><path d="M30-44q34 18 64-2-4 22-30 24-26 0-34-22z" fill="#8c1f18"/><circle cx="66" cy="-54" r="7" fill="#d8372c"/></g><circle cx="53" cy="-73" r="5" fill="#1d1713"/><circle cx="82" cy="-73" r="5" fill="#1d1713"/><path d="M38-90q12-8 22 0M72-90q10-8 20 0" stroke="#d8372c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M34-40q30 14 58-2" stroke="#fffdf6" stroke-width="6" fill="none" stroke-dasharray="6 3"/><path d="M34-28q4 18 14 8 8 14 16 0 10 12 16-4" fill="#fffdf6" ${o(1.3)}/></g>`;
-  /** Rồng thân thon uốn khúc đều, nhỏ dần về đuôi (kiểu thời Lý). */
+  /** Rồng chầu ngọc kiểu thời Lý: thân rắn uốn khúc nhỏ dần về đuôi, vảy, vây lưng hình lửa, 4 chân 3 móng, sừng, bờm, râu dài.
+      Đầu bên phải, ngọc trước miệng. Nhóm vn-rhead · vn-rleg · vn-rtail · vn-ngoc · vn-rrau cử động nhẹ ở css/arena-viet.css. */
   P.rong = (c) => {
-    const col = c || '#e0a82e', top = [], bot = [], back = [];
-    for (let k = 0; k <= 44; k++) {
-      const t = k / 44, x = -176 + t * 312, A = 7 + t * 15, y = -52 + Math.sin(t * Math.PI * 7) * A - t * 6, w = 2 + t * 9.5;
-      const dx = 312 / 44, dy = Math.cos(t * Math.PI * 7) * A * ((Math.PI * 7) / 44), l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l;
-      top.push(`${R1(x - nx * w)} ${R1(y - ny * w)}`); bot.unshift(`${R1(x + nx * w)} ${R1(y + ny * w)}`);
-      if (k % 2 && k > 2) back.push(`M${R1(x - nx * w)} ${R1(y - ny * w)}l${R1(-3 - nx * 6)} ${R1(-ny * 7)} 7 ${R1(2 + ny * 4)}z`);
+    const col = c || '#e3a92c', dk = '#b47a16', bel = '#f7e0a0', fin = '#c8402f', fin2 = '#8f2a1c', N = 60;
+    const pt = (t) => {
+      const x = -214 + t * 330, a = 10 + 22 * Math.sin(Math.PI * Math.min(1, t * 1.1)), ph = t * Math.PI * 3.3 - .3;
+      return { x, y: -84 + Math.sin(ph) * a - t * 10, w: 2.2 + 12.5 * Math.pow(Math.min(t, .86) / .86, .75) - (t > .9 ? (t - .9) * 30 : 0) };
+    };
+    const S = [];
+    for (let k = 0; k <= N; k++) {
+      const t = k / N, q = pt(t), q0 = pt(Math.max(0, t - .004)), q1 = pt(Math.min(1, t + .004)), l = Math.hypot(q1.x - q0.x, q1.y - q0.y) || 1;
+      S.push({ t, x: q.x, y: q.y, w: q.w, nx: (q1.y - q0.y) / l, ny: (q0.x - q1.x) / l, tx: (q1.x - q0.x) / l, ty: (q1.y - q0.y) / l });
     }
-    return `<g><path d="${back.join('')}" fill="#b3341f" ${o(.9)}/><path d="M-176-52q-22-12-20-30 14 4 22 18 2-16 12-22 4 18-6 34z" fill="#b3341f" ${o(1.3)}/><path d="M${top.join('L')}L${bot.join('L')}z" fill="${col}" ${o(1.8)}/><path d="M-76-44l-8 24 9-7 5 9 8-24zM64-40l-8 26 10-8 5 10 9-26z" fill="${col}" ${o(1.5)}/>
-    <path d="M140-86q-20-14-38-8 14 4 22 18M150-88q-8-22-28-26 8 14 10 26" fill="#3c9a48" ${o(1.4)}/><path d="M128-66q-28 2-38 20 20-6 36-4M134-54q-18 14-18 32 14-10 28-18" fill="#b3341f" ${o(1.4)}/><path d="M122-62q6-30 38-30 14 2 20 12 18 0 26 12-4 12-20 10-10 0-16 4 12 4 22 0-4 14-24 12-40 6-46-20z" fill="${col}" ${o(1.9)}/><circle cx="158" cy="-74" r="6.4" fill="#fffdf6" ${o(1.3)}/><circle cx="160" cy="-74" r="2.8" fill="#1d1713"/><path d="M202-70q16-8 16-24M196-54q16 4 26-8" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+    const off = (s, d) => `${R1(s.x + s.nx * d)} ${R1(s.y + s.ny * d)}`; // d > 0: phía lưng (pháp tuyến hướng lên), d < 0: phía bụng
+    const top = S.map((s) => off(s, s.w)), bot = S.map((s) => off(s, -s.w));
+    const body = `M${top.join('L')}L${bot.reverse().join('L')}z`;
+    const belly = `M${S.map((s) => off(s, -s.w * .2)).join('L')}L${S.map((s) => off(s, -s.w)).reverse().join('L')}z`;
+    const scute = S.filter((s, k) => k % 2 && k > 3 && k < N - 2).map((s) => `M${off(s, -s.w * .22)}L${off(s, -s.w * .95)}`).join('');
+    // Vảy: hai hàng vòng cung nhỏ trên lưng, quay về phía đuôi
+    const vay = S.filter((s, k) => k > 4 && k < N - 3 && s.w > 5).map((s, k) => [.62, .2].map((f, j) => {
+      const d = s.w * f + (k % 2 ? 0 : 0), r = Math.max(1.6, s.w * .2), cx = s.x + s.nx * d - s.tx * (j ? r : 0), cy = s.y + s.ny * d - s.ty * (j ? r : 0);
+      return `M${R1(cx + s.nx * r)} ${R1(cy + s.ny * r)}q${R1(-s.tx * r * 1.6)} ${R1(-s.ty * r * 1.6)} ${R1(-s.nx * r * 2)} ${R1(-s.ny * r * 2)}`;
+    }).join('')).join('');
+    // Vây lưng hình lửa, ngả về đuôi
+    const vayLung = S.filter((s, k) => k % 2 === 0 && k > 2 && k < N - 4).map((s, k) => {
+      const h = 4 + s.w * (k % 2 ? .75 : 1.1), b0 = off(s, s.w * .9), bx = s.x - s.tx * 5.5 + s.nx * s.w * .9, by = s.y - s.ty * 5.5 + s.ny * s.w * .9;
+      const tx = s.x - s.tx * (6 + h * .7) + s.nx * (s.w + h), ty = s.y - s.ty * (6 + h * .7) + s.ny * (s.w + h);
+      return `M${b0}Q${R1(s.x + s.nx * (s.w + h * .8))} ${R1(s.y + s.ny * (s.w + h * .8))} ${R1(tx)} ${R1(ty)}Q${R1(bx + s.nx * h * .3)} ${R1(by + s.ny * h * .3)} ${R1(bx)} ${R1(by)}z`;
+    }).join('');
+    // Chân: đùi, cẳng, túm lông lửa ở khuỷu, bàn 3 móng. far: chân phía xa (vẽ sau thân, tối hơn)
+    const chan = (t, far, fw) => {
+      const s = S[Math.round(t * N)], [x, y] = [s.x - s.nx * s.w * .6, s.y - s.ny * s.w * .6], dx = fw ? 1 : -1, cc = far ? dk : col;
+      const kx = x + dx * 10, ky = y + 18, fx = kx + dx * 14, fy = ky + 8;
+      return `<g class="vn-rleg"><path d="M${R1(x - 6)} ${R1(y)}Q${R1(kx - 8)} ${R1(ky - 2)} ${R1(kx - 3)} ${R1(ky + 5)}L${R1(fx)} ${R1(fy + 4)}L${R1(fx + dx * 2)} ${R1(fy - 4)}L${R1(kx + 4)} ${R1(ky - 4)}Q${R1(x + 8)} ${R1(y + 4)} ${R1(x + 6)} ${R1(y - 2)}z" fill="${cc}" ${o(1.4)}/>`
+        + `<path d="M${R1(kx - 3)} ${R1(ky + 2)}q${-dx * 10} 4 ${-dx * 16} 0 ${dx * 6} 0 ${dx * 8}-4 ${-dx * 8} 2 ${-dx * 12} 10 ${dx * 8}-2 ${dx * 16}-2z" fill="${far ? fin2 : fin}" ${o(1.1)}/>`
+        + `<path d="M${R1(fx)} ${R1(fy - 3)}l${dx * 9}-5M${R1(fx + dx)} ${R1(fy)}l${dx * 10} 1M${R1(fx)} ${R1(fy + 3)}l${dx * 7} 6" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`
+        + `<path d="M${R1(fx)} ${R1(fy - 3)}l${dx * 9}-5M${R1(fx + dx)} ${R1(fy)}l${dx * 10} 1M${R1(fx)} ${R1(fy + 3)}l${dx * 7} 6" stroke="#fffdf6" stroke-width="1" stroke-linecap="round"/></g>`;
+    };
+    // Đuôi: chùm vây lửa
+    const e = S[0];
+    const duoi = `<g class="vn-rtail"><path d="M${R1(e.x + 2)} ${R1(e.y)}q-14-20-34-18 14 6 18 14-18-6-30 4 16 0 22 6-16 4-22 18 18-10 32-8 10-2 16-12z" fill="${fin}" ${o(1.3)}/><path d="M${R1(e.x - 4)} ${R1(e.y - 2)}q-10-8-22-8M${R1(e.x - 4)} ${R1(e.y + 2)}q-12 2-20 10" stroke="${fin2}" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
+    // Đầu: gốc ở cổ, nhìn sang phải, hơi ngẩng
+    const h = S[N], ang = R1(Math.atan2(h.ty, h.tx) * 180 / Math.PI - 6);
+    const dau = `<g transform="translate(${R1(h.x)} ${R1(h.y)}) rotate(${ang})"><g class="vn-rhead">`
+      + `<path d="M2-12q-20-22-46-18 18 4 26 14-26-8-42 4 22 0 32 8-22 2-34 18 24-10 38-6-12 8-14 22 14-14 30-14z" fill="${fin}" ${o(1.4)}/>` // bờm
+      + `<path d="M-2-6q-14-6-30-2M-4 0q-12 2-22 10" stroke="${fin2}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+      + `<path d="M14-22q-10-20-34-30 8 8 12 14-12-4-20-2 12 4 18 10-6 2-10 8 14-6 24-2z" fill="${bel}" ${o(1.4)}/><path d="M24-24q-4-22-24-36 4 10 6 16" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24-24q-4-22-24-36 4 10 6 16" stroke="${bel}" stroke-width="2.6" fill="none" stroke-linecap="round"/>` // sừng
+      + `<path d="M14 8q-16 8-28 24 10-4 18-3-8 8-8 18 8-9 17-11-1 8 3 14 5-11 13-18 1 6 5 9 2-11 3-23z" fill="${fin}" ${o(1.3)}/>` // râu cằm
+      + `<path d="M-2 8Q-6-16 14-24q16-6 30-2 12 4 22 2 14-2 22 4 8 2 12-4 6 2 6 10-1 8-10 9-14 2-26 4-10 2-14 6-8 4-18 4-14 2-22 0-10-2-16-10z" fill="${col}" ${o(1.8)}/>` // sọ + hàm trên
+      + `<path d="M70-19q3-7 9-5 4 3 0 7-3 2-5-1" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M56-25q6-6 12-2" stroke="${dk}" stroke-width="1.6" fill="none" stroke-linecap="round"/>` // lỗ mũi xoáy
+      + `<path d="M28 10q20 2 36 0 12-2 20 4-4 10-20 10-20 0-34-6z" fill="${col}" ${o(1.7)}/>` // hàm dưới
+      + `<path d="M32 9q18 4 40 2 6 0 10 2-14 4-28 4-14 0-22-8z" fill="${fin2}"/><path d="M50 13q16 2 26-2-2 8-12 8-10 0-14-6z" fill="#e8667a"/>` // miệng, lưỡi
+      + `<path d="M46 3l3 6 3-6M62 2l3 6 3-6M44 14l3-5 3 5M60 15l3-5 3 5" fill="#fffdf6" ${o(.9)}/>` // răng nanh
+      + `<path d="M29-13q11-9 25-2-10 6-25 2z" fill="#fff4c8" ${o(1.3)}/><circle cx="43" cy="-12.4" r="3.4" fill="${fin}"/><circle cx="43.4" cy="-12.4" r="1.6" fill="#1d1713"/>` // mắt
+      + `<path d="M22-26q18-4 36 9" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M24-27q-6-8 0-14M34-27q-2-9 4-14M44-24q0-8 6-11" stroke="${fin}" stroke-width="2.8" fill="none" stroke-linecap="round"/>` // mày lửa xếch
+      + `<path d="M10 0q6-4 12 0M14 6q6-4 12 0M6-8q6-4 12 0" stroke="${dk}" stroke-width="1.5" fill="none" stroke-linecap="round"/>` // vảy má
+      + `<g class="vn-rrau"><path d="M70-10q20 6 22 22-2 14 16 18M66-6q10 18-2 30-10 10 4 22" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M70-10q20 6 22 22-2 14 16 18M66-6q10 18-2 30-10 10 4 22" stroke="${bel}" stroke-width="1" fill="none" stroke-linecap="round"/></g>` // râu
+      + `</g></g>`;
+    // Ngọc: hạt tròn có quầng lửa, đặt trước miệng
+    const nx = R1(h.x + 116), ny = R1(h.y - 30);
+    const ngoc = `<g transform="translate(${nx} ${ny})"><g class="vn-ngoc"><path d="${rep(8, (k) => { const a = k * Math.PI / 4; return `M${R1(Math.cos(a) * 10)} ${R1(Math.sin(a) * 10)}Q${R1(Math.cos(a + .5) * 22)} ${R1(Math.sin(a + .5) * 22)} ${R1(Math.cos(a + .9) * 11)} ${R1(Math.sin(a + .9) * 11)}`; })}" fill="${fin}" ${o(1.1)}/><circle r="11" fill="#fff4c8" ${o(1.5)}/><path d="M-5-4q3-5 8-4" stroke="#fffdf6" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-7 5q6 5 13 1" stroke="${col}" stroke-width="2" fill="none" stroke-linecap="round"/></g></g>`;
+    return `<g>${ngoc}${chan(.34, true, false)}${chan(.8, true, true)}<path d="${vayLung}" fill="${fin}" ${o(1)}/>${duoi}`
+      + `<path d="${body}" fill="${col}" ${o(1.9)}/><path d="${belly}" fill="${bel}"/><path d="${scute}" stroke="${dk}" stroke-width="1.2" fill="none"/>`
+      + `<path d="${vay}" stroke="${dk}" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="${body}" fill="none" ${o(1.9)}/>`
+      + `${chan(.28, false, false)}${chan(.74, false, true)}${dau}</g>`;
   };
 
   global.EduArenaVietParts = { P, INK, o, rep, at, R1, star };

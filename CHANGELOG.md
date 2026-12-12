@@ -23,6 +23,86 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 12/12/2026 — Đấu trường: cảm giác chơi game (nhấn nảy, chọn thẻ bật lên, chuyển màn, nhân vật chớp mắt)
+
+0 Firebase, 0 Apps Script, 0 mạng. Thêm `css/arena-motion.css` (nạp ở `arena.html`), sửa 5 dòng trong `show()` của `js/arena/arena.js`. Không đổi luật chơi, cách tính điểm, câu hỏi, mã chế độ, đường dẫn. Hình vẫn phẳng (chọn "Phẳng + chuyển động game" thay cho ảnh mẫu 2.5D bóng bẩy).
+
+- **Nhấn nút, thẻ, ô chọn**: lún xuống rồi nảy lại. Rê thẻ chế độ thì nổi lên và phóng nhẹ.
+- **Chọn chế độ, chọn cảnh**: thẻ bật lên, vòng viền vàng loang ra 1 lần, dấu tick bật vào.
+- **Chuyển màn** (sảnh, vào trận, kết quả): màn mới hiện dần, các khối trồi lên lần lượt trong 0,3 giây. Chỉ là class, không chặn bấm.
+- **Nhân vật học sinh** chớp mắt, thỉnh thoảng vẫy tay khi đứng yên (mỗi bạn lệch nhịp, khoảng 11 giây mới vẫy 1 lần để không làm mất tập trung). Đúng thì nhảy, sai thì hoảng như cũ.
+- Đã có sẵn và dùng lại, không viết thêm: âm thanh (game-sfx.js, có nút tắt tiếng), giấy màu và pháo hoa (game-fx.js, fx-party.js), máy yếu tự tắt nền động.
+- Chỉ dùng transform và opacity. Máy đặt giảm chuyển động: tắt hết. Máy yếu hoặc đang dừng: nhân vật đứng yên.
+
+## 12/12/2026 — Đấu trường: thẻ chế độ chơi kiểu bảng tên, vật trong cảnh có bóng đổ
+
+0 Firebase, 0 Apps Script, 0 mạng. Vẫn mảng phẳng: không gradient, không bóng mờ, không phát sáng.
+
+- **Thẻ chế độ chơi**: tranh lớn, viền vàng dưới tranh, dải tên xanh đậm chữ trắng, ô biểu tượng màu riêng cho từng chế độ (Tốc độ tím, Săn vàng cam, Câu cá xanh biển...). Rê chuột thẻ nhích lên, viền vàng; thẻ đang chọn có viền vàng đặc. Tiêu đề "Chế độ chơi" là băng rôn xanh có ô sao vàng. Màn thầy cô giữ kiểu cũ.
+- **Vật trong cảnh có bóng đổ** phẳng dưới chân (nhà, cây, mâm cỗ, xe hoa, giá sách, trống, lâu đài cát, trâu, voi...) và vệt sáng trên lưng trâu, nên vật đứng trên đất có khối hơn.
+
+## 12/12/2026 — Đấu trường: mỗi cảnh một điểm nhấn riêng, vẽ lại lân, chim Lạc, bồ câu
+
+0 Firebase, 0 Apps Script, 0 mạng. Thêm 1 file hình `js/arena/arena-viet-parts-hoi.js` (SVG tự vẽ, mảng phẳng, không gradient), nạp ở `arena.html`. Dữ liệu 26 cảnh, cách chọn, nhớ lựa chọn giữ nguyên.
+
+- **Bỏ trùng lặp giữa các cảnh** (trước đây nhiều cảnh dùng chung một hình ở giữa):
+  - Tết: nhà ba gian có câu đối đỏ, đèn lồng hiên, chậu quất (thay đình làng, bỏ lân đứng).
+  - Trung thu: mâm cỗ có đèn kéo quân, bánh nướng, bưởi, đèn cá chép (thay đình làng và lân).
+  - Ngày của bà, của mẹ: xe đạp chở hoa (thay đình làng). Đình làng giờ chỉ còn ở Làng quê.
+  - Đống Đa: thành, cờ hội và hoa đào, không còn voi (voi chiến để riêng cho Hai Bà Trưng).
+  - Quân đội: lán trong rừng, cờ đỏ sao vàng (không còn cột cờ và xe thồ trùng Quốc khánh, Điện Biên Phủ).
+  - Quốc khánh: chuyển sang ban ngày, cờ và bóng bay (pháo hoa đêm để riêng cho Năm mới).
+  - Sách: giá sách lớn (Khuê Văn Các để riêng cho Nhà giáo). Đội: trống Đội và cờ Đội (nhà sàn để riêng cho Sinh nhật Bác, lều để riêng cho Đoàn).
+  - Thiếu nhi: cầu trượt, xích đu, đu quay (không còn lều). Hè: lâu đài cát, thuyền thúng (hải đăng để riêng cho Biển đảo). Giáng sinh: quà thay dãy phố cổ.
+- **Vẽ lại hình nhân vật**:
+  - Lân: mắt to có mí, gương và sừng trên trán, miệng đủ răng, râu và mày lông trắng, thân vảy vàng, viền lông, 2 người múa.
+  - Chim Lạc: màu đồng, vòng tròn đồng tâm như hoa văn trống đồng, mào và lông đuôi dài. Bồ câu: cánh có lớp lông, ngậm cành ô liu.
+- **26 dịp, 26 hình chạy ngang khác nhau** (lúc gay cấn và lúc kết trận): Làng quê có chú bé đội nón lá thổi sáo trên lưng trâu, Trung thu có đèn cá chép, Quốc khánh có cờ Tổ quốc tung bay, Đống Đa có cành đào bay, Quân đội có chim én, Biển đảo có cá heo nhảy sóng, Năm mới có đèn trời, Sách có cuốn sách vỗ trang, Đội có khăn quàng đỏ, Sinh nhật Bác có cò trắng, Thiếu nhi có chong chóng quay, Chuyển đổi số có lá thư có cánh. Cánh chim, trang sách tự vỗ, chong chóng tự quay.
+
+## 12/12/2026 — Đấu trường: rồng chầu ngọc, hoa và đèn theo dịp lúc kết trận
+
+0 Firebase, 0 Apps Script, 0 mạng, không thêm file hay thư viện. Tranh vẫn là SVG tự vẽ, mảng phẳng có viền, không gradient, không phát sáng.
+
+- **Vẽ lại con rồng** theo kiểu rồng thời Lý: thân uốn khúc nhỏ dần về đuôi, vảy, bụng sáng có ngấn, vây lưng hình lửa, 4 chân 3 móng, sừng, bờm, mày xếch, râu dài, miệng có nanh. Trước miệng có **hạt ngọc** quầng lửa (rồng chầu ngọc).
+- **Rồng cử động**: lượn chậm, đầu gật nhẹ, chân bơi, đuôi vẫy, râu bay, ngọc xoay. Lúc về nhất, rồng **bay vút lên** từ giữa màn hình lên góc trên (ý Thăng Long), có 2 đám mây cuộn đi cùng. Cỡ rồng theo bề rộng màn hình, điện thoại vẫn thấy rõ.
+- **Hiệu ứng theo dịp lúc kết trận**: hoa đào, hoa mai rơi ngày Tết; lá, sao ở làng quê và các dịp khác; đèn lồng bay lên dịp Tết và Trung thu; đèn trời dịp Năm mới, Giáng sinh, Quốc khánh. Hình chạy dưới của chủ đề (lân, voi, ghe ngo...) giờ có cả khi về nhất.
+- Hạng 2, 3: hình chủ đề và ít hoa hơn. Máy đặt giảm chuyển động hoặc đang ẩn tab: không có gì chạy. Mọi hình tự gỡ sau 10 giây, chỉ dùng transform nên không vẽ lại trang phía sau.
+
+## 12/12/2026 — Đấu trường: bảng chọn cảnh kiểu sân đình
+
+0 Firebase, 0 Apps Script, 0 mạng, không thêm file hay thư viện: chỉ đổi cách trình bày. Dữ liệu 26 cảnh, cách chọn, nhớ lựa chọn và phòng cả lớp giữ nguyên.
+
+- Đầu bảng là **cổng đình**: dải son đỏ, mái ngói có hai đầu đao, viền vàng. Nền bảng là **sân gạch bát tràng** (ô kẻ mảnh). Tất cả là mảng phẳng tự vẽ, không gradient loang, không phát sáng.
+- **Mỗi nhóm một màu và biểu tượng**: Lễ, Tết đỏ (đèn lồng), Trong năm học xanh dương (sách), Hội làng, hội vùng xanh lá (mái đình), Lịch sử Việt Nam nâu (trống đồng). Hàng nút nhóm dính dưới cổng, bấm là cuộn tới nhóm đó.
+- **Thẻ cảnh**: ảnh lớn hơn, dải tên có vạch màu nhóm. Rê chuột thì thẻ nhích lên, viền đổi màu nhóm, ảnh phóng nhẹ. Cảnh đang dùng có viền đặc màu nhóm và dải "Đang dùng".
+- "Theo lịch" thành thẻ ngang ở đầu bảng (ảnh trái, chữ phải), gọn trên cả điện thoại.
+- **Tranh nạp dần** khi cuộn tới (lúc mở chỉ vẽ khoảng 10 trên 27 tranh, đỡ giật máy phòng tin); trong lúc chờ ô ảnh có nền vạch đứng yên. Bảng mở ra có hiệu ứng trượt nhẹ 0,18 giây; máy đặt giảm chuyển động thì không có hiệu ứng.
+- Điện thoại: thẻ 2 cột, hàng nút nhóm cuộn ngang. Nền tối có bộ màu riêng.
+- Kiểm thử: bộ e2e `arena-viet` thêm phép kiểm 4 nhóm 4 màu, mái đình, tranh nạp dần, nút nhóm cuộn tới đúng nhóm.
+
+## 12/12/2026 — Trang chủ tinh gọn: câu nhắc theo bước, vừa một màn phòng máy, menu thầy cô dễ tìm
+
+0 Firebase, 0 Apps Script, 0 mạng: chỉ đổi CSS và dòng chữ trên máy. Không thêm file. Không cần deploy gì thêm.
+
+- **Nút Bắt đầu khi chưa đủ thông tin**: là nút đặc màu nhạt (trước là ô viền đứt trống, dễ tưởng chỗ trống). Dòng nhắc dưới nút nói rõ bước còn thiếu: "Bước 1: chọn Lớp của em", "Bước 2: chọn bài luyện tập", "Bước 3: tick ô cam kết…". Dòng nhắc màu cam (nền tối: vàng cam) để nổi lên như việc cần làm. Đủ thông tin thì dòng nhắc ẩn đi, nút thành màu xanh đặc (bỏ câu "Cố lên nhé!"). Nút khoá ở nền tối sáng hơn nền thẻ một chút.
+- Bài học khoá nút Kiểm tra: dòng dưới nói lý do và cách làm ("Bài học chỉ làm Ôn luyện. Muốn tính giờ, chọn Ôn tập hoặc Kiểm tra ở bước 2."), thay cho "Bài học không tính giờ." lặp lại chữ trong nút Ôn luyện.
+- Bỏ cành cây nhỏ ở góc phải tiêu đề: mùa, buổi, thời tiết đã hiện trong khung tranh Sân trường.
+- **Máy phòng tin 1366×768** (trình duyệt còn khoảng 650 px): cả 3 bước, Sân trường và 4 lối tắt vừa một màn, không phải cuộn, kể cả khi lớp có 13 ô lớp. Chỉ bớt khoảng trống; cỡ chữ và vùng bấm giữ nguyên. Màn cao hơn không đổi.
+- **Dành cho thầy cô** ở thanh trái: mỗi lối có biểu tượng, cả nhóm có nền nhạt riêng khi mở nên tách hẳn khỏi phần học sinh. Nhãn ngắn lại cho vừa một dòng: "Trang quản lý", "Gom kết quả gửi về" (chú thích khi rê chuột vẫn đầy đủ).
+- Điện thoại: "EduQuiz IC3" một dòng, nút "Dành cho thầy cô" không còn đè lên tên trang.
+
+## 12/12/2026 — Màn kết quả kiểu phiếu điểm, khung tranh sân trường ở trang chủ, sửa đèn sân buổi tối
+
+0 Firebase, 0 Apps Script, 0 mạng: chỉ đổi cách vẽ và thứ tự nút trên máy. Thêm 1 file nhỏ css/result-flat.css (khoảng 2 KB nén). Không cần deploy gì thêm.
+
+- **Màn kết quả** xếp theo việc em cần làm: vòng điểm bên trái, bên phải là câu nhận xét, một dòng "0 Đúng | 1 Sai | 2 Bỏ qua" (thay 3 thẻ số), thanh tỉ lệ và dòng "Bài làm hợp lệ". Ngay dưới là **Làm tiếp**: Ôn bằng thẻ ghi nhớ, Luyện lại câu sai, Làm lại / Chọn bài khác. Trước đây 7 nút cùng cỡ xếp chồng, hai nút trò chơi đứng trước, nút chính nằm cuối trang (bài 50 câu phải cuộn qua cả danh sách mới thấy).
+- Mỗi nút có tên và dòng phụ ("2 câu, không tính điểm"), không còn chữ rơi lẻ thành cột. Hành trình IC3, Giải lao, Lịch sử bài làm, Nộp bằng mã hoặc file gom vào nhóm **Thêm**, dạng dòng phẳng có ô biểu tượng màu như hàng "Công cụ hỗ trợ" ở trang chủ. Cùng màu nền, viền, nút chính với trang chủ (trước là xanh chàm riêng).
+- Màu vòng điểm theo màu biển phòng: xanh lá từ 90%, xanh dương từ 70%, vàng từ 50%, đỏ dưới 50%.
+- Hộp **+XP** sau bài và sau trò chơi: phiếu sáng, viền mảnh, vạch vàng bên trái, thay nền tím than chữ vàng và bóng lớn. Điện thoại gọn hơn, không che nửa màn kết quả. Bỏ dấu "!" ở "Cấp tối đa".
+- **Trang chủ, dải Sân trường**: thay mặt em 40px bằng khung tranh nhỏ của chính sân trường: dãy lớp với 4 biển phòng đúng màu (Lớp học đỏ, Phòng Tin học xanh dương, Thư viện xanh lá, Truyền thống tím), trời, cây và trang trí đổi theo mùa, buổi, thời tiết, dịp lễ như trong Đấu trường. Phòng cần đến có viền và mũi tên vàng, em đứng cạnh cửa phòng đó. Điện thoại: khung trải hết chiều ngang.
+- **Sửa lỗi** Sân trường buổi tối: ô đèn vàng ở tầng trệt lệch khỏi cửa sổ, che bảng đen, máy tính, giá sách. Nay đèn phủ đúng ô kính (vẫn thấy đồ bên trong) và hắt vệt sáng xuống sân. Đèn căn-tin ở cổng trường cũng lệch 16 px, đã sửa.
+- Kiểm thử: bộ e2e `lam-bai` thêm màn kết quả (Làm tiếp nằm trên danh sách câu, nút gọn, không tràn ngang, sáng và tối, 1366 và 375 px); bộ `arena-san` kiểm em đứng cạnh đúng phòng cần đến trong khung tranh trang chủ.
+
 ## 12/12/2026 — Sân trường theo mùa, thời tiết, giờ trong ngày; sửa lỗi em đi ra ngoài sân
 
 0 Firebase, 0 Apps Script, 0 mạng. Thời tiết KHÔNG lấy từ dịch vụ ngoài (không tốn quota, chạy khi mất mạng, không hỏi vị trí học sinh): mỗi ngày một kiểu theo mùa, mọi máy cùng ngày thấy giống nhau. Thêm 1 file nhỏ js/season-core.js (khoảng 2 KB nén), nạp ở arena.html và index.html.

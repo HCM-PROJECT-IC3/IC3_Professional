@@ -1,0 +1,52 @@
+/* ============================================================
+   css/arena-motion.css — chuyển động kiểu game cho Đấu trường (12/12/2026): nhấn nảy lại, chọn thẻ bật lên,
+   chuyển màn mượt, nhân vật chớp mắt và thỉnh thoảng vẫy tay khi đứng yên.
+   Chỉ transform và opacity (không đổi bố cục), không chặn thao tác, hình vẫn phẳng: không gradient, không bóng mờ, không phát sáng.
+   Máy đặt giảm chuyển động: tắt hết. Máy yếu (body.is-lite, arena-scene.js tự đo): tắt phần nhân vật.
+   ============================================================ */
+:root { --mo-spring: cubic-bezier(.34, 1.56, .64, 1); --mo-out: cubic-bezier(.2, .8, .2, 1); }
+
+/* ── 1. Nhấn: lún xuống rồi nảy lại ── */
+.ar-body :is(.ar-btn, .ar-chips button, .ar-role, .ar-solo-switch button, .vn-tabs a, .vn-item, .ar-mode, .ar-pack) { transition: transform .22s var(--mo-spring), border-color .15s ease, background-color .15s ease, color .15s ease; }
+.ar-body :is(.ar-btn, .ar-chips button, .ar-role, .ar-solo-switch button, .vn-tabs a):active { transform: scale(.95); transition-duration: .06s; }
+.ar-body .vn-item:active, .ar-body .ar-pack:active { transform: scale(.97); transition-duration: .06s; }
+
+/* ── 2. Thẻ chế độ: rê thì nổi lên, nhấn thì lún, chọn thì bật lên và có vòng viền vàng loang ra 1 lần ── */
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover:hover { transform: translateY(-5px) scale(1.02); }
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover:active { transform: scale(.97); transition-duration: .06s; }
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover.is-on { animation: mo-pop .42s var(--mo-spring); }
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover.is-on::before {
+  content: ''; position: absolute; inset: -4px; z-index: 2; border: 3px solid #f2b632; border-radius: 14px; pointer-events: none;
+  animation: mo-ring .55s ease-out forwards;
+}
+.ar-body #arHome:not([data-role="teacher"]) .ar-mode.has-cover.is-on::after { animation: mo-tick .45s var(--mo-spring); }
+.ar-body .vn-item.is-on { animation: mo-pop .42s var(--mo-spring); }
+@keyframes mo-pop { 0% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes mo-ring { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.07); } }
+@keyframes mo-tick { from { transform: scale(0) rotate(-30deg); } to { transform: scale(1) rotate(0); } }
+
+/* ── 3. Chuyển màn: màn mới hiện dần, các khối trồi lên lần lượt (class is-enter do arena.js gắn rồi gỡ) ── */
+.ar-screen.is-enter { animation: mo-fade .24s ease-out; }
+.ar-screen.is-enter .ar-card { animation: mo-rise .34s var(--mo-out) both; }
+.ar-screen.is-enter .ar-card:nth-of-type(2) { animation-delay: .04s; }
+.ar-screen.is-enter .ar-card:nth-of-type(3) { animation-delay: .08s; }
+.ar-screen.is-enter .ar-card:nth-of-type(n + 4) { animation-delay: .12s; }
+@keyframes mo-fade { from { opacity: 0; } }
+@keyframes mo-rise { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+
+/* ── 4. Nhân vật học sinh: chớp mắt, thỉnh thoảng vẫy tay (mỗi bạn lệch nhịp, không đồng loạt) ── */
+.ar-scene .bn-mat { transform-box: fill-box; transform-origin: 50% 60%; animation: mo-blink 4.6s infinite; }
+.ar-sc-sp:nth-child(2n) .bn-mat { animation-delay: -1.6s; } .ar-sc-sp:nth-child(3n) .bn-mat { animation-delay: -3.1s; }
+.ar-scene .ar-sc-sp:not(.is-run):not(.is-pull):not(.is-wave):not(.is-happy) .np-pose-stand .arm-r { transform-box: fill-box; transform-origin: 50% 8%; animation: mo-idlewave 11s ease-in-out infinite; }
+.ar-sc-sp:nth-child(2n) .np-pose-stand .arm-r { animation-delay: -4s !important; } .ar-sc-sp:nth-child(3n) .np-pose-stand .arm-r { animation-delay: -7.5s !important; }
+@keyframes mo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes mo-idlewave { 0%, 86%, 100% { transform: rotate(0); } 89% { transform: rotate(150deg); } 92% { transform: rotate(118deg); } 95% { transform: rotate(150deg); } }
+
+/* ── Máy yếu, đang dừng, giảm chuyển động ── */
+.is-lite :is(.bn-mat, .np-pose-stand .arm-r), .is-yen :is(.bn-mat, .np-pose-stand .arm-r) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ar-body :is(.ar-btn, .ar-chips button, .ar-role, .ar-solo-switch button, .vn-tabs a, .vn-item, .ar-mode, .ar-pack) { transition: none; }
+  .ar-body :is(.ar-btn, .ar-chips button, .ar-role, .ar-solo-switch button, .vn-tabs a, .vn-item, .ar-mode, .ar-pack):is(:hover, :active) { transform: none !important; }
+  .ar-screen.is-enter, .ar-screen.is-enter .ar-card, .ar-mode.is-on, .ar-mode.is-on::before, .ar-mode.is-on::after, .vn-item.is-on, .bn-mat, .np-pose-stand .arm-r { animation: none !important; }
+  .ar-body #arHome .ar-mode.has-cover.is-on::before { display: none; }
+}

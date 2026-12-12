@@ -53,35 +53,70 @@
   const modeImg = (mode) => img(href(`m|${mode}`, () => `<svg viewBox="${MODE_VB[mode]}" preserveAspectRatio="xMidYMid slice">${ART.cover(mode, 'lang')}</svg>`), 'vn-pic');
 
   // ── Hình chạy ngang 1 khung (khung phải overflow hidden, position khác static) ──
-  /** o: { w: rộng px, bottom | top: px, ms, delay }. Chỉ transform → không vẽ lại cảnh phía sau. */
+  /** o: { w: rộng px, bottom | top: px, ms, delay, rise: px bay lên dần khi đi ngang }. Chỉ transform → không vẽ lại cảnh phía sau. */
   function cross(box, name, o) {
     if (!box || reduced() || document.hidden) return null;
-    const f = name ? { svg: ART.piece(name), w: 300, air: name === 'rong' } : ART.flyer(id());
-    const opt = Object.assign({ w: f.w, ms: 3600, delay: 0 }, o);
+    const f = name ? { svg: ART.piece(name), w: 300, air: name === 'rong' || name === 'may' } : ART.flyer(id());
+    const opt = Object.assign({ w: f.w, ms: 3600, delay: 0, rise: 0 }, o);
     const el = document.createElement('span');
-    el.className = 'vn-fly' + (f.air ? ' is-air' : ' is-ground');
+    el.className = 'vn-fly' + (f.air ? ' is-air' : ' is-ground') + (name ? ' is-' + name : '');
     el.setAttribute('aria-hidden', 'true');
     el.style.width = opt.w + 'px';
     if (opt.top !== undefined) el.style.top = opt.top + 'px'; else if (opt.bottom !== undefined) el.style.bottom = opt.bottom + 'px';
     else if (f.air) el.style.top = '8%'; else el.style.bottom = '4%';
     el.innerHTML = `<span>${f.svg}</span>`;
     box.appendChild(el);
-    const x0 = (opt.x0 === undefined ? 0 : opt.x0) - opt.w - 20, x1 = (opt.x1 === undefined ? box.clientWidth : opt.x1) + 20;
-    const a = el.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], { duration: opt.ms, delay: opt.delay, easing: 'linear', fill: 'both' });
+    const x0 = (opt.x0 === undefined ? 0 : opt.x0) - opt.w - 20, x1 = (opt.x1 === undefined ? box.clientWidth : opt.x1) + 20, r = opt.rise;
+    const kf = r ? [{ transform: `translate(${x0}px,0)` }, { transform: `translate(${x0 + (x1 - x0) * .5}px,${-r * .62}px)` }, { transform: `translate(${x1}px,${-r}px)` }]
+      : [{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }];
+    const a = el.animate(kf, { duration: opt.ms, delay: opt.delay, easing: r ? 'cubic-bezier(.35,.1,.6,1)' : 'linear', fill: 'both' });
     a.onfinish = a.oncancel = () => el.remove();
     return el;
   }
-  /** Kết trận: hạng 1 có rồng bay trên; hạng 2, 3 có 1 hình của chủ đề chạy dưới. */
+  /** Mưa nhỏ theo dịp: n hình rơi (hoa, lá, sao) hoặc bay lên (đèn lồng, đèn trời) qua khung box, 1 lần. Chỉ transform + opacity. */
+  function shower(box, list, n, up) {
+    if (!box || !list.length) return;
+    const W = box.clientWidth, H = box.clientHeight;
+    for (let k = 0; k < n; k++) {
+      const el = document.createElement('span'), s = up ? 30 + (k % 3) * 8 : 16 + (k % 3) * 5, x = Math.round(((k * 397 + 83) % 1000) / 1000 * (W - s)), sway = (k % 2 ? 1 : -1) * (24 + (k * 13) % 40);
+      el.className = 'vn-rain' + (up ? ' is-up' : '');
+      el.style.cssText = `left:${x}px;width:${s}px`;
+      el.innerHTML = list[k % list.length];
+      box.appendChild(el);
+      const y0 = up ? H + 20 : -40, y1 = up ? -H * (.55 + (k % 4) * .1) : H + 30, spin = up ? 0 : 200 + (k * 47) % 260;
+      const a = el.animate([
+        { transform: `translate(0,${y0}px) rotate(0)`, opacity: 0 }, { opacity: 1, offset: .08 },
+        { transform: `translate(${sway}px,${R(y0 + (y1 - y0) * .5)}px) rotate(${spin * .5}deg)`, offset: .5 },
+        { opacity: 1, offset: up ? .7 : .88 }, { transform: `translate(0,${y1}px) rotate(${spin}deg)`, opacity: 0 },
+      ], { duration: (up ? 5200 : 3600) + (k * 331) % 1600, delay: (k * 173) % (up ? 1800 : 2400), easing: up ? 'ease-out' : 'linear', fill: 'both' });
+      a.onfinish = a.oncancel = () => el.remove();
+    }
+  }
+  const R = Math.round;
+  // Lồng đèn bay lên theo dịp (đèn trời, đèn lồng); dịp khác không có
+  const RISE = { trungthu: () => [ART.piece('denlong'), ART.piece('denlong', '#f2b632'), ART.piece('dentroi')], tet: () => [ART.piece('denlong'), ART.piece('denlong', '#f2b632')], nammoi: () => [ART.piece('dentroi')], giangsinh: () => [ART.piece('dentroi')], quockhanh: () => [ART.piece('dentroi')] };
+  /** Kết trận: hạng 1 có rồng bay vút lên giữa mây, rồi hình của chủ đề chạy dưới và hoa/đèn theo dịp; hạng 2, 3 có hình chủ đề và ít hoa. */
   function finale(place) {
-    if (reduced() || !(place >= 1 && place <= 3)) return;
+    if (reduced() || document.hidden || !(place >= 1 && place <= 3)) return;
     const box = document.createElement('div');
     box.className = 'vn-finale';
     box.setAttribute('aria-hidden', 'true');
     document.body.appendChild(box);
-    const k = Math.max(.6, Math.min(1, global.innerWidth / 1100)), w = ART.flyer(id()).w * k;
-    if (place > 1) cross(box, '', { w, bottom: Math.round(global.innerHeight * (ART.flyer(id()).air ? .14 : .03)), ms: 4200, delay: 0 });
-    if (place === 1) cross(box, 'rong', { w: 460 * k, top: 70, ms: 5200, delay: 300 });
-    setTimeout(() => box.remove(), 7000);
+    const vw = global.innerWidth, vh = global.innerHeight, k = Math.max(.55, Math.min(1, vw / 1200)), fl = ART.flyer(id()), w = fl.w * k;
+    const bits = (BITS[id()] || (() => [SAO]))();
+    if (place === 1) {
+      const rw = R(vw < 700 ? vw * .85 : Math.min(640, vw * .42)), top = Math.round(vh * .5), rise = Math.round(vh * .42);
+      cross(box, 'may', { w: 120 * k, top: top + 96, rise: rise * .8, ms: 7600, delay: 0 });
+      cross(box, 'rong', { w: rw, top, rise, ms: 6400, delay: 250 });
+      cross(box, 'may', { w: 140 * k, top: top + 70, rise: rise * .9, ms: 6800, delay: 900 });
+      cross(box, '', { w, bottom: R(vh * (fl.air ? .16 : .03)), ms: 4400, delay: 2600 });
+      shower(box, bits, vw < 700 ? 10 : 16, false);
+      if (RISE[id()]) setTimeout(() => shower(box, RISE[id()](), vw < 700 ? 3 : 5, true), 1200);
+    } else {
+      cross(box, '', { w, bottom: R(vh * (fl.air ? .14 : .03)), ms: 4200, delay: 0 });
+      shower(box, bits, vw < 700 ? 5 : 8, false);
+    }
+    setTimeout(() => box.remove(), 10000);
   }
 
   // ── Mẩu nhỏ bay ra khi đúng ──
@@ -190,20 +225,70 @@
   }
   /** Số cột để hàng cuối không chỉ có 1 ô lẻ: trong 4, 5, 3 chọn số cột ít ô trống nhất. */
   const cot = (n) => [4, 5, 3].reduce((a, c) => ((c - n % c) % c < (a - n % a) % a ? c : a));
+  // ── Bảng chọn cảnh (12/12/2026): cổng đình ở đầu, nền sân gạch, mỗi nhóm một màu + biểu tượng, thẻ ảnh lớn.
+  //    Dữ liệu vẫn lấy từ V.GROUPS / V.THEMES; nút vẫn là .vn-item[data-canh] → init() và kiểm thử không đổi.
+  //    Tranh thẻ nạp dần khi cuộn tới (IntersectionObserver): mở bảng không còn dựng sẵn cả 27 tranh. css/arena-viet.css
+  const NHOM = {
+    auto: ['#6b5a44', '<rect x="3" y="5" width="18" height="15" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect x="7" y="13" width="4" height="4" fill="#fff"/>'],
+    le: ['#c8402f', '<path d="M12 2v2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M8 5h8M8 19h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/><ellipse cx="12" cy="12" rx="6.5" ry="6.2" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 6v12M12 19v3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>'],
+    nam: ['#2f7fc4', '<path d="M12 6Q7.500 3.500 3 5v13q4.500-1.500 9 1 4.500-2.500 9-1V5q-4.500-1.500-9 1zM12 6v13" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'],
+    hoi: ['#3f9a62', '<path d="M2 11q3 0 4-3h12q1 3 4 3l-2 2H4z" fill="#fff"/><path d="M6 13v7M18 13v7M10 20v-4h4v4M4 20h16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M9 8l3-4 3 4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>'],
+    su: ['#8a5a3c', '<circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M12 8.600l1 2.300 2.400.2-1.800 1.600.6 2.400-2.200-1.300-2.200 1.300.6-2.400-1.800-1.600 2.400-.2z" fill="#fff"/>'],
+  };
+  const hinhNhom = (g) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${NHOM[g][1]}</svg>`;
+  // Mái đình: mái cong, hai đầu đao vểnh, dải ngói; mảng phẳng có viền (cùng nét với tranh Sân trường)
+  const MAI = '<svg class="vn-pick-mai" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+    + '<path d="M0 40V30Q30 28 46 12q4-6 10-2-4 6 2 10h884q6-4 2-10 6-4 10 2 16 16 46 18v10z" fill="#5b3d33"/>'
+    + '<path d="M60 20h880v8H60z" fill="#7a4e36"/><path d="M60 20h880" stroke="#3a2622" stroke-width="2"/>'
+    + Array.from({ length: 44 }, (_, k) => `<path d="M${70 + k * 20} 21v7" stroke="#3a2622" stroke-width="1.4"/>`).join('') + '</svg>';
+  const DEM_CANH = (g) => V.THEMES.filter((t) => t.group === g).length;
   function pickerHtml() {
-    const item = (val, t, name, when) => `<button type="button" class="vn-item${pref === val ? ' is-on' : ''}" data-canh="${val}" aria-pressed="${pref === val}">
-      ${bannerHtml(t.id, 'vn-thumb', '-60 246 1120 284')}<b>${name}</b><small>${when}</small></button>`;
+    const item = (val, t, name, when, g) => `<button type="button" class="vn-item${pref === val ? ' is-on' : ''}" data-canh="${val}" data-thumb="${t.id}" aria-pressed="${pref === val}" style="--g:${NHOM[g][0]}">
+      <span class="vn-thumb-box"><span class="vn-thumb-ph" aria-hidden="true"></span>${pref === val ? '<span class="vn-on-tag">Đang dùng</span>' : ''}</span>
+      <span class="vn-cap2"><b>${name}</b><small>${when}</small></span></button>`;
     const now = V.byId(today());
-    return `<div class="vn-group"><h3>Đổi theo ngày</h3><div class="vn-items">${item('auto', now, 'Theo lịch', `Hôm nay: ${now.name}`)}</div></div>`
-      + Object.keys(V.GROUPS).map((g) => `<div class="vn-group"><h3>${V.GROUPS[g]}</h3><div class="vn-items" style="--cot:${cot(V.THEMES.filter((t) => t.group === g).length)}">${V.THEMES.filter((t) => t.group === g).map((t) => item(t.id, t, t.name, t.when)).join('')}</div></div>`).join('');
+    const tabs = Object.keys(V.GROUPS).map((g) => `<a href="#vnNhom-${g}" class="vn-tab" style="--g:${NHOM[g][0]}">${hinhNhom(g)}<span>${V.GROUPS[g]}</span></a>`).join('');
+    return `<nav class="vn-tabs" aria-label="Nhóm cảnh">${tabs}</nav>`
+      + `<section class="vn-group is-auto" style="--g:${NHOM.auto[0]}"><h3><span class="vn-g-ic">${hinhNhom('auto')}</span>Đổi theo ngày<small>Tự đổi cảnh theo dịp lễ trong năm</small></h3><div class="vn-items">${item('auto', now, 'Theo lịch', `Hôm nay: ${now.name}`, 'auto')}</div></section>`
+      + Object.keys(V.GROUPS).map((g) => `<section class="vn-group" id="vnNhom-${g}" style="--g:${NHOM[g][0]}"><h3><span class="vn-g-ic">${hinhNhom(g)}</span>${V.GROUPS[g]}<small>${DEM_CANH(g)} cảnh</small></h3><div class="vn-items" style="--cot:${cot(DEM_CANH(g))}">${V.THEMES.filter((t) => t.group === g).map((t) => item(t.id, t, t.name, t.when, g)).join('')}</div></section>`).join('');
+  }
+  /** Gắn tranh vào thẻ khi thẻ sắp hiện; thẻ đã có tranh thì thôi. Trình duyệt cũ (không IO): gắn hết một lần. */
+  let io = null;
+  function napTranh(box) {
+    const VB = '-60 246 1120 284';
+    const gan = (b) => {
+      const k = b.closest('.vn-item').dataset.thumb, ph = b.querySelector('.vn-thumb-ph');
+      if (!ph) return;
+      const im = new Image();
+      im.className = 'vn-thumb'; im.alt = ''; im.decoding = 'async'; im.draggable = false;
+      im.onload = () => b.classList.add('is-ready');
+      im.src = bannerHref(k, VB);
+      ph.replaceWith(im);
+    };
+    const boxes = [...box.querySelectorAll('.vn-thumb-box')];
+    if (!('IntersectionObserver' in global)) { boxes.forEach(gan); return; }
+    if (io) io.disconnect();
+    io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); gan(e.target); } }), { root: box.closest('dialog'), rootMargin: '200px 0px' });
+    boxes.forEach((b) => io.observe(b));
   }
   function open() {
     const d = $('arCanhPick');
     if (!d) return;
     $('arCanhList').innerHTML = pickerHtml();
+    if (!d.querySelector('.vn-pick-mai')) d.querySelector('.vn-pick-head')?.insertAdjacentHTML('afterbegin', MAI);
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    napTranh($('arCanhList'));
     const on = d.querySelector('.vn-item.is-on');
-    if (on) on.focus({ preventScroll: true });
+    if (on) { on.focus({ preventScroll: true }); if (on.dataset.canh !== 'auto') on.scrollIntoView({ block: 'nearest' }); }
+  }
+  /** Nút nhóm ở đầu bảng: cuộn trong bảng tới nhóm, không đổi địa chỉ trang. */
+  function denNhom(e) {
+    const a = e.target.closest('.vn-tab');
+    if (!a) return false;
+    e.preventDefault();
+    const g = document.querySelector(a.getAttribute('href'));
+    if (g) g.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+    return true;
   }
   function init() {
     const d = $('arCanhPick');
@@ -219,6 +304,7 @@
     if ($('arCanhBtn')) $('arCanhBtn').addEventListener('click', open);
     if (!d) return;
     d.addEventListener('click', (e) => {
+      if (denNhom(e)) return;
       const b = e.target.closest('.vn-item');
       if (b) {
         d.close();
