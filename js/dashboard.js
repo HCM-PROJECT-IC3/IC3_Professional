@@ -597,7 +597,7 @@ async function updateReportTab(forceRefresh = false) {
       }
     } catch (err) {
       console.error('[EduQuiz] Lỗi tải báo cáo Firestore:', err);
-      body.innerHTML = `<tr><td colspan="6" class="table-empty-cell"><i class="fa-solid fa-circle-xmark"></i> Không tải được dữ liệu: ${err.message}</td></tr>`;
+      body.innerHTML = `<tr><td colspan="6" class="table-empty-cell"><i class="fa-solid fa-circle-xmark"></i> Không tải được dữ liệu: ${(window.eduErrorText ? eduErrorText(err) : err.message)}</td></tr>`;
       return;
     }
   }
@@ -794,7 +794,7 @@ async function deleteReportRows(ids) {
     // thuần, không render nổi thẻ <i> Font Awesome (khác các thông báo
     // khác trong file này dùng innerHTML/toast tự vẽ), nên bỏ hẳn icon ở
     // đây thay vì để lọt icon "vỡ" dạng chữ.
-    alert('Xoá thất bại: ' + err.message + '\n(Cần quyền Admin/Điều phối đào tạo — kiểm tra lại tài khoản đăng nhập.)');
+    alert('Xoá thất bại: ' + (window.eduErrorText ? eduErrorText(err) : err.message) + '\n(Cần quyền Admin/Điều phối đào tạo — kiểm tra lại tài khoản đăng nhập.)');
   }
 }
 

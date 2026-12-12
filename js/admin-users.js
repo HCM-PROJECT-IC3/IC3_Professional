@@ -570,7 +570,7 @@ window.EDU_ALLOWED_ROLES = ['admin'];
       renderAll();
     } catch (err) {
       btn.disabled = false;
-      toast('Lỗi: ' + err.message);
+      toast('Lỗi: ' + (window.eduErrorText ? eduErrorText(err) : err.message));
     }
   }
 
@@ -874,7 +874,7 @@ window.EDU_ALLOWED_ROLES = ['admin'];
       toast(`Đã lưu ${teacherName}` + (losers.length ? ` · chuyển ${stolen.length} lớp từ giáo viên khác` : ''));
     } catch (err) {
       if (classesWritten || addCls.length || rmCls.length) invalidateLookups(); // lỗi giữa chừng khi ghi lớp: lần tải sau đọc lại cho chắc
-      toast('Lỗi: ' + err.message + (classesWritten ? ' — lớp đã lưu, phần hồ sơ chưa lưu' : ' — chưa lưu gì'));
+      toast('Lỗi: ' + (window.eduErrorText ? eduErrorText(err) : err.message) + (classesWritten ? ' — lớp đã lưu, phần hồ sơ chưa lưu' : ' — chưa lưu gì'));
       persist([uid]);
       renderAll();
     } finally {

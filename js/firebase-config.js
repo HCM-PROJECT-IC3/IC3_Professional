@@ -16,6 +16,28 @@
    trò). KHÔNG bấm "Enforce" App Check trong Firebase Console: mọi request sẽ
    bị chặn vì web không còn gửi token.
    ============================================================ */
+
+/* Lỗi Firebase → câu tiếng Việt cho thầy cô đọc (13/12/2026). Trước đây nhiều trang in nguyên err.message
+   ("Missing or insufficient permissions."). Lỗi không có mã Firebase (lỗi mạng của fetch, lỗi tự ném) giữ nguyên. */
+window.eduErrorText = function (err) {
+  if (!err) return 'Lỗi không rõ.';
+  const MAP = {
+    'permission-denied': 'Tài khoản chưa có quyền với dữ liệu này (Admin kiểm tra vai trò, trường được gán, firestore.rules).',
+    'unauthenticated': 'Phiên đăng nhập đã hết. Đăng nhập lại rồi thử lại.',
+    'resource-exhausted': 'Hết lượt miễn phí của Firebase hôm nay. Tự mở lại khoảng 14-15h chiều giờ Việt Nam.',
+    'unavailable': 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
+    'deadline-exceeded': 'Máy chủ phản hồi quá lâu. Kiểm tra mạng rồi thử lại.',
+    'not-found': 'Không tìm thấy dữ liệu (có thể đã bị xoá).',
+    'already-exists': 'Dữ liệu này đã có sẵn.',
+    'failed-precondition': 'Truy vấn cần index hoặc dữ liệu chưa sẵn sàng. Báo Admin kiểm tra firestore.indexes.json.',
+    'invalid-argument': 'Dữ liệu gửi lên không hợp lệ (thiếu trường hoặc quá dài).',
+    'cancelled': 'Thao tác đã bị huỷ.',
+    'aborted': 'Có người vừa sửa cùng lúc. Thử lại.',
+  };
+  const code = String(err.code || '').replace(/^(firestore|auth)\//, '');
+  return MAP[code] || err.message || String(err);
+};
+
 (function () {
   'use strict';
 

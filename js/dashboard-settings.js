@@ -125,7 +125,7 @@ function importCustomSets(input) {
     refreshSetsFromStorage();
     renderLocalDataInfo();
     showToast(`Đã khôi phục: thêm ${added}, cập nhật ${updated} bộ đề.`, 'fa-upload');
-  }).catch((err) => showToast('Không khôi phục được: ' + err.message, 'fa-triangle-exclamation'));
+  }).catch((err) => showToast('Không khôi phục được: ' + (window.eduErrorText ? eduErrorText(err) : err.message), 'fa-triangle-exclamation'));
 }
 
 /* ── Thông tin hệ thống (chỉ đọc cấu hình tĩnh + bộ đệm trên máy) ── */

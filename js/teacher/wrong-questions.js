@@ -69,7 +69,7 @@
       last = null;
       setStatus(err.code === 'not-found'
         ? 'Apps Script chưa có API "wrongStats" — Admin cần dán apps/Code.gs mới rồi Deploy → New version.'
-        : 'Không tải được: ' + esc(err.message));
+        : 'Không tải được: ' + esc((window.eduErrorText ? eduErrorText(err) : err.message)));
     } finally {
       btn.disabled = false;
     }
@@ -97,7 +97,7 @@
       global.dispatchEvent(new CustomEvent('edu:toast', { detail: copied ? `Đã chép link đề ôn ${items.length} câu — gửi cho học sinh.` : `Đề ôn ${items.length} câu đã mở ở tab mới.` }));
       global.open(url, '_blank', 'noopener');
     } catch (err) {
-      global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Không tạo được đề: ' + err.message }));
+      global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Không tạo được đề: ' + (window.eduErrorText ? eduErrorText(err) : err.message) }));
     } finally {
       btn.disabled = false;
     }

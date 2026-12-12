@@ -187,7 +187,7 @@
     try {
       await ensureExportEnginesLoaded();
     } catch (err) {
-      global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Không tải được engine xuất Excel: ' + err.message }));
+      global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Không tải được engine xuất Excel: ' + (window.eduErrorText ? eduErrorText(err) : err.message) }));
       btn.disabled = false;
       btn.textContent = oldLabel;
       return;
@@ -198,7 +198,7 @@
       global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Đã tải file Excel (7 sheet).' }));
     } catch (err) {
       console.error('[EduCoordinatorStudentTable] Lỗi xuất Excel:', err);
-      global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Xuất Excel thất bại: ' + err.message }));
+      global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Xuất Excel thất bại: ' + (window.eduErrorText ? eduErrorText(err) : err.message) }));
     } finally {
       btn.disabled = false;
       btn.textContent = oldLabel;
@@ -213,7 +213,7 @@
     try {
       await ensureExportEnginesLoaded();
     } catch (err) {
-      global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Không tải được engine xuất PDF: ' + err.message }));
+      global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Không tải được engine xuất PDF: ' + (window.eduErrorText ? eduErrorText(err) : err.message) }));
       btn.disabled = false;
       btn.textContent = oldLabel;
       return;
@@ -224,7 +224,7 @@
       global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Đã tải file PDF.' }));
     } catch (err) {
       console.error('[EduCoordinatorStudentTable] Lỗi xuất PDF:', err);
-      global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Xuất PDF thất bại: ' + err.message }));
+      global.dispatchEvent(new CustomEvent('edu:toast', { detail: 'Xuất PDF thất bại: ' + (window.eduErrorText ? eduErrorText(err) : err.message) }));
     } finally {
       btn.disabled = false;
       btn.textContent = oldLabel;

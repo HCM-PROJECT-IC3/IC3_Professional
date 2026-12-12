@@ -687,7 +687,7 @@
                     </div>`;
                   }).join('');
               applyAvatars(commentsList);
-            }, (err) => { commentsList.innerHTML = `<p class="gv-feed-empty">Lỗi tải bình luận: ${esc(err.message)}</p>`; });
+            }, (err) => { commentsList.innerHTML = `<p class="gv-feed-empty">Lỗi tải bình luận: ${esc((window.eduErrorText ? eduErrorText(err) : err.message))}</p>`; });
           commentUnsubs.set(postId, unsub);
           const form = panel.querySelector('[data-comment-form]');
           if (form.dataset.bound) return; // mở lại khung: không gắn thêm submit (gửi trùng bình luận)
@@ -758,7 +758,7 @@
           listEl.querySelectorAll('[data-share-post]').forEach((btn) => btn.addEventListener('click', () => sharePost(btn.dataset.caption)));
           refreshAuthState();
         }, (err) => {
-          listEl.innerHTML = `<p class="gv-feed-empty">Không tải được feed: ${esc(err.message)}</p>`;
+          listEl.innerHTML = `<p class="gv-feed-empty">Không tải được feed: ${esc((window.eduErrorText ? eduErrorText(err) : err.message))}</p>`;
         });
 
       return { composer, loginHint, updateSubmitState: refreshAuthState };
@@ -862,7 +862,7 @@
         try {
           await db.collection('gvlab_certs').doc(id).delete();
         } catch (err) {
-          alert('Xoá chứng chỉ thất bại: ' + err.message);
+          alert('Xoá chứng chỉ thất bại: ' + (window.eduErrorText ? eduErrorText(err) : err.message));
         }
       }
 
@@ -975,7 +975,7 @@
           pendingAvatar = await compressImage(file, MAX_AVATAR_DIM, MAX_AVATAR_CHARS);
           avatarPreview.innerHTML = `<img src="${pendingAvatar}" alt="">`;
         } catch (err) {
-          formError.textContent = err.message;
+          formError.textContent = (window.eduErrorText ? eduErrorText(err) : err.message);
           formError.hidden = false;
         }
       });
@@ -1000,7 +1000,7 @@
           refreshProfileBarDisplay();
           closeModal();
         } catch (err) {
-          formError.textContent = 'Lưu hồ sơ thất bại: ' + err.message;
+          formError.textContent = 'Lưu hồ sơ thất bại: ' + (window.eduErrorText ? eduErrorText(err) : err.message);
           formError.hidden = false;
         } finally {
           saveBtn.disabled = false;

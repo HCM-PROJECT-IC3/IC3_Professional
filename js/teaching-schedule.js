@@ -945,7 +945,7 @@
       window.EduTeachingSchedulePdf.exportOne(t, days, week ? (week.label || week.id) : state.currentWeekKey, M, extraWeek);
     } catch (err) {
       console.error('[Lịch giảng dạy] Lỗi khi xuất PDF:', err);
-      toast('Xuất PDF thất bại: ' + (err && err.message ? err.message : String(err)));
+      toast('Xuất PDF thất bại: ' + (err && (window.eduErrorText ? eduErrorText(err) : err.message) ? (window.eduErrorText ? eduErrorText(err) : err.message) : String(err)));
     }
   }
 
@@ -1055,7 +1055,7 @@
       window.EduTeachingSchedulePdf.exportMany(fullList, weekLabel, M, extra ? extra.label : undefined);
     } catch (err) {
       console.error('[Lịch giảng dạy] Lỗi khi xuất PDF tất cả:', err);
-      toast('Xuất PDF thất bại: ' + (err && err.message ? err.message : String(err)));
+      toast('Xuất PDF thất bại: ' + (err && (window.eduErrorText ? eduErrorText(err) : err.message) ? (window.eduErrorText ? eduErrorText(err) : err.message) : String(err)));
     }
   }
   document.getElementById('exportAllPdfBtn')?.addEventListener('click', exportAllPdf);
@@ -1281,7 +1281,7 @@
         window.EduCongTacPdf.exportOne(t, weekEntries, M);
       } catch (err) {
         console.error('[Lịch giảng dạy] Lỗi khi xuất Phiếu công tác:', err);
-        toast('Xuất PDF thất bại: ' + (err && err.message ? err.message : String(err)));
+        toast('Xuất PDF thất bại: ' + (err && (window.eduErrorText ? eduErrorText(err) : err.message) ? (window.eduErrorText ? eduErrorText(err) : err.message) : String(err)));
       }
     });
   }
@@ -1309,7 +1309,7 @@
         window.EduCongTacPdf.exportMany(fullList, M, weekLabel);
       } catch (err) {
         console.error('[Lịch giảng dạy] Lỗi khi xuất PDF tất cả Phiếu công tác:', err);
-        toast('Xuất PDF thất bại: ' + (err && err.message ? err.message : String(err)));
+        toast('Xuất PDF thất bại: ' + (err && (window.eduErrorText ? eduErrorText(err) : err.message) ? (window.eduErrorText ? eduErrorText(err) : err.message) : String(err)));
       }
     });
   });
@@ -1982,7 +1982,7 @@
       try {
         parseWorkbookArrayBufferAndOpenImport(ev.target.result);
       } catch (err) {
-        toast(err.message);
+        toast((window.eduErrorText ? eduErrorText(err) : err.message));
       }
     };
     reader.readAsArrayBuffer(file);
@@ -2002,7 +2002,7 @@
         const arrayBuffer = await window.EduSharePointSync.fetchLatestWorkbookArrayBuffer();
         parseWorkbookArrayBufferAndOpenImport(arrayBuffer);
       } catch (err) {
-        toast(err.message);
+        toast((window.eduErrorText ? eduErrorText(err) : err.message));
       } finally {
         syncSharePointBtn.disabled = false;
         syncSharePointBtn.textContent = originalText;

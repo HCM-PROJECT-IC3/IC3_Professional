@@ -54,7 +54,7 @@
     if (err && err.source === 'apps-script') return 'Không đọc được kết quả từ Google Sheet (' + err.message + ') — mạng chập chờn hoặc Apps Script đang bận.';
     if (err && err.breaker) return err.message;
     if (F && F.isQuotaOrOffline && F.isQuotaOrOffline(err)) return F.QUOTA_HINT + ' — máy này chưa có bản đã lưu.';
-    return 'Lỗi: ' + ((err && err.message) || err);
+    return 'Lỗi: ' + ((err && (window.eduErrorText ? eduErrorText(err) : err.message)) || err);
   }
 
   async function boot(forceRefresh) {
@@ -91,7 +91,7 @@
 
   function partialHtml(kinds) {
     return kinds.map((k) => `<div class="partial-row"><span><b>Chưa tải được ${PART_LABEL[k]}.</b> ${esc(errText(part[k + 'Err']))}${part[k] ? ' Đang hiện bản tải trước.' : ''}</span>
-      <button type="button" class="btn-ghost partial-retry" data-retry="${k}">Thử lại phần này</button></div>`).join('');
+      <button type="button" class="btn btn-ghost partial-retry" data-retry="${k}">Thử lại phần này</button></div>`).join('');
   }
 
   function show() {

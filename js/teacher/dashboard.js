@@ -75,7 +75,7 @@
         : err && err.breaker ? err.message
         : F && F.isQuotaOrOffline(err)
         ? F.QUOTA_HINT + '. Máy này chưa có dữ liệu đã lưu — thử lại sau.'
-        : 'Không tải được dữ liệu: ' + err.message;
+        : 'Không tải được dữ liệu: ' + (window.eduErrorText ? eduErrorText(err) : err.message);
       return;
     }
 

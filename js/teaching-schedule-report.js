@@ -131,7 +131,7 @@
       document.getElementById('reportEmpty').classList.add('force-hide');
       document.getElementById('reportBody').classList.remove('force-hide');
     } catch (err) {
-      toast((err && err.message ? err.message : String(err)));
+      toast((err && (window.eduErrorText ? eduErrorText(err) : err.message) ? (window.eduErrorText ? eduErrorText(err) : err.message) : String(err)));
     } finally {
       btn.disabled = false;
       btn.textContent = originalLabel;
