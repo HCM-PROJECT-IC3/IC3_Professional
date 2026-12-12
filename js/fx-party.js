@@ -132,7 +132,8 @@
 
   /** Vầng tia sáng xoay phía sau el (el cần position khác static). Gọi lại không chèn 2 lần. */
   function rays(el) {
-    if (!el || el.querySelector(':scope > .edp-rays')) return;
+    // Đã bỏ: vầng tia xoay mãi + mờ dần là kiểu "cổ động" (trông giống AI, tốn máy). Giữ hàm để nơi gọi cũ không lỗi.
+    if (!el || true) return;
     var r = document.createElement('span');
     r.className = 'edp-rays';
     r.setAttribute('aria-hidden', 'true');
@@ -178,19 +179,14 @@
     st.id = 'edp-style';
     st.textContent =
       '.edp-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:99997}' +
-      '.edp-rays{position:absolute;left:50%;top:50%;width:220%;aspect-ratio:1;z-index:-1;pointer-events:none;transform:translate(-50%,-50%);' +
-        'background:repeating-conic-gradient(from 0deg,rgba(255,210,63,.55) 0deg 9deg,rgba(255,210,63,0) 9deg 22.5deg);' +
-        '-webkit-mask:radial-gradient(closest-side,#000 30%,transparent 72%);mask:radial-gradient(closest-side,#000 30%,transparent 72%);' +
-        'animation:edpRays 14s linear infinite,edpFade .6s ease-out}' +
-      '@keyframes edpRays{to{transform:translate(-50%,-50%) rotate(360deg)}}' +
       '@keyframes edpFade{from{opacity:0}}' +
       '.edp-word{display:inline-block;white-space:nowrap}' +
       '.edp-ch{display:inline-block;animation:edpCh .55s cubic-bezier(.2,1.8,.4,1) both}' +
       '@keyframes edpCh{0%{transform:translateY(.6em) scale(.2) rotate(-12deg);opacity:0}60%{transform:translateY(-.12em) scale(1.18) rotate(3deg);opacity:1}100%{transform:none;opacity:1}}' +
       '.edp-flash{position:fixed;inset:0;z-index:99996;pointer-events:none;animation:edpFlash .65s ease-out forwards}' +
-      '.edp-flash.t-good{box-shadow:inset 0 0 120px 26px rgba(55,200,120,.6)}' +
-      '.edp-flash.t-bad{box-shadow:inset 0 0 120px 26px rgba(229,72,77,.6)}' +
-      '.edp-flash.t-gold{box-shadow:inset 0 0 140px 34px rgba(255,200,40,.7)}' +
+      '.edp-flash.t-good{box-shadow:inset 0 0 0 10px rgba(55,200,120,.6)}' +
+      '.edp-flash.t-bad{box-shadow:inset 0 0 0 10px rgba(229,72,77,.6)}' +
+      '.edp-flash.t-gold{box-shadow:inset 0 0 0 10px rgba(255,200,40,.7)}' +
       '@keyframes edpFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}' +
       '@media (prefers-reduced-motion: reduce){.edp-rays,.edp-ch{animation:none!important}}';
     document.head.appendChild(st);

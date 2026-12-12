@@ -24,7 +24,7 @@ const LEGACY_PAGES = [
   'admin-schools.html', 'admin-users.html', 'arena.html', 'battle-quiz.html',
   'computer-simulator.html', 'coordinator-dashboard.html', 'cyber-detective.html',
   'diem-danh.html', 'goi-ten.html', 'gom-ket-qua.html', 'hotspot-editor.html',
-  'ic3-dashboard.html', 'image-manager.html', 'index.html', 'live-quiz.html',
+  'ic3-dashboard.html', 'image-manager.html', 'index.html', 'kpi-hub.html', 'live-quiz.html',
   'login.html', 'mario-flappy.html', 'memory-game.html', 'portfolio.html',
   'pz-defense.html', 'quiz-shelf.html', 'roster-manager.html', 'so-dau-bai.html',
   'tai-lieu-nam-hoc.html', 'teacher-dashboard.html', 'teaching-schedule.html',

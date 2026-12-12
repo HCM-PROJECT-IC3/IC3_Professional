@@ -254,7 +254,7 @@
 .lobby-side-foot .lobby-staff-btn { font-size: .8rem; min-height: 2.1rem; padding: .3rem .7rem; color: var(--sky-ink); }
 
 /* Thanh trái có thêm huy hiệu: màn thấp thì thanh tự cuộn, không đẩy menu thầy cô ra ngoài */
-@media (min-width: 1100px) { .lobby-side { overflow-y: auto; scrollbar-width: thin; } }
+@media (min-width: 1100px) { .lobby-side { overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--glass-line) transparent; } }
 /* Menu thầy cô đã xuống thanh trái → hàng 3 mảng kỹ năng tự chừa chỗ cho nút sáng/tối (cố định góc phải) */
 @media (min-width: 1100px) { .lobby-domains { margin-right: 3.6rem; } }
 

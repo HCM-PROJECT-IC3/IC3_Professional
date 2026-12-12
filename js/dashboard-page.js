@@ -65,6 +65,7 @@ window.addEventListener('edu:ready', ({ detail }) => {
   // (EDU_ALLOWED_ROLES của trang đó); Gọi tên/Gom kết quả không cần đăng nhập.
   show('attendanceLink', role === 'admin' || role === 'teacher');
   show('lessonBookLink', role === 'admin' || role === 'teacher');
+  show('kpiHubLink', ['admin', 'teacher', 'coordinator', 'teaching_coordinator'].includes(role)); // khớp EDU_ALLOWED_ROLES của kpi-hub.html
   show('gatherResultsNavLink', role === 'admin' || role === 'teacher');
   show('rosterManagerLink', role === 'admin' || isSchoolStaff);
   // "Điều phối giáo viên" (teaching_coordinator) được XEM (không sửa)

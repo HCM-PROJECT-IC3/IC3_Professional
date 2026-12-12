@@ -31,6 +31,7 @@
   'use strict';
 
   const C = global.EduArenaCore;
+  const XK = global.EduArenaKindsCore || null; // 4 dạng không phải trắc nghiệm (js/arena/arena-kinds-core.js)
   const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // bỏ 0/O, 1/I/L dễ nhầm khi đọc trên máy chiếu
   const CODE_LEN = 6;
   const PEER_PREFIX = 'eduquiz-arena-v1-';
@@ -42,6 +43,7 @@
   const CARD_CYCLE = ['x2', 'shield'];  // thứ tự thẻ nhận được
   const HEIST_TARGETS = 3;              // Giải mã: số két gợi ý để phá mỗi lượt
   const newCards = () => ({ x2: 0, shield: 0 });
+  const EXTRA_MAX_MS = 60000;           // tổng giờ thầy cô cộng thêm cho 1 câu
 
   function makeCode(rng) {
     let s = '';
@@ -62,6 +64,18 @@
   }
   function peerId(code) { return PEER_PREFIX + code; }
   function cleanName(s) { return String(s || '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30); }
+
+  /**
+   * Họ tên để chiếu và ghi bảng điểm: gõ toàn chữ thường / toàn CHỮ HOA → viết hoa đầu từ ("khoi" → "Khoi",
+   * "QUỐC MANH ." → "Quốc Manh"), bỏ dấu câu thừa ở 2 đầu. Đã viết hoa có chủ ý ("Minh An", "THYbeo") thì giữ nguyên.
+   */
+  function prettyName(s) {
+    const t = cleanName(s).replace(/^[\s.,;:_-]+|[\s.,;:_-]+$/g, '');
+    if (!t) return cleanName(s);
+    const low = t.toLocaleLowerCase('vi'), up = t.toLocaleUpperCase('vi');
+    if (t !== low && t !== up) return t;
+    return low.split(' ').map((w) => w.charAt(0).toLocaleUpperCase('vi') + w.slice(1)).join(' ');
+  }
 
   /**
    * Tạo phòng ở máy người dẫn.
@@ -88,11 +102,13 @@
     for (let k = 2; ; k++) { const n = `${name.slice(0, 20)} (${k})`; if (!taken.has(n.toLowerCase())) return n; }
   }
 
+  /** Bộ đồ nhân vật em gửi lên: chỉ nhận chuỗi mã ngắn, lạ thì bỏ (màn chiếu tự chọn theo tên). */
+  const banOf = (s) => (typeof s === 'string' && /^[a-z]+(\.[a-z]+){5}$/.test(s) && s.length <= 60 ? s : '');
   /**
    * Học sinh vào phòng (hoặc vào lại sau khi rớt mạng — nhận ra bằng cid lưu trên máy em).
    * @returns {{ok:true, player, rejoin:boolean} | {ok:false, reason:'full'|'name'|'kicked'|'ended'}}
    */
-  function join(room, { cid, name, face }) {
+  function join(room, { cid, name, face, ban }) {
     cid = String(cid || '').slice(0, 40);
     if (!cid) return { ok: false, reason: 'name' };
     const old = room.players[cid];
@@ -102,11 +118,11 @@
       return { ok: true, player: old, rejoin: true };
     }
     if (room.phase === 'end') return { ok: false, reason: 'ended' };
-    const clean = cleanName(name);
+    const clean = prettyName(name);
     if (!clean) return { ok: false, reason: 'name' };
     if (activeIds(room).length >= room.max) return { ok: false, reason: 'full' };
     const player = {
-      cid, name: uniqueName(room, clean, cid), face: String(face || '🙂').slice(0, 8),
+      cid, name: uniqueName(room, clean, cid), face: String(face || '🙂').slice(0, 8), ban: banOf(ban),
       // log[i]: vào giữa chừng thì các câu trước để trống = "không trả lời"
       score: 0, pos: 0, streak: 0, bestStreak: 0, correct: 0, log: [], online: true, kicked: false, cards: newCards(),
     };
@@ -134,6 +150,14 @@
     delete room.players[cid];
     room.order = room.order.filter((id) => id !== cid);
   }
+  /** Giáo viên sửa tên (em gõ biệt danh, gõ sai dấu). Giữ nguyên mã người chơi nên điểm và lần nối lại không đổi. */
+  function rename(room, cid, name) {
+    const p = room.players[cid];
+    const clean = prettyName(name);
+    if (!p || p.kicked || !clean) return null;
+    p.name = uniqueName(room, clean, cid);
+    return p;
+  }
   function kick(room, cid) {
     const p = room.players[cid];
     if (!p) return false;
@@ -143,14 +167,35 @@
   }
 
   function current(room) { return room.deck[room.i % room.deck.length]; }
+  /** Câu đang mở được bao lâu (kể cả giờ thầy cô cộng thêm). */
+  /** Giờ của câu đang mở: số giây đã chọn × hệ số của dạng câu (Vuốt thẻ, Điền từ, Ghép chữ... cần nhiều thao tác hơn). */
+  function limitMs(room) { const q = current(room); return Math.round(room.secs * 1000 * (q ? C.timeFactor(q) : 1)); }
+  function openMs(room) { return limitMs(room) + (room.extra || 0); }
+  /**
+   * Thầy cô bấm "+10 giây" cho câu đang mở (máy chậm, em đọc chưa kịp). Tối đa EXTRA_MAX_MS mỗi câu.
+   * Cách tính điểm không đổi: trả lời trong giờ cộng thêm = mức điểm thấp nhất của câu đúng, không thiệt cho em làm nhanh.
+   */
+  function extend(room, ms) {
+    if (room.phase !== 'q') return 0;
+    const add = Math.min(ms, EXTRA_MAX_MS - (room.extra || 0));
+    if (add <= 0) return 0;
+    room.extra = (room.extra || 0) + add;
+    return add;
+  }
+  /** Em đang kết nối mà chưa trả lời câu đang mở (theo thứ tự vào phòng). */
+  function waiting(room) {
+    return room.phase !== 'q' ? [] : activeIds(room).filter((id) => room.players[id].online && !room.answers[id]);
+  }
+
   /** Câu gửi cho học sinh — KHÔNG kèm đáp án đúng. */
   function publicQuestion(room, now) {
     const q = current(room);
-    const left = Math.max(0, room.secs * 1000 - ((now || Date.now()) - room.qStartAt));
-    const m = { t: 'q', i: room.i, total: room.total, text: q.text, options: q.options, img: q.img || '', ms: left, secs: room.secs, mode: room.mode, goal: room.goal };
+    const left = Math.max(0, openMs(room) - ((now || Date.now()) - room.qStartAt));
+    const m = { t: 'q', i: room.i, total: room.total, text: q.text, options: q.options, img: q.img || '', ms: left, secs: limitMs(room) / 1000, mode: room.mode, goal: room.goal };
+    if (room.extra) m.extra = room.extra;
     // Dạng câu khác "chọn 1": gửi khung câu (vế trái ghép đôi, số ô cần chọn) — KHÔNG gửi đáp án.
     const kind = C.kindOf(q);
-    if (kind !== 'choice') Object.assign(m, { kind, left: q.left, need: kind === 'multi' ? q.correct.length : undefined });
+    if (kind !== 'choice') Object.assign(m, { kind, left: q.left, need: kind === 'multi' ? q.correct.length : undefined }, XK && XK.has(kind) ? XK.fields(q) : {});
     return m;
   }
 
@@ -163,6 +208,7 @@
     room.i++;
     room.phase = 'q';
     room.qStartAt = now;
+    room.extra = 0;
     room.answers = {};
     room.last = null;
     return publicQuestion(room, now);
@@ -180,8 +226,8 @@
     const q = current(room);
     if (!C.isAnswer(q, k)) return { ok: false, reason: 'choice' };
     const ms = now - room.qStartAt;
-    if (ms > room.secs * 1000 + ANSWER_GRACE_MS) return { ok: false, reason: 'late' };
-    room.answers[cid] = { k, ms: Math.max(0, Math.min(room.secs * 1000, ms)) };
+    if (ms > openMs(room) + ANSWER_GRACE_MS) return { ok: false, reason: 'late' };
+    room.answers[cid] = { k, ms: Math.max(0, Math.min(limitMs(room), ms)) };
     return { ok: true, allIn: allAnswered(room) };
   }
   /** Mọi người ĐANG KẾT NỐI đã trả lời → chốt sớm (như Kahoot). */
@@ -195,11 +241,13 @@
   function reveal(room) {
     if (room.phase !== 'q') return room.last;
     const q = current(room);
-    const limit = room.secs * 1000;
+    const limit = limitMs(room);
     const counts = q.options.map(() => 0);
     const before = rankMap(room);
     const results = {};
     let right = 0;
+    // Dạng nhiều ý: mỗi ý bao nhiêu em đúng (màn chiếu) · Bấm vào hình: ghim của cả lớp
+    const isX = !!XK && XK.has(C.kindOf(q)), parts = isX && q.kind !== 'spot' ? q.correct.map(() => 0) : null, pins = isX && q.kind === 'spot' ? [] : null;
     const pulls = { red: [], blue: [] };
     if (room.mode === 'heist') { room.offers = {}; room.heistLog = []; activeIds(room).forEach((id) => { room.players[id].note = newHeistNote(); }); }
     activeIds(room).forEach((id) => {
@@ -208,6 +256,8 @@
       const ok = !!a && C.grade(q, a.k);
       if (a && Number.isInteger(a.k)) counts[a.k]++;
       else if (a && C.kindOf(q) === 'multi') a.k.forEach((v) => { counts[v]++; });
+      if (a && parts) XK.marks(q, a.k).forEach((v, j) => { if (v) parts[j]++; });
+      if (a && pins) pins.push(...a.k);
       if (ok) right++;
       let pts = 0, bonus = 0, step = 0, card = '', used = '';
       const life = {};
@@ -277,8 +327,19 @@
       if (r.up > (p.bestUp || 0)) p.bestUp = r.up; // danh hiệu Bứt phá cuối trận
     });
     room.last = { i: room.i, kind: C.kindOf(q), correctIdx: q.correctIdx, correct: q.correct, counts, right, answered: answeredCount(room), results, expl: q.expl || '' };
+    if (parts) room.last.parts = parts;
+    if (pins) room.last.pins = pins;
     if (tug) Object.assign(room.last, { rope: room.rope, delta: tug.delta });
+    room.last.trap = trapOf(q, counts);
+    (room.traps || (room.traps = []))[room.i] = room.last.trap; // giữ lại cho màn kết quả (counts bị xoá khi sang câu)
     return room.last;
+  }
+  /** Phương án SAI được chọn nhiều nhất (câu chọn 1, từ 2 em trở lên) — chỗ cả lớp hay nhầm, để thầy cô giảng lại. */
+  function trapOf(q, counts) {
+    if (C.kindOf(q) !== 'choice') return null;
+    let k = -1;
+    counts.forEach((n, j) => { if (j !== q.correctIdx && n >= 2 && (k < 0 || n > counts[k])) k = j; });
+    return k < 0 ? null : { k, n: counts[k], text: q.options[k] };
   }
   function seedOf(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   /** Học sinh chọn phép trong lúc xem đáp án (chỉ chọn trong 3 phép được cấp, đổi ý được tới khi sang câu). */
@@ -325,7 +386,7 @@
     const o = room.offers && room.offers[cid];
     const p = room.players[cid];
     if (room.mode !== 'heist' || room.phase !== 'reveal' || i !== room.i || !o || o.done || !p || p.kicked) return null;
-    const boost = C.spellBoost(o.ms, room.secs * 1000);
+    const boost = C.spellBoost(o.ms, limitMs(room));
     let res;
     if (act === 'mine') {
       const g = C.mineGems(C.rngFrom(seedOf(room.code + '|m|' + cid + '|' + room.i)), boost);
@@ -385,7 +446,7 @@
       const foes = all.filter((x) => x !== p && x.hp > 0);
       const target = (kind === 'hit' || kind === 'drain') && foes.length
         ? foes[Math.floor(C.rngFrom(seedOf(room.code + '|t|' + id + '|' + room.i))() * foes.length)] : null;
-      const r = C.castSpell(p, spell, target, all, C.spellBoost(o.ms, room.secs * 1000), room.i);
+      const r = C.castSpell(p, spell, target, all, C.spellBoost(o.ms, limitMs(room)), room.i);
       p.note.spell = spell;
       p.note.healed += r.heal;
       if (kind === 'shield') p.note.shield = true;
@@ -410,7 +471,7 @@
     const key = KEY_OF[room.mode];
     const rows = activeIds(room).map((id, idx) => {
       const p = room.players[id];
-      const row = { cid: id, name: p.name, face: p.face, value: p[key], correct: p.correct, streak: p.streak || 0, online: p.online, idx };
+      const row = { cid: id, name: p.name, face: p.face, ban: p.ban || '', value: p[key], correct: p.correct, streak: p.streak || 0, online: p.online, idx };
       if (room.mode === 'survival') Object.assign(row, { hp: p.hp, outAt: p.outAt, score: p.score });
       if (room.mode === 'tug') row.team = p.team;
       if (room.mode === 'spell') Object.assign(row, { mp: p.hp, hp: p.hp, outAt: p.outAt, dmg: p.dmg || 0 });
@@ -548,7 +609,7 @@
     });
     activeIds(room).forEach((cid) => {
       const p = room.players[cid];
-      const res = join(next, { cid, name: p.name, face: p.face });
+      const res = join(next, { cid, name: p.name, face: p.face, ban: p.ban });
       if (res.ok) res.player.online = p.online;
     });
     return next;
@@ -570,7 +631,7 @@
 
   global.EduArenaRoomCore = {
     CODE_LEN, ANSWER_GRACE_MS, MAX_PLAYERS, KEY_OF, ROOM_MODES, CARD_EVERY, CARD_CYCLE, teamCounts,
-    makeCode, normCode, peerId, cleanName, cidFor, createRoom, join, leave, kick, setOnline, activeIds,
+    makeCode, normCode, peerId, cleanName, prettyName, cidFor, createRoom, join, banOf, leave, kick, rename, extend, openMs, limitMs, waiting, EXTRA_MAX_MS, setOnline, activeIds,
     publicQuestion, openNext, canAdvance, submit, allAnswered, answeredCount, reveal, leaderboard, pickSpell, pickedCount, resolveSpells, heistAct, resolveHeist, heistChoices, HEIST_TARGETS,
     isDone, finish, asked, personalEnd, toCsv, summary, missedDeck, rematch, snapshot, restore, current,
   };

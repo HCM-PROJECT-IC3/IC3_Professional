@@ -1,6 +1,6 @@
 /* ============================================================
    js/arena/arena-scene.js — dải sân khấu có tranh trong trận Đấu trường (Chơi một mình).
-   Dùng chung tranh SVG của trang Gọi tên (js/name-picker/np-art.js): mỗi người chơi là 1 bạn nhỏ
+   Cảnh nền Việt Nam theo chủ đề: js/arena/arena-viet.js. Nhân vật dùng chung với trang Gọi tên (js/name-picker/np-art.js): mỗi người chơi là 1 bạn nhỏ
    đồng phục; nhân vật di chuyển bằng CSS transition (chạy nghiêng khi đi), phản ứng theo kết quả.
      mount(el, G)     dựng cảnh theo chế độ (Tốc độ: sân bóng · Đua: đường chạy · Kéo co: đồi · Câu cá: ao ·
                       Săn vàng: nông trại · Sinh tồn: đảo hoang · Đấu phép: sân lâu đài · Giải mã: phố ·
@@ -8,6 +8,7 @@
                       Diệt Virus: phòng máy chủ, cả đội đứng bên trái đánh Trùm Virus bên phải ·
                      Sút luân lưu: sân bóng, thủ môn giữa khung thành — mỗi cú sút diễn lần lượt)
      sync(G)          so trạng thái trước/sau → chạy tới chỗ mới, nhảy (+điểm), rung (mất máu), nằm mờ (bị loại)
+     drama(kind)      'theme': hình của chủ đề chạy ngang sân · 'rong': rồng bay ngang trời
      mood(id, ok)     em trả lời đúng (nhảy) / sai (hoảng)
    Không mạng, không lưu gì. Máy đặt "giảm chuyển động": vẫn vẽ cảnh, bỏ chuyển động.
    ============================================================ */
@@ -16,25 +17,26 @@
 
   const A = global.EduNamePickerArt;
   const C = global.EduArenaCore;
+  const VN = global.EduArenaViet;
+  const LV = global.EduArenaLv; // tranh Linh vật (js/arena/arena-lv.js)
   const W = 1000, H = 300;   // khung thế giới của dải sân khấu
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const reduced = () => { try { return global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
-  /** Cảnh nền + đoạn cắt (oy: lấy dải 300px từ cảnh 1000×600) + mặt đất (gy) cho mỗi chế độ.
-   *  side: màu phẳng 2 bên khi dải rộng hơn tranh 10:3 — 1 màu, hoặc [trên, dưới, % chia] (đo từ mép tranh). */
+  /** Đoạn cắt (oy: lấy dải 300px từ cảnh 1000×600) + mặt đất (gy) cho mỗi chế độ. */
   const SET = {
-    speed: { scene: 'field', oy: 250, gy: 262, side: '#74b55a' },
-    race: { scene: 'track', oy: 130, gy: 0, side: '#c6673d' },
-    tug: { scene: 'sky', oy: 300, gy: 262, side: ['#7fc4f6', '#5ea145', 72] },
-    fish: { scene: 'pond', oy: 300, gy: 266, side: '#6aae4d' },
-    gold: { scene: 'farm', oy: 300, gy: 264, side: ['#dab074', '#5f8f3c', 86] },
-    survival: { scene: 'island', oy: 250, gy: 264, side: ['#7fbcd6', '#c4ae83', 82] },
-    spell: { scene: 'castle', oy: 240, gy: 264, side: ['#8d5a64', '#57477f', 42] },
-    heist: { scene: 'street', oy: 228, gy: 236, side: ['#a2738f', '#cfc3b7', 42] },
-    dino: { scene: 'jungle', oy: 150, gy: 262, side: ['#fabd77', '#7fbe5d', 58] },
-    moon: { scene: 'space', oy: 0, gy: 272, side: '#18164c' },
-    boss: { scene: 'server', oy: 220, gy: 264, side: '#16224a' },
-    goal: { scene: 'goal', oy: 140, gy: 270, side: '#72bb57' },
+    speed: { oy: 250, gy: 262 },
+    race: { oy: 130, gy: 0 },
+    tug: { oy: 300, gy: 262 },
+    fish: { oy: 300, gy: 266 },
+    gold: { oy: 300, gy: 264 },
+    survival: { oy: 250, gy: 264 },
+    spell: { oy: 240, gy: 264 },
+    heist: { oy: 228, gy: 236 },
+    dino: { oy: 150, gy: 262 },
+    moon: { oy: 0, gy: 272 },
+    boss: { oy: 220, gy: 264 },
+    goal: { oy: 140, gy: 270 },
   };
   const KEY = { speed: 'score', gold: 'gold', race: 'pos', survival: 'score', fish: 'kg', tug: 'pull', spell: 'dmg', heist: 'gems', dino: 'fossils', moon: 'km', boss: 'dmg', goal: 'goals' };
   const UNIT = { speed: '', gold: ' 🪙', race: '', survival: '', fish: ' kg', tug: '', spell: '', heist: ' 💎', dino: ' 🦴', moon: '', boss: '', goal: ' ⚽' };
@@ -46,23 +48,21 @@
     clear();
     const set = SET[G.mode] || SET.speed;
     el.hidden = false;
-    const art = A.scene(set.scene);
-    // 2 bên (dải rộng hơn 10:3 trên máy tính): màu phẳng đo từ mép tranh. Trước 22/11/2026 là bản sao cả tranh làm nhoè
-    // (nhìn "kiểu AI", tốn thêm 1 SVG lớn mỗi trận).
-    const side = Array.isArray(set.side) ? `linear-gradient(180deg, ${set.side[0]} ${set.side[2]}%, ${set.side[1]} ${set.side[2]}%)` : (set.side || '#9fd4ef');
-    el.style.setProperty('--sc-side', side);
-    el.innerHTML = `<div class="ar-sc-world"><div class="ar-sc-bg" style="transform:translateY(${-set.oy}px)">${art}</div><div class="ar-sc-layer"></div><div class="ar-sc-fx"></div></div>`;
+    // Cảnh rộng 3200 (thừa 1100 mỗi bên) nên dải rộng trên máy tính không còn 2 mảng màu trống ở mép
+    el.innerHTML = `<div class="ar-sc-world"><div class="ar-sc-bg is-vn" style="transform:translateY(${-set.oy}px)">${VN.scene(G.mode)}</div>${VN.drift ? VN.drift(G.mode) : ''}<div class="ar-sc-layer"></div><div class="ar-sc-fx"></div></div>`;
     S = { el, world: el.querySelector('.ar-sc-world'), layer: el.querySelector('.ar-sc-layer'), fx: el.querySelector('.ar-sc-fx'), mode: G.mode, set, sp: {}, prev: {}, timers: [] };
     // Dải hẹp (điện thoại): khớp chiều ngang, dư chiều cao thì lộ thêm trời phía trên.
-    // Dải rộng (máy tính): khớp chiều cao để thấy trọn tranh, khung 1000 đặt giữa, 2 bên là màu phẳng (--sc-side)
-    // (không soi gương/lặp tranh — lặp sẽ thấy 2 núi lửa, 2 lâu đài...).
+    // Dải rộng (máy tính): khớp chiều cao, khung 1000 đặt giữa, 2 bên là phần cảnh kéo dài.
     const fit = () => {
       if (!S) return;
       const cw = S.el.clientWidth, ch = S.el.clientHeight;
+      if (!cw || !ch) return; // sân đang ẩn (câu Bấm vào hình, Điền từ trên màn thấp)
       const sc = Math.min(cw / W, ch / H);
       S.world.style.transform = `translate(${(cw - W * sc) / 2}px, 0) scale(${sc})`;
       S.top = Math.max(0, H - ch / sc); // y nhỏ nhất còn nhìn thấy
-      S.el.classList.toggle('is-wide', cw / ch > W / H + .02);
+      S.edge = Math.max(0, (cw / sc - W) / 2); // phần nhìn thấy thêm mỗi bên
+      const hang = S.el.querySelector('.vn-hang'); // cờ dây, cành đào luôn treo từ mép trên của khung
+      if (hang) hang.setAttribute('transform', `translate(0 ${Math.round(S.top)})`);
       if (S.ready && S.G) layout(S.G, true);
     };
     S.ro = new ResizeObserver(fit);
@@ -73,7 +73,7 @@
     list.forEach((p, k) => {
       const look = p.me ? lookOf(p.name) : 3 + k * 5;
       // Lên Mặt Trăng: mỗi người là 1 tên lửa (màu riêng, em màu đỏ)
-      const art = G.mode === 'moon' ? A.rocket(p.me ? '#e5484d' : A.FUN[(k * 3 + 1) % A.FUN.length]) : A.kid(look);
+      const art = G.mode === 'moon' ? A.rocket(p.me ? '#e5484d' : A.FUN[(k * 3 + 1) % A.FUN.length]) : (LV && LV.san(p.face)) || (p.me && global.EduArenaBan && global.EduArenaBan.em ? global.EduArenaBan.svg(global.EduArenaBan.em()) : A.kid(look)); // Linh vật của em, của đối thủ; em chưa chọn thì là bạn học sinh
       S.sp[p.id] = sprite(p, art, k, list.length, G.mode === 'race' ? 34 : G.mode === 'moon' ? 40 : 0);
       if (G.mode === 'race') S.sp[p.id].el.classList.add('is-lane');
       if (G.mode === 'moon') { S.sp[p.id].el.classList.add('is-rocket'); S.sp[p.id].h = 74; }
@@ -87,6 +87,28 @@
     S.G = G; S.ready = true;
     fit();
     snapshot(G);
+    watchFps(S);
+  }
+  /** Máy phòng học đời cũ: đo thử 2 giây đầu trận, dưới 24 khung/giây thì tắt chuyển động nền (nhân vật vẫn động).
+      Nhớ tới khi đóng thẻ trình duyệt. Đo 2 lượt để một cú khựng lúc mới mở không bị tính nhầm. */
+  const LITE = 'eduquiz_arena_nhe';
+  const lite = () => { document.body.classList.add('is-lite'); try { sessionStorage.setItem(LITE, '1'); } catch (e) { /* trình duyệt chặn lưu: lần sau đo lại */ } };
+  function watchFps(me) {
+    if (document.body.classList.contains('is-lite')) return;
+    try { if (sessionStorage.getItem(LITE)) { lite(); return; } } catch (e) { /* bỏ qua */ }
+    let slow = 0, round = 0;
+    const run = () => {
+      let n = 0, t0 = 0;
+      const step = (t) => {
+        if (S !== me || document.hidden) return; // đã rời trận hoặc thẻ bị che: số đo không còn đúng
+        if (!t0) t0 = t; else n++;
+        if (t - t0 < 1000) { requestAnimationFrame(step); return; }
+        if (n < 24) slow++;
+        if (++round < 2) setTimeout(run, 300); else if (slow === 2) lite();
+      };
+      requestAnimationFrame(step);
+    };
+    setTimeout(run, 1500);
   }
   function clear() {
     if (!S) return;
@@ -99,11 +121,18 @@
   function sprite(p, art, k, n, size) {
     const el = document.createElement('div');
     el.className = 'ar-sc-sp' + (p.me ? ' is-me' : '');
-    const w = size || (n > 5 ? 54 : 62);
+    const lv = art.includes('lv-san'), w = lv ? lvWidth(n) : size || (n > 5 ? 54 : 62);
     el.innerHTML = `<div class="ar-sc-in" style="width:${w}px">${art}</div>
       <span class="ar-sc-tag">${p.me ? 'Em' : esc(p.name)}</span><span class="ar-sc-over"></span>${p.bot ? '<span class="ar-sc-think" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}`;
     S.layer.appendChild(el);
-    return { el, x: 0, y: 0, w, h: w * 1.62, id: p.id };
+    return { el, x: 0, y: 0, w, h: lv ? w * .95 : w * 1.62, id: p.id };
+  }
+  /** Linh vật to hết mức khoảng cách giữa hai bạn cho phép (khung vuông, khung học sinh thì cao). Có tim, máu trên đầu thì chừa chỗ. */
+  function lvWidth(n) {
+    if (S.mode === 'race') return 54;
+    if (S.mode === 'tug') return 104;
+    const room = (S.mode === 'dino' ? 700 : S.mode === 'boss' ? 640 : 820) / Math.max(1, n);
+    return Math.round(Math.min(['survival', 'spell', 'boss'].includes(S.mode) ? 108 : 142, room * .9));
   }
   function place(s, x, y, ms) {
     if (Math.abs(x - s.x) > 2 && ms) s.el.classList.toggle('is-left', x < s.x);
@@ -138,7 +167,7 @@
     for (let k = 0; k < n; k++) {
       const b = document.createElement('span');
       b.className = 'ar-sc-bit';
-      b.textContent = items[k % items.length];
+      if (/[✨⭐🌟🎉]/u.test(items[k % items.length])) b.innerHTML = VN.bit(k); else b.textContent = items[k % items.length];
       const a = (Math.PI * 2 * k) / n, d = 40 + Math.random() * 40;
       b.style.left = x + 'px'; b.style.top = y + 'px';
       b.style.setProperty('--dx', Math.cos(a) * d + 'px'); b.style.setProperty('--dy', Math.sin(a) * d - 20 + 'px');
@@ -164,6 +193,18 @@
   function flashEl(el, cls, ms) {
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
     setTimeout(() => el.classList.remove(cls), ms || 900);
+  }
+
+  /** Cao trào: hình của chủ đề (voi, lân, ghe ngo...) chạy ngang sau lưng các bạn, hoặc rồng bay ngang trời. */
+  const PASS = { race: 76, fish: 176, goal: 166 }; // chỗ chạy: lề đường, mặt ao, vạch khung thành
+  function drama(kind) {
+    if (!S) return;
+    const sky = S.mode === 'moon' || S.mode === 'boss';
+    const name = kind === 'rong' || sky ? 'rong' : '';
+    const f = name ? { w: 330, air: true } : VN.flyer();
+    const k = S.mode === 'race' ? .4 : S.mode === 'fish' ? .7 : .85;
+    const at = f.air ? { top: (S.top || 0) + 18 } : { bottom: H - (PASS[S.mode] || S.set.gy - 22) };
+    VN.cross(S.layer, name, Object.assign({ w: name ? f.w : f.w * (f.air ? 1 : k), x0: -S.edge, x1: W + S.edge, ms: name ? 4200 : 3600 }, at));
   }
 
   // ── Đạo cụ riêng từng chế độ ──
@@ -206,7 +247,7 @@
     const miss = goal ? '' : ['save', 'post', 'bar', 'over'][Math.floor(Math.random() * 4)];
     const end = goal ? [tx, ty] : { save: [left ? 440 : 560, GOAL.line - 60], post: [left ? GOAL.x0 : GOAL.x1, 110], bar: [tx, GOAL.top - 6], over: [tx + (left ? -60 : 60), -30] }[miss];
     const gk = S.gk, dive = goal ? !left : left;
-    if (reduced()) { float(s, goal ? '⚽ VÀO!' : 'Hụt!', goal ? 'gold' : 'down'); return; }
+    if (reduced()) { float(s, goal ? 'Vào!' : 'Hụt!', goal ? 'gold' : 'down'); return; }
     gk.diving = true;
     flashEl(gk.el, dive ? 'is-dive-l' : 'is-dive-r', 900);
     gk.el.style.transform = `translate(${dive ? 450 : 550}px, ${GOAL.line}px)`;
@@ -225,10 +266,10 @@
       if (goal) {
         burst(end[0], end[1], ['⚽', '✨', '🎉'], 8);
         flashEl(S.el, 'is-net', 600);
-        float(s, '⚽ VÀO!', 'gold');
+        float(s, 'Vào!', 'gold');
         flash(s, 'is-happy');
       } else {
-        float(s, { save: '🧤 Cản phá!', post: '💥 Cột dọc!', bar: '💥 Xà ngang!', over: '🙈 Vọt xà!' }[miss], 'down');
+        float(s, { save: 'Cản phá', post: 'Cột dọc', bar: 'Xà ngang', over: 'Vọt xà' }[miss], 'down');
         if (miss === 'save') say(gk, 'Bắt gọn!', 1100, true);
       }
       setTimeout(() => ball.remove(), goal ? 500 : 250);
@@ -276,7 +317,7 @@
   function moonProps() {
     S.layer.insertAdjacentHTML('afterbegin', '<span class="ar-sc-pad" aria-hidden="true"></span>'
       + C.MOON_STAGES.map((km, k) => `<span class="ar-sc-stage" data-km="${km}"><b>Trạm ${k + 1}</b></span>`).join('')
-      + '<span class="ar-sc-stage is-moon"><b>🌕 Mặt Trăng</b></span>');
+      + '<span class="ar-sc-stage is-moon"><b>Mặt Trăng</b></span>');
   }
   /** Độ cao (nghìn km) → y trong khung; vạch Mặt Trăng luôn nằm trong phần nhìn thấy. */
   function moonY(km) {
@@ -343,7 +384,7 @@
       const red = list.filter((p) => p.team === 'red'), blue = list.filter((p) => p.team === 'blue');
       // Mỗi đội QUAY MẶT vào dây (Đỏ nhìn sang phải, Xanh nhìn sang trái) và ngả người ra sau (CSS .is-pull).
       // place() tự lật mặt theo hướng chạy → đặt lại hướng sau khi place.
-      const gap = Math.min(86, 300 / Math.max(1, red.length, blue.length));
+      const gap = Math.min(94, 300 / Math.max(1, red.length, blue.length));
       red.forEach((p, k) => { const s = S.sp[p.id]; place(s, 330 - k * gap + shift, set.gy, first ? 0 : 900); s.el.classList.remove('is-left'); s.el.classList.add('is-pull'); });
       blue.forEach((p, k) => { const s = S.sp[p.id]; place(s, 670 + k * gap + shift, set.gy, first ? 0 : 900); s.el.classList.add('is-left', 'is-pull'); });
       const rope = S.layer.querySelector('.ar-sc-rope');
@@ -423,7 +464,7 @@
         if (G.mode === 'heist') burst(s.x, s.y - s.h, ['💎', '✨'], 5);
         if (G.mode === 'dino') burst(s.x, s.y - 20, dv >= 120 ? ['🦴', '🦖', '✨'] : ['🦴', '🪨'], dv >= 50 ? 8 : 5);
       }
-      if (G.mode === 'race' && dv > 0) float(s, dv >= 2 ? '⚡ +2' : '+1', 'up');
+      if (G.mode === 'race' && dv > 0) float(s, dv >= 2 ? '+2' : '+1', 'up');
       if ((G.mode === 'survival' || G.mode === 'spell') && p.hp < pr.hp) {
         flash(s, 'is-hit');
         float(s, G.mode === 'spell' ? `−${pr.hp - p.hp}` : '💔', 'down');
@@ -440,7 +481,7 @@
       setTimeout(() => {
         if (!S || !S.boss) return;
         paintBoss(G);
-        if (G.boss.hp <= 0 && b.hp > 0) { burst(b.x, b.y - b.h * .5, ['💥', '⭐', '✨', '🎉'], 14); say(b, 'Khôngggg... dữ liệu an toàn rồi!', 2200, true); }
+        if (G.boss.hp <= 0 && b.hp > 0) { burst(b.x, b.y - b.h * .5, ['💥', '⭐', '✨', '🎉'], 14); say(b, 'Không... dữ liệu an toàn rồi!', 2200, true); }
         else if (G.boss.lastHeal) { float(b, `🧬 +${G.boss.lastHeal}`, 'heal'); say(b, 'Nhân bản! Hồi máu nào!', 1500, true); }
         b.hp = G.boss.hp;
       }, hits.length ? 640 + hits.length * 90 : 0);
@@ -500,5 +541,5 @@
   /** Hào quang lửa dưới chân khi đang chuỗi đúng (em: từ 3 câu). */
   function aura(id, on) { if (S && S.sp[id]) S.sp[id].el.classList.toggle('is-fire', !!on); }
 
-  global.EduArenaScene = { mount, sync, mood, cheer, talk, clear, lockIn, think, aura, SET };
+  global.EduArenaScene = { mount, sync, mood, cheer, talk, clear, lockIn, think, aura, drama, SET };
 })(window);

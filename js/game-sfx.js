@@ -169,6 +169,7 @@
     whoosh:    function () { sweep(260, 1100, 0.22, 'sawtooth', 0.07); sweep(900, 300, 0.2, 'triangle', 0.06, 0.18); },
     drumroll:  function () { for (var i = 0; i < 18; i++) tone(170 + (i % 2) * 18, 0.05, 'triangle', 0.05 + i * 0.006, i * 0.06); },
     // Lễ hội (js/fx-party.js): pháo nổ · cả lớp vỗ tay · lấp lánh · nốt đếm 3-2-1 · "Đi!"
+    trong:     function () { [0, 0.2, 0.4].forEach(function (d, i) { sweep(i === 2 ? 170 : 135, 58, 0.26, 'sine', 0.3, d); noise(0.04, 900, 0.05, d, 0.8); }); }, // trống hội: tùng, tùng, tùng
     boom:      function () { noise(0.5, 380, 0.22); sweep(140, 50, 0.4, 'sine', 0.2); noise(0.35, 2600, 0.05, 0.1, 0.5); },
     cheer:     function () { for (var i = 0; i < 26; i++) noise(0.05, 1500 + Math.random() * 1500, 0.06 + Math.random() * 0.05, i * 0.045 + Math.random() * 0.03, 1.4); },
     sparkle:   function () { [1568, 2093, 2637, 3136].forEach(function (f, i) { tone(f, 0.12, 'sine', 0.06, i * 0.05); }); },

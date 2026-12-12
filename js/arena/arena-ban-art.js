@@ -1,0 +1,140 @@
+/* ============================================================
+   js/arena/arena-ban-art.js — vẽ nhân vật học sinh theo bộ đồ (arena-ban-core.js). SVG tự vẽ, nét viền nâu như np-art.js,
+   mảng phẳng 2 sắc độ, không gradient, không id nên chèn bao nhiêu bạn trong trang cũng được.
+     EduArenaBan.svg(look, { mat })   khung 64×104, chân ở y≈97; lớp np-kid/leg/arm để dùng chung cử động trên sân đấu
+     EduArenaBan.head(look)           chỉ phần đầu, cho bảng xếp hạng và ô chọn tóc
+   ============================================================ */
+(function (global) {
+  'use strict';
+  const C = global.EduArenaBanCore;
+  const K = '#3a2a1e';
+  const o = (w) => `stroke="${K}" stroke-width="${w || 1.5}" stroke-linejoin="round" stroke-linecap="round"`;
+  const p = (d, f, w) => `<path d="${d}" fill="${f}" ${o(w)}/>`;
+  const f = (d, c) => `<path d="${d}" fill="${c}"/>`;
+  const l = (d, w, c) => `<path d="${d}" fill="none" stroke="${c || K}" stroke-width="${w || 1.2}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const e = (x, y, a, b, c, w) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"${w === 0 ? '' : ' ' + o(w)}/>`;
+  const DA = { a: ['#fbd9b8', '#f0bc95'], b: ['#f6c79d', '#e5a97c'], c: ['#e3a876', '#cb8a58'], d: ['#b97a4e', '#9a5f39'] };
+  const TOC = { dinh: ['#2b2320', '#4a3c35'], ngan: ['#332824', '#54433b'], re: ['#4a3126', '#6b4838'], xoan: ['#2b2320', '#4a3c35'], bob: ['#5a3d30', '#7b5645'], bim: ['#33261f', '#54402f'], duoi: ['#4a3126', '#6b4838'], dai: ['#2b2320', '#4a3c35'] };
+  const SAO = (x, y, r) => { let d = ''; for (let k = 0; k < 10; k++) { const a = Math.PI * k / 5 - Math.PI / 2, q = k % 2 ? r * .42 : r; d += (k ? 'L' : 'M') + (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); } return f(d + 'z', '#ffd23f'); };
+
+  // ── Tóc: phần sau gáy vẽ trước thân, phần mái vẽ sau mặt ──
+  const SAU = {
+    bob: (t) => p('M11 25q-3 20 5 23 7 2 8-6h17q1 8 8 6 8-3 5-23z', t[0]),
+    bim: (t) => p('M14 34q-9 2-9 14 0 8 5 11 5-4 5-12l3-9zM50 34q9 2 9 14 0 8-5 11-5-4-5-12l-3-9z', t[0]) + p('M6.500 46h8M49.500 46h8', 'none', 2.6).replace(/stroke="[^"]+"/, 'stroke="#d63a2f"'),
+    duoi: (t) => p('M46 12q18 0 15 22-1 12-8 17 1-14-8-22z', t[0]) + e(48.500, 17, 2.8, 3.8, '#d63a2f', 1.1),
+    dai: (t) => p('M12 22q-6 26-2 44 8 4 12-2h20q4 6 12 2 4-18-2-44z', t[0]) + l('M14 38q-2 12 0 22M50 38q2 12 0 22', 1.4, t[1]),
+  };
+  const MAI = {
+    dinh: (t) => p('M12 29q-3-8 0-13l3 1-1-6 5 1 0-6 5 3 3-6 4 5 5-5 2 6 5-3 0 6 5-1-1 6 4 0q2 5-1 12l-3-6-4-2-4 2-5-3-5 3-5-3-5 3-4-1-3 3z', t[0]) + f('M20 14l4-4 2 5zM31 11l5-4 1 6zM42 14l4-2-1 5z', t[1]),
+    ngan: (t) => p('M11.500 29q-4-24 20.500-25 24.500 1 20.500 25l-4-7q-5 2-9-1-4 3-8 0-5 3-9 0-4 2-7 1z', t[0]) + l('M19 13q6-5 13-5', 2.6, t[1]),
+    re: (t) => p('M11.500 30q-4-25 21-26 24 1 20 26l-3-9q-9 0-16-9-5 9-18 11z', t[0]) + l('M36 8q8 2 12 9', 2.4, t[1]),
+    xoan: (t) => p('M12 29q-6-3-3-8-4-6 3-9-1-7 7-6 3-6 9-3 6-4 10 1 7-2 8 4 7 0 5 7 5 4 1 9 1 4-4 5-1-6-5-8-4 2-7-1-5 3-8 0-5 2-8 0-5 2-8 9z', t[0]) + l('M18 13q3-3 6-1M32 9q4-2 6 1M44 14q3 0 4 3', 1.8, t[1]),
+    bob: (t) => p('M11 33q-4-28 21-29.500 25 1.500 21 29.500l-4-9q-10 0-15-8-6 8-19 9z', t[0]) + p('M32 4q-2-4 2-4.500', 'none', 1.8) + l('M19 14q5-6 12-6', 2.6, t[1]),
+    bim: (t) => p('M11.500 30q-3-25 20.500-26 23.500 1 20.500 26-2-9-9-13-5-2-11.500-9-6.500 7-11.500 9-7 4-9 13z', t[0]) + l('M32 4v5', 1.2) + l('M18 15q4-5 10-7M46 15q-4-5-10-7', 1.8, t[1]),
+    duoi: (t) => p('M11.500 29q-3-24 20.500-25 23 1 20.500 23-3-8-8-11-9 7-25 5-5 2-8 8z', t[0]) + l('M22 10q7-4 15-1', 2.4, t[1]),
+    dai: (t) => p('M11 34q-4-29 21-30 25 1 21 30-1-9-5-13-4 2-8-1-4 3-8 0-4 3-8 0-4 3-8 1-4 4-5 13z', t[0]) + l('M18 14q6-6 13-6', 2.6, t[1]),
+  };
+
+  // ── Quần áo: { than, tay (tay áo), chan(da) } ──
+  const tay = (x, c, da) => (x < 32 ? p('M20.500 50q-6 2-8 12l5 2.500q1.500-6 5-9z', c) + e(13.800, 65, 3.2, 3.3, da, 1.3) : p('M43.500 50q6 2 8 12l-5 2.500q-1.500-6-5-9z', c) + e(50.200, 65, 3.2, 3.3, da, 1.3));
+  const tayNgan = (x, c, da) => (x < 32 ? p('M17.500 57l-4.500 5q-1.500 4 1.500 5t5-3l2-5z', da, 1.3) + p('M20.500 50q-5 1-7 8l6.500 3 3-5z', c) : p('M46.500 57l4.500 5q1.500 4-1.500 5t-5-3l-2-5z', da, 1.3) + p('M43.500 50q5 1 7 8l-6.500 3-3-5z', c));
+  const giay = (x, c) => p(x < 32 ? 'M22.500 92h8.500v5H20.500q-.5-4.500 2-5z' : 'M33 92h8.500q2.500.5 2 5H33z', c, 1.3);
+  const chan = (x, c) => p(x < 32 ? 'M24 76h7v17h-7z' : 'M33 76h7v17h-7z', c, 1.3);
+  const quan = (x, c) => p(x < 32 ? 'M22 72h10v20h-8.500z' : 'M32 72h10l-1.500 20H32z', c, 1.4);
+  const ao = (c) => p('M21 49q11-4 22 0l1.500 24.500q-12.500 2-25 0z', c);
+  const khan = f('M27 49l5 5 5-5z', '#d63a2f') + p('M26 48.500l6 6.500 6-6.500z', '#d63a2f', 1.2) + p('M31 54l-3 7.500 4-3 4 3-3-7.500z', '#b92c22', 1.1);
+  const daiTa = (c, c2, c3) => ({ th: p('M21.500 49q10.500-3.500 21 0l.5 17 4.500 24q-15.500 3-31 0l4.500-24z', c) + l('M22 66q2 10 1.500 23M42 66q-2 10-1.500 23', 1, c3) + p('M27.500 49.500q4.500-4 9 0l-1 1.500h-7z', c, 1.1) + l('M34 51q6 3 8.500 11', 1, c3), ty: (x, d) => tay(x, c, d), ch: (x) => quan(x, c2) });
+  const AO = {
+    dongphuc: { th: ao('#fff') + f('M37 49q5 .5 6 1l1.200 23-6.200.800z', '#dfe7ee') + l('M32 60v13', .9, '#b9c4ce') + p('M35.500 60h5.500v5h-5.500z', '#fff', .9) + khan, ty: (x, d) => tayNgan(x, '#fff', d), ch: (x, d) => chan(x, d) + p(x < 32 ? 'M20 72h12v10h-11z' : 'M32 72h12l-1 10H32z', '#22406f', 1.4) },
+    vay: { th: p('M21 49q11-4 22 0l1 18H20z', '#fff') + f('M37 49q5 .5 6 1l.7 17h-5.700z', '#dfe7ee') + khan + p('M20.500 66.500h23l5 15q-16.500 4-33 0z', '#22406f') + l('M25 68l-2.500 14M32 68v15M39 68l2.500 14', 1, '#14294a'), ty: (x, d) => tayNgan(x, '#fff', d), ch: (x, d) => chan(x, d) },
+    theduc: { th: ao('#2f7fc4') + p('M28 48l4 6 4-6z', '#fff', 1.1) + l('M32 54v19', 1.1, '#174a78'), ty: (x, d) => tay(x, '#2f7fc4', d) + l(x < 32 ? 'M18.500 52q-3 4-4 9' : 'M45.500 52q3 4 4 9', 1.5, '#fff'), ch: (x) => quan(x, '#1f5a90') + l(x < 32 ? 'M24.500 75l.8 16' : 'M39.500 75l-.8 16', 1.4, '#fff') },
+    daban: { th: ao('#fff') + f('M24 48.500h4l-.5 25.500h-4.500zM32 47.500h4.500l.5 26.500h-5zM41 48.500l2 .5 1.500 24.500h-3z', '#2f9457') + p('M28 48q4 5 8 0', 'none', 1.2), ty: (x, d) => tayNgan(x, '#2f9457', d), ch: (x, d) => chan(x, d) + p(x < 32 ? 'M20 72h12v10h-11.500z' : 'M32 72h12l-.5 10H32z', '#1d2733', 1.4) + f(x < 32 ? 'M24.600 86h5.800v6h-5.800z' : 'M33.600 86h5.800v6h-5.800z', '#2f9457') },
+    codo: { th: ao('#d9352b') + SAO(32, 62, 6.5), ty: (x, d) => tayNgan(x, '#d9352b', d), ch: (x, d) => chan(x, d) + p(x < 32 ? 'M20 72h12v10h-11.500z' : 'M32 72h12l-.5 10H32z', '#3a4756', 1.4) },
+    baba: { th: ao('#7a4a35') + p('M28 48l4 7 4-7z', '#f1e3cf', 1) + l('M32 55v18', 1.1) + f('M31 58h2v2h-2zM31 64h2v2h-2z', '#e8c98f'), ty: (x, d) => tay(x, '#7a4a35', d), ch: (x) => quan(x, '#2c2725') },
+    hoodie: { th: p('M18 49q14-9 28 0-5 6-14 6t-14-6z', '#8a97a5') + ao('#a9b5c1') + p('M25 64h14l2 7H23z', '#97a4b1', 1.1) + l('M29 53v6M35 53v6', 1.2, '#fff'), ty: (x, d) => tay(x, '#a9b5c1', d), ch: (x) => quan(x, '#3f6ea3') },
+    aodai: daiTa('#fdfdfb', '#fdfdfb', '#c3ccd4'),
+    aodaido: daiTa('#cf3329', '#f6efe2', '#8f1f18'),
+  };
+  AO.aodaido.th += e(28, 72, 2.4, 2.4, '#ffd23f', 0) + e(36, 80, 2.4, 2.4, '#ffd23f', 0) + e(27, 84, 1.8, 1.8, '#ffd23f', 0);
+
+  // ── Đội đầu: [phần sau, phần trước] ──
+  const DAU = {
+    bang: ['', p('M11.800 21q20-9 40.400 0l-.6 5.500q-19.500-8-39.200 0z', '#d63a2f', 1.3) + p('M51 22q7 1 8 9l-4-1-1 8q-4-6-4-13z', '#b92c22', 1.2)],
+    luoi: ['', p('M11 23Q10 3 32 2.500 54 3 53 23q-20-7-42 0z', '#2d3a48') + p('M9 23q22-9 46-1 4 4 2 6-24-9-49 0-2-2 1-5z', '#3f5163') + l('M32 3v12', 1, '#55687b') + e(32, 3, 1.8, 1.3, '#55687b', 1)],
+    tai: ['', p('M14 19q2-16 18-16t18 16z', '#d8c69b') + p('M14 18q18-5 36 0 10 5 9 10-8 3-11-1-5 4-10 1-6 3-12 0-5 3-10-1-4 4-11 1-1-5 9-10z', '#c7b283') + l('M20 12q3-4 7-5', 1.8, '#efe2bf')],
+    non: ['', p('M4 24L32-4l28 28q-28 7-56 0z', '#e9c987') + l('M11 19.500q21 5 42 0M18 12.500q14 3.500 28 0M25 5.500q7 2 14 0', 1, '#b98f4b') + l('M32-4L20 25M32-4l12 29', .8, '#c9a05c')],
+    hoa: ['', [0, 1, 2, 3, 4].map((k) => e(+(47 + 4.4 * Math.cos(k * 1.257)).toFixed(1), +(13 + 4.4 * Math.sin(k * 1.257)).toFixed(1), 3.4, 3.4, '#e9799c', 1)).join('') + e(47, 13, 2.4, 2.4, '#ffd23f', 1)],
+    bh: ['', p('M10.500 26Q8 1 32 1t21.500 25q-3-5-8-6-13-3-27 0-5 1-8 6z', '#e8832a') + f('M27 1.800h10l1 16.500q-6-1-12 0z', '#fff') + l('M15 25q0 15 8 20M49 25q0 15-8 20', 1.6, '#2c2725')],
+    nghe: ['', l('M11 29Q8-1 32-1t21 30', 4.6) + l('M11 29Q8-1 32-1t21 30', 2.2, '#7fb4dc') + p('M8 24q-4 6 0 13l5 1V23zM56 24q4 6 0 13l-5 1V23z', '#2f7fc4', 1.4)],
+  };
+  const MAT = { kinh: `<g fill="#ffffff55" ${o(1.5)}><circle cx="24.500" cy="30" r="5.800"/><circle cx="39.500" cy="30" r="5.800"/></g>` + l('M30.300 29.500q1.700-1 3.400 0M18.700 29l-5-1.500M45.300 29l5-1.500', 1.4), ram: p('M17.500 26.500h29v3q-1 6-6.500 6-5 0-6.500-6h-3q-1.500 6-6.500 6-5.500 0-6.500-6z', '#20262d', 1.3) + l('M21 28.500l3 4M36 28.500l3 4', 1.4, '#6d7b88') };
+  // Đồ cầm ở tay phải của hình (gốc bàn tay 50.2, 65)
+  const TAY = {
+    sach: p('M44 58l13-3 3 14-13 3z', '#c8402f', 1.4) + l('M47.500 58l3 13', 1, '#8f1f18') + f('M51 60l5-1.200.6 2.800-5 1.200z', '#fff'),
+    bmi: p('M42 66q-2-6 5-8l11-5q6-1 6 4 0 4-5 6l-11 5q-5 1-6-2z', '#dd9a4b', 1.4) + l('M48 60l3 4M53 57.500l3 4', 1.4, '#a8662a') + p('M42 66q0-4 5-7l4 8q-8 3-9-1z', '#f4efe4', 1.1),
+    bong: l('M50 70L56 50', 2, '#b98f4b') + p('M50 48q-6-1-4-6-4-6 3-8 1-6 8-5 6-3 8 3 5 2 3 7 2 6-4 7-2 5-8 4-5 1-6-2z', '#9bd4ec', 1.4) + l('M54 35q4-2 6 1M52 42q4 3 8 0', 1.3, '#5fa9cc'),
+    cc: l('M50 72L55 45', 2.2) + l('M50 72L55 45', 1, '#e8c98f') + p('M55 45q-1-10 7-11 0 8-7 11z', '#d63a2f', 1.2) + p('M55 45q10-1 11 7-8 0-11-7z', '#ffd23f', 1.2) + p('M55 45q1 10-7 11 0-8 7-11z', '#2f7fc4', 1.2) + p('M55 45q-10 1-11-7 8 0 11 7z', '#2f9457', 1.2) + e(55, 45, 1.5, 1.5, '#fff', 1),
+    co: l('M50 74L54 40', 2.2) + l('M50 74L54 40', 1, '#e8c98f') + p('M54 40q5-3 9 0t8-1l-1 12q-4 2-8 0t-9 1z', '#da251d', 1.2) + SAO(62, 46, 3.8),
+    banh: e(51, 70, 7.5, 7.5, '#fff', 1.4) + f('M51 66l4 3-1.500 4.500h-5L47 69zM44 67l2-3.500-2 1zM57 64l1.500 4-.5-3zM47 77l3 .5-2-1.500z', '#2c2725') + e(50.200, 64, 3.2, 2.6, 'none', 0),
+    may: p('M41 57l17-2 2 12-17 2z', '#8fa0b0', 1.4) + f('M43.500 59l13-1.500 1.300 7.800-13 1.500z', '#cfe6f3') + p('M43 69l17-2 3 4-18 2z', '#b8c4cf', 1.3),
+  };
+
+  const mat = (vui) => {
+    const eye = (x, s) => e(x, 30.500, 2.7, 3.5, '#2a1a12', 0) + e(x + .9, 29, .9, 1.1, '#fff', 0) + l(`M${x - 3.5 * s} ${24.800}q${3 * s}-2 ${6.5 * s}-.3`, 1.5);
+    return (vui ? l('M21.500 31q3-4 6 0M36.500 31q3-4 6 0', 1.8) + l('M21 24.800q3-2 6.500-.3M43 24.800q-3-2-6.500-.3', 1.5) : `<g class="bn-mat">${eye(24.5, 1)}${eye(39.5, -1)}</g>`)
+      + e(18.500, 36.500, 2.8, 1.6, '#ee8f85', 0).replace('/>', ' opacity=".55"/>') + e(45.500, 36.500, 2.8, 1.6, '#ee8f85', 0).replace('/>', ' opacity=".55"/>')
+      + `<g class="np-mouth np-mouth-smile">${vui ? p('M27.500 38q4.500 1.500 9 0-.5 6-4.500 6t-4.500-6z', '#a63a30', 1.2) : l('M28.500 39.500q3.500 2.600 7 0', 1.5)}</g>`
+      + `<g class="np-mouth np-mouth-o">${p('M29 38.500q3-2 6 0 .5 5-3 5t-3-5z', '#9b2d24', 1.2)}</g><g class="np-tears">${f('M20 35q-2.500 5 0 6.500 2.500-1.500 0-6.500zM44 35q-2.500 5 0 6.500 2.500-1.500 0-6.500z', '#6ec3ff')}</g>`;
+  };
+  function dau(L, vui) {
+    const d = DA[L.da], t = TOC[L.toc], hop = DAU[L.dau] || ['', ''], trum = ['luoi', 'tai', 'non', 'bh'].includes(L.dau);
+    // Đội mũ: cắt phần tóc chĩa lên khỏi mũ
+    const mai = trum ? (['bob', 'bim', 'dai', 'duoi'].includes(L.toc) ? p('M11 34q-3-12 2-18h38q5 6 2 18l-4-9q-7 2-17-2-10 4-17 2z', t[0]) : p('M12 30q-2-8 1-13h38q3 5 1 13l-4-6q-16 3-32 0z', t[0])) : MAI[L.toc](t);
+    return `<g class="np-head">${e(11.500, 31, 3.2, 4.2, d[0], 1.3)}${e(52.500, 31, 3.2, 4.2, d[0], 1.3)}${p('M12 27q0-18 20-18t20 18q1 20-20 20T12 27z', d[0])}${f('M50 32q0 13-17 14.200 19 0 18.200-18.200z', d[1])}${mat(vui)}${mai}${MAT[L.mat] || ''}${hop[1]}</g>`;
+  }
+  function than(L) {
+    const A = AO[L.ao], d = DA[L.da][0], g = ['aodai', 'aodaido', 'baba'].includes(L.ao) ? '#7a4a35' : L.ao === 'theduc' || L.ao === 'daban' ? '#f4f4f1' : L.ao === 'vay' ? '#2c2725' : '#8a5a3a';
+    return `<g class="leg leg-l">${A.ch(20, d)}${giay(20, g)}</g><g class="leg leg-r">${A.ch(40, d)}${giay(40, g)}</g><g class="arm arm-l">${A.ty(20, d)}</g>${f('M28 44h8v6h-8z', DA[L.da][1])}${A.th}<g class="arm arm-r">${A.ty(40, d)}${TAY[L.tay] || ''}</g>`;
+  }
+  function svg(look, opt) {
+    const L = C.norm(look), s = SAU[L.toc];
+    return `<svg class="np-kid bn" viewBox="0 0 64 104" aria-hidden="true" focusable="false"><g class="np-kid-body"><g class="np-pose np-pose-stand">${s ? s(TOC[L.toc]) : ''}${than(L)}${dau(L, opt && opt.vui)}</g></g></svg>`;
+  }
+  function head(look) {
+    const L = C.norm(look), s = SAU[L.toc];
+    return `<svg class="bn-dau" viewBox="2 -6 60 60" aria-hidden="true" focusable="false">${s ? s(TOC[L.toc]) : ''}${dau(L)}</svg>`;
+  }
+  // ── Người lớn trong trường (thầy cô, bác bảo vệ, cô căn-tin): khung 64×132, đầu dùng chung với học sinh nhưng nhỏ hơn so với thân ──
+  const LON = {
+    tpt: { toc: 'duoi', da: 'b', ao: '#fff', bong: '#dfe7ee', duoi: 'vay', q: '#22406f', khan: 1 },
+    chunhiem: { toc: 'dai', da: 'a', ao: '#9cc3e6', bong: '#7fa9d0', duoi: 'aodai', q: '#fdfdfb' },
+    tin: { toc: 're', da: 'b', mat: 'kinh', ao: '#cfe3f2', bong: '#aecbe0', duoi: 'quan', q: '#33404d', cam: 'may' },
+    thuthu: { toc: 'bob', da: 'a', mat: 'kinh', ao: '#4f8a5b', bong: '#3d7048', duoi: 'vay', q: '#6b4a3c', cam: 'sach' },
+    tt: { toc: 'ngan', da: 'c', ao: '#fff', bong: '#dfe7ee', duoi: 'quan', q: '#4a3c35', cam: 'co' },
+    baove: { toc: 'dinh', da: 'c', dau: 'luoi', ao: '#8c8a5a', bong: '#74724a', duoi: 'quan', q: '#5d5b3c', tui: 1 },
+    banhmi: { toc: 'dai', da: 'c', dau: 'non', ao: '#7a4a35', bong: '#633a29', duoi: 'quan', q: '#2c2725' },
+    cantin: { toc: 'bob', da: 'b', ao: '#e9a3a8', bong: '#d58990', duoi: 'quan', q: '#3a4756', tapde: 1 },
+  };
+  function lon(kieu) {
+    const k = LON[kieu] || LON.tin, d = DA[k.da], t = TOC[k.toc], s = SAU[k.toc];
+    const L = C.norm({ toc: k.toc, da: k.da, mat: k.mat || 'khong', dau: k.dau || 'khong' });
+    const nguoi = k.duoi === 'vay'
+      ? p('M24 104h6v20h-6zM34 104h6v20h-6z', d[0], 1.3) + p('M18 76h28l4 30q-18 4-36 0z', k.q) + l('M24 78l-3 27M32 78v28M40 78l3 27', 1, '#0003')
+      : k.duoi === 'aodai' ? p('M22 100h9v24h-9zM33 100h9l-1 24h-8z', k.q, 1.3)
+        : p('M19 76h13l-1 48h-9zM32 76h13l-3 48h-9z', k.q, 1.4) + l('M32 80v12', 1, '#0004');
+    const giayL = p('M21 123h10v5H19q0-4 2-5zM33 123h10q3 1 2 5H33z', k.duoi === 'vay' || k.duoi === 'aodai' ? '#7a4a35' : '#2c2725', 1.3);
+    const ao = k.duoi === 'aodai'
+      ? p('M20 44q12-5 24 0l1 32 5 40q-18 4-36 0l5-40z', k.ao) + l('M20 76q-2 20-4 38M44 76q2 20 4 38', 1, k.bong) + p('M27 44q5-4 10 0l-1 2h-8z', k.ao, 1.1)
+      : p('M19 44q13-5 26 0l2 34q-15 3-30 0z', k.ao) + f('M39 44q4 .5 6 1l1.600 32-6 .800z', k.bong) + (k.duoi === 'quan' ? '' : '');
+    const tayAo = (x) => (x < 32 ? p('M19 45q-6 3-7 14l-1 17 5.500 1 1.500-15 3-8z', k.ao) : p('M45 45q6 3 7 14l1 17-5.500 1-1.500-15-3-8z', k.ao)) + e(x < 32 ? 13.500 : 50.500, 79, 3.300, 3.400, d[0], 1.3);
+    const them = (k.khan ? p('M26 43.500l6 7 6-7z', '#d63a2f', 1.2) + p('M31 50l-3 8 4-3 4 3-3-8z', '#b92c22', 1.1) : '')
+      + (k.tapde ? p('M23 58h18l3 30H20z', '#fbfaf5', 1.3) + l('M23 58l-2-12M41 58l2-12', 1.3) + f('M27 66h10v6H27z', '#e6e2d6') : '')
+      + (k.tui ? p('M22 52h8v7h-8zM34 52h8v7h-8z', k.bong, 1.1) + f('M36 47h5v2h-5z', '#e8c98f') : '')
+      + (k.duoi === 'quan' && !k.tapde ? l('M32 50v26', 1, '#0003') : '');
+    const cam = { may: p('M44 70l14-3 3 13-14 3z', '#5a6b7c', 1.4) + f('M46.500 71.500l10-2.200 2 9-10 2.200z', '#9fd6f0'), sach: p('M44 71l13-3 3 14-13 3z', '#c8402f', 1.4) + l('M47.500 71l3 13', 1, '#8f1f18') + f('M51 73l5-1.200.6 2.800-5 1.200z', '#fff'), co: l('M50 86L54 50', 2.2) + l('M50 86L54 50', 1, '#e8c98f') + p('M54 50q5-3 9 0t8-1l-1 12q-4 2-8 0t-9 1z', '#da251d', 1.2) + SAO(62, 56, 3.800) }[k.cam] || '';
+    return `<svg class="np-kid bn bn-lon" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><g class="np-kid-body">${s ? `<g transform="translate(5.400 -1) scale(.83)">${s(t)}</g>` : ''}`
+      + `<g class="leg">${nguoi}${giayL}</g><g class="arm arm-l">${tayAo(20)}</g>${f('M28.500 38h7v7h-7z', d[1])}${ao}${them}<g class="arm arm-r">${tayAo(44)}${cam}</g>`
+      + `<g transform="translate(5.400 -1) scale(.83)">${dau(L)}</g></g></svg>`;
+  }
+  global.EduArenaBan = { svg, head, lon, LON: Object.keys(LON), KIT: { K, o, p, f, l, e, SAO } };
+})(typeof window !== 'undefined' ? window : globalThis);

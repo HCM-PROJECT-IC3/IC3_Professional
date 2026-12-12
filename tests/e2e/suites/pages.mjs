@@ -36,8 +36,10 @@ export default async function ({ base, root, page, check }) {
       titleEmoji: /\p{Extended_Pictographic}/u.test(document.title),
       gradText: [...document.querySelectorAll('body *')].filter((e) => { const s = getComputedStyle(e); return e.getBoundingClientRect().width > 0 && (s.backgroundClip === 'text' || s.webkitBackgroundClip === 'text'); }).map((e) => e.className || e.tagName).slice(0, 3),
       brand: (document.body.innerText.match(/kahoot|blooket|quizizz|gimkit|wayground|wayarena|battle royale/gi) || []),
-    })).catch(() => ({ titleEmoji: false, gradText: [], brand: [] }));
-    check(`${path}: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác)`, !ai.titleEmoji && !ai.gradText.length && !ai.brand.length, ai);
+      // Emoji trong chữ vẽ dạng nét một màu (font-variant-emoji: text), không phải hình 3D bóng của Windows
+      emoji3d: [...document.querySelectorAll('body *')].filter((e) => [...e.childNodes].some((t) => t.nodeType === 3 && t.textContent.trim()) && getComputedStyle(e).fontVariantEmoji !== 'text').map((e) => e.tagName + '.' + e.className).slice(0, 5),
+    })).catch(() => ({ titleEmoji: false, gradText: [], brand: [], emoji3d: [] }));
+    check(`${path}: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)`, !ai.titleEmoji && !ai.gradText.length && !ai.brand.length && !(ai.emoji3d || []).length, ai);
     await p.setViewport({ width: 375, height: 800 });
     await new Promise((r) => setTimeout(r, 400));
     const wide = await p.evaluate(() => (document.documentElement.scrollWidth > innerWidth ? document.documentElement.scrollWidth : 0)).catch(() => -1);

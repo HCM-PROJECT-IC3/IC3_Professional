@@ -256,7 +256,7 @@
     .edu-reward-close{background:none;border:0;color:#a5b4fc;font-size:18px;cursor:pointer;padding:0 0 0 6px;line-height:1}
     .edu-reward-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin:8px 0 4px}
     .edu-reward-bar>i{display:block;height:100%;width:0;border-radius:inherit;
-      background:linear-gradient(90deg,#facc15,#f97316);transition:width 1s ease-out .25s}
+      background:#f59e0b;transition:width 1s ease-out .25s}
     .edu-reward-sub{font-size:12px;color:#c7d2fe}
     .edu-reward-up{margin-top:8px;font-weight:800;color:#86efac;font-size:16px}
     .edu-reward-row{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}

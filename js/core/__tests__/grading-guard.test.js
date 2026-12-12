@@ -25,6 +25,7 @@ function makeCtx() {
     CustomEvent: function () {},
     document: {
       querySelector: function () { return appended.length ? {} : null; },
+      getElementById: function () { return null; }, // submitExam() dọn hộp cảnh báo nộp bài (submitWarnOverlay) nếu còn
       createElement: function () { return { dataset: {} }; },
       head: { appendChild: function (el) { appended.push(el); } },
     },

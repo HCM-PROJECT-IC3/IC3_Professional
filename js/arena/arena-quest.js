@@ -37,7 +37,7 @@
     return LEVELS.some((l) => l.key === k) ? k : LEVELS[0].key;
   }
   const levelOf = (key) => LEVELS.find((l) => l.key === key) || LEVELS[0];
-  const modeName = (m) => String((A.MODE_LABEL || {})[m] || m).replace(/^\S+\s/, '');
+  const modeName = (m) => (A.MODE_LABEL || {})[m] || m;
   const today = () => Q.dayKey();
 
   /** Tên, mô tả, tranh của 1 chặng. */
@@ -74,15 +74,14 @@
     const used = mp && mp.day && mp.day.date === M.dayKey() ? mp.day.xu : 0;
     const feat = M.byId(M.featured(M.dayKey()));
     return `<div class="ar-q-title">
-        <h2 class="ar-h2"><i class="fa-solid fa-route" aria-hidden="true"></i> Hành trình IC3</h2>
-        <p class="ar-hint">Đi qua 7 vùng theo 7 chủ đề IC3 rồi đấu Trùm cuối. Mỗi vùng có trận quiz đúng chủ đề, vài vùng có thêm mini-game. Gom sao để mở rương và lên danh hiệu.</p>
+        <h2 class="ar-h2">Hành trình IC3</h2>
+        <p class="ar-hint">7 vùng theo 7 chủ đề IC3, cuối cùng là Trùm cuối. Mọi chặng trong vùng có sao thì mở được rương.</p>
         <div class="ar-q-levels" role="radiogroup" aria-label="Cấp độ của bản đồ">${LEVELS.map((l) => {
           const on = l.key === key;
           return `<button type="button" class="ar-q-lv${on ? ' is-on' : ''}" role="radio" aria-checked="${on}" data-lv="${esc(l.key)}">${esc(l.name)}<small>${Q.totalStars(q, l.key)}★</small></button>`;
         }).join('')}</div>
       </div>
       <div class="ar-q-badge">
-        <span class="ar-q-badge-ico" aria-hidden="true"><i class="fa-solid fa-crown"></i></span>
         <div><small>Danh hiệu</small><b>${esc(t.name)}</b>
           <span class="ar-q-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
           <small>${total}/${Q.MAX_STARS} sao${nt ? ` · còn ${nt.min - total} sao lên <b>${esc(nt.name)}</b>` : ' · đã cao nhất'}</small>
@@ -93,10 +92,10 @@
 
   function dailyHtml() {
     const q = qp(), d = Q.dayOf(q, today());
-    return `<h3 class="ar-q-h3"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Nhiệm vụ hôm nay <small>+${Q.QUEST_XU} xu mỗi nhiệm vụ</small></h3>
+    return `<h3 class="ar-q-h3">Nhiệm vụ hôm nay <small>+${Q.QUEST_XU} xu mỗi nhiệm vụ</small></h3>
       <ul class="ar-q-daily">${Q.questsOf(today()).map((t) => {
         const v = Math.min(t.goal, d[t.id] || 0), done = d.done.includes(t.id);
-        return `<li class="${done ? 'is-done' : ''}"><i class="fa-solid ${done ? 'fa-circle-check' : 'fa-star'}" aria-hidden="true"></i>
+        return `<li class="${done ? 'is-done' : ''}"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>
           <span>${esc(t.text)}</span><span class="ar-q-bar" aria-hidden="true"><i style="width:${Math.round((v / t.goal) * 100)}%"></i></span><b>${v}/${t.goal}</b></li>`;
       }).join('')}</ul>`;
   }
@@ -104,7 +103,11 @@
   /* Cảnh nền: đổi id theo TIỀN TỐ CỐ ĐỊNH của nơi vẽ (vùng / thẻ chặng) và nhớ sẵn — trước đây mỗi lần vẽ lại id đổi theo bộ
      đếm → 8 cảnh SVG lớn bị dựng lại từ đầu mỗi lần về bản đồ (giật, "khựng"). Nay vẽ lại giống hệt → bỏ qua được (paint). */
   const sceneCache = new Map();
+  // Vùng có địa danh Việt Nam: phố cổ Hội An, phòng máy có mặt trống đồng, sân đình, đảo có hải đăng, Ngọ Môn, đêm rằm
+  const PLACE = { street: 'heist', server: 'boss', field: 'speed', island: 'survival', castle: 'spell', space: 'moon' };
+  const VN = global.EduArenaViet;
   function sceneSvg(name, prefix) {
+    if (VN && PLACE[name]) return VN.modeImg(PLACE[name]);
     const k = name + '|' + prefix;
     if (sceneCache.has(k)) return sceneCache.get(k);
     const raw = global.EduArenaMini && global.EduArenaMini.sceneSvg ? global.EduArenaMini.sceneSvg(name) : '';
@@ -125,13 +128,13 @@
       mid: 'Còn {left} chặng. Gặp nguồn tin lạ thì hỏi: ai viết, viết khi nào?', done: 'Kho dữ liệu đã gọn gàng. Bữa tiệc sáng tạo đang chờ!' },
     r4: { who: 'Chị Mai', role: 'xưởng sáng tạo', hi: 'Xưởng hôm nay làm văn bản, trang tính, trình chiếu. Câu cá được câu nào thì câu nhé!',
       mid: 'Còn {left} chặng. Bài đẹp là bài người đọc hiểu ngay.', done: 'Sản phẩm của em treo kín tường rồi. Ra sân thôi!' },
-    r5: { who: 'Thầy Bình', role: 'sân trường', hi: 'Kéo co cần cả đội nghe nhau. Gửi thư, nhắn tin cũng vậy: rõ ràng và lịch sự.',
+    r5: { who: 'Thầy Bình', role: 'sân đình', hi: 'Kéo co cần cả đội nghe nhau. Gửi thư, nhắn tin cũng vậy: rõ ràng và lịch sự.',
       mid: 'Còn {left} chặng. Trước khi bấm Gửi, đọc lại một lượt nhé.', done: 'Đội nào cũng muốn có em. Qua đảo cộng tác nào!' },
-    r6: { who: 'Bà Năm', role: 'bến đảo', hi: 'Trên đảo này không ai làm một mình. Chia việc, chia tệp, cùng sửa — rồi mới tung phép!',
-      mid: 'Còn {left} chặng. Làm nhóm thì nhớ ghi ai sửa gì.', done: 'Đảo đã thông thuyền. Lâu đài bảo mật ở ngay trước mặt.' },
-    r7: { who: 'Đội trưởng Hùng', role: 'cổng lâu đài', hi: 'Kẻ xấu hay giả làm người quen. Mật khẩu là chìa khoá — đừng đưa ai cả.',
-      mid: 'Còn {left} chặng. Thấy đường link lạ: dừng lại, nhìn kỹ, rồi mới bấm.', done: 'Lâu đài an toàn. Giờ chỉ còn Trùm cuối trên trạm vũ trụ!' },
-    fin: { who: 'Chỉ huy Linh', role: 'trạm vũ trụ', hi: 'Trùm cuối trộn câu hỏi của cả bảy vùng. Cả đội trông vào em đấy.',
+    r6: { who: 'Bà Năm', role: 'bến đảo', hi: 'Trên đảo này không ai làm một mình. Chia việc, chia tệp, cùng sửa, rồi mới tung phép!',
+      mid: 'Còn {left} chặng. Làm nhóm thì nhớ ghi ai sửa gì.', done: 'Đảo đã thông thuyền. Cổng thành bảo mật ở ngay trước mặt.' },
+    r7: { who: 'Đội trưởng Hùng', role: 'cổng thành', hi: 'Kẻ xấu hay giả làm người quen. Mật khẩu là chìa khoá, đừng đưa ai cả.',
+      mid: 'Còn {left} chặng. Thấy đường link lạ: dừng lại, nhìn kỹ, rồi mới bấm.', done: 'Thành đã an toàn. Giờ chỉ còn Trùm cuối trên cung trăng!' },
+    fin: { who: 'Chỉ huy Linh', role: 'cung trăng', hi: 'Trùm cuối trộn câu hỏi của cả bảy vùng. Cả đội trông vào em đấy.',
       mid: 'Virus vẫn còn đó. Thêm một trận nữa nhé!', done: 'Em đã đi hết Hành trình IC3. Cả bản đồ này là của em!' },
   };
   function guideText(r, q, key) {
@@ -167,7 +170,7 @@
     return artCache.get(n.id);
   }
   function mapHtml(key) {
-    const q = qp(), next = Q.nextNode(q, key), me = A.avatar(), m = Q.mapOf(q, key);
+    const q = qp(), next = Q.nextNode(q, key), me = A.mark(), m = Q.mapOf(q, key);
     const hereAt = next ? Q.REGIONS.findIndex((r) => r.id === next.region) : Q.REGIONS.length - 1;
     return Q.REGIONS.map((r, i) => {
       const ns = Q.nodesOf(r.id), got = Q.regionStars(q, key, r.id), max = ns.length * 3;
@@ -177,7 +180,7 @@
         : `<span class="ar-q-chest" title="Mọi chặng trong vùng có sao thì mở rương +${Q.CHEST_XU} xu"><i class="fa-solid fa-lock" aria-hidden="true"></i> Rương +${Q.CHEST_XU} xu</span>`;
       const nodes = ns.map((n) => {
         const s = Q.starsOf(q, key, n.id), f = info(n), isNext = next && next.id === n.id;
-        return `<button type="button" class="ar-q-node k-${n.kind} s-${s}${isNext ? ' is-next' : ''}" data-node="${esc(n.id)}" aria-label="${esc(f.title)} — ${s}/3 sao">
+        return `<button type="button" class="ar-q-node k-${n.kind} s-${s}${isNext ? ' is-next' : ''}" data-node="${esc(n.id)}" aria-label="${esc(f.title)}, ${s}/3 sao">
           ${isNext ? `<span class="ar-q-me" aria-hidden="true">${esc(me)}</span>` : ''}
           <span class="ar-q-medal" aria-hidden="true">${medalArt(n, f)}</span>
           ${starRow(s)}
@@ -230,6 +233,8 @@
       }, 120);
     }
   }
+  // Đổi cảnh → huy hiệu các chặng (tranh bìa chế độ) vẽ lại theo chủ đề mới
+  document.addEventListener('arena:canh', () => { artCache.clear(); if (last.map) paint(); });
   /** Nhân vật của em đi từ chặng `from` tới chặng `to` theo từng bước nhún (không "dịch chuyển tức thời"). */
   function walk(from, to) {
     const me = to.querySelector('.ar-q-me');
@@ -274,7 +279,7 @@
       const rv = M.rivalFor(n.game, global.EduArenaMini.prog());
       extra = `<p class="ar-q-sheet-rival"><span>${esc(rv.face)}</span> Đối thủ hiện tại: <b>${esc(rv.name)}</b> · ${rv.champ ? 'giữ ngai vàng' : 'hạng ' + esc(rv.tierInfo.name)}</p>`;
     } else if (n.kind === 'quiz') {
-      extra = `<p class="ar-q-sheet-rival"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Câu hỏi: ${f.r.final ? 'trộn cả 7 chủ đề' : 'chủ đề ' + esc(f.r.name)} · ${esc(levelOf(key).name)}</p>`;
+      extra = `<p class="ar-q-sheet-rival">Câu hỏi: ${f.r.final ? 'trộn cả 7 chủ đề' : 'chủ đề ' + esc(f.r.name)} · ${esc(levelOf(key).name)}</p>`;
     }
     const box = $('arQuestSheet');
     box.innerHTML = `<div class="ar-q-sheet-card" role="dialog" aria-modal="true" aria-labelledby="arQuestSheetTitle" style="--rc:${COLORS[n.region]}">
@@ -288,8 +293,8 @@
           ${extra}
           <ol class="ar-q-rules">${rules(n).map((t, i) => `<li class="${i < s ? 'is-on' : ''}">${starRow(i + 1)} ${esc(t)}</li>`).join('')}</ol>
           <div class="ar-row ar-center-row">
-            <button type="button" class="ar-btn ar-btn-play" id="arQuestGo"><i class="fa-solid fa-play" aria-hidden="true"></i> ${s ? 'Chơi lại chặng' : 'Vào chặng'}</button>
-            <button type="button" class="ar-btn ar-btn-ghost" id="arQuestClose"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Đóng</button>
+            <button type="button" class="ar-btn ar-btn-play" id="arQuestGo">${s ? 'Chơi lại chặng' : 'Vào chặng'}</button>
+            <button type="button" class="ar-btn ar-btn-ghost" id="arQuestClose">Đóng</button>
           </div>
         </div>
       </div>`;
@@ -383,7 +388,7 @@
 
   function resultHtml(res) {
     const best = Math.max(res.before, res.stars);
-    const line = res.gained ? `+${res.gained} sao mới!` : res.stars ? `Em giữ ${best}/3 sao ở chặng này.` : 'Chưa có sao lần này — thử lại nhé!';
+    const line = res.gained ? `+${res.gained} sao mới` : res.stars ? `Em giữ ${best}/3 sao ở chặng này.` : 'Chưa có sao lần này';
     return `<div class="ar-q-res">
         <p class="ar-q-res-kicker"><i class="fa-solid fa-route" aria-hidden="true"></i> Hành trình IC3 · ${esc(res.title)}</p>
         <span class="ar-q-res-stars" aria-label="${res.stars}/3 sao">${[0, 1, 2].map((i) =>
@@ -404,8 +409,8 @@
     }, 500 + i * 380));
     const after = 500 + stars.length * 380;
     if (res.xu && D) setTimeout(() => D.coinFly(box, $('arWallet'), Math.min(10, 3 + Math.round(res.xu / 8))), after);
-    if (res.titleUp && D) setTimeout(() => D.banner('DANH HIỆU MỚI', { tone: 'gold', icon: 'fa-crown', sub: res.titleUp.name, ms: 1600 }), after + 300);
-    else if (res.chest && D) setTimeout(() => D.banner(res.chest === 'gold' ? 'RƯƠNG VÀNG!' : 'MỞ RƯƠNG VÙNG!', { tone: 'gold', icon: res.chest === 'gold' ? 'fa-crown' : 'fa-coins', ms: 1300 }), after + 300);
+    if (res.titleUp && D) setTimeout(() => D.banner('Danh hiệu mới', { tone: 'gold', icon: 'fa-crown', sub: res.titleUp.name, ms: 1600 }), after + 300);
+    else if (res.chest && D) setTimeout(() => D.banner(res.chest === 'gold' ? 'Rương vàng' : 'Mở rương vùng', { tone: 'gold', icon: res.chest === 'gold' ? 'fa-crown' : 'fa-coins', ms: 1300 }), after + 300);
     setTimeout(() => A.refreshWallet(), after + 200);
   }
 

@@ -24,6 +24,13 @@ Trình chạy tự bật máy chủ tĩnh (`server.mjs`) và tự tìm Chrome đ
 | `deeplink` | `index.html?ct=&cap=&bai=`: 9 trường hợp, gồm `?de=`; bấm "Làm bài" từ Lộ trình |
 | `plain-text` | 6 hàm lấy chữ thuần: không chạy `onerror`; chữ ra giống hệt cách cũ trên mọi chuỗi HTML của `data/ic3` |
 | `play` | Khu vui chơi và Thành tích: link game có thật, nhiệm vụ ngày, huy hiệu |
+| `arena-room` | Phòng cả lớp, cả 6 chế độ: 1 máy giáo viên + máy học sinh thật + em giả lập qua PeerJS giả (không cần mạng). Vừa 1 màn 1366×650 và 375px, sửa tên, +10 giây, phím A–F, đấu lại câu sai, 0 request Firebase. Chưa thử đường dự phòng Firestore |
+| `arena-solo` | Trận một mình, cả 12 chế độ: chấm đúng/sai, ô chọn không bị khuất, lời phản hồi không emoji trang trí |
+| `arena-home` | Đấu trường trước và sau trận (vào phòng, cổng giáo viên, bản đồ, thẻ chặng, đấu tự do, mở hộp, kết quả) ở 1366, 375 và nền tối: không tràn ngang, không bóng dày, không dải màu, nút không emoji |
+| `arena-kinds` | 4 dạng không phải trắc nghiệm (Vuốt thẻ, Điền từ, Bấm vào hình, Ghép chữ): chơi một mình đúng/sai trên máy tính và điện thoại, tỉ lệ trộn dạng, phòng cả lớp 25 em (không lộ đáp án, chấm, ghim trên màn chiếu, vừa màn 650px) |
+| `arena-san` | Sân trường đi lại được (bấm, phím mũi tên, điện thoại), Tủ đồ (ướm, mua, mặc), câu bạn đố (xu, giới hạn mỗi ngày), nhân vật vào trận, nền yên khi đọc câu hỏi, sảnh cả lớp đứng trong sân và đổi đồ từ máy em; phòng mở dần, nhiệm vụ, vào nhầm phòng; trang chủ hiện cùng nhân vật và việc |
+| `lam-bai` | Trang chủ và trang làm bài, nền sáng và tối: đáp án đang chọn đọc rõ (cả khi bật Chữ to), nhãn số đếm không tràn, cột trái không có thanh cuộn ngang |
+| `arena-viet` | Cảnh Việt Nam của Đấu trường: bảng chọn cảnh, 26 chủ đề × 12 chế độ, lịch sự kiện, sổ tem, câu đố (máy đặt ngày 22/12), 12 trận thật có hình chạy ngang, kết trận, giảm chuyển động, bản đồ |
 | `offline` | Tắt hẳn máy chủ rồi mở lại `/app/` vẫn chạy (máy chỉ mở app, hoặc mở sảnh cũ trước); dùng chung 1 service worker |
 | `pages` | MỌI trang .html ở gốc (tự thêm trang mới) + 3 cách mở Đấu trường + MOS: không lỗi JS, không gọi Firestore hay Firebase Auth, không file cùng nguồn nào 404, thu về 375px không tràn ngang, không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác) |
 | `teacher` | Cổng giáo viên: **máy chưa có bản lưu thì 0 lần tải cho tới khi bấm "Tải dữ liệu"** (giáo viên và quản trị); chưa đăng nhập (SDK thật, 0 request), lọc không tải lại, chặn sai vai trò hoặc chờ duyệt; **tự đăng xuất** (cảnh báo 14,5 phút, quá 15 phút thì về `login.html?reason=idle`, tua đồng hồ giả) |

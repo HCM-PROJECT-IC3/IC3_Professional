@@ -13,7 +13,7 @@ body.mf-body {
   margin: 0;
   min-height: 100vh;
   font-family: 'Baloo 2', sans-serif;
-  background: radial-gradient(ellipse at top, #1c2140 0%, #0e1024 70%);
+  background: #151933;
   color: #f4eee6;
   display: flex;
   align-items: center;
@@ -197,7 +197,7 @@ body.mf-body {
 }
 .mf-btn:hover { background: rgba(255,255,255,.14); transform: translateY(-1px); }
 .mf-btn-primary {
-  background: linear-gradient(90deg, #66e0d0, #8fa4ff);
+  background: #66e0d0;
   color: #12142a;
   border: none;
 }

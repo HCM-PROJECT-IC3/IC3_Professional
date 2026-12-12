@@ -11,7 +11,7 @@ body.mg-body {
   margin: 0;
   min-height: 100vh;
   font-family: 'Baloo 2', sans-serif;
-  background: radial-gradient(ellipse at top, #1c2140 0%, #0e1024 70%);
+  background: #151933;
   color: #f4eee6;
   display: flex;
   align-items: center;
@@ -121,7 +121,7 @@ body.mg-body {
 }
 
 .mg-card-back {
-  background: linear-gradient(155deg, #2a2f57, #171a30);
+  background: #232850;
   border: 1px solid rgba(255,255,255,.12);
 }
 .mg-card-back::after {
@@ -205,7 +205,7 @@ body.mg-body {
 }
 .mg-btn:hover { background: rgba(255,255,255,.14); transform: translateY(-1px); }
 .mg-btn-primary {
-  background: linear-gradient(90deg, #8fa4ff, #66e0d0);
+  background: #66e0d0;
   color: #12142a;
   border: none;
 }

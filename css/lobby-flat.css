@@ -137,3 +137,110 @@
 }
 @media (min-width: 1100px) and (max-width: 1279px) { body #lobby { grid-template-columns: 196px minmax(0, 1fr); } }
 #lobby .lobby-card .lobby-summary { display: none; }
+
+/* ══ Nút sáng/tối: hình mặt trời / trăng khuyết nét đơn, không nổi khối; nền tối thì thanh cuộn và ô chọn của trình duyệt cũng tối ══ */
+[data-theme="dark"] { color-scheme: dark; }
+:is(.theme-toggle, .theme-toggle-exam) { width: 40px; height: 40px; border-radius: 6px; border: 1px solid var(--glass-line); background: var(--glass); color: var(--sky-ink); box-shadow: none; transition: none; }
+[data-theme="dark"] :is(.theme-toggle, .theme-toggle-exam) { background: var(--glass); box-shadow: none; }
+:is(.theme-toggle, .theme-toggle-exam):hover { border-color: var(--accent); box-shadow: none; }
+:is(.theme-toggle, .theme-toggle-exam)::after, [data-theme="dark"] :is(.theme-toggle, .theme-toggle-exam)::after {
+  inset: 0; width: 20px; height: 20px; margin: auto; border-radius: 0; box-shadow: none; transform: none; background: currentColor; transition: rotate .35s cubic-bezier(.2, .8, .2, 1);
+  -webkit-mask: var(--tt) center / contain no-repeat; mask: var(--tt) center / contain no-repeat;
+  --tt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.4'/%3E%3Cpath d='M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] :is(.theme-toggle, .theme-toggle-exam)::after { rotate: -20deg;
+  --tt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z'/%3E%3C/svg%3E");
+}
+
+/* ── Sân trường ở sảnh (js/arena/arena-entry.js): cùng nhân vật, cùng nhiệm vụ, cùng biển phòng với Đấu trường ──
+   Nút Đấu trường mang biển Phòng Tin học (mở thẳng bài đang chọn), Góc học tập mang biển Thư viện (Sổ tay câu sai). */
+#lobby .lobby-col-more:has(.ls-san) .lobby-more-label { display: none; }
+/* Một khung duy nhất, chia bằng đường kẻ mảnh: hàng trên Sân trường, hàng dưới 4 lối đi tiếp. Không ô lồng ô, không viền dày. */
+.ls-san { display: flex; align-items: center; gap: .75rem; margin: -.2rem 0 0; padding: .1rem .2rem .7rem; border-bottom: 1px solid var(--glass-line); color: var(--sky-ink); text-decoration: none; }
+.ls-san:hover .ls-di { text-decoration: underline; }
+.ls-san:focus-visible { outline: 2px solid var(--accent, #1f6fc4); outline-offset: 2px; border-radius: 4px; }
+.ls-em { flex: none; width: 40px; height: 40px; } .ls-em svg { width: 100%; height: 100%; overflow: visible; }
+.ls-em :is(.np-mouth-o, .np-tears) { display: none; }
+.ls-chu { display: grid; flex: 1; min-width: 0; line-height: 1.35; } .ls-chu b { font-size: 1rem; } .ls-chu span { font-size: .92rem; color: var(--sky-sub); }
+.ls-di { flex: none; color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+.ls-di::after { content: " ›"; }
+#lobby .lobby-col-more > .lobby-extras { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: .55rem; }
+#lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) {
+  display: flex; flex-wrap: nowrap; flex-direction: row; align-items: center; justify-content: flex-start; gap: .65rem;
+  min-height: 3.2rem; margin: 0; padding: .45rem .75rem; text-align: left; text-decoration: none;
+  background: none !important; border: 0 !important; border-left: 1px solid var(--glass-line) !important; border-radius: 6px; box-shadow: none !important; color: var(--sky-ink);
+}
+#lobby .lobby-card .lobby-col-more > .lobby-extras > #dailyChallengeBtn { border-left: 0 !important; padding-left: .2rem; }
+#lobby .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { grid-column: auto; }
+#lobby .lobby-col-more > .lobby-extras > :is(#examCountdown, #examMission) { grid-column: 1 / -1; }
+#lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn):hover { background: var(--sky-1) !important; }
+#lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::before { content: ''; flex: none; width: 30px; height: 30px; border-radius: 5px; background: var(--i) center / 19px no-repeat, var(--m); }
+#arenaBtn { --m: #2f7fc4; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='2' y='3' width='16' height='11' rx='1.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M10 14v3M6 17.5h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+#learningHubBtn { --m: #3f9a62; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 5Q6 2.5 2 4v12q4-1.5 8 1 4-2.5 8-1V4q-4-1.5-8 1zM10 5v12' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.lobby-extras > .dc-open-btn { --m: #c98a1c; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='11.5' r='6.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M10 11.5V8M8 2.5h4M10 2.5V5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+#lobbyMoreBtn { --m: #6b7785; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 6h12M4 10h12M4 14h12' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+#lobby .lobby-extras > .dc-open-btn :is(.dc-open-bolt, .dc-open-streak), #lobby #learningHubBtn :is(.lh-badge, .lh-open-goal, .fa-seedling) { display: none !important; }
+.ls-t, #lobby .dc-open-text { display: grid; min-width: 0; line-height: 1.25; }
+.ls-t b, #lobby .dc-open-text b { font-size: .95rem; font-weight: 600; }
+.ls-t small, #lobby .dc-open-sub { font-size: .8rem; font-weight: 500; color: var(--sky-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Việc cần làm ngay (câu đến hạn ôn) → chữ nhỏ đổi màu, không thêm huy hiệu số */
+#learningHubBtn.is-can-on .ls-t small { color: #b45309; font-weight: 600; }
+[data-theme="dark"] #learningHubBtn.is-can-on .ls-t small { color: #f2b45a; }
+#lobby .lobby-card .dc-open-btn.is-done .dc-open-sub { color: #3f7a4f; }
+[data-theme="dark"] #lobby .lobby-card .dc-open-btn.is-done .dc-open-sub { color: #8cc79c; }
+#lobby .lobby-col-more > .lobby-extras > .lobby-more-panel { grid-column: 1 / -1; margin-top: .5rem; padding-top: .6rem; border-top: 1px solid var(--glass-line); }
+@media (max-width: 600px) {
+  /* Điện thoại: danh sách một cột, mỗi dòng cao đủ bấm, kẻ mảnh giữa các dòng */
+  .ls-san { gap: .6rem; } .ls-di { display: none; }
+  #lobby .lobby-col-more > .lobby-extras { grid-template-columns: 1fr; margin-top: 0; }
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { border-left: 0 !important; border-bottom: 1px solid var(--glass-line) !important; border-radius: 0; padding-left: .2rem; }
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > #lobbyMoreBtn { border-bottom: 0 !important; }
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::after { content: "›"; margin-left: auto; font-size: 1.3rem; color: var(--sky-sub); }
+}
+
+/* ══ Ba khung bước dùng kiểu biển phòng của Sân trường ══
+   Thông tin học sinh = Lớp học (đỏ, bảng đen), Nội dung bài = Thư viện (xanh lá, sách),
+   Cách làm bài = Phòng Tin học (xanh dương, màn hình). Khung cần làm tiếp sáng nhẹ. */
+#lobby .lobby-card .form-section-label.lobby-step { display: flex; align-items: center; gap: .55rem; }
+#lobby .lobby-card .form-section-label.lobby-step::before {
+  content: ""; flex: 0 0 28px; height: 28px; border-radius: 4px;
+  background: var(--m) center / 18px 18px no-repeat, var(--c);
+}
+#lobbyStep1 { --c: #c8402f; --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='1'/%3E%3Cpath d='M7 9h6M7 12h4M12 16v4M8 20h8'/%3E%3C/svg%3E"); }
+#lobbyStep2 { --c: #3f9a62; --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13'/%3E%3C/svg%3E"); }
+#lobbyStep3 { --c: #2f7fc4; --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='1'/%3E%3Cpath d='M9 20h6M12 16v4'/%3E%3C/svg%3E"); }
+#lobby .lobby-card .lobby-step.is-done::after {
+  content: "Xong"; margin-left: auto; font-size: .72rem; font-weight: 600; color: #3f7a4f;
+}
+[data-theme="dark"] #lobby .lobby-card .lobby-step.is-done::after { color: #8cc79c; }
+#lobby .lobby-card .lobby-col.is-buoc { border-color: #d9b44a; background: #fffbea; }
+[data-theme="dark"] #lobby .lobby-card .lobby-col.is-buoc { border-color: #9a7f2c; background: #262218; }
+#lobby .lobby-card .lobby-col.is-buoc .lobby-step::after {
+  content: "Làm bước này"; margin-left: auto; padding: .1rem .4rem; border-radius: 3px;
+  font-size: .72rem; font-weight: 600; background: #f2d36b; color: #4a3a08;
+}
+
+/* ── Ngăn "Thêm" khi mở: dòng phẳng như danh sách, không ô lồng ô. Nút sửa ngày thi hiện lại hình cây bút. ── */
+#lobby .lobby-col-more .lobby-more-panel:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.2rem; }
+#lobby .lobby-col-more .lobby-more-panel > .btn-secondary {
+  width: auto; min-height: 2.4rem; padding: .3rem .2rem; background: none !important; border: 0 !important; box-shadow: none !important;
+  color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+#lobby .lobby-col-more .lobby-more-panel > .btn-secondary:hover { text-decoration-thickness: 2px; }
+#lobby .lobby-col-more .lobby-more-panel > .start-hint { flex-basis: 100%; margin: 0; }
+#lobby .lobby-col-more .lobby-more-panel > .start-hint:empty { display: none; }
+#lobby .lobby-extras .exam-countdown { flex: 1 1 100%; margin: 0; padding: .35rem .2rem; background: none; border: 0; border-bottom: 1px solid var(--glass-line); border-radius: 0; box-shadow: none; }
+#lobby .lobby-extras > .exam-countdown, #lobby .lobby-extras > .exam-mission { margin-top: .5rem; border-top: 1px solid var(--glass-line); border-bottom: 0; border-left: 0; border-right: 0; border-radius: 0; background: none; padding: .55rem .2rem 0; box-shadow: none; }
+#lobby .lobby-extras .exam-countdown .xc-ico { display: none; }
+#lobby .lobby-extras .exam-countdown .xc-edit { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 1px solid var(--glass-line); border-radius: 6px; background: none; color: var(--sky-sub); }
+#lobby .lobby-extras .exam-countdown .xc-edit[hidden] { display: none; }
+#lobby .lobby-extras .exam-countdown .xc-edit i { display: inline-block; }
+#lobby .lobby-extras .exam-countdown.is-unset .xc-main b { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+#lobby .lobby-more-panel > .exam-countdown { margin-top: 0; padding-top: .1rem; border-top: 0; border-bottom: 0; }
+#lobby .lobby-card .lobby-col-more > .lobby-extras > #lobbyMoreBtn[aria-expanded="true"] { background: var(--sky-1) !important; }
+
+/* Cành cây theo mùa cạnh tiêu đề (js/lobby-form-ux.js veMua) — tranh phẳng nhỏ, không chiếm chỗ của nút */
+#lobby .lobby-hero-text { position: relative; overflow: visible; }
+#lobby .lobby-mua { position: absolute; right: 64px; top: 50%; margin-top: -24px; overflow: visible; display: block; width: 92px; height: 48px; pointer-events: none; }
+#lobby .lobby-mua svg { display: block; }
+@media (max-width: 1099px) { #lobby .lobby-mua { display: none; } }

@@ -1,7 +1,7 @@
 /* js/modern-ui.js — thanh trạng thái nổi dùng chung cho index.html và arena.html (05/12/2026).
    • Mất mạng / có mạng lại: viên thuốc báo "Đang offline" (đỏ, giữ tới khi có mạng) rồi "Đã có mạng" (xanh, 2,5 giây).
    • Cài lên màn hình chính: bắt sự kiện beforeinstallprompt của trình duyệt, hiện nút "Cài đặt"; bấm × thì 14 ngày sau mới hỏi lại.
-   • Đấu trường (máy chiếu): khi phòng cả lớp (#arRoom) mở → hiện nút "Toàn màn hình"; khi phòng hoặc ván chơi (#arGame) mở → giữ màn hình
+   • Đấu trường (máy chiếu): khi phòng cả lớp (#arRoom) hoặc ván chơi (#arGame) mở → gỡ nút cài đặt, giữ màn hình
      không tự tắt (Screen Wake Lock), tự xin lại khi quay lại tab. Trình duyệt không hỗ trợ thì bỏ qua, không báo lỗi.
    Không gọi mạng, không đụng Firebase. Không hiện nút cài đặt khi học sinh đang làm bài / đang chơi (#exam hiện, #arGame hoặc #arRoom không hidden). */
 (function (global) {
@@ -11,6 +11,7 @@
   var DISMISS_MS = 14 * 24 * 3600 * 1000;
   var dock = null;
   var deferredInstall = null;
+  var installPill = null;
 
   function busy() {
     var exam = doc.getElementById('exam');
@@ -83,6 +84,7 @@
   function showInstall() {
     if (!deferredInstall || dismissedRecently() || busy()) return;
     var el = pill('', 'Cài lên màn hình chính để mở nhanh');
+    installPill = el;
     var ok = doc.createElement('button');
     ok.type = 'button';
     ok.textContent = 'Cài đặt';
@@ -131,33 +133,13 @@
     }
   }
 
-  /* ── Nút toàn màn hình cho màn hình chiếu của giáo viên ── */
-  var fsPill = null;
-  var fsBtn = null;
-  function fsLabel() { if (fsBtn) fsBtn.textContent = doc.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình'; }
-  function syncFs() {
-    var want = shown('arRoom') && !!doc.fullscreenEnabled;
-    if (want && !fsPill) {
-      fsPill = pill('', 'Chiếu lên máy chiếu?');
-      fsBtn = doc.createElement('button');
-      fsBtn.type = 'button';
-      fsBtn.addEventListener('click', function () {
-        if (doc.fullscreenElement) { doc.exitFullscreen().catch(function () {}); }
-        else { doc.documentElement.requestFullscreen().catch(function () {}); }
-      });
-      fsPill.appendChild(fsBtn);
-      fsLabel();
-      getDock().appendChild(fsPill);
-    } else if (!want && fsPill) {
-      remove(fsPill);
-      fsPill = null;
-      fsBtn = null;
-    }
-  }
-  doc.addEventListener('fullscreenchange', fsLabel);
   doc.addEventListener('visibilitychange', syncWake);
 
-  function syncScreens() { syncWake(); syncFs(); }
+  /* Lời mời cài ứng dụng hiện ở sảnh rồi em vào trận ngay: gỡ đi, đừng nằm đè góc màn suốt trận. */
+  function syncScreens() {
+    syncWake();
+    if (installPill && busy()) { remove(installPill); installPill = null; }
+  }
 
   /* Đang mất mạng ngay lúc mở trang; theo dõi #arRoom / #arGame ẩn-hiện (chỉ có ở arena.html). */
   function init() {

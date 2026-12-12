@@ -34,38 +34,32 @@
     who.hidden = T.state !== 'ok';
     if (T.state === 'ok') {
       gate.innerHTML = '';
-      who.innerHTML = `<span class="ar-teacher-ava" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
-        <span><b>${esc(T.name || 'Giáo viên')}</b><small>${T.role === 'admin' ? 'Quản trị viên' : 'Giáo viên'} · đã xác minh <i class="fa-solid fa-circle-check"></i></small></span>
-        <button type="button" class="ar-btn ar-btn-ghost ar-btn-sm" id="arTeacherOut"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</button>`;
+      who.innerHTML = `
+        <span><b>${esc(T.name || 'Giáo viên')}</b><small>${T.role === 'admin' ? 'Quản trị viên' : 'Giáo viên'}</small></span>
+        <button type="button" class="ar-btn ar-btn-ghost ar-btn-sm" id="arTeacherOut">Đăng xuất</button>`;
       $('arTeacherOut').addEventListener('click', logout);
       document.dispatchEvent(new CustomEvent('arena:teacher', { detail: { ok: true } }));
       return;
     }
     const views = {
-      idle: ['fa-lock', 'Khu vực giáo viên', 'Đang chuẩn bị...', ''],
-      checking: ['fa-hourglass-half', 'Đang kiểm tra tài khoản...', 'Chờ một chút nhé.', ''],
-      login: ['fa-lock', 'Đăng nhập để tạo phòng', 'Chỉ <b>tài khoản giáo viên</b> mới tạo được phòng cho cả lớp. Em là học sinh? Chọn tab <b>Học sinh</b> ở trên để vào phòng.', 'login'],
-      denied: ['fa-ban', 'Tài khoản này không tạo được phòng', 'Chỉ tài khoản <b>giáo viên</b> hoặc <b>quản trị viên</b> mới tạo phòng. Học sinh hãy chọn tab <b>Học sinh</b> để vào phòng.', 'switch'],
-      pending: ['fa-hourglass-half', 'Tài khoản đang chờ duyệt', 'Tài khoản giáo viên của thầy/cô chưa được quản trị viên duyệt. Vui lòng thử lại sau.', 'switch'],
-      error: ['fa-wifi', 'Chưa kiểm tra được tài khoản', 'Kiểm tra kết nối mạng rồi thử lại.', 'retry'],
+      idle: ['Khu vực giáo viên', 'Đang chuẩn bị...', ''],
+      checking: ['Đang kiểm tra tài khoản...', 'Chờ một chút nhé.', ''],
+      login: ['Đăng nhập để tạo phòng', 'Chỉ <b>tài khoản giáo viên</b> mới tạo được phòng cho cả lớp. Em là học sinh? Chọn tab <b>Học sinh</b> ở trên để vào phòng.', 'login'],
+      denied: ['Tài khoản này không tạo được phòng', 'Chỉ tài khoản <b>giáo viên</b> hoặc <b>quản trị viên</b> mới tạo phòng. Học sinh hãy chọn tab <b>Học sinh</b> để vào phòng.', 'switch'],
+      pending: ['Tài khoản đang chờ duyệt', 'Tài khoản giáo viên của thầy/cô chưa được quản trị viên duyệt. Vui lòng thử lại sau.', 'switch'],
+      error: ['Chưa kiểm tra được tài khoản', 'Kiểm tra kết nối mạng rồi thử lại.', 'retry'],
     };
-    const [ico, title, msg, act] = views[T.state] || views.idle;
-    gate.innerHTML = `<div class="ar-gate-ico" aria-hidden="true"><i class="fa-solid ${ico}"></i></div>
-      <h2 class="ar-gate-title">${title}</h2>
+    const [title, msg, act] = views[T.state] || views.idle;
+    gate.innerHTML = `<h2 class="ar-gate-title">${title}</h2>
       <p class="ar-gate-msg">${msg}</p>
       <div class="ar-row ar-center-row">
-        ${act === 'login' ? `<a class="ar-btn ar-btn-play ar-gate-go" href="${LOGIN_URL}"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập tài khoản giáo viên</a>` : ''}
-        ${act === 'switch' ? `<button type="button" class="ar-btn" id="arGateSwitch"><i class="fa-solid fa-user-gear"></i> Đăng nhập tài khoản khác</button>` : ''}
-        ${act === 'retry' ? '<button type="button" class="ar-btn" id="arGateRetry"><i class="fa-solid fa-rotate-right"></i> Thử lại</button>' : ''}
-        <button type="button" class="ar-btn ar-btn-ghost" id="arGateStudent"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> Em là học sinh</button>
+        ${act === 'login' ? `<a class="ar-btn ar-btn-play ar-gate-go" href="${LOGIN_URL}">Đăng nhập tài khoản giáo viên</a>` : ''}
+        ${act === 'switch' ? `<button type="button" class="ar-btn" id="arGateSwitch">Đăng nhập tài khoản khác</button>` : ''}
+        ${act === 'retry' ? '<button type="button" class="ar-btn" id="arGateRetry">Thử lại</button>' : ''}
+        <button type="button" class="ar-btn ar-btn-ghost" id="arGateStudent">Em là học sinh</button>
       </div>
       ${T.state === 'checking' ? '<div class="waiting-dots" aria-hidden="true"><i></i><i></i><i></i></div>' : ''}
-      <ul class="ar-gate-feats" aria-label="Phòng cả lớp có gì">
-        <li><i class="fa-solid fa-qrcode" aria-hidden="true"></i><b>Vào phòng bằng QR</b><small>Học sinh quét mã hoặc nhập 6 ký tự — không cần tài khoản.</small></li>
-        <li><i class="fa-solid fa-gamepad" aria-hidden="true"></i><b>6 chế độ cả lớp</b><small>Tốc độ, Đua về đích, Sinh tồn, Kéo co, Đấu phép, Giải mã. Thêm Bảng điểm chiếu lên bảng, học sinh không cần máy.</small></li>
-        <li><i class="fa-solid fa-list-check" aria-hidden="true"></i><b>Nhiều dạng câu</b><small>Chọn 1, chọn nhiều, sắp xếp, ghép đôi — lấy từ ngân hàng câu theo bài.</small></li>
-        <li><i class="fa-solid fa-chart-column" aria-hidden="true"></i><b>Bảng điểm tức thì</b><small>Tải CSV, xem câu cả lớp hay sai. Không tốn lượt Firebase.</small></li>
-      </ul>`;
+      <p class="ar-gate-about">Phòng cả lớp có 6 chế độ. Học sinh quét QR hoặc nhập mã 6 ký tự, không cần tài khoản. Hết trận tải được bảng điểm và xem câu cả lớp hay sai.</p>`;
     $('arGateStudent').addEventListener('click', () => A.setRole('student', true));
     const sw = $('arGateSwitch');
     if (sw) sw.addEventListener('click', async () => { await logout(); global.location.href = LOGIN_URL; });

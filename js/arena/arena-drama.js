@@ -1,7 +1,7 @@
 /* ============================================================
    js/arena/arena-drama.js — hiệu ứng "kịch tính" dùng chung cho trận Đấu trường (Chơi một mình).
      banner(title, opt)      chữ lớn đập vào giữa màn hình: CÂU CUỐI · CÂU HỎI VÀNG · EM DẪN ĐẦU · CHUỖI 5 CÂU...
-                             opt: { sub, tone: 'gold'|'speed'|'final'|'up'|'down'|'fire', icon (Font Awesome), ms }
+                             opt: { sub, tone: 'gold'|'speed'|'final'|'up'|'down'|'fire', ms }
      coinFly(fromEl, toEl, n) đồng xu bay theo đường cong từ ô câu hỏi lên ví xu
      countUp(root)           số trong các thẻ <b> đếm dần từ 0 (màn kết quả)
    Máy đặt "giảm chuyển động": vẫn hiện chữ/số, bỏ bay/đếm. Không mạng, không lưu gì.
@@ -24,9 +24,9 @@
     }
     clearTimeout(hideT);
     box.className = 'ar-drama t-' + (o.tone || 'up');
-    box.innerHTML = `<div class="ar-drama-in">${o.icon ? `<i class="fa-solid ${o.icon}" aria-hidden="true"></i>` : ''}<b>${esc(title)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</div>`;
-    const P = global.EduParty; // tia sáng + chữ nảy (js/fx-party.js)
-    if (P) { P.rays(box); P.letters(box.querySelector('.ar-drama-in b'), { step: 38, delay: 90 }); }
+    // Dải màu quét ngang màn hình, Linh vật của em chạy theo chữ (css/arena-lv.css § Dải chữ)
+    const LV = global.EduArenaLv, face = LV && LV.me ? LV.dung(LV.me.face, LV.me.name, LV.me.ban) : '';
+    box.innerHTML = `<div class="ar-drama-in">${face ? `<span class="ar-drama-lv" aria-hidden="true">${face}</span>` : ''}<span class="ar-drama-chu"><b>${esc(title)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span></div>`;
     void box.offsetWidth;
     box.classList.add('is-on');
     hideT = setTimeout(() => box.classList.remove('is-on'), o.ms || 1300);

@@ -3,6 +3,7 @@
      Chọn nhiều (multi)  — bấm chọn đủ N ô rồi Chốt
      Sắp xếp (order)     — bấm các bước theo thứ tự 1 → n rồi Chốt (kiểu Kahoot Puzzle)
      Ghép đôi (match)    — bấm 1 mục bên trái rồi bấm ô màu bên phải, ghép đủ rồi Chốt
+   4 dạng không phải trắc nghiệm (Vuốt thẻ, Điền từ, Bấm vào hình, Ghép chữ): js/arena/arena-kinds-play.js, gọi qua đây.
    Dùng chung cho Chơi một mình (js/arena/arena.js) và học sinh trong Phòng cả lớp
    (js/arena/arena-room.js). Chấm điểm ở js/arena/arena-core.js (EduArenaCore.grade).
    Chỉ thao tác bấm (không kéo-thả) → dùng tốt trên điện thoại và bảng tương tác.
@@ -11,6 +12,8 @@
   'use strict';
 
   const C = global.EduArenaCore;
+  const P = global.EduArenaKindsPlay || null;
+  const extra = (q) => !!P && !C.BASE_KINDS.includes(C.kindOf(q));
   const SHAPES = ['A', 'B', 'C', 'D', 'E', 'F']; // khớp arena.js
   const LETTERS = 'ABCDEF';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,11 +23,12 @@
 
   /** Dòng hướng dẫn ngắn cho từng dạng. */
   function hint(q) {
+    if (extra(q)) return P.hint(q);
     switch (C.kindOf(q)) {
       // Câu đã ghi "(Chọn 2)" và nút Chốt đã hiện (0/2) → không lặp thêm dòng hướng dẫn.
-      case 'multi': return /chọn\s*\d/i.test(q.text || '') ? '' : `☑️ Chọn <b>${needOf(q)}</b> đáp án đúng rồi bấm <b>Chốt</b>`;
-      case 'order': return '🔢 Bấm các bước theo <b>đúng thứ tự</b> (bước 1 bấm trước) rồi bấm <b>Chốt</b>';
-      case 'match': return '🔗 Bấm 1 mục <b>bên trái</b> rồi bấm ô màu <b>bên phải</b> để ghép — ghép đủ rồi bấm <b>Chốt</b>';
+      case 'multi': return /chọn\s*\d/i.test(q.text || '') ? '' : `Chọn <b>${needOf(q)}</b> đáp án đúng rồi bấm <b>Chốt</b>`;
+      case 'order': return 'Bấm các bước theo <b>đúng thứ tự</b> (bước 1 bấm trước) rồi bấm <b>Chốt</b>';
+      case 'match': return 'Bấm 1 mục <b>bên trái</b> rồi bấm ô màu <b>bên phải</b> để ghép, ghép đủ rồi bấm <b>Chốt</b>';
       default: return '';
     }
   }
@@ -40,6 +44,7 @@
    * @returns {{ key(n:number):void, submit():void, lock():void, result(a, q?):void }}
    */
   function mount(box, q, opts) {
+    if (extra(q)) return P.mount(box, q, opts);
     const kind = C.kindOf(q);
     const n = q.options.length;
     const S = { sel: [], seq: [], pairs: (q.left || []).map(() => null), cur: 0, locked: false };
@@ -51,6 +56,7 @@
           <div class="ar-match-left">${q.left.map((l, i) => `<button type="button" class="ar-mrow" data-ml="${i}">
             <span class="ar-mletter">${LETTERS[i]}</span><span class="ar-mtext">${esc(l)}</span><span class="ar-mpick" aria-live="polite"></span></button>`).join('')}</div>
           <div class="ar-answers ar-match-right n${n}">${q.options.map((o, k) => tile(k, o, '<span class="ar-mbadges"></span>')).join('')}</div>
+          <svg class="ar-wires" aria-hidden="true"></svg>
         </div>
         <div class="ar-kind-bar"><button type="button" class="ar-btn ar-btn-play ar-kind-go" disabled></button></div>`;
     } else {
@@ -62,6 +68,21 @@
     const go = box.querySelector('.ar-kind-go');
     const tiles = [...box.querySelectorAll('[data-kk]')];
     const rows = [...box.querySelectorAll('[data-ml]')];
+    // Ghép đôi: dây nối từ mục trái sang ô phải, cùng màu với ô
+    const wires = kind === 'match' ? box.querySelector('.ar-wires') : null;
+    let fixed = null; // sau khi chấm: [đúng/sai từng dây]
+    function wire() {
+      if (!wires) return;
+      const b = wires.getBoundingClientRect();
+      wires.innerHTML = S.pairs.map((k, i) => {
+        if (k === null || !b.width) return '';
+        const l = rows[i].getBoundingClientRect(), r = tiles[k].getBoundingClientRect();
+        if (r.left - l.right < 12) return ''; // màn hẹp: 2 cột sát nhau thì thôi
+        const x0 = l.right - b.left, y0 = l.top + l.height / 2 - b.top, x1 = r.left - b.left, y1 = r.top + r.height / 2 - b.top, m = (x0 + x1) / 2;
+        return `<path class="${fixed ? (fixed[i] ? 'is-ok' : 'is-bad') : 'c' + k}" d="M${x0} ${y0}C${m} ${y0} ${m} ${y1} ${x1} ${y1}"/>`;
+      }).join('');
+    }
+    if (wires && global.ResizeObserver) new ResizeObserver(wire).observe(wires);
 
     function answer() {
       return kind === 'multi' ? S.sel.slice() : kind === 'order' ? S.seq.slice() : S.pairs.slice();
@@ -94,6 +115,7 @@
           b.querySelector('.ar-mbadges').textContent = who.join(' ');
         });
         go.textContent = `Chốt ghép đôi (${S.pairs.filter((v) => v !== null).length}/${S.pairs.length})`;
+        wire();
       }
       go.disabled = S.locked || !ready();
       go.classList.toggle('is-ready', !S.locked && ready());
@@ -170,6 +192,8 @@
             r.querySelector('.ar-mpick').innerHTML = `<span class="ar-mchip c${want[i]}">${SHAPES[want[i]]}</span>${ok ? '' : `<small class="ar-mfix">${esc(Q.options[want[i]])}</small>`}`;
           });
           tiles.forEach((b) => b.classList.remove('is-sel'));
+          fixed = rows.map((_, i) => mine[i] === want[i]);
+          wire();
         }
       },
     };
@@ -180,6 +204,7 @@
    * opts.reveal: tô đáp án đúng; opts.counts/opts.total: thanh số em chọn từng ô (Chọn nhiều).
    */
   function viewHtml(q, opts) {
+    if (extra(q)) return P.viewHtml(q, opts);
     const kind = C.kindOf(q);
     const o = opts || {};
     const want = q.correct || [];
@@ -202,5 +227,8 @@
     return `${head}<div class="ar-answers n${q.options.length}">${q.options.map((t, k) => cell(k, t)).join('')}</div>`;
   }
 
-  global.EduArenaKinds = { hint, mount, viewHtml };
+  /** Xem lại câu vừa làm bằng hình (chỉ 4 dạng mới; dạng cũ trả '' để nơi gọi tự viết thành chữ). */
+  const recapHtml = (q, a) => (extra(q) ? P.recapHtml(q, a) : '');
+
+  global.EduArenaKinds = { hint, mount, viewHtml, recapHtml };
 })(window);

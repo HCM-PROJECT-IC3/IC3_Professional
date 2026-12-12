@@ -17,6 +17,12 @@
   const POS = [-1, 0, 1]; // vị trí lá: trái · giữa · phải (nhân với khoảng cách trong CSS)
 
   let S = null; // { box, ids, els, slot, picked, busy, resolve }
+  // Lưng bài: ngôi sao 14 cánh và vành răng cưa kiểu mặt trống đồng
+  const tia = (n, r1, r2) => Array.from({ length: n * 2 }, (_, k) => { const a = Math.PI * k / n, r = k % 2 ? r2 : r1; return `${(100 + r * Math.sin(a)).toFixed(1)},${(140 - r * Math.cos(a)).toFixed(1)}`; }).join(' ');
+  const LUNG = `<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="280" fill="#1b6ca8"/><rect x="12" y="12" width="176" height="256" rx="6" fill="none" stroke="#9fd0ee" stroke-width="3"/>
+    <polygon points="${tia(36, 78, 69)}" fill="#9fd0ee"/><circle cx="100" cy="140" r="66" fill="#1b6ca8"/><circle cx="100" cy="140" r="56" fill="none" stroke="#9fd0ee" stroke-width="3" stroke-dasharray="3 7"/><polygon points="${tia(14, 46, 15)}" fill="#ffd23f"/>
+    <path d="M24 24h20M24 24v20M176 24h-20M176 24v20M24 256h20M24 256v-20M176 256h-20M176 256v-20" stroke="#ffd23f" stroke-width="4" fill="none"/></svg>`;
+
   function open(ids) {
     close();
     return new Promise((resolve) => {
@@ -26,12 +32,12 @@
       box.setAttribute('aria-modal', 'true');
       box.setAttribute('aria-label', 'Bốc thẻ bài');
       box.innerHTML = `<div class="ar-cards-in">
-        <p class="ar-cards-title"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Bốc thẻ bài!</p>
+        <p class="ar-cards-title">Bốc thẻ bài</p>
         <p class="ar-cards-hint">Đang tráo bài...</p>
         <div class="ar-cards-table">${ids.map((id, i) => {
           const c = C.CARDS[id];
           return `<button type="button" class="ar-card3 t-${c.tone}" data-ci="${i}" disabled aria-label="Lá bài ${i + 1}">
-            <span class="ar-card3-in"><span class="ar-card3-back"><i class="fa-solid fa-question" aria-hidden="true"></i></span>
+            <span class="ar-card3-in"><span class="ar-card3-back">${LUNG}</span>
             <span class="ar-card3-face"><i class="fa-solid ${c.fa}" aria-hidden="true"></i><b>${esc(c.name)}</b><small>${esc(c.desc)}</small></span></span></button>`;
         }).join('')}</div>
         <button type="button" class="ar-btn ar-btn-play ar-cards-ok" hidden>Nhận thẻ <kbd>Enter</kbd></button></div>`;
@@ -70,7 +76,7 @@
     }
     s.busy = false;
     s.els.forEach((el) => { el.disabled = false; el.classList.add('is-ready'); });
-    s.box.querySelector('.ar-cards-hint').textContent = 'Chọn 1 lá! (bấm hoặc phím 1 · 2 · 3)';
+    s.box.querySelector('.ar-cards-hint').textContent = 'Chọn 1 lá (bấm, hoặc phím 1, 2, 3)';
     s.els[s.slot.indexOf(1)].focus({ preventScroll: true });
   }
   async function choose(i) {
@@ -81,7 +87,7 @@
     s.els[i].classList.add('is-pick', 'is-flip');
     const c = C.CARDS[s.ids[i]];
     sfx(c.tone === 'rare' ? 'fanfare' : 'combo');
-    s.box.querySelector('.ar-cards-hint').textContent = c.tone === 'rare' ? 'Lá hiếm! May mắn quá!' : `Em bốc được: ${c.name}`;
+    s.box.querySelector('.ar-cards-hint').textContent = c.tone === 'rare' ? 'Lá hiếm: ' + c.name : `Em bốc được: ${c.name}`;
     await sleep(reduced() ? 0 : 750);
     if (S !== s) return;
     s.els.forEach((el, k) => { if (k !== i) el.classList.add('is-flip', 'is-other'); });

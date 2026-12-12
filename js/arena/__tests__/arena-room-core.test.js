@@ -36,7 +36,7 @@ assertEq('cid: hợp lệ, ≤ 40 ký tự', /^[a-z0-9]{13,40}$/.test(R.cidFor('
 var room = R.createRoom({ code: 'ABC234', mode: 'speed', deck: deck, count: 10, secs: 20, maxPlayers: 3, title: 'Bộ thử', now: 0 });
 assertEq('Tốc độ: số câu ≤ số câu có', room.total, 3);
 assertEq('vào phòng', R.join(room, { cid: 'c1', name: 'Lan', face: '🐱' }).ok, true);
-assertEq('trùng tên → thêm (2)', R.join(room, { cid: 'c2', name: 'lan' }).player.name, 'lan (2)');
+assertEq('trùng tên → thêm (2)', R.join(room, { cid: 'c2', name: 'lan' }).player.name, 'Lan (2)');
 assertEq('tên rỗng → từ chối', R.join(room, { cid: 'c9', name: '  ' }).reason, 'name');
 assertEq('vào lại bằng cid cũ → giữ người cũ', R.join(room, { cid: 'c1', name: 'Khác' }), { ok: true, player: room.players.c1, rejoin: true });
 R.join(room, { cid: 'c3', name: 'Minh' });
@@ -94,7 +94,7 @@ R.reveal(room);
 assertEq('hết câu', R.isDone(room), true);
 assertEq('hết câu → không mở tiếp', R.openNext(room, 90000), null);
 var board = R.finish(room, 99000);
-assertEq('bảng xếp hạng cuối', board.map(function (r) { return [r.name, r.value]; }), [['Lan', 2100], ['Hoa', 950], ['lan (2)', 500]]);
+assertEq('bảng xếp hạng cuối', board.map(function (r) { return [r.name, r.value]; }), [['Lan', 2100], ['Hoa', 950], ['Lan (2)', 500]]);
 assertEq('kết quả riêng khi kết thúc', R.personalEnd(room, 'c4'), { rank: 2, players: 3, value: 950, correct: 1, total: 3, bestStreak: 1 });
 assertEq('phòng đã kết thúc → người mới không vào được', R.join(room, { cid: 'c7', name: 'Mới' }).reason, 'ended');
 
@@ -107,7 +107,7 @@ assertEq('CSV: dòng hạng 1 (Đ/S/-)', lines[1], '1,Lan,2100,2,3,67,2,Đ,Đ,-'
 assertEq('CSV: tỉ lệ cả lớp đúng từng câu', lines[4], ',Cả lớp đúng,,,,,,67%,33%,33%');
 assertEq('CSV: chặn công thức Excel trong nội dung câu', lines.indexOf("C2,'=Q2,y") > 0, true);
 var sum = R.summary(room);
-assertEq('tóm tắt: không có người bị mời ra', sum.players.map(function (p) { return p.name; }), ['Lan', 'Hoa', 'lan (2)']);
+assertEq('tóm tắt: không có người bị mời ra', sum.players.map(function (p) { return p.name; }), ['Lan', 'Hoa', 'Lan (2)']);
 assertEq('tóm tắt: thống kê từng câu', sum.perQuestion.map(function (x) { return [x.uid, x.correct, x.of]; }), [['u1', 2, 3], ['u2', 1, 3], ['u3', 1, 3]]);
 
 // ── Đua về đích ──
@@ -326,6 +326,34 @@ var perfect = R.createRoom({ code: 'PER234', mode: 'speed', deck: deck, count: 1
 R.join(perfect, { cid: 'a', name: 'Bạn a', face: '🙂' });
 R.openNext(perfect, 0); R.submit(perfect, 'a', 0, deck[0].correctIdx, 500); R.reveal(perfect); R.finish(perfect, 1000);
 assertEq('đấu lại: cả lớp đúng hết → không có câu', R.missedDeck(perfect).length, 0);
+
+// ── Họ tên chuẩn hoá · thầy cô sửa tên · cộng giờ · ai chưa trả lời · chỗ hay nhầm (12/2026) ──
+assertEq('tên toàn chữ thường / CHỮ HOA → viết hoa đầu từ', ['võ anh kiệt', 'THANH TÚ', 'QUỐC MANH .', 'khang haha67'].map(R.prettyName), ['Võ Anh Kiệt', 'Thanh Tú', 'Quốc Manh', 'Khang Haha67']);
+assertEq('tên đã viết hoa có chủ ý → giữ nguyên', ['Minh An', 'THYbeo', 'Nguyên pham HẢI'].map(R.prettyName), ['Minh An', 'THYbeo', 'Nguyên pham HẢI']);
+assertEq('tên chỉ có dấu chấm → không mất trắng', R.prettyName('...'), '...');
+var nx = R.createRoom({ code: 'NEW234', mode: 'speed', deck: deck, count: 2, secs: 20, now: 0 });
+['a', 'b', 'c'].forEach(function (id) { R.join(nx, { cid: id, name: 'Bạn ' + id, face: '🙂' }); });
+R.rename(nx, 'b', 'nguyễn văn bình');
+assertEq('sửa tên: viết hoa, giữ mã người chơi', [nx.players.b.name, nx.players.b.cid], ['Nguyễn Văn Bình', 'b']);
+assertEq('sửa tên trùng bạn khác → thêm (2)', R.rename(nx, 'c', 'Nguyễn Văn Bình').name, 'Nguyễn Văn Bình (2)');
+assertEq('sửa tên rỗng / người không có → không đổi', [R.rename(nx, 'c', '  '), R.rename(nx, 'zz', 'X'), nx.players.c.name], [null, null, 'Nguyễn Văn Bình (2)']);
+assertEq('chưa mở câu → không cộng giờ được', R.extend(nx, 10000), 0);
+R.openNext(nx, 0);
+var okK = deck[0].correctIdx, badK = (okK + 1) % deck[0].options.length;
+R.submit(nx, 'a', 0, badK, 1000);
+R.setOnline(nx, 'c', false);
+assertEq('chưa trả lời: chỉ tính bạn đang kết nối', R.waiting(nx), ['b']);
+assertEq('+10 giây: giây thứ 1 còn 29 giây', [R.extend(nx, 10000), R.publicQuestion(nx, 1000).ms, R.publicQuestion(nx, 1000).extra], [10000, 29000, 10000]);
+R.setOnline(nx, 'c', true);
+assertEq('trả lời ở giây 25 (trong giờ cộng thêm) → nhận', R.submit(nx, 'b', 0, okK, 25000).ok, true);
+R.submit(nx, 'c', 0, badK, 26000);
+R.reveal(nx);
+assertEq('trả lời trong giờ cộng thêm = điểm thấp nhất của câu đúng', nx.last.results.b.pts, globalThis.EduArenaCore.speedPoints(true, 20000, 20000));
+assertEq('chỗ hay nhầm: 2 bạn cùng chọn 1 phương án sai', [nx.last.trap.k, nx.last.trap.n, nx.traps[0].text], [badK, 2, deck[0].options[badK]]);
+R.openNext(nx, 60000);
+assertEq('sang câu mới: giờ cộng thêm về 0', [nx.extra, R.publicQuestion(nx, 60000).extra], [0, undefined]);
+var sum = 0; for (var e2 = 0; e2 < 9; e2++) sum += R.extend(nx, 10000);
+assertEq('cộng giờ tối đa 60 giây mỗi câu', sum, R.EXTRA_MAX_MS);
 
 console.log(failures ? '\n' + failures + ' test FAIL' : '\nTất cả test PASS');
 process.exit(failures ? 1 : 0);

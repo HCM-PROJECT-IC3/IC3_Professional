@@ -502,3 +502,6 @@ a.busy { opacity: 0.6; pointer-events: none; }
 .path-box .how { margin: 6px 0 10px; padding-left: 20px; }
 .wd-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; }
 .wd-line code { font-size: 0.85em; padding: 1px 6px; background: var(--navy-soft); border-radius: 3px; word-break: break-all; }
+
+/* Emoji trong chữ vẽ dạng nét một màu (theo màu chữ) thay vì hình 3D bóng của Windows — tránh vẻ "mẫu AI". */
+html, html *, html *::before, html *::after { font-variant-emoji: text !important; }

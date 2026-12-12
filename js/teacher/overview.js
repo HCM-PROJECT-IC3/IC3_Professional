@@ -48,6 +48,8 @@
       <a href="goi-ten.html" target="_blank" rel="noopener"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Gọi tên</a>
       <a href="teaching-schedule.html"><i class="fa-solid fa-calendar" aria-hidden="true"></i> Lịch giảng dạy</a>
       <a href="teaching-schedule.html#nghi-phep" target="_blank" rel="noopener"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> Đơn nghỉ phép</a>
+      <a href="kpi-hub.html" target="_blank" rel="noopener"><i class="fa-solid fa-gauge" aria-hidden="true"></i> KPI Hub</a>
+      <a href="kpi-hub.html#forms" target="_blank" rel="noopener"><i class="fa-solid fa-file-pen" aria-hidden="true"></i> Tạo đơn nhanh</a>
     </div></section>`;
     const hello = `<h2 class="ov-hello">Xin chào${me.name ? ', ' + esc(me.name) : ''}</h2>`;
     if (!r.hasData) {

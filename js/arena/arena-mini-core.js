@@ -42,12 +42,12 @@
   const GAMES = [
     { id: 'memory-game', page: 'memory-game.html', name: 'Trí Nhớ Thiết Bị', fa: 'fa-brain', scene: 'classroom',
       topic: 'Căn bản công nghệ', learn: 'Nhận biết thiết bị phần cứng và phần mềm qua hình ảnh.',
-      desc: 'Lật thẻ ghép cặp — càng ít lượt, càng nhanh, càng nhiều điểm.',
+      desc: 'Lật thẻ ghép cặp, càng ít lượt, càng nhanh, càng nhiều điểm.',
       ladder: [720, 800, 860, 930, 970], expectSec: 80, live: true,
       rivals: [['Rùa Byte', '🐢'], ['Thỏ Router', '🐰'], ['Gấu Cache', '🐻'], ['Voi Nhớ Dai', '🐘'], ['Bạch Tuộc 8 Tay', '🐙']] },
     { id: 'computer-simulator', page: 'computer-simulator.html', name: 'Máy Tính Ảo', fa: 'fa-computer', scene: 'pegboard',
       topic: 'Căn bản công nghệ', learn: 'Tạo, đổi tên, di chuyển tệp và thư mục như trên máy thật.',
-      desc: 'Làm đúng nhiệm vụ trên máy tính ảo — ít lần kiểm tra sai, càng nhanh càng tốt.',
+      desc: 'Làm đúng nhiệm vụ trên máy tính ảo, ít lần kiểm tra sai, càng nhanh càng tốt.',
       ladder: [550, 700, 850, 1000, 1100], expectSec: 120, live: false,
       rivals: [['Bạn Mới Vào Lớp', '🧒'], ['Lớp Phó Học Tập', '🧑‍🎓'], ['Kỹ Thuật Viên', '🧑‍🔧'], ['Quản Trị Mạng', '🧑‍💻'], ['Robot Trợ Giảng', '🤖']] },
     { id: 'cyber-detective', page: 'cyber-detective.html', name: 'Thám Tử Mạng', fa: 'fa-user-secret', scene: 'street',
@@ -62,11 +62,11 @@
       rivals: [['Lính Gác Mới', '💂'], ['Kỹ Sư Mạng', '👷'], ['Chuyên Gia Tường Lửa', '🧱'], ['Đội Trưởng SOC', '🛡️'], ['Tổng Chỉ Huy', '🎖️']] },
     { id: 'the-gioi-khoi', page: 'the-gioi-khoi.html', name: 'Thế Giới Khối', fa: 'fa-cube', scene: 'farm',
       topic: 'Ôn tổng hợp', learn: 'Trả lời câu hỏi IC3 thật để lấy quặng, chế tạo công cụ và chặn mã độc ban đêm.',
-      desc: 'Đào khối, chế tạo, xây chỗ trú — quặng quý phải trả lời đúng mới lấy được.',
+      desc: 'Đào khối, chế tạo, xây chỗ trú, quặng quý phải trả lời đúng mới lấy được.',
       ladder: [300, 520, 760, 1000, 1300], expectSec: 420, live: true,
       rivals: [['Thợ Đào Mới', '⛏️'], ['Bạn Xây Nhà', '🧱'], ['Thợ Rèn', '🔨'], ['Kỹ Sư Khối', '🧑‍🔧'], ['Người Giữ Lõi', '🛡️']] },
     { id: 'battle-quiz', page: 'battle-quiz.html', name: 'Đấu Boss', fa: 'fa-hand-fist', scene: 'castle',
-      topic: 'Ôn tổng hợp', learn: 'Trả lời câu hỏi IC3 thật trong ngân hàng đề — trận cuối của hành trình.',
+      topic: 'Ôn tổng hợp', learn: 'Trả lời câu hỏi IC3 thật trong ngân hàng đề, trận cuối của hành trình.',
       desc: 'Đúng liền tay tung combo, hạ Boss mã độc trước khi hết máu.',
       ladder: [120, 200, 270, 330, 400], expectSec: 150, live: true,
       rivals: [['Sóc USB', '🐿️'], ['Cú Bit', '🦉'], ['Mèo Wifi', '🐱'], ['Cáo Pixel', '🦊'], ['Rồng RAM', '🐲']] },
@@ -208,21 +208,21 @@
   /** Câu bình luận kết quả (động viên, không chê). seed để đổi câu giữa các lần. */
   function verdictLine(r, seed) {
     const pick = (l) => l[Math.abs(Math.round(num(seed))) % l.length];
-    if (r.win && r.rival.champ) return pick(['Tự vượt chính mình — đỉnh nóc, kịch trần!', 'Kỷ lục cũ đã là dĩ vãng!', 'Ngai vàng vẫn gọi tên em! 👑']);
-    if (r.win && r.rival.tier === TIERS.length - 1) return pick(['Huyền thoại đã gọi tên em! 🏆', 'Hạ cả trùm cuối — out trình thật sự!']);
-    if (r.win) return pick(['Hạ gục gọn gàng — lên hạng như diều gặp gió! 🪁', 'Chuẩn không cần chỉnh!', 'Bứt phá ngoạn mục!', 'Quá cháy — đối thủ kế tiếp đang run rồi đó!']);
-    if (r.near) return pick(['Sát nút luôn! Phục thù ngay là thắng!', 'Chỉ còn một chút xíu nữa thôi!', 'Suýt nữa là hạ được rồi — làm lại liền!']);
-    if (r.pts > 0) return pick(['Chưa thắng thôi, chưa phải chưa giỏi!', 'Thua keo này, ta bày keo khác!', 'Mỗi ván là một bài học — lần sau bùng nổ nha!']);
-    return pick(['Khởi động thế là đủ — vào trận thật nào!', 'Bình tĩnh, tự tin, không cay cú — thử lại nhé!']);
+    if (r.win && r.rival.champ) return pick(['Em vừa vượt kỷ lục của chính mình.', 'Kỷ lục cũ đã được thay.', 'Ngai vàng vẫn là của em.']);
+    if (r.win && r.rival.tier === TIERS.length - 1) return pick(['Em đã thắng đối thủ cuối cùng.', 'Không còn ai đứng trên em ở trò này.']);
+    if (r.win) return pick(['Ván này em chơi chắc tay.', 'Điểm vượt mốc khá xa.', 'Đối thủ kế tiếp khó hơn một chút.', 'Làm tốt lắm.']);
+    if (r.near) return pick(['Suýt thắng, thử lại một ván nữa xem.', 'Chỉ thiếu vài lượt đúng.', 'Ván sau chậm lại ở đoạn cuối là được.']);
+    if (r.pts > 0) return pick(['Thua keo này, ta bày keo khác.', 'Đọc lại phần hướng dẫn rồi chơi tiếp nhé.', 'Ván sau thử làm chậm mà đúng.']);
+    return pick(['Xem lại cách chơi rồi thử lần nữa nhé.', 'Chưa có điểm nào, ván sau cứ làm từ từ.']);
   }
 
   /** Câu nhắc khi đang đua với bóng ma (null nếu không có gì đáng nói). */
   function raceLine(me, ghost, target, done) {
     me = num(me); ghost = num(ghost);
-    if (me >= target) return { tone: 'up', text: 'Đã vượt mốc ' + fmt(target) + ' — giữ vững tới cuối!' };
+    if (me >= target) return { tone: 'up', text: 'Đã vượt mốc ' + fmt(target) + '' };
     if (done && me < target) return { tone: 'final', text: 'Nước rút! Còn thiếu ' + fmt(target - me) + ' điểm' };
     if (me > ghost) return { tone: 'up', text: 'Đang dẫn trước ' + fmt(me - ghost) + ' điểm' };
-    if (ghost > me) return { tone: 'down', text: 'Bị dẫn ' + fmt(ghost - me) + ' điểm — tăng tốc!' };
+    if (ghost > me) return { tone: 'down', text: 'Bị dẫn ' + fmt(ghost - me) + ' điểm' };
     return null;
   }
   const fmt = (n) => Math.round(num(n)).toLocaleString('vi-VN');

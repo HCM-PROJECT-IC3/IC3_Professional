@@ -1,0 +1,243 @@
+// Sân trường, Tủ đồ, câu bạn đố (js/arena/arena-san.js) và sảnh phòng cả lớp có các bạn đứng trong sân.
+import { openRoom, waitSel } from './_arena-room-kit.mjs';
+
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2705}\u{274C}\u{2716}]/u;
+const FIREBASE = /firestore|firebaseio|identitytoolkit|script\.google/;
+const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+export default async function (ctx) {
+  const { check, base, page, sleep } = ctx;
+  const shot = async (p, f) => { await p.bringToFront(); await sleep(200); await ctx.shot(p, f, { fullPage: false }); };
+  const mo = async (p, coins, them) => {
+    await p.goto(base + 'arena.html', { waitUntil: 'networkidle0' });
+    await p.evaluate((c, t) => localStorage.setItem('eduquiz_arena_v1', JSON.stringify({ last: 'Bin', prefs: { mode: 'speed', count: 5, kinds: ['choice'], kindsV: 2 }, players: { bin: Object.assign(window.EduArenaCore.newProfile(), { coins: c }, t) } })), coins, them || {});
+    await p.goto(base + 'arena.html', { waitUntil: 'networkidle0' }); // không cần ?vai=: học sinh luôn vào từ Sân trường
+    await sleep(700);
+  };
+  /** Mọi người, mọi biển, lời nói đều nằm trong khung tranh (không lọt ra ngoài sân, ngoài màn hình). */
+  const trongKhung = (p) => p.evaluate(() => {
+    const k = document.querySelector('.sn-khung').getBoundingClientRect(), S = EduArenaSan.state();
+    const hong = [...document.querySelectorAll('.sn-em, .sn-loi:not([hidden])')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < k.left - 1 || r.right > k.right + 1 || r.top < k.top - 1 || r.bottom > k.bottom + 1; }).map((e) => e.className);
+    if (!(Number.isFinite(S.x) && Number.isFinite(S.y) && S.x >= 24 && S.x <= 1256 && S.y >= 306 && S.y <= 416)) hong.push('em ở ' + S.x + ',' + S.y);
+    return hong;
+  });
+  const toi = (p, f, a) => p.waitForFunction(f, { timeout: 9000, polling: 100 }, a).then(() => true, () => false);
+
+  // ── Một mình trên máy tính ──
+  {
+    const p = await page({ width: 1366, height: 650 });
+    await mo(p, 60);
+    const dau = await p.evaluate(() => ({ vai: EduArena.api.role(), khu: EduArenaSan.state().khu, the: ['#arRoles', '.ar-solo-switch', '#arHome [data-tu-do]', '#arOpenPacks'].filter((x) => document.querySelector(x).offsetParent !== null),
+      phong: [...document.querySelectorAll('.sn-cho')].map((b) => b.dataset.cho), khoa: [...document.querySelectorAll('.sn-cho.is-khoa')].map((b) => b.dataset.cho), dich: [...document.querySelectorAll('.sn-cho.is-dich')].map((b) => b.dataset.cho),
+      nguoi: document.querySelectorAll('.sn-ban').length, loi: !document.querySelector('.sn-loi').hidden && document.querySelector('.sn-loi').innerText, nv: document.querySelector('.sn-nv').innerText, chu: document.getElementById('arSan').innerText }));
+    check('mở Đấu trường → Sân trường, không còn thẻ chọn vai và nút thừa', dau.vai === 'san' && dau.khu === 'san' && !dau.the.length, dau);
+    check('sân trường: 4 phòng + bảng tin, ít nhất 9 thầy cô và các bạn', ['lop', 'tin', 'tv', 'tt', 'bt'].every((x) => dau.phong.includes(x)) && dau.nguoi >= 9, dau);
+    check('em mới: chỉ Lớp học và Phòng Tin học mở, 3 chỗ còn khoá', dau.khoa.join() === 'tv,tt,bt', dau.khoa);
+    check('nhiệm vụ đầu: Phòng Tin học sáng lên, có dấu Đến đây, cô Tổng phụ trách nhắc', dau.dich.join() === 'tin' && /Tổng phụ trách/.test(dau.loi) && /Phòng Tin học/.test(dau.loi) && /Phòng Tin học/.test(dau.nv), dau);
+    check('sân trường: không emoji', !EMOJI.test(dau.chu), dau.chu);
+    check('lời nhắc và em nằm trong khung', !(await trongKhung(p)).length, await trongKhung(p));
+    await shot(p, 'san-san.png');
+    const che = await p.evaluate(() => [...document.querySelectorAll('.sn-cho, .sn-bien')].filter((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + Math.min(r.height - 4, 30)); return !b.contains(e); }).map((b) => b.dataset.cho));
+    await p.keyboard.press('Escape');
+    check('Esc đóng lời nhắc', await p.evaluate(() => document.querySelector('.sn-loi').hidden));
+    check('cửa phòng, biển nào cũng bấm được, không bị che', che.length <= 1, che); // lời nhắc đang mở có thể che 1 chỗ
+
+    const yen = await p.evaluate(() => document.getElementById('arSan').getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && !a.effect.target.closest('.sn-hat')).map((a) => a.effect.target.className.baseVal ?? a.effect.target.className));
+    check('em đứng yên: chỉ lá cờ, cửa cần đến và dấu Đến đây chuyển động nhẹ', yen.length <= 3, yen);
+    const x0 = await p.evaluate(() => EduArenaSan.state().x);
+    await p.keyboard.down('ArrowRight'); await sleep(600);
+    const dang = await p.evaluate(() => document.querySelector('.sn-em').classList.contains('is-di'));
+    await p.keyboard.up('ArrowRight'); await sleep(200);
+    const x1 = await p.evaluate(() => ({ x: EduArenaSan.state().x, di: document.querySelector('.sn-em').classList.contains('is-di') }));
+    check('phím mũi tên: em đi, nhả phím thì dừng', x1.x > x0 + 60 && dang && !x1.di, { x0, dang, x1 });
+
+    // Phòng còn khoá: cô thủ thư giải thích, chỉ đường lại, không trừ gì
+    const xu0 = await p.evaluate(() => EduArena.api.profile().coins);
+    await p.evaluate(() => document.querySelector('[data-cho="tv"]').click());
+    check('tới Thư viện còn khoá → cô thủ thư giải thích, vẫn ở sân', await toi(p, () => /thủ thư/.test(document.querySelector('.sn-loi:not([hidden])')?.innerText || '') && /mở khi/.test(document.querySelector('.sn-loi').innerText) && EduArena.api.role() === 'san'));
+    check('lời giải thích nằm trong khung', !(await trongKhung(p)).length, await trongKhung(p));
+    await shot(p, 'san-khoa.png');
+    await p.evaluate(() => document.querySelector('.sn-loi [data-loi="0"]').click());
+    check('bấm "Đi tới Phòng Tin học" → em đi tới, vào đúng Phòng Tin học', await toi(p, () => EduArena.api.role() === 'solo'));
+    const ve = await p.evaluate(() => ({ nut: document.querySelector('#arVe').offsetParent !== null, ten: document.getElementById('arVeTen').textContent, xu: EduArena.api.profile().coins }));
+    check('trong phòng có đường về sân, không bị trừ xu', ve.nut && ve.ten === 'Phòng Tin học' && ve.xu === xu0, { ve, xu0 });
+    await p.evaluate(() => document.querySelector('#arVe [data-goto-role="san"]').click()); await sleep(300);
+    check('về sân: em đứng ngay trước cửa Phòng Tin học', await p.evaluate(() => EduArena.api.role() === 'san' && Math.abs(EduArenaSan.state().x - 412) < 30));
+
+    // Luyện xong 1 trận → Thư viện mở; vào nhầm Phòng Tin học thì thầy nhắc, vẫn cho vào nếu em muốn
+    await p.evaluate(() => { EduArena.api.profile().games = 1; EduArena.api.save(); EduArena.api.setRole('solo'); EduArena.api.setRole('san'); });
+    // Đợi cô nhắc việc mới hiện hẳn rồi mới bấm (máy chậm: lời nhắc đến muộn sẽ đè lời thầy)
+    await toi(p, () => /Thư viện/.test(document.querySelector('.sn-loi:not([hidden])')?.innerText || '') && !!document.querySelector('.sn-loi [data-loi="1"]'));
+    await sleep(200);
+    const mo1 = await p.evaluate(() => ({ khoa: [...document.querySelectorAll('.sn-cho.is-khoa')].map((b) => b.dataset.cho), dich: document.querySelector('.sn-cho.is-dich')?.dataset.cho, loi: document.querySelector('.sn-loi').innerText }));
+    check('1 trận → Thư viện mở, thành nơi cần đến, cô nhắc việc mới', mo1.khoa.join() === 'tt,bt' && mo1.dich === 'tv' && /Thư viện/.test(mo1.loi), mo1);
+    await p.evaluate(() => document.querySelector('.sn-loi [data-loi="1"]').click());
+    await p.evaluate(() => document.querySelector('[data-cho="tin"]').click());
+    const nham = await toi(p, () => /nhầm phòng/.test(document.querySelector('.sn-loi:not([hidden])')?.innerText || ''));
+    const nut = await p.evaluate(() => [...document.querySelectorAll('.sn-loi [data-loi]')].map((b) => b.textContent));
+    check('vào nhầm phòng → thầy giải thích lịch sự, chỉ đường tới Thư viện hoặc vẫn vào', nham && nut[0] === 'Đi tới Thư viện' && nut[1] === 'Vẫn vào Phòng Tin học' && await p.evaluate(() => EduArena.api.role()) === 'san', nut);
+    await shot(p, 'san-nham.png');
+    await p.evaluate(() => document.querySelector('.sn-loi [data-loi="1"]').click());
+    check('"Vẫn vào" → mở Phòng Tin học', await toi(p, () => EduArena.api.role() === 'solo'));
+    await p.evaluate(() => EduArena.api.setRole('san')); await sleep(300);
+
+    // Thầy cô, các bạn: bấm vào là hỏi chuyện được
+    await p.evaluate(() => document.querySelector('[data-ai="nam"]').click());
+    check('bấm vào bạn Nam → em đi tới, Nam nói chuyện', await toi(p, () => /Nam/.test(document.querySelector('.sn-loi:not([hidden])')?.innerText || '')));
+    await p.evaluate(() => document.querySelector('[data-cho="ra"]').click());
+    check('Ra cổng → cổng trường có bác bảo vệ, cổng là nơi cần đến', await toi(p, () => EduArenaSan.state().khu === 'cong' && document.querySelector('.sn-cho.is-dich')?.dataset.cho === 'vao' && !!document.querySelector('[data-ai="bv"]')));
+    await sleep(400); await shot(p, 'san-cong.png');
+    await p.evaluate(() => document.querySelector('[data-cho="vao"]').click());
+    check('vào cổng → sân trường', await toi(p, () => EduArenaSan.state().khu === 'san'));
+    await sleep(300);
+
+    // Bạn đố: 5 câu, trả lời đúng hết → 10 xu, câu thứ 6 không mở
+    await p.evaluate(() => document.querySelector('.sn-do').click());
+    const co = await toi(p, () => document.querySelector('#arDoBan[open] [data-k]'));
+    await shot(p, 'san-do.png');
+    const kq = await p.evaluate(async () => {
+      const A = EduArena.api, xu0 = A.profile().coins; let cau = 0;
+      const ds = EduArenaCore.buildDeck(A.deckSource().questions, A.rng, 0, ['choice']);
+      for (let i = 0; i < 8; i++) {
+        const t = document.querySelector('#arDoBan .sn-cau').textContent.replace(/\s+/g, '');
+        const nut = [...document.querySelectorAll('#arDoBan [data-k]')], q = ds.find((d) => d.text.replace(/\s+/g, '').replace(/—(?=[^—]*$)/, '') === t.replace(/—(?=[^—]*$)/, '') && d.options.every((o) => nut.some((b) => b.textContent === o)));
+        nut.find((b) => b.textContent === (q ? q.options[q.correctIdx] : '')).click(); cau++;
+        const n = document.querySelector('#arDoBan [data-tiep]'); if (!n) break; n.click();
+      }
+      return { cau, xu: A.profile().coins - xu0, note: document.querySelector('#arDoBan .sn-note').innerText, nut: document.querySelector('.sn-do').textContent };
+    }).catch((e) => String(e));
+    check('bạn đố: 5 câu mỗi ngày, mỗi câu đúng 2 xu rồi dừng', co && kq.cau === 5 && kq.xu === 10, kq);
+    await p.evaluate(() => document.querySelector('#arDoBan [data-dong]').click());
+    await p.evaluate(() => EduArenaSan.openDo('Lan'));
+    check('bạn đố: hết lượt thì không mở thêm, nút đổi chữ', await p.evaluate(() => !document.getElementById('arDoBan').open && document.querySelector('.sn-do').textContent === 'Mai đố tiếp'));
+
+    // Tủ đồ
+    const tu = await p.evaluate(() => {
+      const b = (s) => document.querySelector(s).click(), A = EduArena.api; b('[data-tu-do]'); b('[data-ngan="ao"]');
+      const ban0 = EduArenaBan.em(); b('[data-mon="codo"]');
+      const uom = { ban: EduArenaBan.em(), xu: A.profile().coins }; b('[data-mua]');
+      return { ban0, uom, sau: EduArenaBan.em(), xu: A.profile().coins, nho: JSON.parse(localStorage.getItem('eduquiz_arena_v1')).players.bin.ban };
+    });
+    check('tủ đồ: ướm thử không mất xu, mua thì mặc luôn và nhớ lại', tu.uom.ban === tu.ban0 && tu.uom.xu === 70 && tu.sau.includes('codo') && tu.xu === 40 && tu.nho === tu.sau, tu);
+    await p.evaluate(() => document.querySelector('[data-ngan="dau"]').click());
+    await shot(p, 'san-tu.png');
+    await p.evaluate(() => { document.querySelector('#arTuDo [data-dong]').click(); EduArena.api.setRole('solo', false); });
+
+    // Vào trận bằng chính nhân vật đó, và nền đứng yên lúc đọc câu
+    await p.waitForFunction(() => !document.getElementById('arPlay').disabled, { timeout: 20000 });
+    await p.evaluate(() => document.getElementById('arPlay').click());
+    await p.waitForSelector('#arGame .ar-intro', { timeout: 10000 }); await p.keyboard.press('Enter');
+    await p.waitForFunction(() => window.EduArena._state().phase === 'q' && document.querySelector('#arAnswers .ar-ans:not([disabled])'), { timeout: 12000 });
+    await sleep(900);
+    const tran = await p.evaluate(() => ({ em: !!document.querySelector('#arGame .ar-scene .bn'), yen: document.getElementById('arGame').classList.contains('is-yen'), nen: document.getElementById('arGame').getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && a.effect.target && a.effect.target.closest('.ar-sc-bg, .vn-drift')).length }));
+    check('vào trận bằng nhân vật của em; đọc câu hỏi thì nền đứng yên', tran.em && tran.yen && tran.nen === 0, tran);
+    await shot(p, 'san-tran.png');
+    await p.evaluate(() => { const G = EduArena._state(); document.querySelector(`#arAnswers .ar-ans[data-k="${G.deck[G.i].correctIdx}"]`).click(); });
+    await sleep(300);
+    check('chốt đáp án thì nền động lại', await p.evaluate(() => !document.getElementById('arGame').classList.contains('is-yen')));
+    await sleep(500); await shot(p, 'san-tran-2.png');
+    check('sân trường: không lỗi JS', !p.errors.length, p.errors);
+    await p.closeAll();
+  }
+
+  // ── Điện thoại: khung hình chạy theo em; "Đưa em tới" dẫn tới phòng ở xa ──
+  {
+    const p = await page({ width: 390, height: 780 });
+    await mo(p, 0, { games: 2, sanDi: { tv: 1 }, sanNv: 'tt' });
+    const a = await wide(p);
+    check('điện thoại: nhiệm vụ Phòng Truyền thống, không tràn ngang', a <= 0 && /Truyền thống/.test(await p.evaluate(() => document.querySelector('.sn-nv').innerText)), a);
+    await p.evaluate(() => document.querySelector('[data-dua]').click());
+    let ra = [];
+    for (let i = 0; i < 14 && await p.evaluate(() => EduArena.api.role()) === 'san'; i++) { ra = ra.concat(await trongKhung(p)); await sleep(300); }
+    check('điện thoại: em đi suốt đường vẫn trong khung, tới nơi mở Hành trình IC3', !ra.length && await p.evaluate(() => EduArena.api.role()) === 'minigame', ra);
+    // Sân vẽ khi đang ẩn rồi mới hiện: em không bị vẽ lệch ra góc trên
+    await p.evaluate(() => { EduArena.api.setRole('san'); });
+    await sleep(200);
+    await p.evaluate(() => { const r = document.querySelector('.sn-khung').getBoundingClientRect(); document.querySelector('.sn-khung').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + 40, clientY: r.top + 20 })); });
+    await sleep(1600);
+    check('bấm lên trời / sát mép: em dừng trong sân', !(await trongKhung(p)).length, await trongKhung(p));
+    await shot(p, 'san-m.png');
+    await p.evaluate(() => EduArenaBan.openTu());
+    await sleep(200);
+    check('điện thoại: tủ đồ nằm gọn trong màn', await p.evaluate(() => { const d = document.getElementById('arTuDo'), r = d.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && d.scrollWidth <= d.clientWidth; }));
+    check('điện thoại: không lỗi JS', !p.errors.length, p.errors);
+    await p.closeAll();
+  }
+
+  // ── Mùa, buổi, thời tiết (?canh=) + em không bao giờ bị vẽ ra ngoài sân ──
+  {
+    const p = await page({ width: 1366, height: 650 });
+    await mo(p, 1);
+    await p.goto(base + 'arena.html?canh=thu,toi,mua,trungthu', { waitUntil: 'networkidle0' });
+    await toi(p, () => !!document.querySelector('.sn-khung'));
+    const m = await p.evaluate(() => ({ lop: document.querySelector('.sn-khung').className, hat: document.querySelectorAll('.sn-hat.is-mua i').length, nhan: document.querySelector('.sn-mua')?.textContent,
+      dem: getComputedStyle(document.querySelector('.sn-dat'), '::after').backgroundColor, sao: (document.querySelector('.sn-nen').innerHTML.match(/#1c2738/g) || []).length, // trời đêm mưa (mưa thì không thấy trăng)
+      chay: document.getAnimations().filter((a) => a.effect && a.effect.getTiming().iterations === Infinity && a.effect.target && a.effect.target.closest && a.effect.target.closest('.sn-hat')).length }));
+    check('?canh=thu,toi,mua,trungthu → trời đêm có mưa, nhãn mùa, lớp phủ đêm', /is-thu/.test(m.lop) && /is-toi/.test(m.lop) && /is-mua/.test(m.lop) && m.hat >= 20 && m.nhan === 'Mùa thu · Buổi tối · Mưa rào · Tết Trung thu' && m.dem !== 'rgba(0, 0, 0, 0)' && m.sao >= 1, m);
+    check('hạt mưa/lá không chạy mãi (vài chục giây rồi dừng)', m.chay === 0, m);
+    // Lỗi cũ: dt âm + đứng đúng đích → 0/0 = NaN → em bị vẽ ở góc trái trên mái nhà
+    await p.evaluate(() => { const S = EduArenaSan.state(); S.x = NaN; S.y = NaN; });
+    await p.keyboard.down('ArrowRight'); await sleep(250); await p.keyboard.up('ArrowRight'); await sleep(200);
+    for (let k = 0; k < 4; k++) { await p.evaluate(() => { const r = document.querySelector('.sn-em').getBoundingClientRect(), k = document.querySelector('.sn-khung').getBoundingClientRect(); document.querySelector('.sn-khung').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.bottom - 2 })); void k; }); await sleep(150); }
+    const em = await p.evaluate(() => { const S = EduArenaSan.state(), r = document.querySelector('.sn-em').getBoundingClientRect(), k = document.querySelector('.sn-khung').getBoundingClientRect(); return { x: S.x, y: S.y, trong: r.bottom <= k.bottom + 2 && r.bottom >= k.top + k.height * .55 && r.left >= k.left - 30 && r.right <= k.right + 30, left: document.querySelector('.sn-em').style.left }; });
+    check('em không bao giờ ra ngoài sân: vị trí hỏng (NaN) tự về chỗ cũ, bấm đúng chỗ đang đứng không lỗi', Number.isFinite(em.x) && Number.isFinite(em.y) && em.trong && !/NaN/.test(em.left), em);
+    check('mùa/thời tiết: không lỗi JS', !p.errors.length, p.errors);
+    await p.closeAll();
+  }
+
+  // ── Trang chủ (index.html): dải Sân trường cùng nhân vật, cùng việc với Đấu trường ──
+  {
+    const p = await page({ width: 1366, height: 768 });
+    await mo(p, 0, { games: 1, ban: 'bim.a.codo.non.khong.co' });
+    const ar = await p.evaluate(() => ({ nv: document.querySelector('.sn-nv span').textContent, dau: EduArenaBan.head(EduArenaBan.em()) }));
+    await p.goto(base + 'index.html', { waitUntil: 'networkidle0' });
+    await p.waitForSelector('#lobbySan', { timeout: 8000 }).catch(() => {});
+    const ix = await p.evaluate((ad) => { const a = document.getElementById('lobbySan'), t = document.createElement('div'); t.innerHTML = ad; return a && { nv: a.querySelector('.ls-chu span').textContent, dau: a.querySelector('.ls-em').innerHTML, dung: a.querySelector('.ls-em').innerHTML === t.innerHTML, href: a.getAttribute('href'),
+      bien: ['arenaBtn', 'learningHubBtn', 'dailyChallengeBtn'].map((id) => { const b = document.getElementById(id); return b && getComputedStyle(b, '::before').backgroundColor; }) }; }, ar.dau);
+    check('trang chủ: dải Sân trường cùng nhân vật, cùng việc với Đấu trường', ix && ix.dung && ix.nv === 'Việc của em: ' + ar.nv && ix.href === 'arena.html', { ix: ix && { nv: ix.nv, href: ix.href, dung: ix.dung }, ar: ar.nv });
+    check('trang chủ: nút đi tiếp mang màu biển phòng (Tin học xanh dương, Thư viện xanh lá)', ix && ix.bien[0] === 'rgb(47, 127, 196)' && ix.bien[1] === 'rgb(63, 154, 98)' && ix.bien[2] && ix.bien[2] !== 'rgba(0, 0, 0, 0)', ix && ix.bien);
+    const buoc = await p.evaluate(() => ({ mau: [1, 2, 3].map((n) => getComputedStyle(document.getElementById('lobbyStep' + n), '::before').backgroundColor),
+      sang: [1, 2, 3].filter((n) => document.querySelector('#lobby .lobby-col-' + n).classList.contains('is-buoc')),
+      the: getComputedStyle(document.getElementById('lobbyStep1'), '::after').content }));
+    check('trang chủ: ba khung mang màu biển phòng (Lớp học đỏ, Thư viện xanh lá, Tin học xanh dương)', buoc.mau.join() === 'rgb(200, 64, 47),rgb(63, 154, 98),rgb(47, 127, 196)', buoc.mau);
+    check('trang chủ: chỉ khung cần làm tiếp sáng lên, có dấu "Làm bước này"', buoc.sang.join() === '1' && buoc.the === '"Làm bước này"', buoc);
+    const mon = await p.evaluate(() => { document.getElementById('lobbyMoreBtn').click(); const x = document.querySelector('.lobby-col-more > .lobby-extras'), cs = (e) => getComputedStyle(e);
+      const o = [...x.children].filter((e) => e.offsetParent && !e.classList.contains('lobby-more-panel'));
+      return { cot: cs(x).gridTemplateColumns.split(' ').length, mot: new Set(o.map((e) => Math.round(e.getBoundingClientRect().top))).size,
+        ao: ['#lobbySan', '#arenaBtn', '#learningHubBtn', '#dailyChallengeBtn'].map((s) => cs(document.querySelector(s)).backgroundColor),
+        but: !!document.querySelector('#examCountdown .xc-edit i')?.offsetWidth, bai: document.querySelector('#arenaBtn small').textContent }; });
+    check('trang chủ: 4 lối đi tiếp nằm một hàng, phẳng (không nền ô), dòng nhỏ nói bài đang chọn', mon.cot === 4 && mon.mot === 1 && mon.ao.every((c) => c === 'rgba(0, 0, 0, 0)') && /^Luyện (Bài|Đề|Chủ đề|Ôn tập)|^Luyện bài đang chọn$/.test(mon.bai), mon);
+    check('trang chủ: ngăn Thêm mở ra có nút sửa ngày thi hiện hình', mon.but, mon);
+    const mua = await p.evaluate(() => ({ co: !!document.querySelector('#lobbyMua svg'), chao: document.getElementById('lobbyHelloSub').textContent }));
+    check('trang chủ: cành cây theo mùa cạnh tiêu đề, lời chào theo buổi khi chưa chọn tên', mua.co && /^Chào buổi (sáng|trưa|chiều|tối)\. /.test(mua.chao), mua);
+    await p.evaluate(() => document.getElementById('lobbyMoreBtn').click());
+    await shot(p, 'san-index.png');
+    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.evaluate(() => document.getElementById('lobbySan').click())]);
+    await sleep(400);
+    check('bấm dải Sân trường → vào sân', await p.evaluate(() => EduArena.api.role() === 'san' && !!EduArenaSan.state()));
+    await p.setViewport({ width: 390, height: 780 });
+    await p.goto(base + 'index.html', { waitUntil: 'networkidle0' });
+    check('trang chủ điện thoại: không tràn ngang, không lỗi JS', await wide(p) <= 0 && !p.errors.length, p.errors);
+    await p.closeAll();
+  }
+
+  // ── Phòng cả lớp ──
+  {
+    const r = await openRoom(ctx), { host } = r, s = r.pupils[0];
+    await sleep(700);
+    const san = await host.evaluate(() => { const k = document.querySelector('.sn-phong').getBoundingClientRect(), hs = [...document.querySelectorAll('.sn-hs')]; return { n: hs.length, ngoai: hs.filter((e) => { const b = e.getBoundingClientRect(); return b.top < k.top || b.bottom > k.bottom + 1 || b.left < k.left || b.right > k.right + 1; }).length, chu: Math.min(...hs.map((e) => parseFloat(getComputedStyle(e.querySelector('.sn-ten')).fontSize))), cuon: document.documentElement.scrollHeight - innerHeight }; });
+    check('sảnh màn chiếu: 30 em đứng trọn trong sân, vừa một màn', san.n === 30 && !san.ngoai && san.cuon <= 1, san);
+    await shot(host, 'san-phong.png'); await shot(s, 'san-cho.png');
+    await s.evaluate(() => { document.querySelector('.sn-cho-em [data-tu-do]').click(); document.querySelector('[data-ngan="ao"]').click(); document.querySelector('[data-mon="theduc"]').click(); });
+    const doi = await toi(host, () => Object.values(EduArenaRoom._host().room.players).some((x) => /theduc/.test(x.ban || '')));
+    check('em đổi đồ ở sảnh → màn chiếu đổi theo', doi);
+    await s.evaluate(() => document.querySelector('#arTuDo [data-dong]').click());
+    const ds = await host.evaluate(() => { const b = () => document.querySelector('[data-act="xem"]'); b().click(); const n = document.querySelectorAll('.ar-room-chip[data-who]').length; const t = b().textContent; b().click(); return { n, t, lai: document.querySelectorAll('.sn-hs').length }; });
+    check('sảnh: chuyển qua lại giữa sân trường và danh sách tên', ds.n === 30 && ds.t === 'Xem sân trường' && ds.lai === 30, ds);
+    await r.next(); await sleep(1700); await waitSel(s, '#arPAnswers');
+    await shot(s, 'san-phong-q.png');
+    const errs = [host, s].flatMap((p) => p.errors), ext = [host, s].flatMap((p) => [...p.external]).filter((h) => FIREBASE.test(h));
+    check('phòng: không lỗi JS, không gọi Firebase/Apps Script', !errs.length && !ext.length, { errs, ext });
+    await r.close();
+  }
+}

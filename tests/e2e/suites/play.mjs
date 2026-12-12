@@ -105,7 +105,7 @@ export default async function ({ base, page, check, shot }) {
     return { steps: d.querySelectorAll('.ar-rules-steps li').length, tags: d.querySelectorAll('.ar-rules-tag').length, text: d.innerText };
   });
   let rc = await rules();
-  check('Luật chơi Tốc độ: 3 bước, nhãn, cao trào', rc.steps === 3 && rc.tags >= 2 && /Gay cấn nhất/.test(rc.text) && /Tốc độ/.test(rc.text), rc);
+  check('Luật chơi Tốc độ: 3 bước, nhãn, cao trào', rc.steps === 3 && rc.tags >= 2 && /Nên biết/.test(rc.text) && /Tốc độ/.test(rc.text), rc);
   await r.evaluate(() => document.querySelector('.ar-mode[data-mode="race"]').click());
   rc = await rules();
   check('đổi sang Đua về đích → luật đổi theo (tiến 2 bước)', /Đua về đích/.test(rc.text) && /2 bước/.test(rc.text), rc.text);
@@ -133,7 +133,7 @@ export default async function ({ base, page, check, shot }) {
   // Tự vào câu 1 sau ~3 nhịp, không cần bấm
   const a2 = await page();
   await a2.goto(base + 'arena.html', { waitUntil: 'networkidle0' });
-  await a2.evaluate(() => localStorage.setItem('eduquiz_arena_v1', JSON.stringify({ last: 'Bin', players: {}, prefs: { mode: 'speed', count: 10 } })));
+  await a2.evaluate(() => localStorage.setItem('eduquiz_arena_v1', JSON.stringify({ last: 'Bin', players: {}, prefs: { mode: 'speed', count: 10, kinds: ['choice'] } })));
   await a2.goto(base + 'arena.html?vai=solo', { waitUntil: 'networkidle0' });
   await a2.waitForFunction(() => !document.getElementById('arPlay').disabled, { timeout: 20000 });
   await a2.evaluate(() => document.getElementById('arPlay').click());
@@ -172,7 +172,7 @@ export default async function ({ base, page, check, shot }) {
   const names = ['Mèo Wifi', 'Cú Bit', 'Rùa Byte', 'Cáo Pixel', 'Gấu Cache', 'Sóc USB', 'Cá Cloud', 'Thỏ Router'];
   const rivals0 = Object.fromEntries(names.map((n) => [n, { w: 2, l: 0, last: 'w' }]));
   await rv.goto(base + 'arena.html', { waitUntil: 'networkidle0' });
-  await rv.evaluate((r) => localStorage.setItem('eduquiz_arena_v1', JSON.stringify({ last: 'Bin', prefs: { mode: 'speed', count: 3 },
+  await rv.evaluate((r) => localStorage.setItem('eduquiz_arena_v1', JSON.stringify({ last: 'Bin', prefs: { mode: 'speed', count: 3, kinds: ['choice'] },
     players: { bin: { coins: 0, owned: {}, avatar: '', best: {}, games: 0, rivals: r } } })), rivals0);
   await rv.goto(base + 'arena.html?vai=solo', { waitUntil: 'networkidle0' });
   await rv.waitForFunction(() => !document.getElementById('arPlay').disabled, { timeout: 20000 });
