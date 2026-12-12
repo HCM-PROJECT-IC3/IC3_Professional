@@ -128,7 +128,7 @@ export default function CompetencyReport() {
   const header = (
     <PageHeader
       title="Năng lực học viên"
-      description="Hồ sơ năng lực từng học sinh và báo cáo lớp, tính từ bài các em đã nộp — cùng dữ liệu với Lớp học của tôi."
+      description="Hồ sơ năng lực từng học sinh và báo cáo lớp, tính từ bài các em đã nộp. Cùng dữ liệu với Lớp học của tôi."
       actions={<>
         <Link to="/giao-vien" className={buttonVariants({ variant: 'outline', size: 'sm' })}><ArrowLeft /> Lớp học của tôi</Link>
         {report && <Button variant="outline" size="sm" onClick={() => load(true)}><RefreshCw /> Làm mới</Button>}

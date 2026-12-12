@@ -447,13 +447,30 @@
     // TỪNG document likes/{uid} của mọi bài đang hiển thị mỗi lần như vậy —
     // đây là nguồn đọc Firestore lớn nhất của trang). uid đổi (đăng nhập
     // tài khoản khác) thì xoá cache vì trạng thái thích gắn với uid cũ. ──
+    // 12/12/2026: cache được giữ lại qua các lần tải trang (localStorage, theo uid). Trước đó mỗi lần
+    // mở feed tốn 1 lượt đọc/bài (tới 12 lượt) chỉ để tô nút "Thích". Thích ở máy khác thì nút có thể
+    // lệch tới khi bấm lại — bấm vẫn chạy transaction đọc trạng thái thật nên số đếm không sai.
+    const LIKE_STORE = 'pf_like_status_v1';
+    const LIKE_STORE_MAX = 300;
     const likeStatusCache = new Map(); // postId -> boolean
     let likeStatusCacheUid = null;
     function resetLikeStatusCacheIfNeeded(uid) {
       if (likeStatusCacheUid !== uid) {
         likeStatusCache.clear();
         likeStatusCacheUid = uid;
+        try {
+          const saved = JSON.parse(localStorage.getItem(LIKE_STORE) || 'null');
+          if (saved && saved.uid === uid && Array.isArray(saved.items)) saved.items.forEach(([id, v]) => likeStatusCache.set(id, !!v));
+        } catch (e) { /* bộ nhớ hỏng: đọc lại từ Firestore */ }
       }
+    }
+    function rememberLike(postId, liked) {
+      likeStatusCache.set(postId, liked);
+      if (!likeStatusCacheUid) return;
+      try {
+        const items = Array.from(likeStatusCache.entries()).slice(-LIKE_STORE_MAX);
+        localStorage.setItem(LIKE_STORE, JSON.stringify({ uid: likeStatusCacheUid, items }));
+      } catch (e) { /* hết chỗ: chỉ mất phần nhớ giữa các lần mở */ }
     }
     function applyAvatars(root) {
       (root || document).querySelectorAll('[data-avatar-uid]').forEach((el) => {
@@ -624,7 +641,7 @@
           });
           // Biết ngay kết quả từ transaction — ghi thẳng vào cache thay vì
           // để refreshAuthState() (chạy lại khi listener dội) phải get() lại.
-          likeStatusCache.set(postId, nowLiked);
+          rememberLike(postId, nowLiked);
         } catch (err) {
           console.warn('[Trang Social Media] Lỗi thích bài:', err.message);
         } finally {
@@ -715,7 +732,7 @@
           }
           db.collection('gvlab_posts').doc(postId).collection('likes').doc(currentUser.uid).get()
             .then((snap) => {
-              likeStatusCache.set(postId, snap.exists);
+              rememberLike(postId, snap.exists);
               btn.classList.toggle('is-liked', snap.exists);
             })
             .catch(() => {});

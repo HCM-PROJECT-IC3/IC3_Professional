@@ -205,3 +205,9 @@ body.mf-body {
 @media (max-width: 480px) {
   .mf-hud { flex-wrap: wrap; }
 }
+
+/* 12/12/2026: sao, tim là icon phẳng (trước là emoji, Windows vẽ thành hình 3D bóng). */
+.mf-heart { color: #e5484d; }
+.mf-heart-lost { color: currentColor; }
+.mf-star { color: #f5a524; margin: 0 2px; }
+.mf-star.is-empty { color: #c9ced6; }

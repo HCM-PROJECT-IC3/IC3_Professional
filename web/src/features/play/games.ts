@@ -18,13 +18,13 @@ export interface GameEntry {
 }
 
 export const ARENA: GameEntry[] = [
-  { id: 'journey', title: 'Hành trình IC3', desc: '7 vùng theo 7 chủ đề — trận quiz và mini-game, gom sao mở rương.', page: 'arena.html?vai=minigame', icon: MapIcon, skill: 'Một mình' },
+  { id: 'journey', title: 'Hành trình IC3', desc: '7 vùng theo 7 chủ đề: trận quiz và mini-game, gom sao mở rương.', page: 'arena.html?vai=minigame', icon: MapIcon, skill: 'Một mình' },
   { id: 'solo', title: 'Đấu tự do', desc: 'Chơi bộ câu bất kỳ kiểu game: Tốc độ, Săn vàng, Đua về đích.', page: 'arena.html?vai=solo', icon: Swords, skill: 'Một mình' },
   { id: 'room', title: 'Vào phòng của lớp', desc: 'Nhập mã phòng thầy cô đưa để thi đấu cùng cả lớp.', page: 'arena.html?vai=student', icon: Users, skill: 'Cả lớp' },
 ];
 
 export const MINIGAMES: GameEntry[] = [
-  { id: 'flappy', title: 'Chim Vượt Ải', desc: 'Vỗ cánh né cột qua 5 màn — giữa màn là câu hỏi IC3 làm cổng kiểm tra.', page: 'mario-flappy.html', icon: Bird, gameId: 'mario-flappy', skill: 'Ôn theo chủ đề' },
+  { id: 'flappy', title: 'Chim Vượt Ải', desc: 'Vỗ cánh né cột qua 5 màn, giữa màn có câu hỏi IC3 làm cổng.', page: 'mario-flappy.html', icon: Bird, gameId: 'mario-flappy', skill: 'Ôn theo chủ đề' },
   { id: 'pz', title: 'Phòng Thủ Dữ Liệu', desc: 'Thủ thành: đặt lá chắn chặn 12 loại tác nhân tấn công (worm, ransomware, phishing…).', page: 'pz-defense.html', icon: Shield, gameId: 'pz-defense', skill: 'An toàn thông tin' },
   { id: 'memory', title: 'Trí Nhớ Thiết Bị', desc: 'Lật thẻ tìm cặp: thiết bị, phần mềm văn phòng, hệ điều hành, trình duyệt, trợ lý AI.', page: 'memory-game.html', icon: Brain, gameId: 'memory-game', skill: 'Phần cứng · phần mềm' },
   { id: 'battle', title: 'Battle Quiz', desc: 'Đấu với máy: trả lời đúng để tấn công, combo càng dài đòn càng mạnh.', page: 'battle-quiz.html', icon: Trophy, gameId: 'battle-quiz', skill: 'Ôn tổng hợp' },
@@ -33,7 +33,7 @@ export const MINIGAMES: GameEntry[] = [
 
 export const SIMULATORS: GameEntry[] = [
   { id: 'computer', title: 'Mô phỏng máy tính', desc: 'Làm nhiệm vụ trên cây thư mục: tạo thư mục, đổi tên, di chuyển tệp.', page: 'computer-simulator.html', icon: Cpu, gameId: 'computer-simulator', skill: 'Quản lý tệp' },
-  { id: 'mos', title: 'Luyện MOS', desc: 'Word, Excel, PowerPoint — làm trên tệp mẫu, chấm theo tiêu chí.', page: 'mos/index.html', icon: FileSpreadsheet, skill: 'Tin học văn phòng' },
+  { id: 'mos', title: 'Luyện MOS', desc: 'Word, Excel, PowerPoint: làm trên tệp mẫu, chấm theo tiêu chí.', page: 'mos/index.html', icon: FileSpreadsheet, skill: 'Tin học văn phòng' },
   { id: 'shelf', title: 'Kệ sách đề', desc: 'Bộ 7 cuốn ôn thi Tin học năm học 2026–2027.', page: 'quiz-shelf.html', icon: BookOpenText, skill: 'Thư viện đề' },
 ];
 

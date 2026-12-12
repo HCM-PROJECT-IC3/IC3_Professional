@@ -83,7 +83,7 @@ export function LibraryPage() {
                       </ul>
                     ) : (
                       <p className={cn('mt-3 rounded-xl border border-dashed bg-card p-4 text-sm text-muted-foreground')}>
-                        Sắp mở — lĩnh vực này đang được soạn nội dung. Công pháp mới sẽ hiện ở đây khi có bài học và bài kiểm tra.
+                        Sắp mở. Lĩnh vực này đang được soạn nội dung. Công pháp mới sẽ hiện ở đây khi có bài học và bài kiểm tra.
                       </p>
                     )}
                   </section>

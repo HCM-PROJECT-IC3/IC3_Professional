@@ -404,3 +404,7 @@ body.pz-body {
 @media (max-width: 900px) {
   .pz-shop { flex-basis: 176px; }
 }
+
+/* 12/12/2026: chừa chỗ cho nút sáng/tối cố định ở góc phải trên (trước đây che mất nút "Chơi lại"). */
+.pz-topbar { padding-right: 52px; }
+@media (max-width: 700px) { .pz-topbar { padding-right: 0; } }

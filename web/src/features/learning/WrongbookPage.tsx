@@ -81,7 +81,7 @@ export function WrongbookPage() {
               student
                 ? data?.mastered
                   ? `Em đã thuộc hẳn ${data.mastered} câu. Làm thêm bài để sổ tay ghi câu cần ôn.`
-                  : 'Làm bài ở trang luyện tập — câu sai sẽ tự vào đây.'
+                  : 'Làm bài ở trang luyện tập. Câu sai sẽ tự vào đây.'
                 : 'Tiến độ lưu ngay trên máy em làm bài, không cần đăng nhập.'
             }
             action={
@@ -103,7 +103,7 @@ export function WrongbookPage() {
         <div className="min-w-0 flex-1 basis-56">
           <p className="text-lg font-semibold">{data.due ? `${data.due} câu đến hạn ôn hôm nay` : 'Hôm nay không có câu đến hạn'}</p>
           <p className="text-sm text-muted-foreground">
-            {data.due ? 'Ôn đúng hạn giúp câu lên hộp cao hơn — sai lại thì về hộp 1.' : 'Quay lại vào ngày mai, hoặc làm thêm bài mới.'}
+            {data.due ? 'Ôn đúng hạn giúp câu lên hộp cao hơn. Sai lại thì về hộp 1.' : 'Quay lại vào ngày mai, hoặc làm thêm bài mới.'}
           </p>
         </div>
         <a href={reviewUrl} className={buttonVariants({ className: 'w-full sm:w-auto' })}>

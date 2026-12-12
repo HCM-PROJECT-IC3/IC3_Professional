@@ -252,3 +252,19 @@ body.bq-body {
   .bq-question-text { font-size: .88rem; }
   .bq-topic-grid { grid-template-columns: 1fr; }
 }
+
+/* 12/12/2026: khung trận và khung câu hỏi nền đặc (trước là kính trong suốt: chữ đáp án đè lên hình
+   lâu đài, khó đọc trên màn phòng máy nhìn từ xa). Đáp án luôn 2 cột cho 4 lựa chọn, điện thoại 1 cột. */
+.bq-arena, .bq-question-panel { background: #262130; border: 2px solid #4a4258; }
+.bq-option-btn { background: #342d40; border-color: #5c536c; color: #fbf7f1; font-size: .9rem; }
+.bq-option-btn:hover:not(:disabled) { background: #3f3750; border-color: #9a8fb0; }
+.bq-option-btn.bq-correct { background: #1f4a31; border-color: #4fd67a; }
+.bq-option-btn.bq-wrong { background: #4f2321; border-color: #f0483e; }
+.bq-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 600px) { .bq-options { grid-template-columns: 1fr; } }
+.bq-book-note { margin: .6rem 0 0; padding: .55rem .75rem; border-left: 3px solid #66e0d0; background: #1d3a3a; border-radius: 6px; font-size: .84rem; text-align: left; color: #e8fffb; }
+.bq-book-note a { color: #9ff3e6; font-weight: 700; }
+/* Màn chọn chủ đề / kết quả: thẻ nền đặc ở giữa, phần trận phía sau không lộ qua chữ. */
+.bq-overlay { background: rgba(10,12,26,.97); }
+.bq-overlay-card { background: #1e1a2b; border: 2px solid #4a4258; border-radius: 16px; padding: 20px 22px; }
+.bq-overlay-desc { color: #d6d9ea; font-size: .88rem; }

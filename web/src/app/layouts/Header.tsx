@@ -102,7 +102,7 @@ export function Header({ onMenu }: { onMenu: () => void }) {
         <div className="px-1">
           <p className="text-sm font-medium">{ROLE_LABEL[role]}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {role === 'guest' ? 'Học sinh không cần đăng nhập — chọn tên ở sảnh.' : 'Bản xem trước — chưa đăng nhập thật.'}
+            {role === 'guest' ? 'Học sinh không cần đăng nhập. Chọn tên ở sảnh.' : 'Bản xem trước. Chưa đăng nhập thật.'}
           </p>
         </div>
         )}

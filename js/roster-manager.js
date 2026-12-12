@@ -97,7 +97,7 @@
     myProfile = profile;
     // Đẩy danh sách chung cho mọi trường → chỉ Admin (Apps Script cũng chặn ở phía server).
     document.getElementById('publishRosterBtn').hidden = !(profile.role === 'admin' && window.EduAppsScript);
-    document.getElementById('whoami').textContent = `${profile.name || user.email} · ${EduAuth.ROLE_LABEL[profile.role]}`;
+    document.getElementById('whoami').textContent = `${profile.name || user.email} · ${EduAuth.ROLE_LABEL[profile.role] || profile.role || ''}`;
     loadEverything();
   });
 

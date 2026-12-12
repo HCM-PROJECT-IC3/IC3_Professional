@@ -141,7 +141,7 @@ export function StudentDashboard() {
     <div className="space-y-6">
       <PageHeader
         title="Góc học tập"
-        description="Số liệu lấy từ lịch sử làm bài trên máy này — không cần đăng nhập."
+        description="Số liệu lấy từ lịch sử làm bài trên máy này. Không cần đăng nhập."
         actions={
           <>
             <Link to="/lo-trinh" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
@@ -222,7 +222,7 @@ export function StudentDashboard() {
                 </p>
               </>
             ) : (
-              <p className="mt-1 text-sm text-muted-foreground">Đặt mục tiêu nhỏ, đều đặn — em muốn làm bao nhiêu bài?</p>
+              <p className="mt-1 text-sm text-muted-foreground">Đặt mục tiêu nhỏ, đều đặn. Em muốn làm bao nhiêu bài?</p>
             )}
             <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Chọn mục tiêu tuần">
               {GOAL_CHOICES.map((n) => (

@@ -60,7 +60,7 @@ export function BagPage() {
       <TrPageHeader
         title="Túi Càn Khôn"
         plain="Vật phẩm"
-        description="Pháp bảo, linh vật, danh hiệu và khung chân dung. Tất cả để trang trí hồ sơ — không đổi điểm số hay cảnh giới."
+        description="Pháp bảo, linh vật, danh hiệu và khung chân dung. Tất cả để trang trí hồ sơ. Không đổi điểm số hay cảnh giới."
         actions={
           <span className="flex items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-sm">
             <Gem className="size-4 text-violet" aria-hidden /> <span className="font-mono font-semibold tabular-nums">{stones}</span> linh thạch
@@ -113,7 +113,7 @@ export function BagPage() {
           <div className="space-y-3 text-sm">
             <p className="flex items-center gap-2"><RarityTag rarity={cur.rarity} /> {cur.desc}</p>
             <p className="text-muted-foreground">Nguồn: {cur.source}</p>
-            {cur.owned === 0 && cur.price && stones < cur.price && <p role="status" className="text-destructive">Chưa đủ linh thạch — cần thêm {cur.price - stones}.</p>}
+            {cur.owned === 0 && cur.price && stones < cur.price && <p role="status" className="text-destructive">Chưa đủ linh thạch. Cần thêm {cur.price - stones}.</p>}
           </div>
         )}
       </Modal>

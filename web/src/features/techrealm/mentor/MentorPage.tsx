@@ -73,7 +73,7 @@ function Answer({ task, state }: { task: MentorTask; state: ReturnType<typeof us
       <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-primary"><Bot className="size-4" aria-hidden /> AI Sư Phụ</p>
       <AiText text={state.answer.text} />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground">
-        <span>Trả lời qua {VIA[state.answer.via] ?? state.answer.via}. AI có thể sai — đối chiếu với bài học.</span>
+        <span>Trả lời qua {VIA[state.answer.via] ?? state.answer.via}. AI có thể sai. Đối chiếu với bài học.</span>
         <Button size="sm" variant="ghost" onClick={() => { setRep(true); setSent(null); }}><Flag /> Báo câu trả lời có vấn đề</Button>
       </div>
       <Modal open={rep} onClose={() => setRep(false)} title="Báo câu trả lời có vấn đề" description="Thầy cô quản trị xem các báo cáo này để chỉnh AI. Không ghi tên, số điện thoại."
@@ -92,7 +92,7 @@ function Answer({ task, state }: { task: MentorTask; state: ReturnType<typeof us
 
 function PiiNote({ text }: { text: string }) {
   const n = Mentor.scrubPII(text).removed;
-  return <p className={cn('text-xs', n ? 'text-gold' : 'text-muted-foreground')}>{n ? `Đã tự ẩn ${n} thông tin cá nhân trước khi gửi.` : 'Đừng nhập tên, số điện thoại, địa chỉ hay mật khẩu — AI không cần những thông tin đó.'}</p>;
+  return <p className={cn('text-xs', n ? 'text-gold' : 'text-muted-foreground')}>{n ? `Đã tự ẩn ${n} thông tin cá nhân trước khi gửi.` : 'Đừng nhập tên, số điện thoại, địa chỉ hay mật khẩu. AI không cần những thông tin đó.'}</p>;
 }
 
 function ConceptTab() {
@@ -123,7 +123,7 @@ function HintTab() {
   const ask = (lv: number) => { setLevel(lv); st.ask({ question: q, options: opts.split('\n').map((x) => x.trim()).filter(Boolean), attempt, level: lv }); };
   return (
     <div className="space-y-4">
-      <Panel title="Gợi ý bài tập" icon={Lightbulb} description="Dán câu hỏi LUYỆN TẬP em đang vướng. AI Sư Phụ chỉ gợi ý từng mức, không nói đáp án — em tự tìm ra mới nhớ lâu.">
+      <Panel title="Gợi ý bài tập" icon={Lightbulb} description="Dán câu hỏi LUYỆN TẬP em đang vướng. AI Sư Phụ chỉ gợi ý từng mức, không nói đáp án. Em tự tìm ra mới nhớ lâu.">
         <div className="grid gap-3">
           <textarea value={q} onChange={(e) => setQ(e.target.value)} maxLength={900} rows={3} placeholder="Câu hỏi" className="rounded-md border bg-background p-3 text-sm" aria-label="Câu hỏi bài tập" />
           <textarea value={opts} onChange={(e) => setOpts(e.target.value)} rows={3} placeholder={'Các phương án, mỗi dòng 1 phương án (nếu có)'} className="rounded-md border bg-background p-3 text-sm" aria-label="Các phương án" />
@@ -152,7 +152,7 @@ function CodeTab() {
   const [goal, setGoal] = useState('');
   return (
     <div className="space-y-4">
-      <Panel title="Hướng dẫn lập trình" icon={Code2} description="Dán đoạn code và thông báo lỗi. AI Sư Phụ chỉ ra chỗ sai, giải thích vì sao và gợi ý cách sửa — không viết lại cả chương trình cho em.">
+      <Panel title="Hướng dẫn lập trình" icon={Code2} description="Dán đoạn code và thông báo lỗi. AI Sư Phụ chỉ ra chỗ sai, giải thích vì sao và gợi ý cách sửa. Không viết lại cả chương trình cho em.">
         <div className="grid gap-3">
           <label className="grid gap-1 text-sm">Ngôn ngữ
             <select value={lang} onChange={(e) => setLang(e.target.value)} className="h-9 w-56 rounded-md border bg-card px-2">{Object.entries(Mentor.LANGS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
@@ -189,7 +189,7 @@ function NextTab() {
     return Mentor.suggestNext({ courses, challengeLevels, missions, due });
   }, [catalog, learner]);
   return (
-    <Panel title="Gợi ý nhiệm vụ" icon={ListChecks} description="Tính ngay trên máy từ tiến độ của em — không gửi dữ liệu học tập cho AI.">
+    <Panel title="Gợi ý nhiệm vụ" icon={ListChecks} description="Tính ngay trên máy từ tiến độ của em. Không gửi dữ liệu học tập cho AI.">
       {items.length ? (
         <ol className="space-y-2">
           {items.map((s, i) => (
@@ -215,7 +215,7 @@ function TeacherTab() {
   const parsed: RubricResult | null = st.answer ? Mentor.parseRubric(st.answer.text, criteria) : null;
   return (
     <div className="space-y-4">
-      <Panel title="Đánh giá sản phẩm theo rubric" icon={ListChecks} description="AI đề xuất điểm từng tiêu chí kèm nhận xét — THẦY CÔ quyết định điểm cuối cùng. Không dán tên học sinh.">
+      <Panel title="Đánh giá sản phẩm theo rubric" icon={ListChecks} description="AI đề xuất điểm từng tiêu chí kèm nhận xét. THẦY CÔ quyết định điểm cuối cùng. Không dán tên học sinh.">
         <div className="grid gap-3">
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Tên dự án, VD: Áp phích mật khẩu mạnh" className="h-10 rounded-md border bg-background px-3 text-sm" aria-label="Tên dự án" />
           <textarea value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={1500} rows={5} placeholder="Mô tả / nội dung sản phẩm của học sinh" className="rounded-md border bg-background p-3 text-sm" aria-label="Mô tả sản phẩm" />
@@ -228,7 +228,7 @@ function TeacherTab() {
       </Panel>
       {st.error && <p role="alert" className="rounded-lg border border-destructive/40 bg-card p-3 text-sm text-destructive">{st.error}</p>}
       {st.answer && (parsed ? (
-        <Panel title={`Gợi ý: ${parsed.total}/${parsed.max} điểm`} description="Đề xuất của AI — thầy cô xem lại và sửa trước khi ghi điểm.">
+        <Panel title={`Gợi ý: ${parsed.total}/${parsed.max} điểm`} description="Đề xuất của AI. Thầy cô xem lại và sửa trước khi ghi điểm.">
           <table className="w-full text-sm"><tbody>{parsed.rows.map((r) => <tr key={r.name} className="border-b last:border-0"><td className="py-2 pr-2">{r.name}</td><td className="py-2 pr-2 text-right font-mono">{r.score}/{r.max}</td><td className="py-2 text-muted-foreground">{r.comment}</td></tr>)}</tbody></table>
           {parsed.overall && <p className="mt-3 text-sm">{parsed.overall}</p>}
         </Panel>
@@ -263,7 +263,7 @@ function SettingsTab() {
         </div>
         {msg && <p className="mt-2 text-sm" role="status">{msg}</p>}
       </Panel>
-      <Panel title="Nhật ký trên máy này" description="Chỉ ghi việc, thời điểm và kết quả — không lưu nội dung câu hỏi hay câu trả lời.">
+      <Panel title="Nhật ký trên máy này" description="Chỉ ghi việc, thời điểm và kết quả. Không lưu nội dung câu hỏi hay câu trả lời.">
         {log.length ? (
           <ul className="divide-y text-sm">{log.map((l, i) => <li key={i} className="flex justify-between gap-2 py-1.5"><span>{new Date(l.at).toLocaleString('vi-VN')}</span><span className="font-mono text-xs">{l.task}</span><Badge tone={l.ok ? 'green' : 'red'}>{l.ok ? VIA[l.via ?? ''] ?? 'OK' : l.error}</Badge></li>)}</ul>
         ) : <p className="text-sm text-muted-foreground">Chưa có lượt hỏi nào.</p>}
@@ -285,7 +285,7 @@ export default function MentorPage() {
   const studentTab = tab === 'kien-thuc' || tab === 'goi-y' || tab === 'lap-trinh';
   return (
     <div className="space-y-5">
-      <TrPageHeader title="AI Sư Phụ" plain="Trợ lý học tập" description="Giải thích kiến thức, gợi ý bài tập theo từng bước, hướng dẫn sửa lỗi code, gợi ý việc nên làm tiếp. Sư phụ dẫn đường — em tự bước." />
+      <TrPageHeader title="AI Sư Phụ" plain="Trợ lý học tập" description="Giải thích kiến thức, gợi ý bài tập theo từng bước, hướng dẫn sửa lỗi code, gợi ý việc nên làm tiếp. Sư phụ dẫn đường. Em tự bước." />
       {mode === 'test' ? (
         <div role="status" className="flex items-start gap-3 rounded-xl border border-gold bg-card p-4">
           <Lock className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden />

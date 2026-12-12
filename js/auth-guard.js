@@ -66,12 +66,13 @@
        chỉ đổi nội dung media bên trong qua crossfade (xem #edu-guard-media
        + hàm swapMedia trong JS). */
     #edu-guard-screen {
-      position: relative; width: 100%; max-width: clamp(360px, 52vw, 640px); aspect-ratio: 4 / 3;
+      position: relative; width: 100%; max-width: 260px; aspect-ratio: 4 / 3; /* màn chờ: hình SVG nhỏ, tự vẽ */
       border-radius: 16px; overflow: hidden;
       background: #f4f6fb;
       border: 1px solid #e1e6f4;
       display: flex; align-items: center; justify-content: center;
     }
+    #edu-guard-screen.is-denied { max-width: clamp(360px, 52vw, 640px); } /* ảnh 404 giữ cỡ lớn như trước */
     #edu-guard-media {
       width: 100%; height: 100%; object-fit: contain;
       animation: edu-guard-media-in .4s cubic-bezier(.16,1,.3,1) both;
@@ -156,10 +157,9 @@
   overlay.innerHTML = `
     <div id="edu-guard-card">
       <div id="edu-guard-screen"></div>
-      <div id="edu-guard-dots"><span></span><span></span><span></span></div>
       <div class="msg">Đang kiểm tra đăng nhập...</div>
     </div>`;
-  overlay.querySelector('#edu-guard-screen').appendChild(buildImg('img/anim/loading.webp'));
+  overlay.querySelector('#edu-guard-screen').appendChild(buildImg('img/guard-loading.svg'));
   // Chỉ gắn nếu CHƯA mở khoá: đăng nhập có thể được xác nhận trước DOMContentLoaded (phiên
   // có sẵn, máy nhanh) — unlock() gỡ overlay lúc nó chưa nằm trong trang, rồi gắn vào sau
   // sẽ che kín dashboard mãi ở "Đang kiểm tra đăng nhập...".
@@ -175,6 +175,7 @@
       <div class="msg">${message}</div>
       <button class="btn" id="edu-guard-back">${btnLabel}</button>`;
     const screen = overlay.querySelector('#edu-guard-screen');
+    screen.classList.add('is-denied');
     screen.appendChild(buildImg('img/anim/404.webp'));
     // Rung nhẹ khung màn hình 1 lần khi vừa hiện lỗi, rồi tự tắt animation
     // (khỏi lặp lại mỗi lần re-render) — báo hiệu "có gì đó sai" rõ ràng

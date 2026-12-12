@@ -144,7 +144,7 @@ export default async function ({ base, root, page, check, shot }) {
   const shop = await p.evaluate(() => {
     const d = document.querySelector('[role="dialog"]');
     const btn = [...d.querySelectorAll('button')].find((b) => b.textContent.includes('Đổi 120 linh thạch'));
-    return { disabled: !!btn?.disabled, msg: d.innerText.includes('cần thêm 20') };
+    return { disabled: !!btn?.disabled, msg: /cần thêm 20/i.test(d.innerText) };
   });
   check('Túi Càn Khôn: 100 linh thạch (từ luật) < giá 120 → nút đổi bị khoá, báo cần thêm 20', shop.disabled && shop.msg, shop);
   await p.keyboard.press('Escape');
@@ -374,7 +374,7 @@ export default async function ({ base, root, page, check, shot }) {
   check('nhập số điện thoại → báo "Đã tự ẩn 1 thông tin cá nhân" (trước khi gửi)', /Đã tự ẩn 1 thông tin cá nhân/.test(await mainText(m)));
   await clickText(m, 'main [role="tab"]', 'Gợi ý nhiệm vụ');
   await m.waitForFunction(() => /Làm ngay|làm hết/.test(document.querySelector('main').innerText));
-  check('Gợi ý nhiệm vụ: tính trên máy, có việc kèm link', (await m.$$('main ol > li')).length >= 1 && /không gửi dữ liệu học tập cho AI/.test(await mainText(m)));
+  check('Gợi ý nhiệm vụ: tính trên máy, có việc kèm link', (await m.$$('main ol > li')).length >= 1 && /không gửi dữ liệu học tập cho AI/i.test(await mainText(m)));
   check('AI Sư Phụ (mở trang, chưa hỏi): 0 request ra ngoài, không lỗi JS', m.external.size === 0 && m.errors.length === 0, { ext: [...m.external], err: m.errors });
   // đang làm bài Kiểm tra (bản tự lưu chưa nộp của sảnh) → AI nghỉ
   await m.evaluate(() => localStorage.setItem('eduquiz_inprogress_v1', JSON.stringify({ examMode: 'test', savedAt: Date.now() })));

@@ -120,14 +120,14 @@ export const SUBMISSION_STATUS: Record<SubmissionStatus, { label: string; tone: 
 export const SUBMISSIONS: { id: string; projectId: string; file: string; when: string; status: SubmissionStatus; score?: string; feedback?: string; portfolio: boolean }[] = [
   { id: 's1', projectId: 'p3', file: 'thu-moi-hoi-cho.pdf', when: '12/11', status: 'approved', score: '9/10', feedback: 'Bố cục rõ, nhớ căn lề đều hai bên.', portfolio: true },
   { id: 's2', projectId: 'p1', file: 'ap-phich-mat-khau.png', when: '15/11', status: 'reviewing', portfolio: false },
-  { id: 's3', projectId: 'p2', file: 'chi-tieu-tuan.xlsx', when: '08/11', status: 'needs-work', feedback: 'Cột Tổng chưa dùng hàm SUM — sửa rồi nộp lại.', portfolio: false },
+  { id: 's3', projectId: 'p2', file: 'chi-tieu-tuan.xlsx', when: '08/11', status: 'needs-work', feedback: 'Cột Tổng chưa dùng hàm SUM. Sửa rồi nộp lại.', portfolio: false },
 ];
 
 /* ── Đấu Trường (trang cũ, đã chạy) ── */
 export const ARENA_MODES = [
-  { id: 'journey', name: 'Hành trình 7 vùng', plain: 'Một mình — trận quiz và mini-game theo chủ đề', page: 'arena.html?vai=minigame' },
-  { id: 'solo', name: 'Luận võ tự do', plain: 'Một mình — chọn bộ câu, đấu với đối thủ máy', page: 'arena.html?vai=solo' },
-  { id: 'room', name: 'Đại hội tông môn', plain: 'Cả lớp — nhập mã phòng thầy cô đưa', page: 'arena.html?vai=student' },
+  { id: 'journey', name: 'Hành trình 7 vùng', plain: 'Một mình. Trận quiz và mini-game theo chủ đề', page: 'arena.html?vai=minigame' },
+  { id: 'solo', name: 'Luận võ tự do', plain: 'Một mình. Chọn bộ câu, đấu với đối thủ máy', page: 'arena.html?vai=solo' },
+  { id: 'room', name: 'Đại hội tông môn', plain: 'Cả lớp. Nhập mã phòng thầy cô đưa', page: 'arena.html?vai=student' },
 ];
 
 /* ── Túi Càn Khôn ── */
@@ -161,7 +161,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'a7', name: 'Thợ cả', desc: 'Có 3 sản phẩm được duyệt', tier: 'chinh-thuc', progress: [1, 3] },
   { id: 'a8', name: 'Ngũ hành cân bằng', desc: 'Cả 5 linh căn từ 60 trở lên', tier: 'chinh-thuc', progress: [3, 5] },
   { id: 'a9', name: 'Diệt rồng', desc: 'Thắng Boss Hắc Long Mã Độc', tier: 'luyen-tap', progress: [0, 1] },
-  { id: 'a10', name: '???', desc: 'Thành tựu ẩn — tự khám phá', tier: 'luyen-tap', hidden: true },
+  { id: 'a10', name: '???', desc: 'Thành tựu ẩn. Tự khám phá', tier: 'luyen-tap', hidden: true },
 ];
 
 /* ── Bộ kỹ năng (cây kỹ năng rút gọn theo linh căn) ── */

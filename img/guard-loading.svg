@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Đang tải">
+  <!-- Màn chờ trang thầy cô: màn hình máy tính phẳng, thanh tải chạy qua lại. Tự vẽ, không gradient. -->
+  <style>
+    .bar { animation: run 1.4s ease-in-out infinite alternate; }
+    @keyframes run { from { transform: translateX(0); } to { transform: translateX(72px); } }
+    @media (prefers-reduced-motion: reduce) { .bar { animation: none; transform: translateX(36px); } }
+  </style>
+  <rect x="34" y="22" width="172" height="112" rx="10" fill="#2f40b2"/>
+  <rect x="44" y="32" width="152" height="92" rx="4" fill="#f4f6fb"/>
+  <rect x="58" y="48" width="60" height="8" rx="4" fill="#c9d0e8"/>
+  <rect x="58" y="64" width="96" height="8" rx="4" fill="#c9d0e8"/>
+  <rect x="58" y="96" width="124" height="10" rx="5" fill="#e1e6f4"/>
+  <rect class="bar" x="58" y="96" width="52" height="10" rx="5" fill="#ff8f1f"/>
+  <rect x="108" y="134" width="24" height="16" fill="#24338f"/>
+  <rect x="82" y="150" width="76" height="8" rx="4" fill="#24338f"/>
+  <circle cx="176" cy="52" r="6" fill="#5d933d"/>
+</svg>

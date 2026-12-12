@@ -24,12 +24,12 @@ const TEACHER: Item[] = [
   { icon: Swords, title: 'Tạo bí cảnh / thi cả lớp', what: 'Phòng thi đấu cả lớp theo thời gian thực.', status: 'partial', note: 'Bí cảnh mẫu "Thành phố mất điện" đã có; trình tạo bí cảnh riêng làm sau khi nghiệm thu bí cảnh mẫu.', href: 'arena.html' },
   { icon: Bot, title: 'AI Sư Phụ — chấm theo rubric', what: 'AI gợi ý điểm từng tiêu chí, thầy cô quyết định.', status: 'live', to: trPath('su-phu') },
   { icon: ClipboardCheck, title: 'Chấm sản phẩm / xác nhận hoàn thành', what: 'Học sinh nộp sản phẩm, thầy cô duyệt → cộng công huân.', status: 'later', note: 'Cần mã học tập (GĐ4) và Bách Công Phường (GĐ7). Máy chủ đã có sẵn sổ cái + móc thưởng, đang tắt.' },
-  { icon: Gift, title: 'Quản lý phần thưởng', what: 'Thưởng / thu hồi công huân, vật phẩm.', status: 'later', note: 'Cần mã học tập (GĐ4). Sổ cái chỉ ghi thêm — thu hồi là 1 dòng đảo, có lịch sử.' },
+  { icon: Gift, title: 'Quản lý phần thưởng', what: 'Thưởng / thu hồi công huân, vật phẩm.', status: 'later', note: 'Cần mã học tập (GĐ4). Sổ cái chỉ ghi thêm. Thu hồi là 1 dòng đảo, có lịch sử.' },
 ];
 const ADMIN: Item[] = [
   { icon: Landmark, title: 'Tổng quan quản trị', what: 'Tài khoản chờ duyệt, cần xử lý, trường / lớp.', status: 'live', to: '/quan-tri' },
   { icon: ShieldCheck, title: 'Phân quyền tài khoản', what: 'Duyệt giáo viên, đổi vai trò, gán trường.', status: 'live', href: 'admin-users.html' },
-  { icon: KeyRound, title: 'AI: key, giới hạn, nhật ký', what: 'Key Gemini của trường cất trong Script Properties (GEMINI_API_KEY) — không bao giờ tới trình duyệt. Giới hạn: 30 lượt/máy/ngày, 150/tài khoản thầy cô, 800/trường/ngày. Nhật ký + báo lỗi: tab NhatKyAI trong sheet nhật ký.', status: 'live' },
+  { icon: KeyRound, title: 'AI: key, giới hạn, nhật ký', what: 'Key Gemini của trường cất trong Script Properties (GEMINI_API_KEY). Không bao giờ tới trình duyệt. Giới hạn: 30 lượt/máy/ngày, 150/tài khoản thầy cô, 800/trường/ngày. Nhật ký + báo lỗi: tab NhatKyAI trong sheet nhật ký.', status: 'live' },
 ];
 
 function Row({ it }: { it: Item }) {
@@ -59,7 +59,7 @@ export default function SectHubPage() {
           <Panel title="Bảo vệ dữ liệu" icon={KeyRound}>
             <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
               <li>Học sinh không cần tài khoản; tiến độ lưu trên máy.</li>
-              <li>AI chỉ nhận câu hỏi — tự ẩn email, số điện thoại, địa chỉ, mật khẩu trước khi gửi.</li>
+              <li>AI chỉ nhận câu hỏi. Tự ẩn email, số điện thoại, địa chỉ, mật khẩu trước khi gửi.</li>
               <li>Đang làm bài Kiểm tra: AI nghỉ, không gợi ý.</li>
               <li>Báo cáo năng lực chỉ hiện cho tài khoản giáo viên / quản trị.</li>
             </ul>

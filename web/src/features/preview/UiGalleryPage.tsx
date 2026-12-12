@@ -45,7 +45,7 @@ function foundationChecks() {
   return [
     { title: 'Phân quyền (js/core/rbac.js)', detail: `${roles} vai trò · ${perms} quyền`, ok: roles >= 6 && perms > 0 },
     { title: 'Luật chấm (js/core/grading.js)', detail: gradingOk ? 'Chấm câu mẫu giống bản cũ' : 'Khác bản cũ', ok: gradingOk },
-    { title: 'Firebase', detail: fb ? 'Đã nạp — không mong đợi' : 'Chưa nạp — 0 lượt đọc/ghi', ok: fb ? false : null },
+    { title: 'Firebase', detail: fb ? 'Đã nạp. Không mong đợi' : 'Chưa nạp — 0 lượt đọc/ghi', ok: fb ? false : null },
   ];
 }
 
@@ -56,7 +56,7 @@ export function UiGalleryPage() {
     <div className="space-y-10">
       <PageHeader
         title="Thư viện giao diện"
-        description="Thành phần dùng chung của bản 2.0 — mọi màn hình mới ghép từ đây."
+        description="Thành phần dùng chung của bản 2.0. Mọi màn hình mới ghép từ đây."
       />
 
       <Section title="Linh vật Chip" description="Chỉ xuất hiện ở lời chào, màn hình trống và lỗi.">

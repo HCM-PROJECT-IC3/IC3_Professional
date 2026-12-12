@@ -30,12 +30,12 @@
   };
 
   var CATEGORIES = [
-    { id: 'email',    label: 'Email',      icon: '📧' },
-    { id: 'website',  label: 'Website',    icon: '🌐' },
-    { id: 'password', label: 'Mật khẩu',   icon: '🔑' },
-    { id: 'device',   label: 'Thiết bị',   icon: '💻' },
-    { id: 'network',  label: 'Mạng',       icon: '📶' },
-    { id: 'files',    label: 'Tệp tin',    icon: '📁' },
+    { id: 'email',    label: 'Email',      icon: 'fa-envelope' },
+    { id: 'website',  label: 'Website',    icon: 'fa-globe' },
+    { id: 'password', label: 'Mật khẩu',   icon: 'fa-key' },
+    { id: 'device',   label: 'Thiết bị',   icon: 'fa-laptop' },
+    { id: 'network',  label: 'Mạng',       icon: 'fa-wifi' },
+    { id: 'files',    label: 'Tệp tin',    icon: 'fa-folder' },
   ];
 
   // 6 tình huống — nội dung dựa trên kịch bản mất an toàn thông tin
@@ -198,7 +198,7 @@
       card.className = 'cd-clue-card';
       card.dataset.cat = cat.id;
       card.innerHTML =
-        '<div class="cd-clue-head"><span class="cd-clue-icon">' + cat.icon + '</span>' + cat.label + '</div>' +
+        '<div class="cd-clue-head"><span class="cd-clue-icon"><i class="fa-solid ' + cat.icon + '" aria-hidden="true"></i></span>' + cat.label + '</div>' +
         '<div class="cd-clue-hint">Bấm để điều tra hướng này</div>';
       card.addEventListener('click', function () { revealClue(cat, clue, card); });
       el.board.appendChild(card);
@@ -219,7 +219,7 @@
     if (clue.key) {
       var tag = document.createElement('div');
       tag.className = 'cd-clue-key-tag';
-      tag.textContent = '🔑 Manh mối quan trọng';
+      tag.innerHTML = '<i class="fa-solid fa-key" aria-hidden="true"></i> Manh mối quan trọng';
       card.appendChild(tag);
     }
     updateRevealedCount();
@@ -278,7 +278,7 @@
 
     if (window.EduSFX) EduSFX.play(isCorrect ? 'win' : 'wrong');
     el.resultIcon.innerHTML = isCorrect ? '<i class="fa-solid fa-trophy" aria-hidden="true"></i>' : '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
-    el.resultTitle.textContent = isCorrect ? 'Kết luận chính xác!' : 'Kết luận chưa đúng!';
+    el.resultTitle.textContent = isCorrect ? 'Kết luận đúng' : 'Kết luận chưa đúng';
     el.resultDesc.textContent =
       'Nguyên nhân thật sự: ' + correctLabel + '\n' +
       'Đã điều tra ' + revealedCount + '/6 hướng.\n' +

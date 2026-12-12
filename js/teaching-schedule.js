@@ -133,7 +133,7 @@
 
   window.addEventListener('edu:ready', ({ detail }) => {
     const { user, profile } = detail;
-    document.getElementById('whoami').textContent = `${profile.name || user.email} · ${EduAuth.ROLE_LABEL[profile.role]}`;
+    document.getElementById('whoami').textContent = `${profile.name || user.email} · ${EduAuth.ROLE_LABEL[profile.role] || profile.role || ''}`;
     state.role = profile.role;
     state.myTeacherCode = profile.teacherCode || '';
     applyRoleUI();

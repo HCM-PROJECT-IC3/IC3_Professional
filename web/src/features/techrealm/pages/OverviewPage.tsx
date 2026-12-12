@@ -81,7 +81,7 @@ function NextRealm() {
       variant="feature"
       icon={TrendingUp}
       title={`Đường lên ${target.name}`}
-      description="Cảnh giới chỉ tăng khi đủ cả công huân, công pháp, khảo hạch và thực hành — không chỉ dựa vào điểm luyện tập."
+      description="Cảnh giới chỉ tăng khi đủ cả công huân, công pháp, khảo hạch và thực hành. Không chỉ dựa vào điểm luyện tập."
       action={<RealmSeal realm={next.to} size={32} />}
     >
       <DataBlock state={state} empty={{ title: 'Đã ở cảnh giới cao nhất' }}>

@@ -36,7 +36,7 @@
   window.addEventListener('edu:ready', ({ detail }) => {
     const { user, profile } = detail;
     myProfile = profile;
-    document.getElementById('whoami').textContent = `${profile.name || user.email} · ${EduAuth.ROLE_LABEL[profile.role]}`;
+    document.getElementById('whoami').textContent = `${profile.name || user.email} · ${EduAuth.ROLE_LABEL[profile.role] || profile.role || ''}`;
     boot();
   });
 

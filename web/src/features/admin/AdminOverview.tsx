@@ -241,7 +241,7 @@ export default function AdminOverview() {
             Chỉ xem · bản lưu trên máy lúc {fmtDateTime(snap.checkedAt)}. Duyệt, sửa, gán trường: mở Quản lý tài khoản.
           </>
         ) : (
-          'Chỉ xem — không đọc, không ghi dữ liệu.'
+          'Chỉ xem. Không đọc, không ghi dữ liệu.'
         )
       }
       actions={
@@ -311,7 +311,7 @@ export default function AdminOverview() {
 
       {!snap.lookups && (
         <p role="status" className="rounded-lg border border-step-3/40 bg-step-3/10 px-3 py-2 text-sm">
-          Bản lưu danh mục lớp đã hết hoặc chưa có — mục "Chưa gán lớp", "Chưa liên kết Mã NV" có thể thiếu. Mở Quản lý tài khoản để cập nhật.
+          Bản lưu danh mục lớp đã hết hoặc chưa có. Mục "Chưa gán lớp", "Chưa liên kết Mã NV" có thể thiếu. Mở Quản lý tài khoản để cập nhật.
         </p>
       )}
 

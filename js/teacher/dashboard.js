@@ -38,7 +38,7 @@
 
   window.addEventListener('edu:ready', ({ detail }) => {
     const { user, profile } = detail;
-    document.getElementById('whoami').textContent = `${profile.name || user.email} · ${EduAuth.ROLE_LABEL[profile.role]}`;
+    document.getElementById('whoami').textContent = `${profile.name || user.email} · ${EduAuth.ROLE_LABEL[profile.role] || profile.role || ''}`;
 
     // Ảnh đại diện tải lên ở "Trang Social Media" (portfolio.html § PfProfile) nằm trong
     // collection riêng "gvlab_profiles" — đọc 1 lần để hiện lên topbar,

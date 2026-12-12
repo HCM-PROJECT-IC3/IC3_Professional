@@ -28,7 +28,7 @@
     <div class="bq-topbar">
       <div class="bq-header">
         <div class="bq-title"><i class="fa-solid fa-khanda" aria-hidden="true"></i> Battle Quiz</div>
-        <div class="bq-subtitle">Trả lời đúng để tấn công — trả lời sai hoặc hết giờ, đối thủ sẽ phản công!</div>
+        <div class="bq-subtitle">Trả lời đúng để tấn công. Sai hoặc hết giờ thì đối thủ phản công.</div>
       </div>
       <div class="bq-hud">
         <div class="bq-hud-chip" title="Điểm số"><i class="fa-solid fa-trophy" aria-hidden="true"></i> <span id="bqScore">0</span></div>
@@ -83,8 +83,9 @@
     <div class="bq-overlay" id="bqResultOverlay" hidden>
       <div class="bq-overlay-card">
         <div class="bq-overlay-icon" id="bqResultIcon"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
-        <div class="bq-overlay-title" id="bqResultTitle">Chiến Thắng!</div>
+        <div class="bq-overlay-title" id="bqResultTitle">Thắng</div>
         <div class="bq-overlay-desc" id="bqResultStats"></div>
+        <p class="bq-book-note" id="bqBookNote" hidden></p>
         <div class="bq-overlay-actions">
           <button type="button" class="bq-btn bq-btn-primary" id="bqPlayAgainBtn"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Chơi lại</button>
           <button type="button" class="bq-btn" id="bqViewLeaderboardBtn"><i class="fa-solid fa-medal" aria-hidden="true"></i> Kỷ lục của bạn</button>
@@ -97,7 +98,7 @@
       <div class="bq-overlay-card">
         <div class="bq-overlay-icon"><i class="fa-solid fa-medal" aria-hidden="true"></i></div>
         <div class="bq-overlay-title">Kỷ lục của bạn (trên máy này)</div>
-        <div class="bq-overlay-desc">10 ván điểm cao nhất bạn từng chơi trên máy này — chơi tiếp để phá kỷ lục của chính mình!</div>
+        <div class="bq-overlay-desc">10 ván điểm cao nhất trên máy này.</div>
         <div class="bq-leaderboard-list" id="bqLeaderboardList"><!-- điền động bằng JS --></div>
         <div class="bq-overlay-actions">
           <button type="button" class="bq-btn bq-btn-primary" id="bqCloseLeaderboardBtn">Đóng</button>
@@ -110,6 +111,7 @@
   <!-- XP / nhiệm vụ ngày / huy hiệu tính hoàn toàn trên máy (js/gamification.js) —
        game KHÔNG nạp Firebase: không tốn lượt đọc/ghi, trang nhẹ hơn. -->
   <script src="js/gamification.js"></script>
+  <script src="js/services/wrongbook-store.js"></script>
   <script src="js/game-engine/question-topic-map.js"></script>
   <script src="js/game-sfx.js"></script>
   <script src="js/game-fx.js"></script>

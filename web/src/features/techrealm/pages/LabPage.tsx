@@ -120,7 +120,7 @@ export function LabPage() {
       <TrPageHeader
         title="Vạn Tượng Giới"
         plain="Khoa học, công nghệ, đời sống"
-        description="Nơi kiến thức gặp đời sống: phòng thí nghiệm mô phỏng, các phòng lab công nghệ, nhiệm vụ thực tế — và một thành phố của riêng em, lớn lên theo những gì em học."
+        description="Nơi kiến thức gặp đời sống: phòng thí nghiệm mô phỏng, các phòng lab công nghệ, nhiệm vụ thực tế. Và một thành phố của riêng em, lớn lên theo những gì em học."
       />
       <Link to={trPath('van-tuong-gioi/thanh-pho')} className="flex flex-wrap items-center gap-4 rounded-2xl border border-t-2 border-t-gold bg-card p-4 transition-colors hover:bg-accent">
         <span className="grid size-12 place-items-center rounded-xl bg-primary/10 text-primary"><Building2 className="size-6" aria-hidden /></span>
