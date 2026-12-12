@@ -189,11 +189,15 @@ export default async function (ctx) {
   {
     const p = await page({ width: 1366, height: 768 });
     await mo(p, 0, { games: 1, ban: 'bim.a.codo.non.khong.co' });
-    const ar = await p.evaluate(() => ({ nv: document.querySelector('.sn-nv span').textContent, dau: EduArenaBan.head(EduArenaBan.em()) }));
+    const ar = await p.evaluate(() => ({ nv: document.querySelector('.sn-nv span').textContent, dau: EduArenaBan.svg(EduArenaBan.em()) }));
     await p.goto(base + 'index.html', { waitUntil: 'networkidle0' });
     await p.waitForSelector('#lobbySan', { timeout: 8000 }).catch(() => {});
     const ix = await p.evaluate((ad) => { const a = document.getElementById('lobbySan'), t = document.createElement('div'); t.innerHTML = ad; return a && { nv: a.querySelector('.ls-chu span').textContent, dau: a.querySelector('.ls-em').innerHTML, dung: a.querySelector('.ls-em').innerHTML === t.innerHTML, href: a.getAttribute('href'),
       bien: ['arenaBtn', 'learningHubBtn', 'dailyChallengeBtn'].map((id) => { const b = document.getElementById(id); return b && getComputedStyle(b, '::before').backgroundColor; }) }; }, ar.dau);
+    // Khung tranh nhỏ: việc đang là Thư viện → em đứng ngay bên phải cửa Thư viện (x 134+17 trên khung 200), có mũi tên vàng
+    const tranh = await p.evaluate(() => { const c = document.querySelector('#lobbySan .ls-canh'), em = c && c.querySelector('.ls-em'), r = c && c.getBoundingClientRect(), e = em && em.getBoundingClientRect();
+      return c && { x: +(((e.left + e.width / 2 - r.left) / r.width) * 200).toFixed(0), trong: e.bottom <= r.bottom + 1 && e.top >= r.top, muiTen: !!c.querySelector('svg path[fill="#ffd23f"]') }; });
+    check('trang chủ: khung tranh sân có em đứng cạnh phòng cần đến, mũi tên vàng', tranh && Math.abs(tranh.x - 151) <= 3 && tranh.trong && tranh.muiTen, tranh);
     check('trang chủ: dải Sân trường cùng nhân vật, cùng việc với Đấu trường', ix && ix.dung && ix.nv === 'Việc của em: ' + ar.nv && ix.href === 'arena.html', { ix: ix && { nv: ix.nv, href: ix.href, dung: ix.dung }, ar: ar.nv });
     check('trang chủ: nút đi tiếp mang màu biển phòng (Tin học xanh dương, Thư viện xanh lá)', ix && ix.bien[0] === 'rgb(47, 127, 196)' && ix.bien[1] === 'rgb(63, 154, 98)' && ix.bien[2] && ix.bien[2] !== 'rgba(0, 0, 0, 0)', ix && ix.bien);
     const buoc = await p.evaluate(() => ({ mau: [1, 2, 3].map((n) => getComputedStyle(document.getElementById('lobbyStep' + n), '::before').backgroundColor),
@@ -208,8 +212,8 @@ export default async function (ctx) {
         but: !!document.querySelector('#examCountdown .xc-edit i')?.offsetWidth, bai: document.querySelector('#arenaBtn small').textContent }; });
     check('trang chủ: 4 lối đi tiếp nằm một hàng, phẳng (không nền ô), dòng nhỏ nói bài đang chọn', mon.cot === 4 && mon.mot === 1 && mon.ao.every((c) => c === 'rgba(0, 0, 0, 0)') && /^Luyện (Bài|Đề|Chủ đề|Ôn tập)|^Luyện bài đang chọn$/.test(mon.bai), mon);
     check('trang chủ: ngăn Thêm mở ra có nút sửa ngày thi hiện hình', mon.but, mon);
-    const mua = await p.evaluate(() => ({ co: !!document.querySelector('#lobbyMua svg'), chao: document.getElementById('lobbyHelloSub').textContent }));
-    check('trang chủ: cành cây theo mùa cạnh tiêu đề, lời chào theo buổi khi chưa chọn tên', mua.co && /^Chào buổi (sáng|trưa|chiều|tối)\. /.test(mua.chao), mua);
+    const mua = await p.evaluate(() => ({ co: !document.getElementById('lobbyMua') && !!document.querySelector('#lobbySan .ls-canh svg'), chao: document.getElementById('lobbyHelloSub').textContent }));
+    check('trang chủ: cảnh theo mùa nằm ở khung tranh Sân trường (không còn cành cây ở tiêu đề), lời chào theo buổi khi chưa chọn tên', mua.co && /^Chào buổi (sáng|trưa|chiều|tối)\. /.test(mua.chao), mua);
     await p.evaluate(() => document.getElementById('lobbyMoreBtn').click());
     await shot(p, 'san-index.png');
     await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.evaluate(() => document.getElementById('lobbySan').click())]);

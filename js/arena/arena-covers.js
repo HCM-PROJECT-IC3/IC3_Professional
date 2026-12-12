@@ -100,7 +100,7 @@
       box.className = 'ar-cover';
       box.setAttribute('aria-hidden', 'true');
       box.innerHTML = html;
-      if (ico) ico.replaceWith(box); else b.prepend(box);
+      b.prepend(box); // biểu tượng giữ lại, nằm trong ô màu ở dải tên (css/arena-home.css)
       b.classList.add('has-cover');
     });
   }

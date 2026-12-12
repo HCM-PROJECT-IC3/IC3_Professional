@@ -31,25 +31,87 @@
   #arHome[data-role="student"] .vn-cap p span, #arHome[data-role="solo"] .vn-cap p span { display: none; }
 }
 
-/* ── Bảng chọn cảnh ── */
-.vn-pick { width: min(64rem, calc(100vw - 1.5rem)); max-height: min(88vh, 46rem); padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); overflow: auto; }
-.vn-pick::backdrop { background: rgba(15, 20, 35, .55); }
-.vn-pick-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); background: var(--card); }
-.vn-pick-head h2 { margin: 0; font: 700 1.15rem/1.35 Inter, system-ui, sans-serif; }
-.vn-pick-head button { min-height: 40px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: 600 .95rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
-.vn-group { padding: .9rem 1.2rem 0; }
-.vn-group:last-child { padding-bottom: 1.2rem; }
-.vn-group h3 { margin: 0 0 .5rem; font: 600 .95rem/1.35 Inter, system-ui, sans-serif; color: var(--muted); }
-.vn-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .8rem; }
+/* ── Bảng chọn cảnh (12/12/2026): bước qua cổng đình vào sân. Mảng phẳng, không gradient, không bóng mờ, không phát sáng.
+   Cổng: dải son đỏ + mái đình có đầu đao (SVG trong arena-viet.js MAI), viền vàng. Nền: sân gạch bát tràng (ô kẻ mảnh).
+   Mỗi nhóm một màu (--g) dùng cho ô biểu tượng, viền khi rê chuột, viền thẻ đang dùng. ── */
+.vn-pick {
+  --san: #f3e9d8; --san-ke: #e4d4b8; --the: #fffaf1; --the-vien: #dccaa8; --chu: #2b2118; --phu: #6b5a44;
+  width: min(72rem, calc(100vw - 1.5rem)); max-height: min(90vh, 50rem); padding: 0; border: 2px solid #5b3d33; border-radius: 10px; color: var(--chu); overflow: auto; overscroll-behavior: contain;
+  background-color: var(--san);
+  background-image: linear-gradient(var(--san-ke) 1px, transparent 1px), linear-gradient(90deg, var(--san-ke) 1px, transparent 1px);
+  background-size: 48px 48px; background-position: -1px -1px;
+}
+[data-theme="dark"] .vn-pick { --san: #221c17; --san-ke: #2e261f; --the: #2a231d; --the-vien: #463a2f; --chu: #f1e7d6; --phu: #bfae95; }
+.vn-pick[open] { animation: vnMo .18s ease-out; }
+@keyframes vnMo { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.vn-pick::backdrop { background: rgba(20, 14, 10, .6); }
+.vn-pick-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.55rem 1.2rem .7rem; background: #9b2f22; border-bottom: 4px solid #e2a42c; color: #fff6e0; }
+.vn-pick-mai { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 22px; display: block; }
+.vn-pick-head h2 { position: relative; margin: 0; font: 800 1.3rem/1.25 'Baloo 2', Inter, system-ui, sans-serif; letter-spacing: .01em; color: #fff6e0; }
+.vn-pick-head button { position: relative; min-height: 40px; padding: 0 1rem; border: 2px solid #f2d79a; border-radius: 6px; background: #7a2419; color: #fff6e0; font: 700 .95rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.vn-pick-head button:hover { background: #5e1b12; }
+.vn-pick-head button:focus-visible { outline: 3px solid #f2c14f; outline-offset: 2px; }
+
+/* Nút nhảy tới nhóm: dính dưới cổng */
+.vn-tabs { position: sticky; top: var(--vn-head, 74px); z-index: 2; display: flex; flex-wrap: wrap; gap: .45rem; padding: .6rem 1.2rem; background: var(--san); border-bottom: 1px solid var(--the-vien); }
+.vn-tab { display: inline-flex; align-items: center; gap: .45rem; min-height: 38px; padding: .25rem .8rem .25rem .3rem; border: 1px solid var(--the-vien); border-radius: 6px; background: var(--the); color: var(--chu); font: 600 .9rem/1.2 Inter, system-ui, sans-serif; text-decoration: none; }
+.vn-tab svg, .vn-g-ic svg { width: 18px; height: 18px; display: block; }
+.vn-tab svg { box-sizing: content-box; padding: 5px; border-radius: 4px; background: var(--g); }
+.vn-tab:hover { border-color: var(--g); }
+.vn-tab:focus-visible { outline: 3px solid var(--g); outline-offset: 2px; }
+
+.vn-group { padding: 1rem 1.2rem .2rem; scroll-margin-top: 8.2rem; }
+.vn-group:last-child { padding-bottom: 1.3rem; }
+.vn-group h3 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .7rem; padding-bottom: .45rem; border-bottom: 2px solid var(--g); font: 800 1.08rem/1.3 'Baloo 2', Inter, system-ui, sans-serif; color: var(--chu); }
+.vn-group h3 small { margin-left: auto; font: 600 .82rem/1 Inter, system-ui, sans-serif; color: var(--phu); }
+.vn-g-ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 5px; background: var(--g); }
+.vn-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .9rem; }
 @media (min-width: 900px) { .vn-items[style] { grid-template-columns: repeat(var(--cot), minmax(0, 1fr)); } }
-.vn-item { display: grid; align-content: start; gap: .1rem; padding: 0 0 .3rem; border: 0; background: none; color: var(--text); text-align: left; font: 400 .85rem/1.4 Inter, system-ui, sans-serif; cursor: pointer; }
-.vn-item b { font-size: .97rem; font-weight: 600; }
-.vn-item small { font-size: .84rem; color: var(--muted); }
-.vn-thumb { display: block; width: 100%; aspect-ratio: 1120 / 340; margin-bottom: .25rem; border: 2px solid var(--line); border-radius: 6px; }
-.vn-item:hover .vn-thumb { border-color: var(--purple); }
-.vn-item.is-on .vn-thumb { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple); }
-.vn-item.is-on b::after { content: ' (đang dùng)'; font-weight: 400; color: var(--muted); }
-@media (max-width: 520px) { .vn-items { grid-template-columns: 1fr 1fr; gap: .6rem; } }
+
+/* Thẻ cảnh: ảnh lớn trên, dải tên dưới; rê chuột nhích lên + viền màu nhóm; đang dùng: viền đặc dày + dải "Đang dùng" */
+.vn-item {
+  display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 2px solid var(--the-vien); border-radius: 8px; background: var(--the);
+  color: var(--chu); text-align: left; font: 400 .85rem/1.4 Inter, system-ui, sans-serif; cursor: pointer;
+  transition: transform .15s ease-out, border-color .15s ease-out;
+}
+.vn-item:hover { transform: translateY(-3px); border-color: var(--g); }
+.vn-item:active { transform: translateY(-1px); }
+.vn-item:focus-visible { outline: 3px solid var(--g); outline-offset: 2px; }
+.vn-item.is-on { border: 3px solid var(--g); }
+.vn-thumb-box { position: relative; display: block; aspect-ratio: 1120 / 420; overflow: hidden; background: #e2d3b6; border-bottom: 2px solid var(--the-vien); }
+[data-theme="dark"] .vn-thumb-box { background: #3a3027; }
+.vn-item.is-on .vn-thumb-box { border-bottom-color: var(--g); }
+.vn-thumb { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s ease-out, transform .25s ease-out; }
+.vn-thumb-box.is-ready .vn-thumb { opacity: 1; }
+.vn-item:hover .vn-thumb { transform: scale(1.04); }
+/* Chờ tranh: vạch sáng tối đứng yên (không chạy mãi) */
+.vn-thumb-ph { position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(255, 255, 255, .22) 14px 28px); }
+.vn-on-tag { position: absolute; z-index: 1; left: 0; top: 10px; padding: .2rem .6rem .2rem .5rem; background: var(--g); color: #fff; font: 700 .78rem/1.2 Inter, system-ui, sans-serif; border-radius: 0 4px 4px 0; }
+.vn-cap2 { display: grid; gap: .1rem; padding: .5rem .7rem .6rem; border-left: 5px solid var(--g); }
+.vn-cap2 b { font-size: .98rem; font-weight: 700; line-height: 1.3; }
+.vn-cap2 small { font-size: .82rem; color: var(--phu); }
+
+/* "Theo lịch": một thẻ ngang nổi bật, ảnh trái chữ phải */
+.vn-group.is-auto .vn-items { grid-template-columns: minmax(0, 1fr); }
+.vn-group.is-auto .vn-item { flex-direction: row; align-items: stretch; }
+.vn-group.is-auto .vn-thumb-box { flex: 0 0 min(40%, 300px); aspect-ratio: 1120 / 340; border-bottom: 0; border-right: 2px solid var(--the-vien); }
+.vn-group.is-auto .vn-cap2 { align-content: center; padding: .8rem 1rem; border-left: 0; }
+.vn-group.is-auto .vn-cap2 b { font: 800 1.2rem/1.3 'Baloo 2', Inter, system-ui, sans-serif; }
+.vn-group.is-auto .vn-cap2 small { font-size: .92rem; }
+
+@media (max-width: 700px) {
+  .vn-pick-head { padding: 1.4rem .9rem .6rem; } .vn-pick-head h2 { font-size: 1.1rem; }
+  .vn-tabs { padding: .5rem .9rem; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; } .vn-tab { flex: none; }
+  .vn-group { padding: .9rem .9rem .1rem; }
+  .vn-items { grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .vn-cap2 { padding: .4rem .5rem .5rem; border-left-width: 4px; } .vn-cap2 b { font-size: .9rem; } .vn-cap2 small { font-size: .76rem; }
+  .vn-group.is-auto h3 small { display: none; }
+  .vn-group.is-auto .vn-thumb-box { flex-basis: 44%; }
+  .vn-group.is-auto .vn-cap2 { padding: .5rem .7rem; } .vn-group.is-auto .vn-cap2 b { font-size: 1.02rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vn-pick[open] { animation: none; } .vn-item, .vn-thumb { transition: none; } .vn-item:hover, .vn-item:hover .vn-thumb { transform: none; }
+}
 
 /* ── Cảnh trong trận ── */
 .ar-sc-bg.is-vn { left: -1100px; width: 3200px; }
@@ -91,6 +153,30 @@
 @keyframes vn-gallop { from { transform: rotate(-2.5deg); } to { transform: translateY(-7px) rotate(2.5deg); } }
 @keyframes vn-glide { from { transform: translateY(-6px) rotate(-2deg); } to { transform: translateY(8px) rotate(2deg); } }
 .vn-finale { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+/* Rồng: lượn chậm, đầu gật, chân bơi, đuôi vẫy, ngọc xoay, râu bay. Chỉ transform, chạy trong vài giây rồi gỡ */
+.vn-fly.is-rong > span { animation: vn-soar 2.6s ease-in-out infinite alternate; }
+.vn-fly.is-may > span { animation: vn-glide 3.2s ease-in-out infinite alternate; }
+.vn-fly :is(.vn-rhead, .vn-rleg, .vn-rtail, .vn-ngoc, .vn-rrau) { transform-box: fill-box; }
+.vn-fly .vn-rhead { transform-origin: 0% 60%; animation: vn-rhead 1.6s ease-in-out infinite alternate; }
+.vn-fly .vn-rleg { transform-origin: 30% 0%; animation: vn-rleg .9s ease-in-out infinite alternate; }
+.vn-fly .vn-rleg:nth-of-type(2n) { animation-delay: -.45s; }
+.vn-fly .vn-rtail { transform-origin: 100% 50%; animation: vn-rtail 1.2s ease-in-out infinite alternate; }
+.vn-fly .vn-ngoc { transform-origin: center; animation: vn-ngoc 3s linear infinite; }
+.vn-fly .vn-rrau { transform-origin: 0% 0%; animation: vn-rrau 1.4s ease-in-out infinite alternate; }
+.vn-fly :is(.vn-spin, .vn-flap, .vn-wave, .vn-swing) { transform-box: fill-box; }
+.vn-fly .vn-spin { transform-origin: center; animation: vn-ngoc 1.2s linear infinite; }
+.vn-fly .vn-flap { transform-origin: 50% 100%; animation: vn-flapf .5s ease-in-out infinite alternate; }
+@keyframes vn-flapf { from { transform: scaleY(1); } to { transform: scaleY(.6); } }
+@keyframes vn-soar { from { transform: translateY(-10px) rotate(-1.5deg); } to { transform: translateY(10px) rotate(1.5deg); } }
+@keyframes vn-rhead { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
+@keyframes vn-rleg { from { transform: rotate(-14deg); } to { transform: rotate(12deg); } }
+@keyframes vn-rtail { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+@keyframes vn-ngoc { to { transform: rotate(360deg); } }
+@keyframes vn-rrau { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
+/* Hoa rơi, đèn bay lên theo dịp lúc kết trận */
+.vn-rain { position: absolute; top: 0; display: block; pointer-events: none; will-change: transform, opacity; }
+.vn-rain svg { display: block; width: 100%; height: auto; overflow: visible; }
+.vn-rain.is-up svg { animation: vn-glide 1.8s ease-in-out infinite alternate; }
 .ar-sc-bit > svg { display: block; }
 
 /* ── Lá, cánh hoa, tuyết, đom đóm bay trong sân ── */
@@ -134,7 +220,7 @@
 .ar-q-scene .vn-pic { z-index: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ar-scene [class^="vn-"], .vn-fly > span, .vn-drum, .vn-drum .vn-drumstick { animation: none !important; }
+  .ar-scene [class^="vn-"], .vn-fly > span, .vn-fly g, .vn-rain svg, .vn-drum, .vn-drum .vn-drumstick { animation: none !important; }
   .ar-sc-bg.is-vn::after { transition: none; }
   .vn-drift { display: none; }
 }

@@ -92,15 +92,18 @@
       default: return '';
     }
   }
-  /** Tối: lớp phủ đêm (một màu, trong suốt) rồi đèn phòng học sáng — vẽ SAU lớp phủ nên vẫn rực. */
+  /** Tối: lớp phủ đêm (một màu, trong suốt) rồi đèn phòng học sáng — vẽ SAU lớp phủ nên vẫn rực.
+      Tầng trệt: đèn phủ ĐÚNG ô kính cửa sổ của phòng (x-95…x-9, khớp phong()), mờ vừa đủ để vẫn thấy bảng đen,
+      máy tính, giá sách bên trong; thêm vệt sáng hắt xuống sân trước cửa sổ. */
   function demSan() {
     if (!DEM()) return CANH.buoi === 'chieu' && !XAM() ? R(-20, 0, 1320, 440, '#f6b04a', 0).replace('/>', ' opacity=".07"/>') : '';
-    return R(-20, 0, 1320, 440, '#0d1a33', 0).replace('/>', ' opacity=".42"/>') + N(12, (k) => (k === 5 || k === 6 || k % 3 === 1 ? '' : R(46 + k * 104, 86, 40, 34, '#ffd96b', 0).replace('/>', ' opacity=".85"/>')))
-      + [145, 375, 905, 1135].map((x) => R(x - 30, 202, 60, 52, '#ffd96b', 0).replace('/>', ' opacity=".55"/>')).join('');
+    const mo = (s, a) => s.replace('/>', ` opacity="${a}"/>`);
+    return mo(R(-20, 0, 1320, 440, '#0d1a33', 0), '.42') + N(12, (k) => (k === 5 || k === 6 || k % 3 === 1 ? '' : mo(R(46 + k * 104, 86, 40, 34, '#ffd96b', 0), '.85')))
+      + Object.keys(PHONG).map((id) => { const x = PHONG[id].x; return mo(R(x - 95, 199, 86, 46, '#ffd96b', 0), '.32') + mo(f(`M${x - 95} 264h86l26 34H${x - 118}z`, '#ffd96b'), '.16'); }).join('');
   }
   function demCong() {
     if (!DEM()) return CANH.buoi === 'chieu' && !XAM() ? R(-20, 0, 1320, 440, '#f6b04a', 0).replace('/>', ' opacity=".07"/>') : '';
-    return R(-20, 0, 1320, 440, '#0d1a33', 0).replace('/>', ' opacity=".42"/>') + N(8, (k) => (k % 3 === 2 ? '' : R(440 + k * 68, 112, 40, 34, '#ffd96b', 0).replace('/>', ' opacity=".8"/>'))) + R(-60, -84, 132, 56, '#ffd96b', 0).replace('<rect', '<rect transform="translate(1004 264)"').replace('/>', ' opacity=".5"/>');
+    return R(-20, 0, 1320, 440, '#0d1a33', 0).replace('/>', ' opacity=".42"/>') + N(8, (k) => (k % 3 === 2 ? '' : R(440 + k * 68, 112, 40, 34, '#ffd96b', 0).replace('/>', ' opacity=".8"/>'))) + R(-76, -84, 132, 56, '#ffd96b', 0).replace('<rect', '<rect transform="translate(1004 264)"').replace('/>', ' opacity=".5"/>');
   }
 
   // ── SÂN TRƯỜNG: một dãy lớp như trường thật, 4 phòng chức năng 2 bên sảnh chính ──

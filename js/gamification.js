@@ -242,28 +242,38 @@
   }
 
   // ── Thẻ phần thưởng cuối ván (tự chèn CSS, không phụ thuộc CSS của từng game) ──
+  // Kiểu phiếu phẳng như trang chủ (12/12/2026): nền sáng, viền mảnh, vạch vàng bên trái — bỏ nền tím than chữ vàng
+  // neon và bóng đổ lớn (vẻ "mẫu game AI"). Điện thoại: gọn, không che nửa màn kết quả.
   const REWARD_CSS = `
-    .edu-reward{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);z-index:2147483000;
-      width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:14px 16px 12px;border-radius:16px;
-      background:#1e1b4b;color:#f8fafc;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-      box-shadow:0 12px 32px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);
-      transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .3s;opacity:0;cursor:pointer}
+    .edu-reward{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);z-index:2147483000;
+      width:min(340px,calc(100vw - 24px));box-sizing:border-box;padding:10px 14px 10px 18px;border-radius:10px;
+      background:#fffdf6;color:#1f2a37;font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      box-shadow:0 2px 8px rgba(16,24,40,.12);border:1px solid #e3d9bf;
+      transition:transform .35s ease-out,opacity .25s;opacity:0;cursor:pointer;overflow:hidden}
+    .edu-reward::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#e2a42c}
     .edu-reward.show{transform:translate(-50%,0);opacity:1}
     @media (min-width:900px){.edu-reward{left:auto;right:20px;transform:translate(0,140%)}.edu-reward.show{transform:none}}
     .edu-reward-top{display:flex;align-items:baseline;gap:10px}
-    .edu-reward-xp{font-size:28px;font-weight:800;color:#fde047;letter-spacing:-.5px}
-    .edu-reward-lvl{margin-left:auto;font-weight:700;color:#c7d2fe}
-    .edu-reward-close{background:none;border:0;color:#a5b4fc;font-size:18px;cursor:pointer;padding:0 0 0 6px;line-height:1}
-    .edu-reward-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin:8px 0 4px}
-    .edu-reward-bar>i{display:block;height:100%;width:0;border-radius:inherit;
-      background:#f59e0b;transition:width 1s ease-out .25s}
-    .edu-reward-sub{font-size:12px;color:#c7d2fe}
-    .edu-reward-up{margin-top:8px;font-weight:800;color:#86efac;font-size:16px}
-    .edu-reward-row{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
-    .edu-reward-chip{background:rgba(250,204,21,.18);border:1px solid rgba(250,204,21,.5);color:#fef08a;
-      border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
-    .edu-reward-quest{margin-top:8px;font-size:12.5px;color:#e0e7ff}
-    .edu-reward-quest b{color:#fde047}
+    .edu-reward-xp{font-size:22px;font-weight:800;color:#9a5b00;font-variant-numeric:tabular-nums}
+    .edu-reward-lvl{margin-left:auto;font-weight:700;color:#1f5f8b;font-size:13px}
+    .edu-reward-close{background:none;border:0;color:#7b8794;font-size:18px;cursor:pointer;padding:0 0 0 6px;line-height:1}
+    .edu-reward-bar{height:6px;border-radius:3px;background:#efe6cf;overflow:hidden;margin:6px 0 4px}
+    .edu-reward-bar>i{display:block;height:100%;width:0;border-radius:inherit;background:#e2a42c;transition:width .9s ease-out .2s}
+    .edu-reward-sub{font-size:12px;color:#5b6773}
+    .edu-reward-up{margin-top:6px;font-weight:800;color:#2f7a4a;font-size:15px}
+    .edu-reward-row{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+    .edu-reward-chip{background:#fff;border:1px solid #d9c48f;color:#7a4e00;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:600}
+    .edu-reward-quest{margin-top:6px;padding-top:6px;border-top:1px solid #efe6cf;font-size:12.5px;color:#3d4955}
+    .edu-reward-quest b{color:#9a5b00}
+    [data-theme="dark"] .edu-reward{background:#1f2630;color:#e6edf3;border-color:#3a4552;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+    [data-theme="dark"] .edu-reward-xp,[data-theme="dark"] .edu-reward-quest b{color:#f2c14f}
+    [data-theme="dark"] .edu-reward-lvl{color:#8cc4ec}
+    [data-theme="dark"] .edu-reward-sub,[data-theme="dark"] .edu-reward-quest{color:#b6c2ce}
+    [data-theme="dark"] .edu-reward-bar,[data-theme="dark"] .edu-reward-quest{border-color:#3a4552}
+    [data-theme="dark"] .edu-reward-bar{background:#2e3844}
+    [data-theme="dark"] .edu-reward-chip{background:transparent;color:#f2c14f;border-color:#6b5a2e}
+    [data-theme="dark"] .edu-reward-up{color:#7fd19b}
+    @media (max-width:520px){.edu-reward{padding:8px 12px 8px 16px}.edu-reward-xp{font-size:18px}.edu-reward-sub{display:none}}
     @media (prefers-reduced-motion:reduce){.edu-reward,.edu-reward-bar>i{transition:none}}
   `;
 
@@ -325,7 +335,7 @@
     bar.appendChild(fill);
 
     card.append(top, bar, _el('div', 'edu-reward-sub',
-      s.xp + ' XP' + (toNext !== null ? ' · còn ' + toNext + ' XP để lên cấp ' + (lvl + 1) : ' · Cấp tối đa!')));
+      s.xp + ' XP' + (toNext !== null ? ' · còn ' + toNext + ' XP để lên cấp ' + (lvl + 1) : ' · đã ở cấp cao nhất')));
 
     if (leveledUp) card.appendChild(_el('div', 'edu-reward-up', 'Lên cấp ' + lvl));
 

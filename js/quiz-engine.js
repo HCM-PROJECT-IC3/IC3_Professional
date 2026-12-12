@@ -4783,10 +4783,11 @@ function applyResultRing(pct) {
   const clamped = Math.max(0, Math.min(100, pct));
   ring.style.strokeDasharray  = `${RESULT_RING_CIRC}`;
   ring.style.strokeDashoffset = `${RESULT_RING_CIRC * (1 - clamped / 100)}`;
+  // Màu theo biển phòng ở Sân trường/trang chủ: xanh lá giỏi, xanh dương khá, vàng đạt, đỏ chưa đạt
   ring.style.stroke =
-    clamped >= 90 ? 'var(--teal)'  :
-    clamped >= 70 ? 'var(--purple)':
-    clamped >= 50 ? 'var(--yellow)': 'var(--red)';
+    clamped >= 90 ? '#3f9a62' :
+    clamped >= 70 ? '#2f7fc4' :
+    clamped >= 50 ? '#e2a42c' : '#c8402f';
 }
 
 /** Thanh tỉ lệ Đúng/Sai/Bỏ qua — trực quan hơn 3 con số thô ở trên. */
@@ -4871,13 +4872,12 @@ function showResult(result, integrity) {
                  'Chưa đạt. Luyện lại các câu sai rồi làm lại bài.');
 
   const badge = document.getElementById('integrityBadge');
+  badge.removeAttribute('style'); // lượt trước có thể là cảnh báo (style inline) — xoá trước khi tô lại
+  badge.classList.toggle('is-ok', !!integrity.valid);
+  badge.classList.toggle('is-warn', !integrity.valid);
   if (integrity.valid) {
+    // Kiểu dáng ở css/result-flat.css (.is-ok): một dòng chữ nhỏ có dấu khiên, không khung viên thuốc
     badge.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Bài làm hợp lệ';
-    Object.assign(badge.style, {
-      color: 'var(--green-text, #067647)',
-      background: 'rgba(6,214,160,.08)',
-      borderColor: 'rgba(6,214,160,.3)',
-    });
   } else {
     // 1 khối chữ duy nhất (khung là flex hàng ngang — trước: mỗi dòng cảnh báo thành 1 cột hẹp).
     badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span><b>Cảnh báo:</b>${integrity.flags.map(f =>
@@ -4937,7 +4937,8 @@ function _renderTopicStats(details) {
     box = document.createElement('div');
     box.id = 'resultTopics';
     box.className = 'result-topics';
-    document.getElementById('resultBar')?.insertAdjacentElement('afterend', box);
+    // Dưới phiếu điểm, trên "Làm tiếp" (thanh tỉ lệ nay nằm trong cột hẹp bên phải vòng điểm)
+    (document.querySelector('#result .rc-head') || document.getElementById('resultBar'))?.insertAdjacentElement('afterend', box);
   }
   const rows = [...byTopic.entries()]
     .map(([name, t]) => ({ name, ...t, pct: Math.round((t.correct / t.total) * 100) }))
@@ -4994,7 +4995,8 @@ function _updateRetryWrongButton(details) {
     document.querySelector('#result .btn-retry')?.insertAdjacentElement('beforebegin', btn);
   }
   btn.hidden = wrong.length === 0;
-  btn.innerHTML = `<i class="fa-solid fa-rotate-left"></i> Luyện lại ${wrong.length} câu sai <small>· không tính điểm</small>`;
+  // Tiêu đề + dòng phụ (css/result-flat.css .rc-bt): không còn mảnh "· không tính điểm" rơi thành cột riêng
+  btn.innerHTML = `<i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span class="rc-bt"><b>Luyện lại câu sai</b><small>${wrong.length} câu, không tính điểm</small></span>`;
 }
 
 function startRetryWrong() {

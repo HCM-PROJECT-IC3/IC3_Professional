@@ -32,6 +32,16 @@ export default async function (ctx) {
   const pick = await p.evaluate(() => { const d = document.getElementById('arCanhPick'); return { open: d.open, n: d.querySelectorAll('.vn-item').length, groups: [...d.querySelectorAll('h3')].map((h) => h.textContent), on: d.querySelector('.is-on').dataset.canh, broken: [...d.querySelectorAll('img')].filter((i) => !i.naturalWidth).length, wide: d.scrollWidth - d.clientWidth }; });
   check('bảng chọn cảnh: theo lịch + 26 chủ đề, 4 nhóm', pick.open && pick.n === 27 && pick.groups.length === 5 && pick.on === 'tet' && !pick.broken && pick.wide <= 0, pick);
   await ctx.shot(p, 'viet-pick.png', { fullPage: false });
+  // Bảng chọn cảnh kiểu sân đình: 4 nút nhóm, mỗi nhóm một màu; tranh nạp dần; bấm nút nhóm → cuộn tới nhóm đó trong bảng
+  const nhom = await p.evaluate(async () => {
+    const d = document.getElementById('arCanhPick'), mau = [...d.querySelectorAll('.vn-group[id]')].map((g) => g.style.getPropertyValue('--g'));
+    const dau = d.querySelectorAll('img.vn-thumb').length;
+    d.querySelector('.vn-tab[href="#vnNhom-su"]').click();
+    await new Promise((r) => setTimeout(r, 900));
+    const su = document.getElementById('vnNhom-su').getBoundingClientRect(), tab = d.querySelector('.vn-tabs').getBoundingClientRect();
+    return { tab: d.querySelectorAll('.vn-tab').length, mau: new Set(mau).size, dau, toi: Math.abs(su.top - tab.bottom) < 60, mai: !!d.querySelector('.vn-pick-mai') };
+  });
+  check('bảng chọn cảnh: 4 nhóm 4 màu, có mái đình, tranh nạp dần, nút nhóm cuộn tới Lịch sử', nhom.tab === 4 && nhom.mau === 4 && nhom.mai && nhom.dau > 0 && nhom.dau < 27 && nhom.toi, nhom);
   const before = await p.evaluate(() => document.querySelector('.ar-mode.m-speed image').getAttribute('href'));
   await p.evaluate(() => document.querySelector('[data-canh="trungthu"]').click());
   await sleep(500);
@@ -138,10 +148,15 @@ export default async function (ctx) {
   // ── Kết trận ──
   await p.evaluate(() => EduArena.api.celebrate(1));
   await sleep(2600);
-  const fin = await p.evaluate(() => ({ n: document.querySelectorAll('.vn-finale .vn-fly').length, wide: document.documentElement.scrollWidth - innerWidth }));
+  const fin = await p.evaluate(() => {
+    const r = document.querySelector('.vn-finale .vn-fly.is-rong'), b = r && r.getBoundingClientRect();
+    return { n: document.querySelectorAll('.vn-finale .vn-fly.is-rong').length, may: document.querySelectorAll('.vn-finale .vn-fly.is-may').length, rain: document.querySelectorAll('.vn-finale .vn-rain').length,
+      parts: !!r && ['.vn-rhead', '.vn-ngoc', '.vn-rtail', '.vn-rrau'].every((c) => r.querySelector(c)) && r.querySelectorAll('.vn-rleg').length === 4,
+      moving: !!r && r.querySelector('.vn-ngoc').getAnimations().length > 0, h: b ? Math.round(b.height) : 0, wide: document.documentElement.scrollWidth - innerWidth };
+  });
   await ctx.shot(p, 'viet-finale.png', { fullPage: false });
-  check('hạng 1: 1 con rồng bay qua màn hình', fin.n === 1 && fin.wide <= 0, fin);
-  await sleep(5000);
+  check('hạng 1: 1 con rồng (đủ đầu, ngọc, đuôi, râu, 4 chân) bay giữa 2 đám mây, có hoa rơi', fin.n === 1 && fin.may === 2 && fin.rain >= 8 && fin.parts && fin.moving && fin.h > 60 && fin.wide <= 0, fin);
+  await sleep(8000);
   check('đoàn rước đi xong thì gỡ', (await p.evaluate(() => document.querySelectorAll('.vn-finale').length)) === 0);
 
   // ── Giảm chuyển động ──

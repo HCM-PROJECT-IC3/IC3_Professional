@@ -35,6 +35,25 @@ export default async function ({ base, page, check, shot, sleep }) {
     }
     const leg = await p.evaluate(() => [...document.querySelectorAll('#exam .legend--counts span')].filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right > e.parentElement.getBoundingClientRect().right + 1; }).map((e) => e.textContent));
     check(`${theme}: nhãn Đã làm, Đánh dấu, Chưa làm nằm gọn trong ô`, !leg.length, leg);
+    // Màn kết quả kiểu phiếu điểm (css/result-flat.css): Làm tiếp nằm TRÊN danh sách câu, mỗi nút một khối gọn, không tràn
+    for (const w of [1366, 375]) {
+      await p.setViewport({ width: w, height: w > 400 ? 650 : 800 });
+      await p.evaluate(() => {
+        const details = State.questions.map((q, i) => ({ num: i + 1, status: i ? 'skipped' : 'incorrect', text: q.question }));
+        showResult({ correct: 0, incorrect: 1, skipped: details.length - 1, total: details.length, details }, { valid: true, flags: [] });
+        window.dispatchEvent(new CustomEvent('edu:exam-graded', { detail: { details } }));
+      });
+      await sleep(400);
+      const r = await p.evaluate(() => {
+        const top = (s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1;
+        const nut = [...document.querySelectorAll('#result .rc-next > .btn-retry:not([hidden])')];
+        return { thuTu: top('#result .rc-next') > 0 && top('#result .rc-next') < top('#reviewList') && top('#reviewList') < top('#result .rc-more'),
+          nut: nut.length, gon: nut.every((b) => b.querySelector('.rc-bt') && b.getBoundingClientRect().height <= 64),
+          tran: document.documentElement.scrollWidth > innerWidth + 1, hopLe: document.getElementById('integrityBadge').classList.contains('is-ok') };
+      });
+      check(`${theme}, ${w}px: kết quả — Làm tiếp trên danh sách câu, ${r.nut} nút gọn, không tràn ngang`, r.thuTu && r.nut >= 2 && r.gon && !r.tran && r.hopLe, r);
+      await shot(p, `ket-qua-${theme}-${w}.png`, { fullPage: false });
+    }
     check(`${theme}: không lỗi JS`, !p.errors.length, p.errors);
     await p.closeAll();
   }

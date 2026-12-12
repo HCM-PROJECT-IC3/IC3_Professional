@@ -78,7 +78,12 @@
   }
   function show(screen) {
     if (screen !== 'arGame') music(0); // rời màn chơi (kết quả, bỏ cuộc, sảnh) → tắt nhạc nền
-    document.querySelectorAll('.ar-screen').forEach((el) => { el.hidden = el.id !== screen; });
+    document.querySelectorAll('.ar-screen').forEach((el) => {
+      const was = el.hidden;
+      el.hidden = el.id !== screen;
+      // Màn vừa hiện: hiện dần, các khối trồi lên (css/arena-motion.css). Chỉ là class, gỡ sau 0,5 giây, không chặn thao tác.
+      if (!el.hidden && was) { el.classList.add('is-enter'); clearTimeout(el.moT); el.moT = setTimeout(() => el.classList.remove('is-enter'), 500); }
+    });
     document.body.classList.toggle('in-room', screen === 'arRoom'); // đầu trang rút gọn (css/arena-room.css)
     document.body.classList.toggle('in-match', screen === 'arRoom' || screen === 'arGame');
     global.scrollTo(0, 0);

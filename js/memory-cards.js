@@ -201,7 +201,7 @@
       anchor.insertAdjacentElement('beforebegin', btn);
     }
     btn.hidden = cards.length === 0;
-    btn.innerHTML = `<i class="fa-solid fa-clone" aria-hidden="true"></i> Ôn ${cards.length} câu sai bằng thẻ ghi nhớ`;
+    btn.innerHTML = `<i class="fa-solid fa-clone" aria-hidden="true"></i><span class="rc-bt"><b>Ôn bằng thẻ ghi nhớ</b><small>${cards.length} câu sai, lật thẻ để xem</small></span>`;
   }
 
   global.addEventListener('edu:exam-graded', onGraded);

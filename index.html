@@ -55,6 +55,7 @@
   <link rel="stylesheet" href="css/a11y-assistant.css">
   <link rel="stylesheet" href="css/kid-mode.css">
   <link rel="stylesheet" href="css/quiz-play.css">
+  <link rel="stylesheet" href="css/result-flat.css">
 <link rel="stylesheet" href="css/motion.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="css/motion.css"></noscript>
 <link rel="preload" as="style" href="lib/fontawesome/css/fa.min.css" onload="this.onload=null;this.rel='stylesheet'">
@@ -126,11 +127,11 @@
           <div class="lobby-staff-links">
             <a href="ic3-dashboard.html" target="_blank" rel="noopener" id="adminEntryLink" class="lobby-staff-btn"
               title="Đăng nhập trang quản lý: soạn đề, báo cáo kết quả, danh sách học sinh">
-              <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> <span>Đăng nhập trang quản lý</span>
+              <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> <span>Trang quản lý</span>
             </a>
             <a href="gom-ket-qua.html" target="_blank" rel="noopener" id="gatherResultsLink" class="lobby-staff-btn"
               title="Gom kết quả học sinh gửi bằng mã/file — không cần đăng nhập, chạy cả khi mất mạng">
-              <i class="fa-solid fa-inbox" aria-hidden="true"></i> <span>Gom kết quả học sinh gửi</span>
+              <i class="fa-solid fa-inbox" aria-hidden="true"></i> <span>Gom kết quả gửi về</span>
             </a>
             <a href="goi-ten.html" target="_blank" rel="noopener" class="lobby-staff-btn"
               title="Gọi tên học sinh ngẫu nhiên trên máy chiếu — dùng danh sách lớp có sẵn hoặc dán danh sách">
@@ -338,71 +339,83 @@
     <div class="result-card">
       <span class="result-emoji" id="resultEmoji"><i class="fa-solid fa-face-laugh-beam"></i></span>
 
-      <!-- Vòng % điểm bằng SVG (2 circle, stroke-dasharray). Số % vẫn ở #resultScore — js/quiz-engine.js applyResultRing(). -->
-      <div class="result-ring-wrap">
-        <svg class="result-ring" viewBox="0 0 120 120" aria-hidden="true">
-          <circle class="result-ring-track" cx="60" cy="60" r="54"></circle>
-          <circle class="result-ring-progress" id="resultRingProgress" cx="60" cy="60" r="54"></circle>
-        </svg>
-        <div class="result-score" id="resultScore">0%</div>
+      <!-- Phiếu điểm (12/12/2026): vòng điểm bên trái, tóm tắt bên phải; "Làm tiếp" ngay dưới (trước danh sách câu,
+           bài 50 câu không đẩy nút xuống cuối trang); trò chơi, lịch sử, nộp bằng mã gom vào "Thêm". css/result-flat.css -->
+      <div class="rc-head">
+        <!-- Vòng % điểm bằng SVG (2 circle, stroke-dasharray). Số % vẫn ở #resultScore — js/quiz-engine.js applyResultRing(). -->
+        <div class="result-ring-wrap">
+          <svg class="result-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="result-ring-track" cx="60" cy="60" r="54"></circle>
+            <circle class="result-ring-progress" id="resultRingProgress" cx="60" cy="60" r="54"></circle>
+          </svg>
+          <div class="result-score" id="resultScore">0%</div>
+        </div>
+        <div class="rc-sum">
+          <div class="result-label" id="resultLabel">Kết quả bài thi</div>
+          <!-- So với lần làm gần nhất của bài này (localStorage eduquiz_records). Ẩn nếu là lần đầu. -->
+          <div class="result-compare" id="resultCompare" hidden></div>
+          <div class="result-stats">
+            <div class="result-stat correct">
+              <div class="result-stat-val" id="rCorrect">0</div>
+              <div class="result-stat-lbl"><i class="fa-solid fa-circle-check"></i> Đúng</div>
+            </div>
+            <div class="result-stat incorrect">
+              <div class="result-stat-val" id="rIncorrect">0</div>
+              <div class="result-stat-lbl"><i class="fa-solid fa-circle-xmark"></i> Sai</div>
+            </div>
+            <div class="result-stat skipped">
+              <div class="result-stat-val" id="rSkipped">0</div>
+              <div class="result-stat-lbl"><i class="fa-solid fa-forward-step"></i> Bỏ qua</div>
+            </div>
+          </div>
+          <!-- Thanh tỉ lệ đúng/sai/bỏ qua (đổi độ rộng theo %) — xem applyResultBar(). -->
+          <div class="result-bar" id="resultBar" role="img" aria-label="Tỉ lệ đúng/sai/bỏ qua">
+            <span class="result-bar-seg correct" id="resultBarCorrect"></span>
+            <span class="result-bar-seg incorrect" id="resultBarIncorrect"></span>
+            <span class="result-bar-seg skipped" id="resultBarSkipped"></span>
+          </div>
+          <div class="integrity-badge" id="integrityBadge"></div>
+        </div>
       </div>
 
-      <div class="result-label" id="resultLabel">Kết quả bài thi</div>
-      <!-- So với lần làm gần nhất của bài này (localStorage eduquiz_records). Ẩn nếu là lần đầu. -->
-      <div class="result-compare" id="resultCompare" hidden></div>
-      <div class="integrity-badge" id="integrityBadge"></div>
-      <div class="result-stats">
-        <div class="result-stat correct">
-          <div class="result-stat-val" id="rCorrect">0</div>
-          <div class="result-stat-lbl"><i class="fa-solid fa-circle-check"></i> Đúng</div>
-        </div>
-        <div class="result-stat incorrect">
-          <div class="result-stat-val" id="rIncorrect">0</div>
-          <div class="result-stat-lbl"><i class="fa-solid fa-circle-xmark"></i> Sai</div>
-        </div>
-        <div class="result-stat skipped">
-          <div class="result-stat-val" id="rSkipped">0</div>
-          <div class="result-stat-lbl"><i class="fa-solid fa-forward-step"></i> Bỏ qua</div>
-        </div>
+      <!-- Làm tiếp: "Ôn câu sai bằng thẻ" (js/memory-cards.js) và "Luyện lại câu sai" (quiz-engine.js) tự chèn trước .btn-retry -->
+      <div class="rc-next" id="resultNext">
+        <button type="button" class="btn-retry" onclick="backToLobby()"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span class="rc-bt"><b>Làm lại / Chọn bài khác</b><small>Về trang chủ</small></span></button>
       </div>
-      <!-- Thanh tỉ lệ đúng/sai/bỏ qua trực quan (đổi độ rộng theo %) thay
-           vì chỉ nhìn 3 con số thô ở trên — xem applyResultRing(). -->
-      <div class="result-bar" id="resultBar" role="img" aria-label="Tỉ lệ đúng/sai/bỏ qua">
-        <span class="result-bar-seg correct" id="resultBarCorrect"></span>
-        <span class="result-bar-seg incorrect" id="resultBarIncorrect"></span>
-        <span class="result-bar-seg skipped" id="resultBarSkipped"></span>
-      </div>
+
+      <div class="rc-cap" id="reviewCap">Xem lại từng câu</div>
       <div class="review-list" id="reviewList"></div>
 
-      <!-- Bản đồ Hành trình IC3 trong Đấu trường: quiz theo chủ đề + mini-game (js/arena/arena-quest.js). -->
-      <a class="game-zone-open-btn" id="openGameZoneBtn" href="arena.html?vai=minigame"
-        title="7 vùng theo 7 chủ đề IC3 — trận quiz và mini-game, gom sao mở rương">
-        <i class="fa-solid fa-route" aria-hidden="true"></i> Hành trình IC3 ở Đấu trường
-      </a>
-
-      <!-- Giải lao: Chim Vượt Ải, lấy chủ đề vừa thi (openMarioFlappyReward, js/mario-flappy.js). -->
-      <button type="button" class="game-zone-open-btn" style="margin-top:.5rem" id="openMarioFlappyRewardBtn"
-        onclick="openMarioFlappyReward()" title="Giải lao với mini-game Chim Vượt Ải — ôn lại đúng chủ đề vừa thi">
-        <i class="fa-solid fa-dove"></i> Giải lao: Chim Vượt Ải
-      </button>
-
-      <!-- Xuất kết quả thành mã/file để nộp cho giáo viên khi mạng yếu (js/result-pack-ui.js) -->
-      <div class="result-pack" id="resultPack">
-        <button type="button" class="btn-secondary" id="btnResultPack"><i class="fa-solid fa-file-export"></i> Lưu kết quả để nộp cho thầy/cô</button>
-        <div class="result-pack-panel" id="resultPackPanel" hidden>
-          <p class="result-pack-hint">Gửi mã này cho thầy/cô (Zalo, email...) hoặc tải file rồi gửi. Dùng khi mạng yếu hoặc thầy/cô yêu cầu nộp kiểu này.</p>
-          <textarea class="result-pack-code" id="resultPackCode" readonly rows="3" aria-label="Mã kết quả bài làm"></textarea>
-          <div class="result-pack-actions">
-            <button type="button" class="btn-secondary" id="btnPackCopy"><i class="fa-regular fa-copy"></i> Chép mã</button>
-            <button type="button" class="btn-secondary" id="btnPackFile"><i class="fa-solid fa-download"></i> Tải file</button>
+      <div class="rc-cap">Thêm</div>
+      <div class="rc-more">
+        <!-- Bản đồ Hành trình IC3 trong Đấu trường: quiz theo chủ đề + mini-game (js/arena/arena-quest.js). -->
+        <a class="game-zone-open-btn rc-row" id="openGameZoneBtn" href="arena.html?vai=minigame"
+          title="7 vùng theo 7 chủ đề IC3, trận quiz và mini-game, gom sao mở rương">
+          <i class="fa-solid fa-route rc-ic is-blue" aria-hidden="true"></i><span class="rc-t"><b>Hành trình IC3</b><small>Bản đồ chủ đề ở Đấu trường</small></span>
+        </a>
+        <!-- Giải lao: Chim Vượt Ải, lấy chủ đề vừa thi (openMarioFlappyReward, js/mario-flappy.js). -->
+        <button type="button" class="game-zone-open-btn rc-row" id="openMarioFlappyRewardBtn"
+          onclick="openMarioFlappyReward()" title="Giải lao với mini-game Chim Vượt Ải, ôn lại đúng chủ đề vừa thi">
+          <i class="fa-solid fa-dove rc-ic is-yellow" aria-hidden="true"></i><span class="rc-t"><b>Giải lao</b><small>Chim Vượt Ải, câu của bài vừa làm</small></span>
+        </button>
+        <button type="button" class="btn-secondary rc-row" onclick="showRecords()">
+          <i class="fa-solid fa-clock-rotate-left rc-ic is-green" aria-hidden="true"></i><span class="rc-t"><b>Lịch sử bài làm</b><small>Các lần làm trên máy này</small></span>
+        </button>
+        <!-- Xuất kết quả thành mã/file để nộp cho giáo viên khi mạng yếu (js/result-pack-ui.js) -->
+        <div class="result-pack" id="resultPack">
+          <button type="button" class="btn-secondary rc-row" id="btnResultPack"><i class="fa-solid fa-file-export rc-ic is-gray" aria-hidden="true"></i><span class="rc-t"><b>Nộp bằng mã hoặc file</b><small>Khi mạng yếu hoặc thầy cô yêu cầu</small></span></button>
+          <div class="result-pack-panel" id="resultPackPanel" hidden>
+            <p class="result-pack-hint">Gửi mã này cho thầy/cô (Zalo, email...) hoặc tải file rồi gửi. Dùng khi mạng yếu hoặc thầy/cô yêu cầu nộp kiểu này.</p>
+            <textarea class="result-pack-code" id="resultPackCode" readonly rows="3" aria-label="Mã kết quả bài làm"></textarea>
+            <div class="result-pack-actions">
+              <button type="button" class="btn-secondary" id="btnPackCopy"><i class="fa-regular fa-copy"></i> Chép mã</button>
+              <button type="button" class="btn-secondary" id="btnPackFile"><i class="fa-solid fa-download"></i> Tải file</button>
+            </div>
+            <button type="button" class="result-pack-link" id="btnPackAll">Tải tất cả bài đã làm trên máy này</button>
+            <p class="result-pack-msg" id="resultPackMsg" aria-live="polite"></p>
           </div>
-          <button type="button" class="result-pack-link" id="btnPackAll">Tải tất cả bài đã làm trên máy này</button>
-          <p class="result-pack-msg" id="resultPackMsg" aria-live="polite"></p>
         </div>
       </div>
-
-      <button type="button" class="btn-retry" onclick="backToLobby()"><i class="fa-solid fa-arrows-rotate"></i> Làm lại / Chọn bài khác</button>
-      <button type="button" class="btn-secondary" onclick="showRecords()"><i class="fa-solid fa-clock-rotate-left"></i> Xem lịch sử bài làm</button>
     </div>
   </div>
 

@@ -48,8 +48,12 @@
 #lobby .lobby-card :is(#mtModeToggle, #examModeToggle) .mt-mode-btn > svg { display: none; }
 #lobby .lobby-card #mtModeToggle .mt-mode-btn { min-height: 2.75rem; }
 #lobby .lobby-card #examModeToggle .mt-mode-btn { min-height: 3.6rem; justify-content: center; text-align: center; }
-#lobby .lobby-card .btn-start:disabled { background: transparent; border: 1px dashed var(--glass-line); color: var(--sky-sub); box-shadow: none; opacity: 1; }
-#lobby .lobby-card #startHint { color: var(--sky-sub); font-style: normal; }
+/* Nút khoá: vẫn là một nút đặc (nền nhạt), không phải ô viền đứt trống — dòng cam bên dưới nói còn thiếu bước nào */
+#lobby .lobby-card .btn-start:disabled { background: var(--sky-1); border: 1px solid var(--glass-line); color: var(--sky-sub); box-shadow: none; opacity: 1; cursor: not-allowed; }
+#lobby .lobby-card .btn-start:disabled i { opacity: .55; }
+/* Câu nhắc bước còn thiếu: màu cam như "câu đến hạn ôn" ở Góc học tập — là việc cần làm, không phải chữ phụ */
+#lobby .lobby-card #startHint { color: #b45309; font-style: normal; }
+[data-theme="dark"] #lobby .lobby-card #startHint { color: #f2b45a; }
 #lobby .lobby-card .lobby-extras > .btn-secondary { background: var(--glass); border: 1px solid var(--glass-line); color: var(--sky-ink); }
 #lobby .lobby-card .lobby-extras i, #lobby .lobby-card .lobby-more-label i { display: none; }
 #lobby .lobby-nav[aria-current="page"] { background: var(--pick); }
@@ -107,8 +111,11 @@
   #lobby .lobby-me { overflow: visible; }
   #lobby .lobby-side:has(.lobby-side-foot details[open]) .lobby-badges { display: none; }
 }
-#lobby .lobby-side-foot .lobby-staff-btn { min-height: 2rem; font-weight: 500; white-space: nowrap; font-size: .78rem; }
-#lobby .lobby-side-foot .lobby-staff-btn i { display: none; }
+#lobby .lobby-side-foot .lobby-staff-btn { min-height: 2.1rem; font-weight: 500; white-space: nowrap; font-size: .82rem; }
+/* Lối của thầy cô có biểu tượng nét, tách hẳn khỏi phần học sinh bằng nền nhạt — dễ tìm, khó bấm nhầm */
+#lobby .lobby-side-foot .lobby-staff-btn i { display: inline-block; width: 1rem; text-align: center; color: var(--accent); font-size: .85rem; }
+#lobby .lobby-side-foot .lobby-staff[open] { background: var(--sky-1); border-radius: 6px; }
+#lobby .lobby-side-foot .lobby-staff-links { border-bottom: 1px solid var(--glass-line); }
 
 /* ══ Đa thiết bị ══ */
 #lobby .lobby-domains { display: none; }
@@ -160,6 +167,12 @@
 .ls-san:hover .ls-di { text-decoration: underline; }
 .ls-san:focus-visible { outline: 2px solid var(--accent, #1f6fc4); outline-offset: 2px; border-radius: 4px; }
 .ls-em { flex: none; width: 40px; height: 40px; } .ls-em svg { width: 100%; height: 100%; overflow: visible; }
+/* Khung tranh nhỏ của sân (arena-entry.js canhNho): trời/cây theo mùa và buổi, 4 biển phòng, em đứng trước phòng cần đến */
+.ls-canh { position: relative; flex: none; width: 184px; height: 70px; border: 1px solid var(--glass-line); border-radius: 6px; overflow: hidden; background: #a6e3ec; }
+.ls-canh > svg { display: block; width: 100%; height: 100%; }
+.ls-canh .ls-em { position: absolute; bottom: 3%; height: 41%; width: auto; aspect-ratio: 64 / 104; transform: translateX(-50%); transition: transform .25s ease-out; }
+.ls-san:hover .ls-canh .ls-em { transform: translate(-50%, -3px); }
+@media (prefers-reduced-motion: reduce) { .ls-canh .ls-em { transition: none; } }
 .ls-em :is(.np-mouth-o, .np-tears) { display: none; }
 .ls-chu { display: grid; flex: 1; min-width: 0; line-height: 1.35; } .ls-chu b { font-size: 1rem; } .ls-chu span { font-size: .92rem; color: var(--sky-sub); }
 .ls-di { flex: none; color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
@@ -191,7 +204,8 @@
 #lobby .lobby-col-more > .lobby-extras > .lobby-more-panel { grid-column: 1 / -1; margin-top: .5rem; padding-top: .6rem; border-top: 1px solid var(--glass-line); }
 @media (max-width: 600px) {
   /* Điện thoại: danh sách một cột, mỗi dòng cao đủ bấm, kẻ mảnh giữa các dòng */
-  .ls-san { gap: .6rem; } .ls-di { display: none; }
+  .ls-san { gap: .6rem; flex-wrap: wrap; } .ls-di { display: none; }
+  .ls-canh { width: 100%; height: auto; aspect-ratio: 200 / 76; max-height: 130px; }
   #lobby .lobby-col-more > .lobby-extras { grid-template-columns: 1fr; margin-top: 0; }
   #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { border-left: 0 !important; border-bottom: 1px solid var(--glass-line) !important; border-radius: 0; padding-left: .2rem; }
   #lobby .lobby-card .lobby-col-more > .lobby-extras > #lobbyMoreBtn { border-bottom: 0 !important; }
@@ -239,8 +253,23 @@
 #lobby .lobby-more-panel > .exam-countdown { margin-top: 0; padding-top: .1rem; border-top: 0; border-bottom: 0; }
 #lobby .lobby-card .lobby-col-more > .lobby-extras > #lobbyMoreBtn[aria-expanded="true"] { background: var(--sky-1) !important; }
 
-/* Cành cây theo mùa cạnh tiêu đề (js/lobby-form-ux.js veMua) — tranh phẳng nhỏ, không chiếm chỗ của nút */
-#lobby .lobby-hero-text { position: relative; overflow: visible; }
-#lobby .lobby-mua { position: absolute; right: 64px; top: 50%; margin-top: -24px; overflow: visible; display: block; width: 92px; height: 48px; pointer-events: none; }
-#lobby .lobby-mua svg { display: block; }
-@media (max-width: 1099px) { #lobby .lobby-mua { display: none; } }
+
+/* ══ Màn phòng máy 1366×768 (trình duyệt còn ~650px): cả 3 bước + Sân trường + 4 lối tắt vừa một màn, không phải cuộn.
+   Chỉ bớt khoảng trống và chiều cao ô; cỡ chữ và vùng bấm giữ nguyên (ô lớp vẫn cao 32px). ══ */
+@media (min-width: 1100px) and (max-height: 720px) {
+  #lobby .lobby-hero { padding-top: 0; padding-bottom: 0; margin-bottom: .2rem; }
+  #lobby .lobby-card .lobby-col { padding-top: .7rem; padding-bottom: .7rem; }
+  #lobby .lobby-card .lobby-step { margin-bottom: .35rem; padding-bottom: .3rem; }
+  #lobby .cp-classes button { min-height: 2rem; padding-top: .15rem; padding-bottom: .15rem; }
+  #lobby .lobby-card .form-group { margin-bottom: .35rem; }
+  .ls-canh { width: 150px; height: 57px; }
+  .ls-san { padding-bottom: .5rem; }
+  #lobby .lobby-col-more > .lobby-extras { margin-top: .35rem; }
+}
+/* Điện thoại: tên trang một dòng, nút "Dành cho thầy cô" gọn bên phải (trước: "EduQuiz / IC3" gãy hai dòng) */
+@media (max-width: 600px) {
+  #lobby .lobby-hero { padding-right: 0; gap: .6rem; } /* nút sáng/tối nằm phía trên hàng này, không cần chừa chỗ */
+  #lobby .lobby-hero-title { white-space: nowrap; font-size: 1.45rem; }
+  #lobby .lobby-hero .lobby-staff-label { padding: .35rem .6rem; font-size: .82rem; }
+}
+[data-theme="dark"] #lobby .lobby-card .btn-start:disabled { background: #262d36; border-color: #3a4450; color: #aab4be; }
