@@ -136,7 +136,7 @@ export function TeacherCoursesPage() {
       <TrPageHeader
         title="Quản lý công pháp"
         plain="Dành cho thầy cô"
-        description="Đặt điều kiện học cho lớp: thứ tự mở bài, điểm đạt, khoá bài, thêm video và tài liệu. Xong bấm Tạo link và gửi cho lớp — không cần tài khoản, không lưu lên máy chủ."
+        description="Đặt điều kiện học cho lớp: thứ tự mở bài, điểm đạt, khoá bài, thêm video và tài liệu. Xong bấm Tạo link và gửi cho lớp. Không cần tài khoản, không lưu lên máy chủ."
       />
       <DataBlock state={state} loadingRows={6} empty={{ title: 'Chưa có công pháp' }}>
         {(cat) => {
@@ -169,7 +169,7 @@ export function TeacherCoursesPage() {
                 </Panel>
               </div>
               <div className="min-w-0 space-y-5">
-                <Panel variant="feature" title="Link cho lớp" icon={Link2} description={configured.length ? `${configured.length} công pháp đã cấu hình.` : 'Chưa cấu hình công pháp nào — học sinh dùng thứ tự mặc định.'}>
+                <Panel variant="feature" title="Link cho lớp" icon={Link2} description={configured.length ? `${configured.length} công pháp đã cấu hình.` : 'Chưa cấu hình công pháp nào. Học sinh dùng thứ tự mặc định.'}>
                   <Button className="w-full" onClick={make} disabled={!configured.length}><Link2 /> Tạo link</Button>
                   {link && (
                     <div className="mt-3 space-y-2">

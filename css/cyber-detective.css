@@ -182,3 +182,19 @@ body.cd-body {
   .cd-board { grid-template-columns: 1fr; }
   .cd-cause-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* 12/12/2026: thẻ manh mối và khung kết luận nền đặc (trước là kính trong suốt, chữ đè lên dãy phố
+   phía sau, nhìn từ xa không đọc được). Chữ to hơn một chút cho màn 1366×768. */
+.cd-intro { background: #2b2f55; border: 2px solid #4b5291; color: #eef0fb; font-size: .9rem; }
+.cd-clue-card { background: #23263f; border-color: #444a6e; }
+.cd-clue-card:hover { background: #2c3050; border-color: #7a82b8; }
+.cd-clue-card.is-open { background: #1d3a3a; border-color: #4fbfb0; }
+.cd-clue-card.is-open.has-key { background: #3e2c1d; border-color: #ff8a3d; }
+.cd-clue-head { font-size: .92rem; }
+.cd-clue-body { font-size: .86rem; color: #eef0fb; }
+.cd-clue-hint { font-size: .74rem; color: #a6aed3; font-style: normal; }
+.cd-clue-key-tag { background: #ff8a3d; color: #2a1606; font-size: .7rem; }
+.cd-conclude-panel { background: #23263f; border: 2px solid #444a6e; }
+.cd-cause-btn { background: #2c3050; border-color: #4f5680; font-size: .82rem; }
+.cd-cause-btn:hover { background: #353a60; }
+.cd-cause-btn.is-selected { background: #1d3a3a; border-color: #66e0d0; }

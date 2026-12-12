@@ -47,9 +47,9 @@ export function coordinatorRosterKeys(scope: { isAdmin: boolean; scopeKey: strin
 export type ColdKind = 'teacher' | 'coordinator' | 'admin';
 
 const COPY: Record<ColdKind, string> = {
-  teacher: 'Cần tải danh sách học sinh các lớp của thầy cô từ Firebase — thường vài chục đến vài trăm lượt đọc.',
-  coordinator: 'Cần tải danh sách học sinh, lớp và giáo viên của các trường được giao — có thể vài trăm đến vài nghìn lượt đọc.',
-  admin: 'Quản trị viên: cần tải toàn bộ học sinh đang học của mọi trường — có thể vài nghìn lượt đọc mỗi máy (hạn mức miễn phí 50.000 lượt/ngày cho cả hệ thống).',
+  teacher: 'Cần tải danh sách học sinh các lớp của thầy cô từ Firebase. Thường vài chục đến vài trăm lượt đọc.',
+  coordinator: 'Cần tải danh sách học sinh, lớp và giáo viên của các trường được giao. Có thể vài trăm đến vài nghìn lượt đọc.',
+  admin: 'Quản trị viên: cần tải toàn bộ học sinh đang học của mọi trường. Có thể vài nghìn lượt đọc mỗi máy (hạn mức miễn phí 50.000 lượt/ngày cho cả hệ thống).',
 };
 
 export function ColdStart({ kind, onLoad, fullPage }: { kind: ColdKind; onLoad: () => void; fullPage: string }) {

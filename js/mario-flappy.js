@@ -296,7 +296,7 @@
           '<div class="mf-diff-name">' + d.name + '</div>' +
           '<div class="mf-diff-desc">' + d.desc + '</div>' +
           '<div class="mf-diff-meta">5 màn · tăng dần độ khó</div>' +
-          (b ? '<div class="mf-diff-best">🏆 Màn xa nhất: ' + b.bestLevel + '/5 · Điểm cao: ' + b.bestScore + '</div>' : '');
+          (b ? '<div class="mf-diff-best"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Màn xa nhất: ' + b.bestLevel + '/5 · Điểm cao: ' + b.bestScore + '</div>' : '');
       card.addEventListener('click', function () { startRun(d, 0); });
       dom.picker.appendChild(card);
     });
@@ -359,7 +359,7 @@
     var level = LEVELS[state.levelIndex];
     var hearts = '';
     for (var i = 0; i < 3; i++) {
-      hearts += '<span' + (i < state.lives ? '' : ' class="mf-heart-lost"') + '>❤️</span>';
+      hearts += '<span class="mf-heart' + (i < state.lives ? '' : ' mf-heart-lost') + '"><i class="fa-solid fa-heart" aria-hidden="true"></i></span>';
     }
     dom.hearts.innerHTML = hearts;
     dom.score.textContent = state.score;
@@ -520,7 +520,7 @@
     updateHud();
 
     if (q.explanation) {
-      dom.questionExplain.textContent = (correct ? '✅ Chính xác! ' : '❌ Chưa đúng — đáp án là "' + q.correct + '". ') + q.explanation;
+      dom.questionExplain.textContent = (correct ? 'Đúng. ' : 'Chưa đúng, đáp án là "' + q.correct + '". ') + q.explanation;
       dom.questionExplain.style.display = '';
     }
     dom.questionFooter.style.display = '';
@@ -537,7 +537,7 @@
   function starsForLives(lives) {
     var html = '';
     for (var i = 0; i < 3; i++) {
-      html += '<span class="mf-star">' + (i < lives ? '⭐' : '☆') + '</span>';
+      html += '<span class="mf-star' + (i < lives ? '' : ' is-empty') + '"><i class="fa-solid fa-star" aria-hidden="true"></i></span>';
     }
     return html;
   }
@@ -553,7 +553,7 @@
 
     if (isLast) {
       dom.gameClearSub.textContent = isNewBest
-        ? 'Kỷ lục mới ở độ khó ' + state.difficulty.name + '! 🎉'
+        ? 'Kỷ lục mới ở độ khó ' + state.difficulty.name + '.'
         : 'Bạn đã bay qua trọn vẹn cả 5 màn ở độ khó ' + state.difficulty.name + '.';
       dom.gameClearStats.innerHTML = '<div>' + state.score + '<span>Điểm</span></div>';
       dom.gameClearOverlay.classList.add('show');
@@ -561,8 +561,8 @@
     }
 
     dom.levelCompleteIcon.innerHTML = starsForLives(state.lives);
-    dom.levelCompleteTitle.textContent = 'Qua ' + level.name + '!';
-    dom.levelCompleteSub.textContent = isNewBest ? 'Kỷ lục mới! 🎉' : 'Chuẩn bị cho màn tiếp theo, khó hơn một chút.';
+    dom.levelCompleteTitle.textContent = 'Qua ' + level.name;
+    dom.levelCompleteSub.textContent = isNewBest ? 'Kỷ lục mới.' : 'Màn tiếp theo khó hơn một chút.';
     dom.levelCompleteStats.innerHTML =
       '<div>' + state.score + '<span>Điểm</span></div>' +
       '<div>' + state.lives + '/3<span>Mạng còn lại</span></div>';

@@ -23,6 +23,27 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 13/12/2026 — Mini-game: bỏ vẻ "mẫu AI" lúc đang chơi, chữ đọc được trên màn phòng máy, câu sai Battle Quiz vào Sổ tay
+
+**Firebase: giảm, không tăng.** Apps Script: 0. Không đổi luật chơi, cách tính điểm, câu hỏi, đường dẫn.
+
+- **Bớt lượt đọc Firestore ở Trang Social Media** (`js/portfolio.js`): trạng thái "đã thích" của từng bài được nhớ trên máy (localStorage, theo tài khoản). Trước đây mỗi lần mở feed tốn 1 lượt đọc/bài (tới 12 lượt) chỉ để tô nút Thích; giờ từ lần mở thứ 2 trở đi là 0. Thích ở máy khác thì nút có thể lệch tới khi bấm lại, số lượt thích vẫn đúng vì bấm luôn chạy transaction đọc trạng thái thật.
+- **Battle Quiz**: câu trả lời sai vào **Sổ tay câu sai** của em đang chọn ở trang chủ, như Đấu trường (lịch ôn cách quãng ở Góc học tập). Màn kết quả báo "Sổ tay câu sai: ghi N câu sai mới" kèm link mở Sổ tay. Chưa chọn tên thì không ghi. Chỉ localStorage.
+- **Chữ trong lúc chơi** (bộ đo giao diện cũ chỉ nhìn lúc mở trang nên không thấy): bỏ emoji đầu thông báo, bỏ "ULTIMATE!", "CRITICAL!", "Combo Attack!" (giờ là "Chuỗi 3: đòn kép", "Chuỗi 5: đòn mạnh", "Chuỗi 10: đòn tối đa"), bỏ dấu "!" ở tiêu đề kết quả của 6 game.
+- **Phòng thủ dữ liệu**: emoji vẽ trên bảng chơi (màn hình, máy kéo, mặt trời, ổ khoá, phong thư, đồng hồ) thay bằng hình phẳng tự vẽ. "Sun" đổi thành "gói Dữ liệu" (ô vàng đặc, không phát sáng), "Xe cắt cỏ" đổi thành "Sao lưu khẩn" cho đúng chủ đề tin học. Nút "Chơi lại" không còn bị nút sáng/tối che.
+- **Battle Quiz, Cyber Detective**: khung câu hỏi, thẻ manh mối, khung kết luận và màn kết quả chuyển sang nền đặc (trước là kính trong suốt nên chữ đè lên hình lâu đài, dãy phố). 4 đáp án xếp 2 cột thay vì 3 cột lẻ 1 ô. Thẻ manh mối dùng icon phẳng thay emoji.
+- **Computer Simulator**: sửa lỗi ở nền sáng (mặc định): chữ trắng trên nền xám nhạt và tiêu đề vô hình (còn sót `color: transparent` từ lần bỏ chữ gradient).
+- **Trí nhớ, Chim vượt ải**: sao, tim, cúp là icon phẳng thay emoji.
+- **Màn "Đang kiểm tra đăng nhập"** của mọi trang thầy cô: ảnh động thuyền kayak (120 KB, nền trắng răng cưa) thay bằng hình màn hình máy tính phẳng tự vẽ (`img/guard-loading.svg`, khoảng 1 KB). Ảnh 404 khi bị từ chối giữ nguyên. Muốn dùng lại ảnh cũ: đổi `img/guard-loading.svg` thành `img/anim/loading.webp` trong `js/auth-guard.js`.
+- Gọi Tên: câu giới thiệu bỏ "trúng thưởng!". Thi đua: khung tạo lớp canh giữa.
+- **App 2.0 (`web/` → `app/`, đã build lại)**:
+  - Ô số liệu (`StatCard`, dùng ở 50 chỗ: Tổng quan lớp, Điều phối, Quản trị, Góc học tập, Thành tích...) bỏ ô icon màu to bên phải, chỉ còn vạch màu mảnh bên trái và icon nhỏ cạnh nhãn. Con số là thứ nổi nhất.
+  - Khu vui chơi: lưới thẻ có ô icon đổi thành danh sách kẻ dòng, mỗi game 1 hàng (tên, mô tả, nhãn kỹ năng, số lượt, "Chơi").
+  - 59 câu hiển thị dùng " — " để nối ý được viết lại thành câu ngắn ("Chưa đúng. Thử phương án khác."...). Chú thích trong code giữ nguyên.
+- Màn chờ đăng nhập bỏ 3 chấm nhảy (hình đã có thanh tải). 7 trang thầy cô có nhãn vai trò dự phòng nên không bao giờ hiện "Tên · undefined". Danh mục trường báo lỗi quyền bằng tiếng Việt thay cho câu tiếng Anh của Firebase.
+- Kiểm thử: thêm bộ e2e `minigames` (15 kiểm tra: Sổ tay từ Battle Quiz, không emoji hay "!" trong trận, thẻ nền đặc, Computer Simulator ở nền sáng, nút Chơi lại không bị che).
+
+
 ## 12/12/2026 — Đấu trường: cảm giác chơi game (nhấn nảy, chọn thẻ bật lên, chuyển màn, nhân vật chớp mắt)
 
 0 Firebase, 0 Apps Script, 0 mạng. Thêm `css/arena-motion.css` (nạp ở `arena.html`), sửa 5 dòng trong `show()` của `js/arena/arena.js`. Không đổi luật chơi, cách tính điểm, câu hỏi, mã chế độ, đường dẫn. Hình vẫn phẳng (chọn "Phẳng + chuyển động game" thay cho ảnh mẫu 2.5D bóng bẩy).

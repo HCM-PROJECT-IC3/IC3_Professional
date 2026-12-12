@@ -44,7 +44,7 @@ export function CoursePage() {
                 <CourseTree course={course} status={status} cfg={klass.cfg} onPick={setPick} selected={pick?.node.id} />
                 {course.reviews.length > 0 && (
                   <details className="mt-5 rounded-lg border p-3">
-                    <summary className="cursor-pointer text-sm font-medium">Đề ôn tập ({course.reviews.length}) — không bắt buộc</summary>
+                    <summary className="cursor-pointer text-sm font-medium">Đề ôn tập ({course.reviews.length}). Không bắt buộc</summary>
                     <ul className="mt-2 space-y-1 text-sm">
                       {course.reviews.map((r) => (
                         <li key={r.id} className="flex items-center justify-between gap-2">

@@ -25,10 +25,10 @@
     maxQuestionsPerMatch: 15,
     dmg: { normal: 10, combo: 16, critical: 26, ultimate: 45 },
     comboTier: function (combo) {
-      if (combo >= 10) return { label: '💥 ULTIMATE!', dmg: CONFIG.dmg.ultimate, sfx: 'critical' };
-      if (combo >= 5) return { label: '⚡ CRITICAL!', dmg: CONFIG.dmg.critical, sfx: 'critical' };
-      if (combo >= 3) return { label: '🔥 Combo Attack!', dmg: CONFIG.dmg.combo, sfx: 'combo' };
-      return { label: 'Tấn công!', dmg: CONFIG.dmg.normal, sfx: 'correct' };
+      if (combo >= 10) return { label: 'Chuỗi 10: đòn tối đa', dmg: CONFIG.dmg.ultimate, sfx: 'critical' };
+      if (combo >= 5) return { label: 'Chuỗi 5: đòn mạnh', dmg: CONFIG.dmg.critical, sfx: 'critical' };
+      if (combo >= 3) return { label: 'Chuỗi 3: đòn kép', dmg: CONFIG.dmg.combo, sfx: 'combo' };
+      return { label: 'Trúng', dmg: CONFIG.dmg.normal, sfx: 'correct' };
     },
   };
 
@@ -130,6 +130,7 @@
     el.resultIcon = qs('bqResultIcon');
     el.resultTitle = qs('bqResultTitle');
     el.resultStats = qs('bqResultStats');
+    el.bookNote = qs('bqBookNote');
     el.playAgainBtn = qs('bqPlayAgainBtn');
     el.leaderboardBtn = qs('bqLeaderboardBtn');
     el.viewLeaderboardBtn = qs('bqViewLeaderboardBtn');
@@ -264,6 +265,7 @@
     state.maxCombo = 0;
     state.correctCount = 0;
     state.wrongCount = 0;
+    state.log = [];
     state.qIndex = 0;
     state.over = false;
     state.sessionStartedAtMs = Date.now();
@@ -337,6 +339,7 @@
     var q = state.questions[state.qIndex];
     var correctAnswers = q.correct || [];
     var isCorrect = selectedText !== null && correctAnswers.indexOf(selectedText) !== -1;
+    if (state.log) state.log.push({ q: q, ok: isCorrect });
 
     // Khoá toàn bộ nút + tô màu đúng/sai để phản hồi trực quan.
     var buttons = el.options.querySelectorAll('.bq-option-btn');
@@ -362,7 +365,7 @@
       var counterDmg = state.enemy.counterDmg;
       state.playerHp = Math.max(0, state.playerHp - counterDmg);
       sfx('wrong');
-      showFloater((selectedText === null ? '⏱ Hết giờ! ' : '❌ Sai! ') + '-' + counterDmg, 'bq-floater-dmg', false);
+      showFloater((selectedText === null ? 'Hết giờ ' : 'Sai ') + '-' + counterDmg, 'bq-floater-dmg', false);
       shakeAvatar(el.playerAvatar);
     }
 
@@ -430,10 +433,10 @@
         if (wasLast) setTimeout(function () { EduFX.confetti({ x: 0.7, count: 80 }); }, 200);
       }
       if (wasLast) {
-        rankUpNote = '\n\nBạn đã hạ TRÙM CUỐI! Chơi lại để phá kỷ lục điểm số.';
+        rankUpNote = '\n\nBạn đã hạ đối thủ cuối cùng. Chơi lại để nâng điểm.';
       } else {
         var next = currentEnemy();
-        rankUpNote = '\n\n⬆ Lên hạng! Đối thủ tiếp theo: ' + next.name + ' (' + next.hp + ' HP).';
+        rankUpNote = '\n\nLên hạng. Đối thủ tiếp theo: ' + next.name + ' (' + next.hp + ' HP).';
       }
     } else {
       sfx('lose');
@@ -444,7 +447,7 @@
       score: state.score, accuracy: accuracyPct, maxCombo: state.maxCombo,
       enemy: state.enemy.name, win: win, at: Date.now(),
     }) : 0;
-    if (recordRank === 1) rankUpNote += '\n\nKỷ lục mới của bạn trên máy này!';
+    if (recordRank === 1) rankUpNote += '\n\nKỷ lục mới trên máy này.';
     else if (recordRank > 1) rankUpNote += '\n\nLọt top ' + recordRank + ' kỷ lục của bạn.';
 
     // XP thật = XP game + thưởng điểm cao/nhiệm vụ ngày do js/gamification.js cộng thêm.
@@ -452,14 +455,50 @@
     if (reward) { state.xp = reward.xpGained; updateHud(); }
 
     el.resultIcon.innerHTML = win ? '<i class="fa-solid fa-trophy" aria-hidden="true"></i>' : '<i class="fa-solid fa-burst" aria-hidden="true"></i>';
-    el.resultTitle.textContent = win ? 'Chiến Thắng trước ' + state.enemy.name + '!' : 'Bạn Đã Thua!';
+    el.resultTitle.textContent = win ? 'Thắng ' + state.enemy.name : 'Thua ' + state.enemy.name;
     el.resultStats.textContent =
       'Điểm: ' + state.score + '\n' +
       'Độ chính xác: ' + accuracyPct + '% (' + state.correctCount + ' đúng / ' + state.wrongCount + ' sai)\n' +
       'Combo cao nhất: ' + state.maxCombo + '\n' +
       'XP nhận được: +' + state.xp +
       rankUpNote;
+    paintBookNote(toWrongbook());
     el.resultOverlay.hidden = false;
+  }
+
+  // ── Sổ tay câu sai (js/services/wrongbook-store.js, 12/12/2026) ──
+  // Câu sai trong trận vào Sổ tay của em như ở Đấu trường: có lịch ôn cách quãng ở Góc học tập.
+  // Câu đã có trong sổ mà trả lời đúng đúng hạn thì lên hộp. 0 Firebase, 0 Apps Script, chỉ localStorage.
+  function toWrongbook() {
+    var W = window.EduWrongbook;
+    if (!W || !state.log || !state.log.length) return null;
+    var student = null;
+    try { student = JSON.parse(localStorage.getItem('eduquiz_current_student') || 'null'); } catch (e) { student = null; }
+    var name = student && String(student.name || '').trim();
+    if (!name) return null; // chưa chọn tên ở trang chủ: không biết ghi vào sổ của ai
+    var st = { name: name, cls: student.class || '', school: student.school || '' };
+    try {
+      var r = W.record(st, state.log.map(function (x) { return { q: x.q, ok: x.ok, topic: state.topic || '' }; }),
+        { src: 'Battle Quiz' + (state.topic ? ': ' + state.topic : ''), dueOnly: true });
+      r.st = st;
+      return r;
+    } catch (e) { return null; }
+  }
+  function paintBookNote(r) {
+    var box = el.bookNote;
+    if (!box) return;
+    if (!r || !(r.added || r.up || r.mastered)) { box.hidden = true; box.textContent = ''; return; }
+    var bits = [];
+    if (r.added) bits.push('ghi ' + r.added + ' câu sai mới');
+    if (r.up) bits.push(r.up + ' câu ôn đúng hạn được lên hộp');
+    if (r.mastered) bits.push(r.mastered + ' câu đã thuộc');
+    box.textContent = 'Sổ tay câu sai: ' + bits.join(', ') + '. ';
+    var a = document.createElement('a');
+    a.href = 'index.html?goc=sotay' + (r.st && r.st.key ? '&hs=' + encodeURIComponent(r.st.key) : '');
+    a.target = '_top';
+    a.textContent = 'Mở Sổ tay để ôn';
+    box.appendChild(a);
+    box.hidden = false;
   }
 
   /**

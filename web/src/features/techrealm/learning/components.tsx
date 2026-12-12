@@ -213,7 +213,7 @@ export function LessonDrawer({ course, pick, status, progress, cfg, onClose }: {
         <section>
           <h3 className="flex items-center gap-2 font-medium"><Sparkles className="size-4 text-muted-foreground" aria-hidden /> Thực hành</h3>
           <ul className="mt-2 space-y-1">
-            <li>Làm {n.questions} câu ở sảnh — chọn <b>Ôn luyện</b> để xem giải thích từng câu.</li>
+            <li>Làm {n.questions} câu ở sảnh. Chọn <b>Ôn luyện</b> để xem giải thích từng câu.</li>
             {(lesson?.practice ?? []).map((x) => <li key={x.page}><a href={legacyUrl(x.page)} className="text-primary hover:underline">{x.title}</a></li>)}
           </ul>
         </section>

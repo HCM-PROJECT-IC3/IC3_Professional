@@ -51,7 +51,7 @@ export default function SmartCityPage() {
   };
   const onTile = (x: number, y: number) => {
     const k = `${x},${y}`;
-    if (SmartCity.WATER.includes(k)) return setMsg('Đây là sông — không xây được.');
+    if (SmartCity.WATER.includes(k)) return setMsg('Đây là sông. Không xây được.');
     if (city.tiles[k]) {
       if (tool === 'pha') act({ type: 'demolish', x, y }, `Đã phá ${T[city.tiles[k]].name}.`);
       else setMsg(`${T[city.tiles[k]].name} ở ô ${x + 1}-${y + 1}${sim.powered[k] ? '' : ' — đang MẤT ĐIỆN'}. Chọn "Phá" để dỡ (hoàn 50% tiền).`);
@@ -67,7 +67,7 @@ export default function SmartCityPage() {
   return (
     <div className="space-y-5">
       <Link to={trPath('van-tuong-gioi')} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" aria-hidden /> Vạn Tượng Giới</Link>
-      <TrPageHeader title="Thành phố thông minh" plain="Mô hình tương tác" description="Xây thành phố của em trên một vùng đất nhỏ. Mỗi công trình mở khoá bằng kiến thức em đã học. Mọi quyết định — đặt gì, ở đâu, dùng điện mặt trời hay than — đều làm 6 chỉ số thay đổi." />
+      <TrPageHeader title="Thành phố thông minh" plain="Mô hình tương tác" description="Xây thành phố của em trên một vùng đất nhỏ. Mỗi công trình mở khoá bằng kiến thức em đã học. Mọi quyết định. Đặt gì, ở đâu, dùng điện mặt trời hay than. Đều làm 6 chỉ số thay đổi." />
 
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" aria-label="Chỉ số thành phố">
         {INDEX.map((i) => {
@@ -177,7 +177,7 @@ export default function SmartCityPage() {
       </div>
 
       <Modal open={reset} onClose={() => setReset(false)} title="Xây lại thành phố?" description="Thành phố hiện tại sẽ bị xoá khỏi máy này."
-        footer={<><Button variant="outline" onClick={() => setReset(false)}>Huỷ</Button><Button onClick={() => { setCity(SmartCity.newCity()); setReset(false); setMsg('Thành phố mới — bắt đầu với 300 xu.'); }}>Xây lại</Button></>}>
+        footer={<><Button variant="outline" onClick={() => setReset(false)}>Huỷ</Button><Button onClick={() => { setCity(SmartCity.newCity()); setReset(false); setMsg('Thành phố mới. Bắt đầu với 300 xu.'); }}>Xây lại</Button></>}>
         <p className="text-sm text-muted-foreground">Công trình đã mở khoá vẫn giữ nguyên vì nó dựa trên kiến thức em đã học.</p>
       </Modal>
     </div>

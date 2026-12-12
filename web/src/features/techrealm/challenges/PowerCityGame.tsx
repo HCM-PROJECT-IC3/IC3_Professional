@@ -16,7 +16,7 @@ const CID = 'thanh-pho-mat-dien';
 type Screen = 'intro' | 'map' | 'mach-dien' | 'phan-phoi' | 'du-lieu' | 'bao-qua-tai';
 const LEVELS: { id: Exclude<Screen, 'intro' | 'map'>; place: string; x: number; y: number; npc: string; done: string }[] = [
   { id: 'mach-dien', place: 'Trạm biến áp', x: 15, y: 70, npc: 'Dây ở trạm biến áp bị đứt. Em chọn đúng vật liệu để nối lại mạch, cho đèn sáng trở lại nhé!', done: 'Mạch điện chạy lại rồi! Nhờ em chọn đúng vật dẫn điện.' },
-  { id: 'phan-phoi', place: 'Nhà máy điện', x: 15, y: 33, npc: 'Máy phát chỉ chạy được một phần công suất. Mình phải chia điện thật khéo: nơi nào cần trước?', done: 'Điện đã được chia hợp lý — bệnh viện và trạm nước đều có điện.' },
+  { id: 'phan-phoi', place: 'Nhà máy điện', x: 15, y: 33, npc: 'Máy phát chỉ chạy được một phần công suất. Mình phải chia điện thật khéo: nơi nào cần trước?', done: 'Điện đã được chia hợp lý. Bệnh viện và trạm nước đều có điện.' },
   { id: 'du-lieu', place: 'Phòng điều khiển', x: 52, y: 33, npc: 'Hoá đơn điện tăng vọt. Chắc có chỗ rò điện. Em xem số liệu các khu để tìm ra nhé.', done: 'Tìm ra chỗ rò rồi! Đội sửa chữa đang tới.' },
   { id: 'bao-qua-tai', place: 'Tâm bão', x: 85, y: 28, npc: 'Cơn bão quá tải đang tới! Giữ cho thành phố không sập điện qua 5 đợt tấn công.', done: 'Thành phố đã an toàn qua cơn bão. Cảm ơn em, kỹ sư nhỏ!' },
 ];
@@ -60,7 +60,7 @@ function Quiz({ qs, answers, onAnswer }: { qs: Question[]; answers: Record<strin
                   );
                 })}
               </div>
-              {a && !a.solved && <p className="mt-1 text-xs text-destructive" role="status">Chưa đúng — thử phương án khác.</p>}
+              {a && !a.solved && <p className="mt-1 text-xs text-destructive" role="status">Chưa đúng. Thử phương án khác.</p>}
             </li>
           );
         })}
@@ -301,7 +301,7 @@ function ResultView({ levelId, r, tuVi, onAgain, onMap, onNext }: { levelId: str
   const boss = levelId === 'bao-qua-tai';
   return (
     <div className="space-y-4">
-      <Npc>{r.result.completed ? lv.done : 'Chưa xong nhiệm vụ của màn này. Em thử lại nhé — lần sau sẽ tốt hơn!'}</Npc>
+      <Npc>{r.result.completed ? lv.done : 'Chưa xong nhiệm vụ của màn này. Em thử lại nhé. Lần sau sẽ tốt hơn!'}</Npc>
       <Panel variant="feature" title={r.result.completed ? 'Hoàn thành!' : 'Chưa hoàn thành'} description={`${lv.place} · ${Math.floor(r.durationSec / 60)} phút ${r.durationSec % 60} giây`} action={<Stars n={r.result.stars} size={22} />}>
         <p className="text-3xl font-semibold tabular-nums">{r.result.score}<span className="text-base font-normal text-muted-foreground">/100</span></p>
         <ul className="mt-4 space-y-2 text-sm">
@@ -361,7 +361,7 @@ export default function PowerCityGame() {
               <li><b>Trạm biến áp</b> — nối lại mạch điện bằng đúng vật liệu dẫn điện.</li>
               <li><b>Nhà máy điện</b> — chia điện có hạn cho các khu, ưu tiên nơi thiết yếu.</li>
               <li><b>Phòng điều khiển</b> — đọc số liệu, tìm khu bị rò điện.</li>
-              <li><b>Tâm bão</b> (Boss) — giữ thành phố không quá tải qua 5 đợt.</li>
+              <li><b>Tâm bão</b> (Boss). Giữ thành phố không quá tải qua 5 đợt.</li>
             </ol>
             <p className="mt-3 text-sm text-muted-foreground">Hoàn thành bí cảnh: vượt cả 4 màn (mỗi màn từ 1 sao). Mỗi màn được chấm theo 6 tiêu chí; kết quả lưu trên máy em.</p>
             <Button className="mt-4" onClick={() => setScreen('map')}><MapIcon /> Vào thành phố</Button>

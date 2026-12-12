@@ -35,7 +35,7 @@ function ElectricBill() {
   const submit = () => { const r = Missions.scoreElectric(hours, first); saveMission('tien-dien', r.score); setDone(r.score); };
   return (
     <div className="space-y-5">
-      <TrPageHeader title="Tính tiền điện" plain="Nhiệm vụ đời sống · Năng lượng" description={`Nhà em muốn tiền điện tháng này không quá ${vnd(Missions.BUDGET)}. Chỉnh số giờ dùng mỗi thiết bị cho hợp lý — tủ lạnh phải chạy cả ngày, nồi cơm cần ít nhất 1 giờ.`} />
+      <TrPageHeader title="Tính tiền điện" plain="Nhiệm vụ đời sống · Năng lượng" description={`Nhà em muốn tiền điện tháng này không quá ${vnd(Missions.BUDGET)}. Chỉnh số giờ dùng mỗi thiết bị cho hợp lý. Tủ lạnh phải chạy cả ngày, nồi cơm cần ít nhất 1 giờ.`} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Panel title="Thiết bị trong nhà" description="Điện năng (kWh/tháng) = công suất (W) × giờ mỗi ngày × 30 ngày ÷ 1000.">
           <ul className="divide-y">
@@ -61,7 +61,7 @@ function ElectricBill() {
             <thead><tr className="text-left text-muted-foreground"><th className="py-1">Bậc</th><th className="py-1 text-right">kWh</th><th className="py-1 text-right">Giá</th><th className="py-1 text-right">Tiền</th></tr></thead>
             <tbody>{bill.rows.map((r) => <tr key={r.tier} className="border-t"><td className="py-1">{r.tier}</td><td className="py-1 text-right font-mono">{r.kwh}</td><td className="py-1 text-right font-mono">{r.price.toLocaleString('vi-VN')}</td><td className="py-1 text-right font-mono">{r.money.toLocaleString('vi-VN')}</td></tr>)}</tbody>
           </table>
-          <p className="mt-2 text-xs text-muted-foreground">Tổng {total} kWh. <b>Giá minh hoạ</b> để học cách tính bậc thang — không phải biểu giá điện hiện hành.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Tổng {total} kWh. <b>Giá minh hoạ</b> để học cách tính bậc thang. Không phải biểu giá điện hiện hành.</p>
         </Panel>
       </div>
       <Panel title="Vận dụng" description="Lần chọn đầu tiên được tính điểm.">

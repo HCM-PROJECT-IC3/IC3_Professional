@@ -36,7 +36,6 @@ body.cs-body {
   font-size: 1.15rem;
   letter-spacing: .02em;
   color: #f4eee6;
-  color: transparent;
 }
 .cs-subtitle { font-size: .78rem; color: #b7bdd6; margin-top: 2px; }
 .cs-restart-btn {

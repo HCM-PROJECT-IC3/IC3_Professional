@@ -42,7 +42,7 @@
 [data-theme="dark"] .td-card h3 i { color: #aab6ff; }
 
 /* Tạo lớp */
-.td-setup { max-width: 760px; }
+.td-setup { max-width: 760px; margin: 0 auto; } /* 12/12/2026: canh giữa, trước lệch trái chừa trống bên phải */
 .td-form { display: flex; flex-wrap: wrap; gap: .8rem; }
 .td-form label, .td-roster label { display: flex; flex-direction: column; gap: .3rem; font-weight: 600; font-size: .9rem; }
 .td-form label:first-child { flex: 1 1 260px; }

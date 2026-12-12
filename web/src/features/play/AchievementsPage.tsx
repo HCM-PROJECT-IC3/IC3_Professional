@@ -52,7 +52,7 @@ export function AchievementsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Thành tích"
-        description="XP, cấp độ và huy hiệu — tính chung cho máy này (máy dùng chung thì cả nhóm cùng góp)."
+        description="XP, cấp độ và huy hiệu. Tính chung cho máy này (máy dùng chung thì cả nhóm cùng góp)."
         actions={
           <Link to="/tro-choi" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             <Gamepad2 /> Khu vui chơi

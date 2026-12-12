@@ -64,7 +64,7 @@
       desc: 'Núi hồ sơ Word chất đống chặn lối — rẻ, dễ đặt, nhưng "mỏng cơm" nhất trong 3 tường chắn.' },
     { id: 'excel', img: 'img/defenders/excel.svg', name: 'Excel Sinh Dữ Liệu', cost: 60, cooldownFrames: 480,
       hp: 90, type: 'generator', genAmount: 22, genFrames: 200, ring: '#217346', relatedTopic: '4. Sáng tạo nội dung',
-      desc: 'Định kỳ "nảy" ra 1 cục Sun tại chỗ — bấm vào để hứng Dữ liệu, không tự cộng.' },
+      desc: 'Định kỳ tạo 1 gói Dữ liệu tại chỗ. Bấm vào gói để nhận, không tự cộng.' },
     { id: 'chrome', img: 'img/defenders/chrome.svg', name: 'Chrome Quét Nhanh', cost: 80, cooldownFrames: 360,
       hp: 90, type: 'shooter', dmg: 9, rateFrames: 42, projSpeed: 6.5, ring: '#ea4335', relatedTopic: '3. Quản lý thông tin',
       desc: 'Bắn nhanh, sát thương thấp — dọn tốt các tác nhân máu mỏng như Worm/DDoS.' },
@@ -110,7 +110,7 @@
       desc: 'Rê chuột khoanh vùng chọn, làm chậm mọi tác nhân trong hàng — nhẹ tay hơn Teams nhưng rẻ hơn.' },
     { id: 'printer', img: 'img/defenders/printer.svg', name: 'Máy In Xuất Dữ Liệu', cost: 65, cooldownFrames: 360,
       hp: 90, type: 'generator', genAmount: 16, genFrames: 145, ring: '#8d8d8d', relatedTopic: '1. Căn bản về công nghệ',
-      desc: 'Định kỳ "nảy" ra 1 cục Sun nhỏ tại chỗ (bấm để hứng) — sinh nhanh hơn Excel nhưng mỗi lần ít hơn, tổng sản lượng tương đương.' },
+      desc: 'Định kỳ tạo 1 gói Dữ liệu nhỏ tại chỗ (bấm để nhận). Nhanh hơn Excel nhưng mỗi gói ít hơn, tổng lượng như nhau.' },
     { id: 'monitor', img: 'img/defenders/monitor.svg', name: 'Màn Hình Hiển Thị', cost: 135, cooldownFrames: 600,
       hp: 95, type: 'scanner', ring: '#3aa0ff', relatedTopic: '1. Căn bản về công nghệ',
       desc: 'Hiển thị rõ mọi hoạt động trong hàng, lộ diện Trojan ngụy trang / Spyware tàng hình / phá kháng dame của Rootkit — rẻ hơn Gemini, hiệu quả tương đương.' },
@@ -407,7 +407,7 @@
     var burst = !!WAVES[idx].burst;
     spawnGap = burst ? 9 : Math.max(24, 62 - idx * 5);
     spawnTimer = 12;
-    showToast('🌊 Đợt ' + (idx + 1) + '/' + TOTAL_WAVES + ' bắt đầu — mã độc đang tới!', 2600);
+    showToast('Đợt ' + (idx + 1) + '/' + TOTAL_WAVES + ' bắt đầu. Mã độc đang tới.', 2600);
   }
 
   // ── Vòng lặp chính ──
@@ -537,7 +537,7 @@
         } else {
           gameState = 'prep';
           prepTimer = PREP_FRAMES;
-          showToast('✅ Đợt ' + wavesCleared + '/' + TOTAL_WAVES + ' xong! 💡 ' + tip, 4200);
+          showToast('Xong đợt ' + wavesCleared + '/' + TOTAL_WAVES + '. ' + tip, 4200);
           updateHUD();
         }
       }
@@ -650,7 +650,7 @@
         if (d.hp <= 0) { d.alive = false; occ[d.row][d.col] = null; removeDefender(d); }
       }
     });
-    showToast('💣 Logic Bomb phát nổ! Lá chắn lân cận bị thiệt hại nặng.', 1800);
+    showToast('Logic Bomb phát nổ, lá chắn bên cạnh bị hỏng nặng.', 1800);
   }
 
   function killZombie(z, opts) {
@@ -670,7 +670,7 @@
           hasSplit: true
         });
       }
-      showToast('🐛 Worm tự nhân bản khi bị hạ!', 1400);
+      showToast('Worm tự nhân bản khi bị hạ.', 1400);
     }
   }
 
@@ -710,7 +710,7 @@
           for (var s = 0; s < z.def.summonCount; s++) {
             spawnZombie(z.def.summonId, { row: Math.floor(Math.random() * ROWS) });
           }
-          showToast('👑 Trùm Botnet vừa ra lệnh triệu hồi thêm quân!', 1600);
+          showToast('Trùm Botnet gọi thêm máy bị nhiễm.', 1600);
         }
       }
 
@@ -728,7 +728,7 @@
           z.lockRolled = true;
           if (Math.random() < z.def.lockChance) {
             stunDefender(d, z.def.lockFrames);
-            showToast('🔒 Ransomware đã khóa tạm 1 lá chắn!', 1400);
+            showToast('Ransomware khoá tạm 1 lá chắn.', 1400);
           }
         }
         // — Phishing: "câu" lá chắn — vô hiệu hóa bắn cho tới khi người chơi bấm xác minh —
@@ -783,7 +783,7 @@
   function breach(z) {
     if (z.def.mechanic === 'stealth') {
       data = Math.max(0, data - z.def.stealAmount);
-      showToast('🕵️ ' + z.def.name + ' đã đánh cắp ' + z.def.stealAmount + ' Dữ liệu (không trừ máu Server)!', 2200);
+      showToast(z.def.name + ' lấy cắp ' + z.def.stealAmount + ' Dữ liệu (Server không mất máu).', 2200);
       updateHUD();
       refreshShopAffordability();
       return;
@@ -796,12 +796,12 @@
       mower.alive = false;
       mower.sweepTimer = 26;
       zombies.forEach(function (zz) { if (zz.alive && zz.row === z.row) zz.alive = false; });
-      showToast('🚜 Xe cắt cỏ hàng ' + (z.row + 1) + ' đã quét sạch — Server không mất máu lần này! (Hàng này hết mạng chót)', 2600);
+      showToast('Sao lưu khẩn hàng ' + (z.row + 1) + ' đã quét sạch hàng, Server không mất máu. Hàng này hết sao lưu.', 2600);
       return;
     }
 
     serverHP -= z.def.breachDmg;
-    showToast('⚠️ ' + z.def.name + ' đã xâm nhập Server! (-' + z.def.breachDmg + ' máu)', 2000);
+    showToast(z.def.name + ' vào được Server: -' + z.def.breachDmg + ' máu.', 2000);
     updateHUD();
     if (serverHP <= 0) { serverHP = 0; endGame(false); }
   }
@@ -831,7 +831,7 @@
           d.hijacked = false;
           d.verified = false;
           d.hijackTimer = 0;
-          showToast('✅ ' + d.type.name + ' tự khôi phục sau khi hết thời gian bị "câu".', 1600);
+          showToast(d.type.name + ' đã tự khôi phục.', 1600);
         }
       }
 
@@ -870,7 +870,7 @@
           });
           d.alive = false;
           occ[d.row][d.col] = null;
-          showToast('⚡ ' + d.type.name + ' đã kích nổ!', 1600);
+          showToast(d.type.name + ' đã kích nổ.', 1600);
           if (boomHit) updateHUD();
         }
       } else if (d.type.type === 'shooter') {
@@ -910,7 +910,7 @@
             z.freezeTimer = Math.max(z.freezeTimer, d.type.freezeFrames);
             froze = true;
           });
-          if (froze) showToast('🥶 Zoom Họp Khẩn đóng băng cả hàng!', 1400);
+          if (froze) showToast('Zoom Họp Khẩn làm chậm cả hàng.', 1400);
         }
       } else if (d.type.type === 'restore') {
         // Ổ Cứng Sao Lưu: hồi máu Server + giải khóa lá chắn bị Ransomware khóa cùng hàng
@@ -1019,7 +1019,7 @@
     // Bấm vào lá chắn đang bị Phishing "câu" (chưa chọn shop) → xác minh
     if (!selectedDefId && existing && existing.hijacked && !existing.verified) {
       existing.verified = true;
-      showToast('✅ Đã xác minh — lá chắn hoạt động trở lại!', 1600);
+      showToast('Đã xác minh, lá chắn chạy lại.', 1600);
       return;
     }
 
@@ -1030,13 +1030,13 @@
       return;
     }
 
-    if (!selectedDefId) { showToast('👆 Hãy chọn 1 lá chắn ở phía trên trước.', 1600); return; }
+    if (!selectedDefId) { showToast('Chọn 1 lá chắn ở hàng trên trước.', 1600); return; }
     if (col == null || row == null) return;
-    if (existing) { showToast('⚠️ Ô này đã có lá chắn rồi.', 1400); return; }
+    if (existing) { showToast('Ô này đã có lá chắn.', 1400); return; }
     var type = DEF_BY_ID[selectedDefId];
-    if (data < type.cost) { showToast('💾 Không đủ Dữ liệu — cần ' + type.cost + '.', 1600); return; }
+    if (data < type.cost) { showToast('Chưa đủ Dữ liệu, cần ' + type.cost + '.', 1600); return; }
     if ((cooldowns[type.id] || 0) > 0) {
-      showToast('⏳ ' + type.name + ' đang hồi chiêu — chờ ' + Math.ceil(cooldowns[type.id] / 60) + 's nữa.', 1600);
+      showToast(type.name + ' đang hồi, chờ ' + Math.ceil(cooldowns[type.id] / 60) + ' giây.', 1600);
       return;
     }
 
@@ -1086,7 +1086,7 @@
   function doUpgrade(defender) {
     if (!canUpgrade(defender)) return false;
     var cost = upgradeCost(defender);
-    if (data < cost) { showToast('💾 Không đủ Dữ liệu để nâng cấp — cần ' + cost + '.', 1600); return false; }
+    if (data < cost) { showToast('Chưa đủ Dữ liệu để nâng cấp, cần ' + cost + '.', 1600); return false; }
     data -= cost;
     var hpRatio = defender.hp / defender.maxHp;
     defender.level += 1;
@@ -1121,22 +1121,22 @@
     if (!d2 || !els.upgradePanel) { closeUpgradePanel(); return; }
     els.upgradePanel.hidden = false;
     els.upgradeName.textContent = d2.type.name;
-    els.upgradeLevel.textContent = '⭐ Cấp ' + d2.level + '/' + MAX_UPGRADE_LEVEL;
+    els.upgradeLevel.textContent = 'Cấp ' + d2.level + '/' + MAX_UPGRADE_LEVEL;
     var pct = Math.max(0, Math.min(100, Math.round((d2.hp / d2.maxHp) * 100)));
     els.upgradeHpFill.style.width = pct + '%';
 
     if (canUpgrade(d2)) {
       var cost = upgradeCost(d2);
       els.upgradeDesc.textContent = d2.type.desc || '';
-      els.upgradeActionBtn.textContent = '⬆️ Nâng cấp: ' + cost + ' 💾';
+      els.upgradeActionBtn.textContent = 'Nâng cấp: ' + cost + ' Dữ liệu';
       els.upgradeActionBtn.disabled = data < cost;
       els.upgradeActionBtn.classList.remove('is-maxed');
       els.upgradeActionBtn.onclick = function () {
         if (doUpgrade(d2)) renderUpgradePanel();
       };
     } else {
-      els.upgradeDesc.textContent = '🔓 Kiến thức đã mở khoá: ' + (d2.type.desc || '');
-      els.upgradeActionBtn.textContent = '⭐ Đã đạt cấp tối đa';
+      els.upgradeDesc.textContent = 'Kiến thức đã mở: ' + (d2.type.desc || '');
+      els.upgradeActionBtn.textContent = 'Đã đạt cấp tối đa';
       els.upgradeActionBtn.disabled = true;
       els.upgradeActionBtn.classList.add('is-maxed');
       els.upgradeActionBtn.onclick = null;
@@ -1176,18 +1176,12 @@
       ctx.fillRect(GRID_LEFT, ry, COLS * CELL_W, CELL_H);
 
       // icon server nhỏ ở đầu mỗi hàng
-      ctx.font = '18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('🖥️', GRID_LEFT / 2, ry + CELL_H / 2 - 6);
+      drawServerMark(GRID_LEFT / 2, ry + CELL_H / 2 - 6);
 
       // Xe cắt cỏ — mạng chót của hàng này, cứu 1 lần rồi biến mất
       var mw = mowers[r];
       if (mw && mw.alive) {
-        ctx.save();
-        ctx.font = '15px sans-serif';
-        ctx.fillText('🚜', GRID_LEFT / 2, ry + CELL_H - 10);
-        ctx.restore();
+        drawBackupMark(GRID_LEFT / 2, ry + CELL_H - 10);
       } else if (mw && mw.sweepTimer > 0) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, mw.sweepTimer / 26) * 0.35;
@@ -1236,25 +1230,55 @@
     ctx.restore();
   }
 
+  // ── Ký hiệu phẳng thay emoji (Windows vẽ emoji thành icon 3D bóng) ──
+  function roundRectPath(x, y, w, h, r) {
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function drawServerMark(x, y) { // màn hình nhỏ: khung xanh, chân đế
+    ctx.save();
+    ctx.fillStyle = '#2b6cb0'; ctx.strokeStyle = '#cfe3ff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); roundRectPath(x - 10, y - 8, 20, 14, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#cfe3ff'; ctx.fillRect(x - 1.5, y + 6, 3, 3); ctx.fillRect(x - 6, y + 9, 12, 2);
+    ctx.restore();
+  }
+  function drawBackupMark(x, y) { // ổ sao lưu: thân xanh lá, nhãn trắng
+    ctx.save();
+    ctx.fillStyle = '#2f9e64'; ctx.strokeStyle = '#0f3d26'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); roundRectPath(x - 9, y - 6, 18, 12, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e8fff3'; ctx.fillRect(x - 6, y - 3, 8, 2); ctx.fillRect(x + 4, y + 1, 2, 2);
+    ctx.restore();
+  }
+  function drawBadge(x, y, kind) { // tròn tối, hình trắng: ổ khoá (bị khoá) hoặc phong thư (bị câu)
+    ctx.save();
+    ctx.fillStyle = kind === 'lock' ? '#c53030' : '#b7791f';
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; ctx.lineWidth = 1.6;
+    if (kind === 'lock') {
+      ctx.beginPath(); ctx.arc(x, y - 2, 3, Math.PI, 0); ctx.stroke();
+      ctx.fillRect(x - 4.5, y - 1, 9, 6);
+    } else {
+      ctx.strokeRect(x - 5, y - 3.5, 10, 7);
+      ctx.beginPath(); ctx.moveTo(x - 5, y - 3.5); ctx.lineTo(x, y + 0.5); ctx.lineTo(x + 5, y - 3.5); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawSun(s) {
     ctx.save();
     var blinking = s.landed && s.lifeTimer < 90 && Math.floor(s.lifeTimer / 8) % 2 === 0;
     ctx.globalAlpha = blinking ? 0.3 : 1;
-    var rad = 14;
-    var g = ctx.createRadialGradient(s.x - 4, s.y - 4, 2, s.x, s.y, rad);
-    g.addColorStop(0, '#fff6c8');
-    g.addColorStop(0.55, '#ffd558');
-    g.addColorStop(1, '#ffb300');
+    // Gói Dữ liệu: ô vuông bo góc màu vàng đặc, viền tối, 3 vạch ổ đĩa — không gradient, không phát sáng.
+    var rad = 13;
     ctx.beginPath();
-    ctx.arc(s.x, s.y, rad, 0, Math.PI * 2);
-    ctx.fillStyle = g;
-    ctx.shadowColor = 'rgba(255,200,60,.85)';
-    ctx.shadowBlur = 10;
+    roundRectPath(s.x - rad, s.y - rad, rad * 2, rad * 2, 5);
+    ctx.fillStyle = '#ffc83d';
     ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.font = '14px sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('☀️', s.x, s.y);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#3a2a00';
+    ctx.stroke();
+    ctx.fillStyle = '#3a2a00';
+    for (var k = -1; k <= 1; k++) ctx.fillRect(s.x - 7, s.y + k * 5 - 1, 14, 2);
     ctx.restore();
   }
 
@@ -1302,19 +1326,15 @@
     ctx.globalAlpha = 1;
 
     if (d.stunned) {
-      ctx.font = '15px sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('🔒', d.x + s * 0.32, d.y - s * 0.32 - 3);
+      drawBadge(d.x + s * 0.32, d.y - s * 0.32 - 3, 'lock');
     } else if (d.hijacked && !d.verified) {
-      ctx.font = '15px sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('✉️', d.x + s * 0.32, d.y - s * 0.32 - 3);
+      drawBadge(d.x + s * 0.32, d.y - s * 0.32 - 3, 'mail');
     } else if (d.type.type === 'bomb' && d.fuseTimer != null) {
       var fsec = Math.max(0, (d.fuseTimer / 60)).toFixed(1);
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ff5252';
-      ctx.fillText('⏱' + fsec, d.x, by - 6);
+      ctx.fillText(fsec + 's', d.x, by - 6);
     }
 
     if (d.hp < d.maxHp) {
@@ -1409,7 +1429,7 @@
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = secs <= 2 ? '#ff5252' : '#ffcf80';
-      ctx.fillText('⏱' + secs, zx, zy - r - 14);
+      ctx.fillText(secs + 's', zx, zy - r - 14);
     }
 
     var barW = r * 2;
@@ -1450,12 +1470,12 @@
       card.innerHTML =
         iconHtml +
         '<div class="pz-shop-name">' + type.name + '</div>' +
-        '<div class="pz-shop-cost">💾 ' + type.cost + '</div>' +
+        '<div class="pz-shop-cost"><i class="fa-solid fa-database" aria-hidden="true"></i> ' + type.cost + '</div>' +
         '<div class="pz-shop-cd">' + (cd > 0 ? Math.ceil(cd / 60) + 's' : '') + '</div>';
       card.addEventListener('click', function () {
         if (gameOver) return;
         if ((cooldowns[type.id] || 0) > 0) {
-          showToast('⏳ ' + type.name + ' đang hồi chiêu — chờ ' + Math.ceil(cooldowns[type.id] / 60) + 's nữa.', 1400);
+          showToast(type.name + ' đang hồi, chờ ' + Math.ceil(cooldowns[type.id] / 60) + ' giây.', 1400);
           return;
         }
         selectedDefId = (selectedDefId === type.id) ? null : type.id;
@@ -1546,7 +1566,7 @@
           loadoutSelected.splice(idx, 1);
         } else {
           if (loadoutSelected.length >= LOADOUT_SIZE) {
-            showToast('⚠️ Chỉ được chọn tối đa ' + LOADOUT_SIZE + ' linh vật — bỏ bớt 1 cái trước đã.', 1800);
+            showToast('Chọn tối đa ' + LOADOUT_SIZE + ' linh vật. Bỏ bớt 1 linh vật trước.', 1800);
             return;
           }
           loadoutSelected.push(type.id);
@@ -1565,7 +1585,7 @@
     loadoutConfirmed = true;
     buildShopUI();
     hideLoadoutOverlay();
-    showToast('🧟 Chuẩn bị phòng thủ! Đặt lá chắn rồi chờ Đợt 1 bắt đầu... ☀️ Bấm vào Sun rơi để hứng Dữ liệu!', 3600);
+    showToast('Đặt lá chắn trước khi Đợt 1 bắt đầu. Bấm vào gói Dữ liệu rơi xuống để nhận.', 3600);
   }
 
   // ── Điều khiển (chuột / chạm) trên canvas ──

@@ -313,12 +313,12 @@ export function buildPath(recs: ExamRecord[], cats: MetaCategory[], catId: strin
     reason: !next
       ? ''
       : next === weak
-        ? `Điểm TB gần đây ${next.avg}% — chưa đạt ${PASS}%, củng cố trước khi học tiếp.`
+        ? `Điểm TB gần đây ${next.avg}%. Chưa đạt ${PASS}%, củng cố trước khi học tiếp.`
         : next === fresh
           ? passed
             ? 'Bài kế tiếp trong chương trình mà em chưa làm.'
             : 'Bắt đầu lộ trình từ bài đầu tiên.'
-          : `Đã đạt (${next.avg}%) — làm lại để lên mức Vững (≥ 90%, ít nhất 2 lần).`,
+          : `Đã đạt (${next.avg}%). Làm lại để lên mức Vững (≥ 90%, ít nhất 2 lần).`,
     passed,
     great: steps.filter((s) => s.state === 'great').length,
     avg: done.length ? Math.round(done.reduce((s, x) => s + x, 0) / done.length) : null,

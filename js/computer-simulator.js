@@ -603,7 +603,7 @@
     var scorePct = Math.max(40, 100 - state.mistakeCount * 15);
     if (window.EduSFX) EduSFX.play('win');
     el.resultIcon.innerHTML = '<i class="fa-solid fa-trophy" aria-hidden="true"></i>';
-    el.resultTitle.textContent = 'Hoàn thành nhiệm vụ!';
+    el.resultTitle.textContent = 'Hoàn thành nhiệm vụ';
     el.resultDesc.textContent =
       state.mission.check(state.root).message + '\n' +
       'Số lần kiểm tra chưa đúng: ' + state.mistakeCount + '\n' +

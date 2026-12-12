@@ -36,7 +36,7 @@ function build(): { svc: CultivationService; profile: Profile } {
   // huỷ 1 bài tập do phát hiện nộp hộ
   const p0 = svc.profile(L);
   const ex = p0.history.find((h) => h.type === 'EXERCISE' && h.sourceId === 'bt-luu-tru');
-  if (ex) svc.reverse(L, ex.txId, GV2, 'Bài nộp hộ — làm lại trên lớp');
+  if (ex) svc.reverse(L, ex.txId, GV2, 'Bài nộp hộ. Làm lại trên lớp');
   svc.recordAssessment(L, 'kt-giua-hk1', { 1: 72, 2: 66, 3: 60, 4: 45, 5: 61, 6: 55, 7: 81 }, SYS);
   return { svc, profile: svc.profile(L) };
 }

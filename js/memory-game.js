@@ -111,7 +111,7 @@
   /** Dựng HTML 3 sao, mỗi sao 1 <span> riêng để CSS pop-in LẦN LƯỢT (xem .mg-star trong memory-game.css). */
   function buildStarsHtml(filled) {
     var html = '';
-    for (var i = 0; i < 3; i++) html += '<span class="mg-star">' + (i < filled ? '⭐' : '☆') + '</span>';
+    for (var i = 0; i < 3; i++) html += '<span class="mg-star' + (i < filled ? '' : ' is-empty') + '"><i class="fa-solid fa-star" aria-hidden="true"></i></span>';
     return html;
   }
 
@@ -167,7 +167,7 @@
         '<div class="mg-cat-name">' + cat.name + '</div>' +
         '<div class="mg-cat-desc">' + cat.desc + '</div>' +
         '<div class="mg-cat-count">' + cat.items.length + ' cặp thẻ</div>' +
-        (best ? '<div class="mg-cat-best">🏅 Kỷ lục: ' + best.moves + ' lượt · ' + fmtTime(best.seconds) + '</div>' : '');
+        (best ? '<div class="mg-cat-best"><i class="fa-solid fa-medal" aria-hidden="true"></i> Kỷ lục: ' + best.moves + ' lượt · ' + fmtTime(best.seconds) + '</div>' : '');
       card.addEventListener('click', function () { sfx('click'); startCategory(cat); });
       pickerEl.appendChild(card);
     });
@@ -241,7 +241,7 @@
         sfx('wrong');
         a.el.classList.add('is-mismatch');
         b.el.classList.add('is-mismatch');
-        showToast('Chưa khớp, thử lại!');
+        showToast('Chưa khớp.');
         setTimeout(function () {
           a.el.classList.remove('is-flipped', 'is-mismatch');
           b.el.classList.remove('is-flipped', 'is-mismatch');
@@ -260,9 +260,9 @@
     sfx(isNewBest ? 'win' : 'match');
     if (window.EduFX && (isNewBest || stars === 3)) EduFX.confetti({ count: isNewBest ? 90 : 55 });
     overlayIconEl.innerHTML = buildStarsHtml(stars);
-    overlayTitleEl.textContent = isNewBest ? 'Kỷ lục mới! 🎉' : 'Hoàn thành!';
+    overlayTitleEl.textContent = isNewBest ? 'Kỷ lục mới' : 'Hoàn thành';
     overlaySubEl.textContent = 'Xong sau ' + state.moves + ' lượt lật · ' + fmtTime(sec) +
-      (isNewBest ? ' — nhanh nhất từ trước đến nay!' : '');
+      (isNewBest ? '. Nhanh nhất trên máy này.' : '');
     overlayEl.classList.add('show');
     recordSession(stars, sec);
   }

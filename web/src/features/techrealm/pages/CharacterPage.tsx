@@ -83,7 +83,7 @@ export function CharacterPage() {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-        <Panel title="Năm linh căn" description="Điểm mạnh hiện tại, tính từ bài đánh giá có xác thực (bài gần đây nặng hơn). Chỉ để gợi ý — không khoá lộ trình nào.">
+        <Panel title="Năm linh căn" description="Điểm mạnh hiện tại, tính từ bài đánh giá có xác thực (bài gần đây nặng hơn). Chỉ để gợi ý. Không khoá lộ trình nào.">
           <ElementBars values={{ kim: E.kim?.score ?? null, moc: E.moc?.score ?? null, thuy: E.thuy?.score ?? null, hoa: E.hoa?.score ?? null, tho: E.tho?.score ?? null }} />
         </Panel>
         <Panel title="Bộ kỹ năng" icon={GitBranch} description="Kỹ năng mở theo thứ tự trong từng linh căn.">
@@ -136,7 +136,7 @@ export function CharacterPage() {
         </Panel>
       </div>
 
-      <Panel title="Lịch sử tu luyện" icon={History} description="Sổ cái chỉ thêm, không sửa: công huân, đột phá, vật phẩm, thành tựu — kèm thời điểm và người xác nhận.">
+      <Panel title="Lịch sử tu luyện" icon={History} description="Sổ cái chỉ thêm, không sửa: công huân, đột phá, vật phẩm, thành tựu. Kèm thời điểm và người xác nhận.">
         <Segmented
           label="Lọc lịch sử"
           value={kind}
