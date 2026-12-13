@@ -543,7 +543,7 @@
     'Dạy chính': 'main', 'Dạy Trám': 'sub', 'Dạy Trực Tuyến': 'online',
     'Ôn Thi': 'review', 'Trợ Giảng': 'assist', 'Dự Giảng': 'demo',
     'Soạn bài': 'prep', 'Làm việc tại cty': 'onsite', 'WFH': 'remote',
-    'Khám SK': 'health', 'Nghỉ phép/ lễ': 'leave',
+    'Khám SK': 'health', 'Nghỉ phép': 'leave', 'Nghỉ lễ': 'holiday', 'Nghỉ phép/ lễ': 'leave',
   };
   function typeColorSuffix(type) { return TYPE_COLOR_SUFFIX[type] || ''; }
 
@@ -577,11 +577,13 @@
    * "Loại hình · mã lớp" vào 1 dòng như bản trước — nhìn 1 lần thấy đủ cả
    * 3 lớp thông tin (loại hình / mã lớp / trường) mà không cần hover. */
   function scheduleChip(d, sess, classCodes) {
-    const codes = Array.from(new Set([...ownPeriodClassCodes(sess), ...(classCodes || [])]));
+    // Buổi không dạy (Soạn bài, Nghỉ lễ…): không kèm lớp/tiết — kể cả lớp cũ còn trong TKB lớp (M.effectivePeriods).
+    const offSession = !!(sess && M.isNonTeachingType(sess.type));
+    const codes = offSession ? [] : Array.from(new Set([...ownPeriodClassCodes(sess), ...(classCodes || [])]));
     const hasType = sess && sess.type;
     if (!hasType && !codes.length) return '';
     const suffix = hasType ? (typeColorSuffix(sess.type) || 'prep') : 'main';
-    const periods = hasType ? (sess.periods || []).filter((p) => !!p).length : 0;
+    const periods = hasType && !offSession ? (sess.periods || []).filter((p) => !!p).length : 0;
     const detailParts = [hasType ? sess.location : '', periods ? `${periods} tiết` : '', codes.length ? `Lớp ${codes.join(', ')}` : ''].filter(Boolean);
     const title = detailParts.length ? ` title="${esc(detailParts.join(' · '))}"` : '';
     // Không lặp lại chữ "Sáng"/"Chiều" trong từng chip nữa — vị trí CỘT
@@ -733,7 +735,8 @@
   // Loại hình KHÔNG tách theo tiết (áp dụng cho CẢ buổi, không có khái
   // niệm "tiết mấy") — chỉ hiện 1 lần ở TIẾT ĐẦU TIÊN của buổi đó khi
   // không có mã lớp nào, các tiết sau để trống, tránh lặp lại vô nghĩa.
-  const NON_PERIOD_TYPES = new Set(['Làm việc tại cty', 'WFH', 'Soạn bài', 'Nghỉ phép/ lễ', 'Khám SK']);
+  // Danh sách chung ở model (M.NON_TEACHING_TYPES — cả Nghỉ phép, Nghỉ lễ và loại cũ "Nghỉ phép/ lễ").
+  const NON_PERIOD_TYPES = { has: (t) => M.isNonTeachingType(t) };
 
   /** Mã lớp CỦA ĐÚNG 1 TIẾT (không phải cả buổi) — ưu tiên dữ liệu đã điền
    * ở tab "TKB lớp" (nguồn chi tiết nhất theo từng tiết), nếu trống thì
@@ -1326,6 +1329,7 @@
     // Deep clone để sửa trong modal KHÔNG ảnh hưởng state cho tới khi bấm Lưu.
     schedModalDraftDays = JSON.parse(JSON.stringify((existing && existing.days) || M.emptyDays()));
     schedModalSavedJson = JSON.stringify(schedModalDraftDays);
+    schedQuickUndo = null;
 
     const week = state.weeks.find((w) => w.id === state.currentWeekKey);
     document.getElementById('schedModalTitle').textContent = `${t.name} — ${week ? week.label || week.id : state.currentWeekKey}`;
@@ -1363,6 +1367,161 @@
 
   const TYPE_OPTIONS_HTML = ['', ...M.TASK_TYPES].map((t) => `<option value="${esc(t)}">${t ? esc(t) : '— (trống)'}</option>`).join('');
 
+  /** Ô chọn loại hình: danh sách mới (Nghỉ phép, Nghỉ lễ tách riêng); giá trị cũ "Nghỉ phép/ lễ" chỉ hiện ở buổi đang
+   * dùng nó (để không mất dữ liệu cũ) — chọn lại Nghỉ phép hoặc Nghỉ lễ thì giá trị cũ biến mất. */
+  function typeOptionsHtml(current) {
+    const list = ['', ...M.TASK_TYPES];
+    if (current && !list.includes(current)) list.push(current);
+    return list.map((t) => {
+      const label = !t ? '— (trống)' : t === M.LEGACY_LEAVE_TYPE ? 'Nghỉ phép/ lễ (cũ — chọn lại Nghỉ phép hoặc Nghỉ lễ)' : t;
+      return `<option value="${esc(t)}" ${current === t ? 'selected' : ''}>${esc(label)}</option>`;
+    }).join('');
+  }
+  /** Ô "Tiết n": buổi không dạy (Soạn bài, Nghỉ…) thì khoá lại, ghi rõ cả buổi — không cho gõ lớp vào buổi không dạy. */
+  function periodInputHtml(d, sessionKey, pi, sess) {
+    const off = M.isNonTeachingType(sess.type);
+    const val = off ? '' : (typeof sess.periods[pi] === 'string' ? sess.periods[pi] : '');
+    const ph = off ? (pi === 0 ? `Cả buổi: ${sess.type}` : '—') : 'Lớp';
+    const title = off ? `Cả buổi ${sess.type} — không có tiết dạy. Đổi "Loại hình" sang loại dạy để gõ lớp.` : `Lớp đang dạy tiết ${pi + 1} (để trống nếu không dạy)`;
+    return `<input type="text" class="sched-period${off ? ' is-off' : ''}" data-day="${d}" data-session="${sessionKey}" data-field="period" data-period-idx="${pi}" value="${esc(val)}" placeholder="${esc(ph)}" title="${esc(title)}"${off ? ' disabled' : ''}>`;
+  }
+  const SESS_NAME = { morning: 'Sáng', afternoon: 'Chiều' };
+  /** Đổi loại hình 1 buổi. Chuyển sang loại KHÔNG dạy (Soạn bài, Nghỉ phép, Nghỉ lễ, WFH…) → tự bỏ các lớp + trường
+   * của buổi đó (trước: phải xoá tay từng tiết, quên là "Tổng quan" vẫn hiện "Soạn bài · 6A4"). Đổi ngược lại loại dạy
+   * → mở lại ô tiết để gõ. */
+  function onSessionTypeChange(d, s, sess, type) {
+    const wasOff = M.isNonTeachingType(sess.type);
+    const nowOff = M.isNonTeachingType(type);
+    sess.type = type;
+    if (nowOff && !wasOff) {
+      const tt = state.timetablesByTeacher[schedModalTeacherCode];
+      const ttCells = tt && tt.days && tt.days[String(d)] && tt.days[String(d)][s];
+      const TTM = window.EduModels.TeachingTimetable;
+      const codes = M.effectivePeriods(Object.assign({}, sess, { type: '' }), ttCells, TTM ? TTM.cellOf : null).filter(Boolean);
+      sess.periods = ['', '', '', '', ''];
+      delete sess.periodSchools;
+      sess.location = '';
+      if (codes.length) toast(`${M.WEEKDAY_LABELS[d]} ${SESS_NAME[s]}: chuyển sang ${type} — đã bỏ ${codes.length} tiết (${codes.join(', ')}).`);
+    }
+    if (nowOff !== wasOff || nowOff) refreshSessionInputs(d, s);
+    renderSchedStatsBar();
+  }
+  /** Vẽ lại ô Địa điểm + 5 ô tiết của đúng 1 buổi (không dựng lại cả bảng — giữ con trỏ/ô đang mở). */
+  function refreshSessionInputs(d, s) {
+    const table = document.getElementById('schedGrid');
+    const sess = schedModalDraftDays[String(d)][s];
+    const loc = table.querySelector(`input.sched-loc[data-day="${d}"][data-session="${s}"]`);
+    if (loc) { loc.value = sess.location || ''; loc.placeholder = M.isNonTeachingType(sess.type) ? 'Ghi chú (không bắt buộc)' : 'Tên trường...'; }
+    table.querySelectorAll(`input.sched-period[data-day="${d}"][data-session="${s}"]`).forEach((el) => {
+      const pi = Number(el.dataset.periodIdx);
+      const tmp = document.createElement('template');
+      tmp.innerHTML = periodInputHtml(d, s, pi, sess);
+      const fresh = tmp.content.firstElementChild;
+      bindSchedInput(fresh);
+      el.replaceWith(fresh);
+    });
+  }
+  function bindSchedInput(el) {
+    el.addEventListener('input', () => {
+      const d = el.dataset.day, s = el.dataset.session, f = el.dataset.field;
+      const sess = schedModalDraftDays[d][s];
+      if (f === 'type') { onSessionTypeChange(d, s, sess, el.value); return; }
+      if (f === 'location') sess.location = el.value;
+      else if (f === 'period') sess.periods[Number(el.dataset.periodIdx)] = el.value;
+      renderSchedStatsBar();
+    });
+  }
+
+  // ---- "Chuyển nhanh theo trường" (12/2026) ----
+  // Tình huống hay gặp: 1 trường thi/nghỉ cả tuần → mọi buổi dạy ở trường đó chuyển sang Soạn bài (hoặc Nghỉ lễ…).
+  // Trước: mở từng buổi, đổi loại hình, xoá tay từng tiết. Giờ chọn trường + loại hình + Thứ → 1 bấm. Chỉ sửa bản nháp
+  // trong hộp này — ghi Firestore đúng 1 lần khi bấm "Lưu lịch tuần" như cũ (0 lượt đọc/ghi thêm).
+  let schedQuickUndo = null; // bản nháp trước lần "Chuyển nhanh" gần nhất, để Hoàn tác
+  /** Các tiết của 1 buổi trong bản nháp, kèm trường của TỪNG tiết (Lịch tuần thắng TKB lớp như M.effectivePeriods). */
+  function draftSessionCells(d, s) {
+    const sess = schedModalDraftDays[String(d)][s];
+    if (!sess || M.isNonTeachingType(sess.type)) return [];
+    const locs = M.splitLocations(sess.location);
+    const one = locs.length === 1 ? locs[0] : '';
+    const own = (sess.periods || []).map((x) => (typeof x === 'string' ? x.trim() : ''));
+    if (own.some(Boolean)) {
+      const ps = sess.periodSchools || [];
+      return own.map((maLop, i) => ({ maLop, truong: maLop ? (String(ps[i] || '').trim() || one) : '' }));
+    }
+    const TTM = window.EduModels.TeachingTimetable;
+    const tt = state.timetablesByTeacher[schedModalTeacherCode];
+    const cells = (tt && tt.days && tt.days[String(d)] && tt.days[String(d)][s]) || [];
+    return cells.map((c) => { const x = TTM ? TTM.cellOf(c) : { maLop: String(c || ''), truong: '' }; return { maLop: x.maLop, truong: x.maLop ? (x.truong || one) : '' }; });
+  }
+  function draftSessionSchools(d, s) {
+    const sess = schedModalDraftDays[String(d)][s];
+    if (!sess || M.isNonTeachingType(sess.type)) return [];
+    const set = new Set(M.splitLocations(sess.location));
+    draftSessionCells(d, s).forEach((c) => { if (c.truong) M.splitLocations(c.truong).forEach((x) => set.add(x)); });
+    return [...set];
+  }
+  const QUICK_TYPES = ['Soạn bài', 'Nghỉ lễ', 'Nghỉ phép', 'WFH', 'Làm việc tại cty'];
+  function renderSchedQuick() {
+    const box = document.getElementById('schedQuick');
+    if (!box || !schedModalDraftDays) return;
+    const schools = new Set();
+    M.WEEKDAYS.forEach((d) => M.SESSIONS.forEach((s) => draftSessionSchools(d, s).forEach((x) => schools.add(x))));
+    const list = [...schools].sort((a, b) => a.localeCompare(b, 'vi'));
+    if (!list.length && !schedQuickUndo) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = `
+      <span class="sq-label"><i class="fa-solid fa-school" aria-hidden="true"></i> Trường thi / nghỉ?</span>
+      ${list.length ? `<label class="sq-field"><span>Trường</span><select id="sqSchool">${list.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></label>
+      <label class="sq-field"><span>Ngày</span><select id="sqDay"><option value="">Cả tuần</option>${M.WEEKDAYS.map((d) => `<option value="${d}">${M.WEEKDAY_LABELS[d]}</option>`).join('')}</select></label>
+      <label class="sq-field"><span>Chuyển thành</span><select id="sqType">${QUICK_TYPES.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></label>
+      <button type="button" class="btn btn-primary btn-sm" id="sqApply">Áp dụng</button>` : ''}
+      ${schedQuickUndo ? '<button type="button" class="btn btn-ghost btn-sm" id="sqUndo"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Hoàn tác</button>' : ''}
+      <span class="sq-msg" id="sqMsg" aria-live="polite"></span>`;
+    box.querySelector('#sqApply')?.addEventListener('click', () => {
+      applySchedQuick(box.querySelector('#sqSchool').value, box.querySelector('#sqDay').value, box.querySelector('#sqType').value);
+    });
+    box.querySelector('#sqUndo')?.addEventListener('click', () => {
+      schedModalDraftDays = JSON.parse(schedQuickUndo);
+      schedQuickUndo = null;
+      renderSchedGrid();
+      setSchedQuickMsg('Đã hoàn tác lần chuyển nhanh.');
+    });
+  }
+  function setSchedQuickMsg(msg) { const el = document.getElementById('sqMsg'); if (el) el.textContent = msg; }
+  /** Mọi buổi DẠY ở `school` (cả tuần hoặc đúng 1 Thứ) → `type`. Buổi chỉ có trường đó: đổi cả buổi, bỏ hết tiết.
+   * Buổi dạy 2 trường: chỉ bỏ các tiết ở trường đó, buổi giữ loại hình + trường còn lại. */
+  function applySchedQuick(school, day, type) {
+    if (!school || !type) return;
+    const before = JSON.stringify(schedModalDraftDays);
+    let whole = 0, partial = 0, removed = 0;
+    M.WEEKDAYS.filter((d) => !day || String(d) === String(day)).forEach((d) => {
+      M.SESSIONS.forEach((s) => {
+        const schools = draftSessionSchools(d, s);
+        if (!schools.includes(school)) return;
+        const sess = schedModalDraftDays[String(d)][s];
+        const cells = draftSessionCells(d, s);
+        const others = schools.filter((x) => x !== school);
+        if (!others.length) {
+          removed += cells.filter((c) => c.maLop).length;
+          sess.type = type; sess.location = ''; sess.periods = ['', '', '', '', '']; delete sess.periodSchools;
+          whole++;
+          return;
+        }
+        const keep = cells.slice(0, M.PERIODS_PER_SESSION).map((c) => (c.maLop && M.splitLocations(c.truong).includes(school) ? { maLop: '', truong: '' } : c));
+        removed += cells.filter((c) => c.maLop).length - keep.filter((c) => c.maLop).length;
+        while (keep.length < M.PERIODS_PER_SESSION) keep.push({ maLop: '', truong: '' });
+        sess.periods = keep.map((c) => c.maLop);
+        sess.periodSchools = keep.map((c) => c.truong);
+        sess.location = M.joinLocations(others);
+        partial++;
+      });
+    });
+    if (!whole && !partial) { setSchedQuickMsg(`Không có buổi dạy nào ở ${school}${day ? ' vào ' + M.WEEKDAY_LABELS[day] : ''}.`); return; }
+    schedQuickUndo = before;
+    renderSchedGrid();
+    setSchedQuickMsg(`Đã chuyển ${whole} buổi sang ${type}${partial ? `, bỏ tiết ở ${school} trong ${partial} buổi dạy 2 trường` : ''} (bớt ${removed} tiết). Bấm "Lưu lịch tuần" để ghi.`);
+  }
+
   /** Dựng bảng sửa: 1 hàng nhãn "Thứ" trên cùng, rồi 2 nhóm (Sáng/Chiều) ×
    * (Loại hình / Địa điểm / Tiết 1-5) — input đọc/ghi trực tiếp vào
    * schedModalDraftDays qua data-attribute, không cần state riêng cho form. */
@@ -1378,23 +1537,22 @@
         <td class="sched-row-label">Loại hình</td>
         ${M.WEEKDAYS.map((d) => {
           const sess = schedModalDraftDays[String(d)][sessionKey];
-          return `<td><select class="sched-type" data-day="${d}" data-session="${sessionKey}" data-field="type">
-            ${['', ...M.TASK_TYPES].map((t) => `<option value="${esc(t)}" ${sess.type === t ? 'selected' : ''}>${t ? esc(t) : '— (trống)'}</option>`).join('')}
-          </select></td>`;
+          return `<td><select class="sched-type" data-day="${d}" data-session="${sessionKey}" data-field="type">${typeOptionsHtml(sess.type)}</select></td>`;
         }).join('')}
       </tr>`;
       const locRow = `<tr>
         <td class="sched-row-label">Địa điểm</td>
         ${M.WEEKDAYS.map((d) => {
           const sess = schedModalDraftDays[String(d)][sessionKey];
-          return `<td><input type="text" class="sched-loc" data-day="${d}" data-session="${sessionKey}" data-field="location" value="${esc(sess.location)}" placeholder="Tên trường..."></td>`;
+          const off = M.isNonTeachingType(sess.type);
+          return `<td><input type="text" class="sched-loc" data-day="${d}" data-session="${sessionKey}" data-field="location" value="${esc(sess.location)}" placeholder="${off ? 'Ghi chú (không bắt buộc)' : 'Tên trường...'}"></td>`;
         }).join('')}
       </tr>`;
       const periodRows = [0, 1, 2, 3, 4].map((pi) => `<tr>
         <td class="sched-row-label">Tiết ${pi + 1}</td>
         ${M.WEEKDAYS.map((d) => {
           const sess = schedModalDraftDays[String(d)][sessionKey];
-          return `<td class="sched-period-cell"><input type="text" class="sched-period" data-day="${d}" data-session="${sessionKey}" data-field="period" data-period-idx="${pi}" value="${esc(sess.periods[pi] || '')}" placeholder="Lớp" title="Lớp đang dạy tiết ${pi + 1} (để trống nếu không dạy)"></td>`;
+          return `<td class="sched-period-cell">${periodInputHtml(d, sessionKey, pi, sess)}</td>`;
         }).join('')}
       </tr>`).join('');
       return typeRow + locRow + periodRows;
@@ -1413,16 +1571,8 @@
 
     // Ghi trực tiếp vào draft khi người dùng gõ/chọn (không re-render toàn
     // bảng mỗi keystroke — tránh mất focus/con trỏ trong input).
-    table.querySelectorAll('select, input').forEach((el) => {
-      el.addEventListener('input', () => {
-        const d = el.dataset.day, s = el.dataset.session, f = el.dataset.field;
-        const sess = schedModalDraftDays[d][s];
-        if (f === 'type') sess.type = el.value;
-        else if (f === 'location') sess.location = el.value;
-        else if (f === 'period') sess.periods[Number(el.dataset.periodIdx)] = el.value;
-        renderSchedStatsBar();
-      });
-    });
+    table.querySelectorAll('select, input').forEach(bindSchedInput);
+    renderSchedQuick();
     renderSchedStatsBar();
   }
 
@@ -1463,7 +1613,9 @@
       <div class="import-stat"><b>${stats.periodsReview}</b><span>Tiết ôn thi (TT/Online)</span></div>
       <div class="import-stat"><b>${stats.sessionsPrep}</b><span>Buổi soạn bài</span></div>
       <div class="import-stat"><b>${stats.sessionsOffice}</b><span>Buổi làm tại cty</span></div>
-      <div class="import-stat"><b>${stats.sessionsMentor}</b><span>Lần trợ giảng/dự giảng</span></div>`;
+      <div class="import-stat"><b>${stats.sessionsMentor}</b><span>Lần trợ giảng/dự giảng</span></div>
+      <div class="import-stat stat-leave"><b>${stats.sessionsLeave}</b><span>Buổi nghỉ phép</span></div>
+      <div class="import-stat stat-holiday"><b>${stats.sessionsHoliday}</b><span>Buổi nghỉ lễ</span></div>`;
   }
 
   document.getElementById('schedModalSaveBtn').addEventListener('click', async () => {
@@ -1478,6 +1630,8 @@
     const code = schedModalTeacherCode;
     const weekKey = state.currentWeekKey;
     const draft = schedModalDraftDays;
+    // Buổi không dạy (Soạn bài, Nghỉ lễ…) không giữ mã lớp nào — dữ liệu lưu luôn sạch, mọi trang đọc ra đều trống.
+    M.clearNonTeachingPeriods(draft);
     try {
       // Đọc đúng doc này trước khi ghi (1 lượt — thay lượt đọc lại SAU khi ghi trước đây): 2 người cùng sửa lịch 1 giáo
       // viên thì người lưu sau từng ghi đè mất phần của người trước mà không ai biết.
@@ -2132,6 +2286,8 @@
           stats.newTeachers++;
         }
 
+        // Excel ghi buổi Soạn bài / Nghỉ… mà vẫn còn mã lớp ở các tiết → bỏ (cả buổi không dạy), như khi lưu ở hộp sửa.
+        M.clearNonTeachingPeriods(t.days);
         const oldSched = existing.sched.get(t.code);
         const sameSched = oldSched && oldSched.teacherName === t.name && oldSched.weekLabel === week.weekLabel
           && stableJson(oldSched.days || {}) === stableJson(t.days);

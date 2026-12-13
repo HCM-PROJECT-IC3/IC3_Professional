@@ -516,6 +516,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .tc-chip.onsite, .tc-chip.health { background: var(--red) }
 .tc-chip.remote  { background: var(--red) }
 .tc-chip.leave   { background: var(--text); color: var(--bg) }
+.tc-chip.holiday { background: #8a5a2b; color: #fff } /* Nghỉ lễ (12/2026, tách khỏi Nghỉ phép) */
 /* Ô trống trong 1 hàng có buổi kia bận — mờ, viền đứt, phân biệt rõ với
    chip màu thật để không nhầm là 1 loại hình phụ trách hợp lệ. */
 .tc-chip-off {
@@ -759,6 +760,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .dash-chip.onsite, .dash-chip.health { background: var(--red) }
 .dash-chip.remote  { background: var(--red) }
 .dash-chip.leave   { background: var(--text); color: var(--bg) }
+.dash-chip.holiday { background: #8a5a2b; color: #fff }
 
 /* ══════════════════════════════════════════════
    Bố cục menu NẰM NGANG Ở TRÊN, 2 HÀNG CÂN ĐỐI — mỗi hàng luôn chia rõ
@@ -955,6 +957,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .day-card-session.sess-onsite, .day-card-session.sess-health { background: var(--red-lt); border-color: rgba(240,72,62,.35) }
 .day-card-session.sess-remote { background: var(--red-lt); border-color: rgba(240,72,62,.35) }
 .day-card-session.sess-leave  { background: var(--card2); border-color: var(--text) }
+.day-card-session.sess-holiday { background: rgba(138,90,43,.12); border-color: #8a5a2b }
 
 /* Ô nhập luôn nền TRẮNG/tối (--card, không phải --card2) để nổi rõ trên
    khối buổi đã được tô màu phía sau, tránh 2 lớp nền trùng màu khó phân biệt. */
@@ -1403,3 +1406,32 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   .lv-trow .lv-tname, .lv-trow .lv-tot { grid-column: span 3 } .lv-arrow { display: none }
   .lv-grid, .lv-stats { grid-template-columns: 1fr } .lv-grid .span2 { grid-column: auto }
 }
+
+/* ── 12/2026: Sửa lịch tuần — buổi không dạy + "Trường thi / nghỉ?" ── */
+/* Buổi Soạn bài / Nghỉ phép / Nghỉ lễ / WFH…: ô tiết khoá lại, ghi rõ cả buổi (không gõ lớp vào buổi không dạy) */
+.sched-grid input.sched-period.is-off {
+  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--card2) 6px 12px);
+  border-style: dashed; color: var(--muted); cursor: not-allowed; font-weight: 700; text-align: center;
+}
+.sched-grid input.sched-period.is-off::placeholder { color: var(--muted); opacity: 1; font-size: .78rem }
+/* Thanh chuyển nhanh theo trường, trên bảng sửa */
+.sched-quick {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .75rem;
+  margin: 0 0 .75rem; padding: .6rem .8rem;
+  border: 1px solid var(--border, rgba(0,0,0,.12)); border-radius: 10px; background: var(--card2);
+}
+.sched-quick[hidden] { display: none }
+.sched-quick .sq-label { align-self: center; font-weight: 800; font-size: .86rem; color: var(--text) }
+.sched-quick .sq-label i { margin-right: .3rem; color: var(--purple) }
+.sched-quick .sq-field { display: flex; flex-direction: column; gap: .15rem; font-size: .72rem; font-weight: 700; color: var(--muted) }
+.sched-quick select { min-height: 36px; padding: 0 .55rem; border: 1px solid var(--border, rgba(0,0,0,.18)); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: .86rem; max-width: 16rem }
+.sched-quick .btn-sm { min-height: 36px; padding: 0 .9rem }
+.sched-quick .sq-msg { flex: 1 1 14rem; align-self: center; font-size: .82rem; font-weight: 600; color: var(--text) }
+.sched-stats-bar .import-stat.stat-leave b { color: var(--text) }
+.sched-stats-bar .import-stat.stat-holiday b { color: #8a5a2b }
+[data-theme="dark"] .sched-stats-bar .import-stat.stat-holiday b { color: #e0a870 }
+/* TKB lớp: buổi Lịch tuần ghi không dạy (Soạn bài, Nghỉ lễ…) — ô tiết đầu ghi rõ, không ô nhập */
+.tt-cell-inner.tt-cell-off { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 2.6rem;
+  border: 1.5px dashed var(--border); border-radius: 8px; background: var(--card2); color: var(--text); text-align: center }
+.tt-cell-inner.tt-cell-off b { font-size: .86rem }
+.tt-cell-inner.tt-cell-off span { font-size: .68rem; color: var(--muted); font-weight: 600 }

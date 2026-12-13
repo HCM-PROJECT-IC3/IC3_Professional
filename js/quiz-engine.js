@@ -1909,6 +1909,7 @@ function updateSidebar() {
     tag.hidden = !left;
     sub.title = left ? `Còn ${left} câu chưa làm` : 'Đã làm hết — nộp bài';
   }
+  _updateSidebarTools();
   _scrollActiveQBtnIntoView();
   // Chờ renderer vẽ xong (nhiều chỗ gọi updateSidebar() TRƯỚC khi vẽ lại câu).
   requestAnimationFrame(_updatePendingChip);
@@ -1916,12 +1917,36 @@ function updateSidebar() {
   window.dispatchEvent(new CustomEvent('edu:quiz-updated'));
 }
 
+/** Khối dưới lưới số câu (index.html #sbTools): Ôn luyện → "Đã kiểm tra: x đúng · y sai"; nút "Tới câu chưa làm"
+ * nhảy tới câu chưa làm KẾ TIẾP sau câu đang xem (vòng lại từ đầu) — khỏi dò từng ô trong lưới 50 câu. */
+function _updateSidebarTools() {
+  const n = State.questions.length;
+  const tally = document.getElementById('sbTally');
+  if (tally) {
+    const vals = Object.values(State.checked || {});
+    const ok = vals.filter((v) => v === 'correct').length, bad = vals.length - ok;
+    tally.hidden = State.examMode !== 'practice' || !vals.length;
+    tally.innerHTML = `Đã kiểm tra <b>${vals.length}</b> câu: <span class="sb-ok">${ok} đúng</span> · <span class="sb-bad">${bad} sai</span>`;
+  }
+  const next = document.getElementById('sbNext');
+  if (!next) return;
+  let target = -1;
+  for (let k = 1; k <= n; k++) {
+    const j = (State.current + k) % n;
+    if (!isAnswered(j) && j !== State.current) { target = j; break; }
+  }
+  next.hidden = target < 0;
+  if (target < 0) return;
+  next.innerHTML = `Tới câu chưa làm <b>${target + 1}</b> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>`;
+  next.onclick = () => jumpTo(target);
+}
+
 /** Danh sách câu dài (49 câu) tự cuộn → ô câu đang làm luôn nằm trong khung
  * nhìn. Chỉ cuộn riêng .sidebar (không dùng scrollIntoView vì nó cuộn cả khu câu hỏi). */
 function _scrollActiveQBtnIntoView() {
   const sb = document.getElementById('examSidebar');
   const b = document.getElementById(`qbtn-${State.current}`);
-  if (!sb || !b || sb.classList.contains('collapsed')) return;
+  if (!sb || !b || !b.offsetParent) return;
   const s = sb.getBoundingClientRect(), r = b.getBoundingClientRect(), pad = 14;
   const legend = sb.querySelector('.legend--counts');
   const top = s.top + pad + (legend && legend.offsetParent ? legend.offsetHeight : 0); // chú thích dính đầu danh sách
@@ -1937,6 +1962,12 @@ function _scrollActiveQBtnIntoView() {
 function _shortOptions(q) {
   const opts = q.options || [];
   return opts.length >= 3 && opts.every(o => String(o).replace(/<[^>]*>/g, '').length <= 70);
+}
+/** Câu có hình, đáp án ngắn (≤ 40 ký tự, ≥ 4 đáp án): vẫn chia 2 cột — 1 cột dài đẩy đáp án cuối xuống dưới thanh nút.
+ * Hình đặt cạnh đáp án (khu rộng, .q-card.has-img) thì CSS tự về 1 cột. */
+function _shortImgOptions(q) {
+  const opts = q.options || [];
+  return opts.length >= 4 && opts.every((o) => String(o).replace(/<[^>]*>/g, '').length <= 40);
 }
 /** Đáp án rất ngắn (1–2 từ như "Crop", "Trim") → giữ 2 cột cả trên điện thoại. */
 function _tinyOptions(q) {
@@ -2297,6 +2328,10 @@ function showGameBreak(onContinue) {
  *   - Hiển thị imageUrl / image_file (img/) nếu có
  *   - Điều phối renderSingle / renderMulti / renderTrueFalse / renderMatching
  */
+// Dạng câu mà hình minh hoạ đặt được CẠNH đáp án ở khu rộng (css/quiz-play.css .q-card.has-img). Nối/phân loại/kéo thả
+// cần trọn bề ngang cho các cột của chúng nên giữ hình phía trên (hình tự co theo _fitQuestion).
+const _SIDE_IMG_TYPES = ['single', 'multi', 'truefalse', 'list', 'ordering'];
+
 function renderQuestion(idx) {
   State.current = idx;
   const q = State.questions[idx];
@@ -2342,7 +2377,7 @@ function renderQuestion(idx) {
     : '';
 
   panel.innerHTML = `
-    <div class="q-card${q.type === 'hotspot' ? ' q-card--hotspot' : ''}" data-qtype="${q.type}">
+    <div class="q-card${q.type === 'hotspot' ? ' q-card--hotspot' : ''}${imgBlock && _SIDE_IMG_TYPES.includes(q.type) ? ' has-img' : ''}" data-qtype="${q.type}">
       <div class="q-header">
         <div class="q-badge">${idx + 1}</div>
         <div class="q-meta">
@@ -2388,10 +2423,10 @@ function renderQuestion(idx) {
    câu dài giữ cỡ gọn. Thử từ mức to nhất (fit-3) xuống, lấy mức đầu tiên vừa
    khung; fit-s là nấc nhỉnh hơn cỡ gọn một chút. Đáp án 2 cột thử thêm bản
    1 cột (fit-1col) khi còn đủ chỗ. ── */
-const _FIT_STEPS = [[3, true], [3, false], [2, true], [2, false], [1, true], [1, false], ['s', true], ['s', false], [0, false]];
+const _FIT_STEPS = [[3, true], [3, false], [2, true], [2, false], [1, true], [1, false], ['s', true], ['s', false], [0, false], ['t', false]]; // 't': nấc gọn cuối, chỉ khi không nấc nào vừa
 
 function _fitClear(card) {
-  card.classList.remove('fit-s', 'fit-1', 'fit-2', 'fit-3', 'fit-1col');
+  card.classList.remove('fit-s', 'fit-t', 'fit-1', 'fit-2', 'fit-3', 'fit-1col');
 }
 
 function _fitApply(card, level, oneCol) {
@@ -2407,30 +2442,103 @@ function _fitOverflows(panel) {
 function _fitQuestion(panel, from = 0) {
   const card = panel?.querySelector('.q-card');
   if (!card || card.classList.contains('q-card--hotspot') || !panel.clientHeight) return;
+  _capCheckColumn(panel, card);
+  if (from === 0) card.classList.remove('q-side'); // xoay máy / đổi cỡ: tính lại từ đầu
   const has2col = !!card.querySelector('.options-list--2col');
-  // Thử mọi nấc còn lại, chọn nấc vừa khung mà câu cao nhất (lấp chỗ trống nhiều nhất);
-  // không nấc nào vừa thì dùng nấc nhỏ nhất.
-  let best = -1, bestH = -1;
-  for (let i = from; i < _FIT_STEPS.length; i++) {
-    const [level, oneCol] = _FIT_STEPS[i];
-    if (oneCol && !has2col) continue;
-    _fitApply(card, level, oneCol);
-    if (_fitOverflows(panel)) continue;
-    if (card.offsetHeight > bestH + 4) { best = i; bestH = card.offsetHeight; }
-  }
-  const pick = best >= 0 ? best : _FIT_STEPS.length - 1;
-  _fitApply(card, ..._FIT_STEPS[pick]);
-  card.dataset.fitStep = pick;
+  // Thử mọi nấc còn lại, chọn nấc vừa khung mà câu cao nhất (lấp chỗ trống nhiều nhất).
+  const bestStep = () => {
+    let best = -1, bestH = -1;
+    for (let i = from; i < _FIT_STEPS.length; i++) {
+      const [level, oneCol] = _FIT_STEPS[i];
+      if (oneCol && !has2col) continue;
+      _fitApply(card, level, oneCol);
+      if (_fitOverflows(panel)) continue;
+      if (card.offsetHeight > bestH + 4) { best = i; bestH = card.offsetHeight; }
+    }
+    return best;
+  };
+  // Câu có hình (12/2026): trước đây chỉ chữ co lại, hình giữ tới 64% màn → đáp án bị đẩy xuống dưới thanh nút, phải
+  // cuộn mới thấy (dễ sót đáp án). Nay hình cũng co từng nấc: lấy hình TO NHẤT mà cả đề + đáp án vẫn vừa khung với
+  // chữ từ cỡ "s" trở lên; không được thì ưu tiên chữ cỡ thường (hình nhỏ hơn) trước nấc gọn 't'; vẫn không vừa thì
+  // hình nhỏ nhất + chữ gọn nhất (cuộn là đường cuối).
+  const caps = from === 0 ? _imgCaps(card) : [card.style.getPropertyValue('--qimg-max')];
+  const rank = (b) => (_FIT_STEPS[b][0] === 't' ? 2 : _FIT_STEPS[b][0] === 0 ? 1 : 0);
+  const setCap = (cap) => { if (cap) card.style.setProperty('--qimg-max', cap); else card.style.removeProperty('--qimg-max'); };
+  const search = () => {
+    let pick = -1, fallback = null;
+    for (const cap of caps) {
+      setCap(cap);
+      const b = bestStep();
+      if (b < 0) continue;
+      if (rank(b) === 0) return { cap, b, r: 0, over: 0 };
+      if (!fallback || rank(b) < fallback.r) fallback = { cap, b, r: rank(b), over: 0 };
+    }
+    if (fallback) return fallback;
+    pick = _FIT_STEPS.length - 1; // không nấc nào vừa: chữ gọn nhất, hình nhỏ nhất (nấc cuối của vòng trên)
+    _fitApply(card, ..._FIT_STEPS[pick]);
+    return { cap: caps[caps.length - 1], b: pick, r: 3, over: panel.scrollHeight - panel.clientHeight };
+  };
+  // Điện thoại xoay ngang (màn thấp, bề ngang dư): thử cả bố cục ĐỀ (+ hình) bên trái – ĐÁP ÁN bên phải (.q-side) lẫn
+  // xếp chồng; giữ cách vừa khung hơn (chữ to hơn, hoặc phần bị khuất ít hơn). Câu có hình thử bố cục 2 cột trước.
+  let res = null;
+  if (from === 0 && _sideFitAllowed(panel, card)) {
+    for (const side of card.classList.contains('has-img') && innerHeight <= 500 ? [true, false] : [false, true]) {
+      card.classList.toggle('q-side', side);
+      const r = search(); r.side = side;
+      if (!res || r.r < res.r || (r.r === res.r && r.over < res.over)) res = r;
+      if (res.r === 0) break;
+    }
+    card.classList.toggle('q-side', res.side);
+  } else res = search();
+  setCap(res.cap);
+  _fitApply(card, ..._FIT_STEPS[res.b]);
+  card.dataset.fitStep = res.b;
   if (from === 0) _fitWatch(panel, card);
+  _updateMoreHint(panel);
 }
 
-/** Khoá/mở cỡ chữ câu đang xem; mở khoá thì co giãn lại từ đầu (lấy lại cỡ to nếu đủ chỗ). */
-function _fitLock(on) {
-  const panel = document.getElementById('qPanel');
-  const card = panel?.querySelector('.q-card');
-  if (!card) return;
-  card.dataset.fitLock = on ? '1' : '';
-  if (!on) _fitQuestion(panel);
+/** Bố cục đề trái – đáp án phải (.q-side): chỉ thử ở màn ngang (rộng hơn cao) đủ bề ngang. Câu có hình ở khu ≥860px đã có
+ * bố cục hình trái – đáp án phải riêng (css/quiz-play.css .has-img). */
+function _sideFitAllowed(panel, card) {
+  if (card.classList.contains('has-check') || innerWidth <= innerHeight || panel.clientWidth < 560) return false;
+  return !(card.classList.contains('has-img') && panel.clientWidth >= 860);
+}
+
+/** Màn quá thấp (điện thoại, nhất là xoay ngang) mà co hết cỡ vẫn không vừa: nhãn nổi "Còn phần bên dưới" ngay trên
+ * hàng nút đáy để em không bỏ sót đáp án bị khuất; bấm thì cuộn xuống, kéo hết thì tự ẩn. Nằm CUỐI .q-nav —
+ * js/a11y-assistant.js chỉ dùng 3 nút đầu. */
+function _updateMoreHint(panel) {
+  const nav = panel?.querySelector('.q-nav');
+  if (!nav) return;
+  let hint = nav.querySelector('.q-more-hint');
+  const hidden = panel.scrollHeight - panel.clientHeight - panel.scrollTop > 12;
+  if (!hint) {
+    if (!hidden) return;
+    hint = document.createElement('button');
+    hint.type = 'button';
+    hint.className = 'q-more-hint';
+    hint.innerHTML = '<i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Còn phần bên dưới — kéo xuống xem hết';
+    hint.addEventListener('click', () => panel.scrollBy({ top: Math.round(panel.clientHeight * 0.7), behavior: 'smooth' }));
+    nav.appendChild(hint);
+  }
+  hint.hidden = !hidden;
+  if (!panel.dataset.moreHintBound) {
+    panel.dataset.moreHintBound = '1';
+    let raf = 0;
+    panel.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => _updateMoreHint(panel)); }, { passive: true });
+  }
+}
+
+/** Các nấc chiều cao tối đa của hình minh hoạ (lớn → nhỏ). '' = cỡ mặc định trong CSS. Không có hình: chỉ 1 nấc. */
+function _imgCaps(card) {
+  const img = card.querySelector('.img-illus-custom img');
+  if (!img) return [''];
+  const base = Math.min(innerHeight * 0.64, 680);
+  // Điện thoại: cho hình nhỏ thêm (dọc tới 90px, xoay ngang ≤500px tới 64px) — đã có nút kính lúp phóng to, còn hơn đáp
+  // án bị khuất. Chỉ xuống tới đó khi các cỡ hình lớn hơn đều không vừa (vòng lặp _fitQuestion thử từ to tới nhỏ).
+  const low = innerHeight <= 500, phone = low || innerWidth <= 720, min = low ? 64 : phone ? 90 : 110;
+  const steps = phone ? [0.78, 0.6, 0.46, 0.34, 0.26, 0.2, 0.15] : [0.78, 0.6, 0.46, 0.34, 0.26];
+  return ['', ...new Set(steps.map((f) => Math.max(min, Math.round(base * f)) + 'px'))];
 }
 
 // Nội dung đổi sau khi đã co giãn (ảnh tải xong, thẻ được kéo vào nhóm, cửa sổ
@@ -2441,12 +2549,20 @@ function _fitWatch(panel, card) {
   if (typeof ResizeObserver === 'function') {
     _fitObserver?.disconnect();
     // Đổi lớp ở khung hình sau (rAF), không đổi ngay trong callback — tránh vòng lặp đo của trình duyệt.
+    // Theo dõi cả hàng nút đáy: chip "Còn N dòng chưa chọn" hiện SAU lần co đầu → hàng nút cao thêm ~40px, khu câu hỏi
+    // thấp lại mà thẻ câu không đổi cỡ (trước: đáp án cuối bị khuất ~18px trên điện thoại). Hàng nút đổi cao → co lại từ đầu.
+    const nav = panel.querySelector('.q-nav');
+    let navH = nav ? nav.offsetHeight : 0;
     _fitObserver = new ResizeObserver(() => requestAnimationFrame(() => {
-      if (!card.isConnected || card.dataset.fitLock === '1' || !_fitOverflows(panel)) return;
+      if (!card.isConnected) return;
+      _updateMoreHint(panel);
+      if (nav && nav.offsetHeight !== navH) { navH = nav.offsetHeight; _fitQuestion(panel); return; }
+      if (!_fitOverflows(panel)) return;
       const cur = +card.dataset.fitStep || 0;
       if (cur < _FIT_STEPS.length - 1) _fitQuestion(panel, cur + 1);
     }));
     _fitObserver.observe(card);
+    if (nav) _fitObserver.observe(nav);
   }
   card.querySelectorAll('img').forEach(img => {
     if (!img.complete) img.addEventListener('load', () => _fitQuestion(panel), { once: true });
@@ -2490,11 +2606,14 @@ function checkCurrentAnswer() {
     return;
   }
   const d = _buildQuestionDetail(q, i);
-  _fitLock(true); // giữ cỡ chữ khi giải thích hiện ra (cuộn xuống xem), không co nhỏ đột ngột
+  if (d.status === 'skipped') {
+    // Chưa trả lời: không tốn lượt, không dựng khung kết quả (bố cục câu giữ nguyên) — chỉ nhắc + nháy chip "Còn N…".
+    showNotification('Em chưa chọn đáp án — chọn xong rồi bấm Kiểm tra nhé.', 'warning');
+    const chip = document.querySelector('#exam .q-nav > .q-pending');
+    if (chip) { chip.classList.remove('q-pending-flash'); void chip.offsetWidth; chip.classList.add('q-pending-flash'); }
+    return;
+  }
   _renderCheckResult(d);
-  const el = document.getElementById('qCheckResult');
-  if (el && el.firstElementChild) el.firstElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  if (d.status === 'skipped') return; // chưa trả lời: không tốn lượt
 
   State.checked[i] = d.status === 'correct' ? 'correct' : 'incorrect';
   _lockCheckedAnswer();
@@ -2506,6 +2625,38 @@ function checkCurrentAnswer() {
   }
   saveInProgress(); // tải lại trang vẫn giữ khoá
   updateSidebar();
+  _showCheckResult(); // sau khoá + updateSidebar: dòng "Em đã chọn…" đã ẩn, đo đúng chiều cao thật
+}
+
+/** Cột kết quả bên phải (khu rộng) cao tối đa bằng phần nhìn thấy, dài hơn thì tự cuộn RIÊNG cột đó: câu sắp xếp/phân
+ * loại có danh sách đáp án dài không đẩy cả câu phải cuộn, và không làm _fitQuestion thu nhỏ chữ đáp án bên trái. */
+function _capCheckColumn(panel, card) {
+  const wrap = card.querySelector('.q-check-wrap');
+  if (!wrap) return;
+  wrap.style.maxHeight = '';
+  if (!card.classList.contains('has-check') || getComputedStyle(card).display !== 'grid') return;
+  const nav = panel.querySelector('.q-nav');
+  const top = wrap.getBoundingClientRect().top + panel.scrollTop - panel.getBoundingClientRect().top;
+  const avail = panel.clientHeight - (nav ? nav.offsetHeight : 0) - top - 28; // 28: đệm đáy thẻ + lề
+  wrap.style.maxHeight = Math.max(220, Math.round(avail)) + 'px';
+}
+
+/** Kết quả kiểm tra phải hiện NGAY, cùng lúc với các đáp án vừa tô xanh/đỏ — không bắt em kéo xuống, mà cũng không
+ * cuộn đáp án ra khỏi màn hình (trước 12/2026: cuộn tới phần giải thích → "Đáp án đúng là ô màu xanh" mà không thấy ô nào).
+ * Khu câu hỏi rộng: kết quả sang cột phải cạnh đáp án (css/quiz-play.css .q-card.has-check). Sau đó co giãn lại cỡ chữ
+ * cho CẢ câu + kết quả vừa 1 khung. Vẫn tràn (điện thoại) thì chỉ cuộn vừa đủ cho dòng Đúng/Sai lộ ra ở đáy. */
+function _showCheckResult() {
+  const panel = document.getElementById('qPanel');
+  const card = panel?.querySelector('.q-card');
+  if (!card) return;
+  _fitQuestion(panel);
+  // Câu nối 2 cột: đường nối vẽ theo toạ độ đo — cột trái vừa hẹp lại nên vẽ lại sau khi bố cục xong.
+  if (State.questions[State.current]?.type === 'matching') requestAnimationFrame(() => drawMatchLines(State.current));
+  const banner = document.querySelector('#qCheckResult .q-check-banner');
+  if (banner && _fitOverflows(panel)) {
+    const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    banner.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+  }
 }
 
 /** Khoá phần trả lời của câu đang xem (đã kiểm tra): inert + chặn ở pha capture mọi click/chạm/kéo/phím —
@@ -2528,6 +2679,7 @@ function _lockCheckedAnswer() {
 function _renderCheckResult(d) {
   const el = document.getElementById('qCheckResult');
   if (!el) return;
+  el.closest('.q-card')?.classList.add('has-check'); // khu rộng: kết quả sang cột phải cạnh đáp án
 
   if (d.status === 'skipped') {
     el.innerHTML = `<div class="q-check-banner q-check-skip">
@@ -2539,7 +2691,7 @@ function _renderCheckResult(d) {
 
   const isCorrect = d.status === 'correct';
   const banner = `<div class="q-check-banner ${isCorrect ? 'q-check-correct' : 'q-check-wrong'}">
-    ${isCorrect ? '<i class="fa-solid fa-circle-check"></i> Chính xác! Làm tốt lắm.' : '<i class="fa-solid fa-circle-xmark"></i> Chưa đúng — xem giải thích bên dưới để hiểu vì sao nhé.'}
+    ${isCorrect ? '<i class="fa-solid fa-circle-check"></i> Chính xác! Làm tốt lắm.' : '<i class="fa-solid fa-circle-xmark"></i> Chưa đúng — xem đáp án đúng và giải thích để hiểu vì sao nhé.'}
   </div>`;
   // showQuestionText:false vì đề bài đã hiển thị sẵn ngay phía trên trong
   // .q-header — lặp lại lần nữa ở đây sẽ dư thừa (khác với review-detail.js
@@ -2695,7 +2847,7 @@ function renderSingle(q, qi) {
   const ALPHA   = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const noMarker = _hasImage(q); // câu có ảnh minh hoạ → ẩn nhãn A/B/C/D, chỉ còn nội dung để click
 
-  const useGrid = !noMarker && _shortOptions(q);
+  const useGrid = noMarker ? _shortImgOptions(q) : _shortOptions(q);
 
   document.getElementById('q-body').innerHTML = `
     <div class="options-list${useGrid ? ' options-list--2col' : ''}${useGrid && _tinyOptions(q) ? ' options-list--tiny' : ''}">
@@ -2740,7 +2892,7 @@ function renderMulti(q, qi) {
   // Nhiều lựa chọn (>4) hoặc đáp án ngắn → chia 2 cột để vừa màn hình, đỡ cuộn dài
   // (xem .options-list--2col trong style.css). Ảnh minh hoạ (noMarker)
   // thường đi kèm chú thích dài hơn nên vẫn giữ 1 cột cho dễ đọc.
-  const useGrid = !noMarker && ((q.options || []).length > 4 || _shortOptions(q));
+  const useGrid = noMarker ? _shortImgOptions(q) : ((q.options || []).length > 4 || _shortOptions(q));
 
   document.getElementById('q-body').innerHTML = `
     <div class="multi-hint" style="

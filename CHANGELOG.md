@@ -23,6 +23,59 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 14/12/2026 — Lịch giảng dạy: buổi "Soạn bài" (trường thi) không còn hiện lớp cũ, tách Nghỉ phép / Nghỉ lễ, chuyển nhanh theo trường
+
+**Firebase: 0 lượt thêm.** Apps Script: 0. Lưu lịch tuần vẫn đúng 1 lượt đọc + 1 lượt ghi như trước (đo bằng e2e `lich-giang-day`, Firestore giả).
+
+- **Sửa lỗi:** buổi đã chuyển sang Soạn bài (vd tuần 21–26/12 trường THCS Mạch Kiếm Hùng thi) vẫn hiện "Soạn bài · 6A4", "Soạn bài · 6A1" ở Tổng quan và còn lớp ở TKB lớp — vì buổi không gõ lớp ở Lịch tuần thì trang lấy lớp cũ từ TKB lớp. Nay mọi buổi **không dạy** (Soạn bài, Làm việc tại cty, WFH, Khám SK, Nghỉ phép, Nghỉ lễ) là cả buổi trống ở Tổng quan, Thẻ, TKB lớp, Điểm danh, PDF lịch tuần, Phiếu công tác, đơn nghỉ phép. Danh sách chung ở `js/models/teaching-schedule.model.js` (`NON_TEACHING_TYPES`). Dữ liệu cũ đã lưu cũng hiện đúng, không cần sửa tay.
+- **Tự động khi sửa lịch:** đổi Loại hình sang loại không dạy → các tiết + trường của buổi đó tự bỏ (báo "đã bỏ 2 tiết (6A4, 6A1)"), ô tiết khoá lại và ghi "Cả buổi: Soạn bài". Đổi lại loại dạy → mở ô để gõ. Khi lưu và khi nhập Excel, buổi không dạy không giữ mã lớp nào.
+- **"Trường thi / nghỉ?"** trong hộp sửa lịch: chọn trường + Cả tuần (hoặc 1 Thứ) + Soạn bài / Nghỉ lễ / Nghỉ phép / WFH / Làm việc tại cty → mọi buổi dạy ở trường đó đổi trong 1 bấm; buổi dạy 2 trường chỉ bỏ các tiết ở trường đó. Có Hoàn tác. Chỉ sửa bản nháp, ghi khi bấm Lưu.
+- **Nghỉ phép và Nghỉ lễ tách riêng** (trước là 1 loại "Nghỉ phép/ lễ"): 2 lựa chọn, 2 màu (Nghỉ lễ màu nâu), thống kê tuần có "Buổi nghỉ phép" và "Buổi nghỉ lễ" riêng. Buổi cũ còn "Nghỉ phép/ lễ" vẫn hiện, ô chọn ghi "(cũ — chọn lại Nghỉ phép hoặc Nghỉ lễ)"; báo cáo vẫn đếm.
+- **TKB lớp:** buổi không dạy theo Lịch tuần hiện ô "Soạn bài – cả buổi · theo Lịch tuần" thay cho ô nhập lớp.
+- **Điểm danh:** tuần cả tuần nghỉ/soạn bài không còn mượn lớp của tuần trước.
+- Test: `node js/models/__tests__/teaching-schedule.model.test.js` (+7), `node js/so-lop/__tests__/tkb-source.test.js` (+2), E2E mới `lich-giang-day` (11 kiểm tra).
+
+## 13/12/2026 (đợt 5) — Điện thoại và màn thấp: dải số câu lên chung hàng "Câu x/y", đề trái – đáp án phải khi màn ngang
+
+**Firebase: 0 lượt thêm.** Apps Script: 0. Chỉ đổi giao diện (`js/quiz-engine.js`, `css/quiz-play.css`).
+
+Đo lại 63 câu thật × 11 cỡ màn × Chữ to bật/tắt. Số câu phải cuộn, đợt 4 → đợt 5 (Chữ to / chữ thường):
+máy tính, tablet (1920×1080 … 768×1024, cả 1366×650 và 1024×768): 3–6 → **0** ở mọi cỡ · điện thoại 390×844: 17/19 → 5/5 ·
+360×740: 46/22 → 14/14 · xoay ngang 844×390: 63/54 → 21/18 · xoay ngang 667×375: 60/53 → 34/22. Không chỗ nào tràn ngang, không chữ nào dưới 14px.
+
+- **Điện thoại (dọc và xoay ngang):** dải số câu nằm CHUNG hàng với "Câu x/y" (thay thanh tiến độ — chính dải số câu đã tô màu câu đã làm). Trước: hàng tiến độ + dải số câu riêng + nút thu gọn chiếm ~110px; nay 42px. Bỏ nút thu gọn dải số câu trên điện thoại (không còn cần).
+- **Điện thoại xoay ngang:** thanh trên cùng và hàng số câu gộp thành 1 hàng; dòng Đúng/Sai giữ chữ bên trái – nút bên phải (trước: nút rớt xuống dưới chữ); chip "Còn N dòng chưa chọn" nằm chung hàng nút đáy; hàng nút đáy mỏng hơn.
+- **Đề trái – đáp án phải khi màn ngang thấp:** câu co hết cỡ vẫn tràn thì tự thử bố cục đề (+ hình) cột trái, đáp án cột phải; giữ cách nào vừa khung hơn. Nhờ đó laptop 1366×650 không còn câu phân loại có hình phải kéo.
+- **Hình trên điện thoại** được co nhỏ hơn khi cần (dọc tới 90px, xoay ngang tới 64px; nút kính lúp phóng to vẫn ở góc hình) — chỉ khi các cỡ lớn hơn đều không vừa.
+- **Sửa lỗi:** chip "Còn N dòng chưa chọn" hiện sau lần co chữ đầu tiên → hàng nút cao thêm mà câu không được co lại, đáp án cuối bị khuất ~18px. Nay hàng nút đổi chiều cao thì câu tự co lại.
+- Còn phải kéo: các câu rất dài trên màn nhỏ (5–6 đáp án dài, phân loại/nối nhiều thẻ) — nhãn "Còn phần bên dưới" vẫn nhắc để không sót.
+- E2E `lam-bai`: thêm 4 kiểm tra (390×844, 360×740, 844×390, 667×375: dải số câu chung hàng "Câu x/y" và bấm được; câu Đúng/Sai 3 dòng không cuộn).
+
+## 13/12/2026 (đợt 4) — Trang làm bài vừa 1 màn trên nhiều thiết bị: câu có hình không còn đẩy đáp án xuống dưới
+
+**Firebase: 0 lượt thêm.** Apps Script: 0. Chỉ đổi giao diện (`js/quiz-engine.js`, `css/quiz-play.css`, `css/kid-mode.css`, `style.css`).
+
+Đo bằng Chrome trên 63 câu thật (33 câu có hình) × 10 cỡ màn × Chữ to bật/tắt. Số câu phải cuộn mới thấy hết đáp án, trước → sau:
+1920×1080: 30 → 0 · 1912×800: 33 → 0 · 1366×768: 35 → 3 (Chữ to), 33 → 0 · 1280×720: 38 → 3, 33 → 0 · 1024×768: 38 → 6, 33 → 0 · 768×1024 (tablet dọc): 33 → 0 · điện thoại 390×844: 51 → 17, 38 → 19.
+
+- **Câu có hình:** khu rộng thì đề nằm ngang phía trên, hình bên trái, đáp án bên phải (trắc nghiệm, đúng/sai, sắp xếp). Mọi màn: hình tự co từng nấc (trước chỉ chữ co, hình giữ tới 64% màn) cho đến khi đề + hình + đáp án vừa 1 khung, ưu tiên giữ chữ đủ to. Nút kính lúp nằm đè ở góc hình thay vì chiếm 1 hàng riêng. Đáp án ngắn của câu có hình được xếp 2 cột như câu thường.
+- **Tràn ngang ở laptop 1024px và máy tính bảng** (có cả ở bản trước): hàng nút đáy dài hơn màn khi có chip "Còn 3 mục chưa nối" hoặc bật Chữ to, nút Nộp bài lòi ra ngoài. Nay ở khu 701–940px, nút Câu trước/Đánh dấu chỉ còn biểu tượng, chip được co lại.
+- **Chữ to theo cả chiều cao màn:** vẫn to trên màn cao, gọn lại trên laptop 650–768px. Thêm nấc co cuối "gọn" (chữ ≥ 15px), chỉ dùng khi không nấc nào khác vừa. Nhãn "✓ Em chọn" của Chữ to không còn đè lên chữ đáp án dài (các nấc co từng xoá mất khoảng chừa cho nhãn).
+- **Điện thoại:** thanh trên cùng 1 hàng (trước: nút sáng/tối rớt xuống hàng 2), hàng "Câu x/y", dải số câu, hàng nút đáy mỏng hơn; Chữ to không còn rớt "Câu tiếp" xuống hàng 2; chữ ô nối/phân loại/đúng-sai không dưới 14px (trước: 13,2px). Điện thoại xoay ngang: thanh trên cùng bản mỏng.
+- **Không sót đáp án khi màn quá thấp:** co hết cỡ mà vẫn còn phần bị khuất (điện thoại, nhất là xoay ngang) thì hiện nhãn "Còn phần bên dưới — kéo xuống xem hết" trên hàng nút; bấm để cuộn, kéo hết thì tự ẩn.
+- E2E `lam-bai`: thêm 16 kiểm tra (câu có hình ở 1912×800, 1366×768, 1024×768, 768×1024, Chữ to/thường, sáng/tối: không cuộn, không tràn ngang).
+
+## 13/12/2026 (đợt 3) — Trang làm bài: bấm "Kiểm tra đáp án" thấy kết quả ngay, không phải kéo xuống
+
+**Firebase: 0 lượt thêm.** Apps Script: 0. Chỉ đổi giao diện ở `index.html`, `js/quiz-engine.js`, `js/kid-mode.js`, `css/quiz-play.css`, `css/kid-mode.css`.
+
+- **Kết quả kiểm tra nằm cạnh đáp án.** Khu câu hỏi đủ rộng (máy tính, màn chiếu) thì Đúng/Sai, thẻ Ghi nhớ và giải thích sang cột phải, các đáp án vẫn ở nguyên bên trái; chữ tự co lại để cả hai cột vừa 1 màn. Trước: kết quả nằm dưới đáp án, trang tự cuộn xuống làm khuất các ô vừa tô ("Đáp án đúng là ô màu xanh" mà không thấy ô nào). Lời giải dài (câu sắp xếp, phân loại) thì cột phải tự cuộn riêng. Điện thoại: dòng Đúng/Sai hiện ngay dưới đáp án.
+- **Màu đúng/sai rõ nghĩa, cả khi tắt Chữ to:** xanh lá = đáp án đúng, đỏ = em chọn sai. Trước: ô em chọn (kể cả ô sai) vẫn xanh dương, lẫn với lời nhắc "ô màu xanh". Chữ thường có thêm nhãn "✓ Đáp án đúng" / "✗ Em chọn", không còn danh sách đáp án lặp lại bên dưới.
+- **Thẻ Ghi nhớ gọn:** không chép lại đề, gộp đáp án đúng + giải thích vào 1 thẻ, nút Nghe lại cùng hàng tiêu đề. Câu sắp xếp sai chỉ hiện "Thứ tự đúng" (thứ tự em chọn đã ở bên trái). Đã kiểm tra thì ẩn dòng "Em đã chọn… đủ rồi" và chip "Đã chọn đủ 2/2" (đáp án tô màu đã nói điều đó).
+- **Chưa chọn đáp án mà bấm Kiểm tra:** chỉ nhắc 1 dòng và nháy chip "Còn N…", không dựng khung kết quả làm xô lệch câu.
+- **Cột số câu:** thu gọn thì thành 2 cột ô nhỏ, 16–20 câu vừa trọn (trước: 1 cột dọc phải cuộn, câu 13 bị cắt). Chỗ trống dưới lưới số câu có nút "Tới câu chưa làm N" (câu chưa làm kế tiếp) và, khi Ôn luyện, "Đã kiểm tra x câu: y đúng · z sai".
+- E2E `lam-bai`: thêm 6 kiểm tra (Đúng/Sai + ô đúng + ô sai cùng trong màn, sáng/tối, Chữ to/thường; cột thu gọn không cuộn). Trả mã về bản cũ thì 6 kiểm tra này báo lỗi.
+
 ## 13/12/2026 (đợt 2) — Lỗi Firebase bằng tiếng Việt, rà hết chỗ ghi Firestore, bộ kiểm thử Đấu trường hết chập chờn
 
 **Firebase: 0 lượt thêm.** Apps Script: 0.

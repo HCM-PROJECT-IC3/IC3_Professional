@@ -171,6 +171,9 @@
   /** Đọc mã lớp CỦA ĐÚNG 1 TIẾT — periods[i] thường là chuỗi mã lớp, dữ
    * liệu CŨ (giai đoạn chỉ tích chọn) có thể vẫn là boolean true. */
   function periodValue(sess, pi) {
+    // Buổi không dạy (Soạn bài, Nghỉ phép, Nghỉ lễ…) không in mã lớp nào (dữ liệu lưu trước 12/2026 có thể còn sót).
+    const TSM = window.EduModels && window.EduModels.TeachingSchedule;
+    if (TSM && TSM.isNonTeachingType && TSM.isNonTeachingType(sess.type)) return '';
     const raw = sess.periods && sess.periods[pi];
     if (typeof raw === 'string') return raw.trim();
     return raw ? '✓' : '';

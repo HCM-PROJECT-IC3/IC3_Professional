@@ -56,6 +56,7 @@
     days: null,         // { "2".."7": { morning:[mã lớp...], afternoon:[mã lớp...] } }
     truongOptions: [],  // gợi ý "Trường" (datalist) — map từ tab Lịch tuần + lịch sử TKB của GV đang chọn
     lopOptions: [],      // gợi ý "Mã lớp" (datalist) — lịch sử TKB của GV đang chọn + mọi GV khác trong tuần đang xem
+    offSessions: {},     // "day-session" → loại hình KHÔNG dạy ở Lịch tuần (Soạn bài, Nghỉ lễ…): cả buổi khoá, không lớp
     autoCells: new Set(), // set "day-session-idx" các ô vừa được tự động điền từ Lịch tuần (xem applyScheduleAutoFill) — chỉ để tô sáng UI, không lưu Firestore
     scheduleDoc: null,    // doc teaching_schedule CỦA ĐÚNG giáo viên/tuần đang xem (nạp cùng lưới TKB) — dùng để
                            // so sánh "location" hiện tại khi đồng bộ ngược, xem syncScheduleLocationsFromTimetable()
@@ -280,6 +281,7 @@
    * vào Firestore, chỉ dùng để tô sáng UI ở renderGrid()). */
   function applyScheduleAutoFill(scheduleDoc) {
     state.autoCells = new Set();
+    state.offSessions = {};
     if (!scheduleDoc || !scheduleDoc.days) return;
     M.WEEKDAYS.forEach((d) => {
       const schedDay = scheduleDoc.days[String(d)];
@@ -287,6 +289,15 @@
       M.SESSIONS.forEach((s) => {
         const schedSess = schedDay[s];
         if (!schedSess) return;
+        // 12/2026: Lịch tuần ghi cả buổi KHÔNG dạy (Soạn bài vì trường thi, Nghỉ lễ, Nghỉ phép…) → mọi tiết của buổi
+        // trống, kể cả lớp cũ đã lưu ở TKB (trước: vẫn hiện 6A4/6A1 · THCS Mạch Kiếm Hùng dù đã chuyển Soạn bài).
+        if (TS && TS.isNonTeachingType && TS.isNonTeachingType(schedSess.type)) {
+          state.offSessions[`${d}-${s}`] = schedSess.type;
+          (state.days[String(d)][s] || []).forEach((cell, i) => {
+            if (cell.maLop || cell.truong) { cell.maLop = ''; cell.truong = ''; state.autoCells.add(`${d}-${s}-${i}`); }
+          });
+          return;
+        }
         // `location` có thể đã là "Trường A + Trường B" (buổi PHÁT SINH dạy
         // ở nhiều trường — xem syncScheduleLocationsFromTimetable(), đồng bộ
         // NGƯỢC lại đúng field này mỗi khi lưu lưới) — khi đó KHÔNG được tự
@@ -475,6 +486,13 @@
             // Thứ này không dạy tới tiết thứ pi+1 (ít tiết hơn Thứ khác
             // trong cùng buổi) — ô khoá, không có ô nhập.
             return '<td class="tt-cell tt-cell-disabled"><div class="tt-cell-inner tt-cell-inner-disabled">—</div></td>';
+          }
+          const offType = state.offSessions[`${d}-${sessionKey}`];
+          if (offType) {
+            // Cả buổi không dạy theo Lịch tuần — ô khoá, tiết đầu ghi rõ loại hình (đổi ở tab Lịch tuần nếu thật ra có dạy).
+            return pi === 0
+              ? `<td class="tt-cell tt-cell-disabled"><div class="tt-cell-inner tt-cell-off" title="Lịch tuần ghi cả buổi ${esc(offType)} — không có tiết dạy. Muốn dạy thì đổi Loại hình ở Lịch tuần."><b>${esc(offType)}</b><span>cả buổi · theo Lịch tuần</span></div></td>`
+              : '<td class="tt-cell tt-cell-disabled"><div class="tt-cell-inner tt-cell-inner-disabled">—</div></td>';
           }
           const cell = M.cellOf((state.days[String(d)][sessionKey] || [])[pi]);
           // LƯU Ý: input bọc trong 1 <div class="tt-cell-inner"> riêng —

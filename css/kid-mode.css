@@ -21,7 +21,7 @@
 
 /* ── Câu hỏi ── */
 body.kid-mode .q-text {
-  font-size: clamp(1.3rem, 2.4vw, 1.6rem) !important;
+  font-size: clamp(1.15rem, min(2.4vw, 3.3vh), 1.6rem) !important; /* theo cả chiều cao: laptop 650–768px vẫn vừa đề + đáp án */
   line-height: 1.55 !important;
   font-weight: 800 !important;
 }
@@ -44,15 +44,15 @@ body.kid-mode .q-card--hotspot .kid-listen { padding: .25rem .8rem; font-size: .
 body.kid-mode .q-card--hotspot + .q-nav .btn-nav { padding: .8rem 1.6rem; font-size: 1rem; }
 
 /* ── Đáp án: to, cao, chữ đậm ── */
-body.kid-mode .options-list { gap: .85rem; }
+body.kid-mode .options-list { gap: clamp(.5rem, 1.2vh, .85rem); }
 body.kid-mode .option-btn {
   align-items: center; position: relative;
-  min-height: 4.4rem; padding: 1rem 1.3rem; gap: 1.1rem;
-  font-size: clamp(1.15rem, 2vw, 1.35rem); font-weight: 700; line-height: 1.4;
+  min-height: clamp(3.2rem, 7.2vh, 4.4rem); padding: clamp(.6rem, 1.4vh, 1rem) 1.3rem; gap: 1.1rem;
+  font-size: clamp(1.05rem, min(2vw, 2.8vh), 1.35rem); font-weight: 700; line-height: 1.4;
   border-width: 3px;
 }
 body.kid-mode .option-marker {
-  width: 2.8rem; height: 2.8rem; font-size: 1.3rem; border-width: 3px;
+  width: clamp(2.2rem, 5vh, 2.8rem); height: clamp(2.2rem, 5vh, 2.8rem); font-size: 1.3rem; border-width: 3px;
   font-family: 'Baloo 2', sans-serif; font-weight: 900; color: var(--text);
 }
 /* Đang chọn: tô đặc màu chủ đạo, chữ trắng, nhãn "✓ Em chọn" bên phải */
@@ -98,7 +98,7 @@ body.kid-mode .q-hint-line { font-size: 1.05rem !important; }
 /* ── Dòng "Em đã chọn…" ── */
 .kid-pick {
   display: flex; flex-wrap: wrap; align-items: center; gap: .35rem;
-  margin-top: 1rem; padding: .8rem 1.1rem; border-radius: var(--radius-sm);
+  margin-top: clamp(.5rem, 1.4vh, 1rem); padding: clamp(.45rem, 1.1vh, .8rem) 1.1rem; border-radius: var(--radius-sm);
   font-size: 1.15rem; font-weight: 700; line-height: 1.45; color: var(--text);
   background: color-mix(in srgb, var(--yellow) 16%, var(--card));
   border: 2px dashed var(--yellow);
@@ -156,14 +156,17 @@ body.kid-mode .q-check-wrong { color: color-mix(in srgb, var(--red) 80%, var(--t
 
 /* Thẻ "Nhớ nhé" + giải thích chữ to */
 .kid-remember {
-  margin: .2rem 0 .75rem; padding: .9rem 1.1rem; border-radius: var(--radius-sm);
+  margin: .6rem 0 .75rem; padding: .9rem 1.1rem; border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--yellow) 18%, var(--card)); border: 3px solid var(--yellow);
   color: var(--text);
 }
-.kid-remember-head { font-size: 1.2rem; font-weight: 900; margin-bottom: .3rem; }
+/* Tiêu đề và nút Nghe lại cùng 1 hàng — thẻ thấp hơn, vừa màn cùng các đáp án */
+.kid-remember-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; font-size: 1.2rem; font-weight: 900; margin-bottom: .3rem; }
+.kid-remember-head .kid-listen { padding: .3rem .85rem; font-size: .95rem; }
 .kid-remember-answer { font-size: 1.15rem; font-weight: 600; line-height: 1.5; }
-.kid-remember-answer b { font-size: 1.3rem; color: color-mix(in srgb, var(--green) 70%, var(--text)); }
-.kid-remember .kid-listen { margin-top: .6rem; }
+.kid-remember-answer b { font-size: 1.25rem; color: color-mix(in srgb, var(--green) 70%, var(--text)); }
+.kid-remember-why { margin: .45rem 0 0; padding-top: .45rem; border-top: 1px solid color-mix(in srgb, var(--yellow) 55%, transparent); font-size: 1.08rem; line-height: 1.55; }
+.q-check-result.kid-merged .rd-explain { display: none; }
 body.kid-mode .q-check-result .rd-explain { font-size: 1.12rem; line-height: 1.6; }
 
 @keyframes kidPop { from { transform: scale(.9); opacity: .4; } to { transform: scale(1); opacity: 1; } }

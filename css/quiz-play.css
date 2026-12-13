@@ -228,6 +228,20 @@
 #exam .topbar-back:active { transform: scale(.985); box-shadow: var(--pop-press); }
 @media (max-width: 1100px) { #exam .topbar-back-label { display: none; } #exam .topbar-back { width: 38px; padding: 0; justify-content: center; } }
 @media (max-width: 480px) { #exam .topbar-brand { display: none; } }
+/* 12/2026 — điện thoại: thanh trên cùng gọn 1 hàng (trước: nút sáng/tối rớt xuống hàng 2, mất ~55px chiều cao của câu hỏi) */
+@media (max-width: 560px) {
+  #exam .topbar { flex-wrap: nowrap; gap: .35rem; padding: .4rem .5rem; }
+  #exam .topbar > * { flex-shrink: 0; }
+  #exam .timer-wrap { padding: .25rem .5rem; gap: .3rem; margin-left: auto; }
+  #exam .timer-wrap .timer-icon { font-size: .9rem; }
+  #exam #timer-display { font-size: .95rem; }
+  #exam .kid-toggle { padding: .35rem .5rem; }
+  #exam .btn-submit-top { padding: .4rem .6rem; font-size: .82rem; white-space: nowrap; }
+  #exam .btn-submit-top .submit-left { margin-left: .2rem; padding: 0 .3rem; }
+  #exam .theme-toggle-exam { width: 40px; }
+  #exam .theme-toggle-exam::after { width: 20px; height: 20px; }
+}
+@media (max-width: 370px) { #exam .btn-submit-top .submit-left { display: none; } } /* số "còn N" đã có ở ô Câu x/y */
 
 /* Đáp án 2 cột (_shortOptions) tự về 1 cột khi khu câu hỏi hẹp */
 @container qpanel (max-width: 640px) {
@@ -245,7 +259,7 @@
   /* Nối 2 cột: cột trái (mô tả dài) rộng gấp rưỡi cột phải (thường là tên ngắn) */
   #exam .match2col-col.match2col-left { flex: 1.6 1 0; }
   #exam .match2col-col.match2col-right { flex: 1 1 0; }
-  #exam .match2col-item { padding: .55rem .6rem; font-size: .92rem; gap: .45rem; }
+  #exam .match2col-item { padding: .55rem .6rem; font-size: .97rem; gap: .45rem; }
 }
 @container qpanel (min-width: 641px) {
   #exam .options-list.options-list--2col { grid-template-columns: repeat(2, 1fr); }
@@ -328,7 +342,7 @@
   background: var(--card);
 }
 /* Ảnh minh hoạ câu thường: to hơn để không phải phóng to mới đọc được */
-#exam .img-illus-custom img { max-height: min(64vh, 680px) !important; }
+#exam .img-illus-custom img { max-height: var(--qimg-max, min(64vh, 680px)) !important; } /* --qimg-max: js/quiz-engine.js _fitQuestion() co hình cho đề + đáp án vừa 1 khung */
 
 /* Câu "Bấm vào hình": ảnh rộng hết thẻ theo đúng tỉ lệ (--hsq-ar do
    fitHotspotImage() ghi), nhưng tự CO LẠI cho vừa phần còn trống phía trên
@@ -593,6 +607,76 @@ body:not(.kid-mode) #exam .option-btn.selected .option-marker {
 #exam .q-check-wrong   { background: var(--bad-lt); border-color: var(--bad); color: color-mix(in srgb, var(--bad) 70%, var(--text)); }
 #exam .q-check-skip    { background: var(--sun-lt); border-color: var(--sun); color: var(--text); }
 
+/* 12/2026: bấm Kiểm tra → thấy kết quả NGAY, không kéo xuống. Khu câu hỏi đủ rộng: kết quả sang cột phải, các đáp án
+   (đã tô xanh/đỏ) vẫn nằm nguyên bên trái — mắt nhìn đáp án và lời giải cùng lúc. js/quiz-engine.js _showCheckResult()
+   co chữ lại cho cả hai cột vừa 1 khung. Hàng cuối 1fr nuốt phần cao dư của cột phải, các hàng bên trái không bị giãn. */
+@container qpanel (min-width: 880px) {
+  #exam .q-card.has-check:not(.q-card--hotspot) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 45%); grid-template-rows: repeat(8, auto) 1fr;
+    column-gap: 1.5rem; align-items: start;
+  }
+  #exam .q-card.has-check:not(.q-card--hotspot) > * { grid-column: 1; min-width: 0; }
+  #exam .q-card.has-check:not(.q-card--hotspot) > .q-check-wrap {
+    grid-column: 2; grid-row: 1 / -1; align-self: stretch;
+    margin-top: 0; padding: 0 .35rem 0 1.5rem; border-top: none; border-left: 1px solid var(--paper-dot);
+    overflow-y: auto; overscroll-behavior: contain; /* max-height do _capCheckColumn() đặt: dài thì cuộn riêng cột này */
+  }
+  #exam .q-card.has-check .q-check-result { margin-top: 0; }
+  /* Chữ to: đề đã đọc xong — thu cỡ đề lại để đáp án + lời giải cùng vừa màn (đề dài 4–5 dòng trong cột hẹp) */
+  html body.kid-mode #exam .q-card.has-check:not(.q-card--hotspot) .q-text { font-size: 1.2rem !important; line-height: 1.45 !important; }
+}
+/* 12/2026: câu có hình ở khu rộng — đề ngang phía trên, hình bên trái, đáp án bên phải. Trước: hình cao tới 64% màn
+   nằm giữa đề và đáp án, đáp án bị đẩy xuống dưới thanh nút (phải cuộn, dễ sót). Chỉ các dạng trong _SIDE_IMG_TYPES
+   (js/quiz-engine.js); đã Kiểm tra thì nhường bố cục has-check (hình về cột trái, trên đáp án, tự co). */
+@container qpanel (min-width: 860px) {
+  #exam .q-card.has-img:not(.has-check) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto auto auto 1fr;
+    column-gap: 1.5rem; align-items: start;
+  }
+  #exam .q-card.has-img:not(.has-check) > * { grid-column: 2; min-width: 0; }
+  #exam .q-card.has-img:not(.has-check) > .q-header { grid-column: 1 / -1; }
+  #exam .q-card.has-img:not(.has-check) > :is(.img-illus-custom, .img-illus) { grid-column: 1; grid-row: 2 / -1; margin: 0; align-self: start; }
+  #exam .q-card.has-img:not(.has-check) .options-list.options-list--2col { grid-template-columns: 1fr; } /* cột phải hẹp: đáp án 1 cột */
+}
+/* Câu sắp xếp sai: thứ tự em chọn đã nằm ngay bên trái — khung kết quả chỉ cần "Thứ tự đúng" */
+#exam .q-check-result .rd-ordering-cols > div:first-child:not(:only-child) { display: none; }
+/* Đã kiểm tra (đáp án khoá): dòng "Em đã chọn A, B · đủ rồi" và chip "Đã chọn đủ 2/2" chỉ nhắc lại điều đáp án tô màu đã nói */
+#exam .q-card:has(#q-body.is-locked) .kid-pick,
+#exam .q-card:has(#q-body.is-locked) + .q-nav > .q-pending { display: none; }
+
+/* Dưới lưới số câu: đếm đúng/sai khi Ôn luyện + "Tới câu chưa làm" (js/quiz-engine.js _updateSidebarTools).
+   Dính ở đáy cột khi danh sách 50 câu phải cuộn — luôn bấm được. */
+#exam .sb-tools {
+  display: grid; gap: .45rem; flex-shrink: 0;
+  margin-top: .35rem; padding: .6rem 0 .1rem; border-top: 1px solid var(--paper-dot);
+  position: sticky; bottom: 0; z-index: 2; background: var(--card); box-shadow: 0 1rem 0 var(--card);
+}
+#exam .sb-tools:not(:has(> :not([hidden]))) { display: none; }
+#exam .sb-tools > [hidden] { display: none; }
+#exam .sb-tally { margin: 0; font-size: .8rem; font-weight: 600; line-height: 1.4; color: var(--muted); }
+#exam .sb-tally b { color: var(--text); }
+#exam .sb-ok  { font-weight: 800; color: color-mix(in srgb, var(--ok) 70%, var(--text)); }
+#exam .sb-bad { font-weight: 800; color: color-mix(in srgb, var(--bad) 75%, var(--text)); }
+#exam .sb-next {
+  display: flex; align-items: center; justify-content: center; gap: .35rem;
+  min-height: 38px; padding: 0 .6rem;
+  border: 1.5px solid var(--rule); border-radius: 6px; background: var(--card); color: var(--text);
+  font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer;
+}
+#exam .sb-next:hover { background: var(--chip); }
+#exam .sidebar.collapsed .sb-tools { display: none; }
+
+/* Cột số câu thu gọn (máy tính): 2 cột ô nhỏ — 16–20 câu vừa trọn, không còn cột dọc phải cuộn, câu 13 bị cắt.
+   Không áp cho dải ngang (điện thoại, máy tính bảng dọc) và màn rất thấp (có luật riêng). */
+@media (min-width: 1025px) and (min-height: 481px), (min-width: 721px) and (orientation: landscape) and (min-height: 481px) {
+  #exam .sidebar.collapsed { width: 78px; min-width: 78px; padding: .55rem .4rem; }
+  #exam .sidebar.collapsed .q-grid { grid-template-columns: repeat(2, 1fr); gap: .3rem; padding: .15rem; }
+  #exam .sidebar.collapsed .q-btn { aspect-ratio: auto; height: 28px; font-size: .72rem; border-width: 1.5px; border-radius: 5px; }
+  #exam .sidebar.collapsed .q-btn.active { box-shadow: none; outline: 2px solid var(--pick-ink); outline-offset: 1px; }
+  #exam .sidebar.collapsed .q-btn.flagged::after { top: -3px; right: -3px; width: 8px; height: 8px; border-width: 1.5px; }
+  #exam .sidebar.collapsed .q-btn:is(.checked-ok, .checked-bad)::before { right: -4px; bottom: -4px; width: 12px; height: 12px; font-size: 7px; border-width: 1.5px; }
+}
+
 /* ── Thanh nút cố định ở đáy khu câu hỏi ──
    Câu dài/ảnh to vẫn cuộn bên trên, còn Câu trước · Đánh dấu · Kiểm tra ·
    Câu tiếp luôn ở đúng 1 chỗ, không phải cuộn tìm (cả lúc Ôn luyện lẫn Kiểm
@@ -723,13 +807,25 @@ body:not(.kid-mode) #exam .option-btn.selected .option-marker {
     padding: .55rem .6rem;
   }
   #exam .sidebar.collapsed { margin-top: 0; border-color: transparent; box-shadow: none; }
-  #exam .legend.legend--counts { display: none; }
+  #exam .legend.legend--counts, #exam .sb-tools { display: none; }
   #exam .q-panel { padding: .75rem .85rem 0; }
   #exam .tf-row-actions .fillblank-slot--choices { width: 100%; margin: 0; }
   #exam .tf-row-actions .fb-choice { flex: 1; }
   #exam .q-nav { margin: auto -.85rem 0; padding: .6rem .85rem calc(.7rem + env(safe-area-inset-bottom)); }
   #exam .q-card { padding: 1.15rem 1rem; border-radius: 8px; }
   #exam .classify-zone { min-height: 110px; }
+  /* 12/2026 — nhường chiều cao cho câu hỏi: hàng "Câu x/y", dải số câu và hàng nút đáy mỏng hơn */
+  #exam .exam-progress-row { padding: .35rem .7rem .1rem; }
+  #exam .a11y-fab.is-docked { width: 34px; height: 34px; }
+  #exam .sidebar { margin-top: .35rem; padding: .35rem .45rem; }
+  #exam .q-grid { gap: .4rem; padding: .15rem; }
+  #exam .q-btn { width: 38px; height: 38px; }
+  #exam .sidebar-toggle-btn { height: 14px; }
+  #exam .q-panel { padding-top: .5rem; }
+  #exam .q-nav { padding-top: .45rem; padding-bottom: calc(.5rem + env(safe-area-inset-bottom)); }
+  /* Chữ to: nút đáy vẫn 1 hàng (trước: "Câu tiếp" rớt xuống hàng 2) */
+  html body.kid-mode #exam .q-nav > :is(.btn-nav, .btn-check-answer) { padding: 0 .75rem; font-size: 1rem; }
+  html body.kid-mode #exam .q-nav > :is(.btn-prev, .btn-flag) { padding: 0; }
 }
 
 /* ── Khu câu hỏi HẸP (điện thoại, máy tính bảng, điện thoại xoay ngang, cửa sổ
@@ -746,7 +842,29 @@ body:not(.kid-mode) #exam .option-btn.selected .option-marker {
   #exam .q-nav > :is(.btn-next-primary, .btn-submit-last) { flex: 1 1 auto; min-width: 0; padding: 0 1rem; }
   #exam .q-nav > :is(.btn-next-primary, .btn-submit-last) .nav-label { display: inline; }
 }
-
+/* 12/2026 — nút kính lúp nằm ĐÈ góc dưới phải hình (trước: 1 hàng riêng dưới hình, mất ~50px chiều cao của đáp án),
+   khung hình mỏng. Khung vẫn rộng hết hàng để hình đứng giữa. */
+#exam .img-illus-custom { padding: .35rem; margin-bottom: .75rem; }
+#exam .img-illus-custom .q-image-zoom-wrap { position: relative; display: inline-flex; width: auto; max-width: 100%; margin: 0 auto; }
+#exam .img-illus-custom .q-image-zoom-thumb { position: absolute; right: 6px; bottom: 6px; height: 36px; min-height: 36px; min-width: 36px; padding: 0 9px; }
+/* Nhãn nổi "Còn phần bên dưới" (js/quiz-engine.js _updateMoreHint): chỉ hiện khi co hết cỡ vẫn còn đáp án bị khuất */
+#exam .q-nav > .q-more-hint {
+  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); order: 9;
+  min-height: 32px; padding: 0 .9rem; border: 0; border-radius: 999px;
+  background: var(--act, #17618f); color: #fff; font: inherit; font-size: .85rem; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25); cursor: pointer;
+}
+#exam .q-nav > .q-more-hint[hidden] { display: none; }
+/* 12/2026 — khu VỪA (701–940px: máy tính bảng, laptop 1024px, cửa sổ nửa màn): hàng nút đáy từng dài hơn khu câu hỏi khi
+   có chip "Còn 3 mục chưa nối" hoặc bật Chữ to → nút Nộp bài/Câu tiếp lòi ra ngoài màn. Nút phụ chỉ còn biểu tượng,
+   chip được co lại; nút chính vẫn đủ chữ. */
+@container qpanel (min-width: 701px) and (max-width: 940px) {
+  #exam .q-nav { gap: .55rem; }
+  #exam .q-nav > :is(.btn-prev, .btn-flag) .nav-label { display: none; }
+  #exam .q-nav > :is(.btn-prev, .btn-flag) { flex: 0 0 52px; width: 52px; padding: 0; justify-content: center; }
+  #exam .q-nav > .q-pending { flex: 0 1 auto; min-width: 0; overflow: hidden; padding: 0 .7rem; font-size: .86rem; }
+  #exam .q-nav > :is(.btn-check-answer, .btn-next-primary, .btn-submit-last) { padding-left: 1rem; padding-right: 1rem; min-width: 0; }
+}
 /* ── Máy tính bảng dọc (721–1024px): cột danh sách câu bên trái ăn mất ~1/3
    bề ngang → đổi thành dải số câu cuộn ngang phía trên như điện thoại,
    để câu hỏi/ảnh dùng trọn bề ngang ── */
@@ -760,7 +878,7 @@ body:not(.kid-mode) #exam .option-btn.selected .option-marker {
     overflow-x: auto; overflow-y: visible;
     border-radius: 8px; box-shadow: var(--pop-sm);
   }
-  #exam .sidebar-title, #exam .legend.legend--counts { display: none; }
+  #exam .sidebar-title, #exam .legend.legend--counts, #exam .sb-tools { display: none; }
   #exam .q-grid { display: flex; flex-wrap: nowrap; gap: .5rem; padding: .3rem; }
   #exam .q-btn { width: 44px; height: 44px; flex-shrink: 0; aspect-ratio: auto; }
   #exam .sidebar.collapsed { max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: 0; overflow: hidden; border-color: transparent; box-shadow: none; }
@@ -796,6 +914,13 @@ body:not(.kid-mode) #exam .option-btn.selected .option-marker {
 }
 /* Điện thoại xoay ngang: chiều cao rất ít → mọi thứ bản mỏng nhất */
 @media (max-height: 480px) {
+  /* 12/2026: thanh trên cùng bản mỏng (điện thoại xoay ngang: màn chỉ ~390px, mỗi 10px đều dành cho đáp án) */
+  #exam .topbar { padding-top: .2rem; padding-bottom: .2rem; gap: .45rem; }
+  #exam :is(.topbar-back, .kid-toggle) { min-height: 32px; height: 32px; padding-top: 0; padding-bottom: 0; }
+  #exam .kid-toggle-label, #exam .topbar-back-label { display: none; }
+  #exam .timer-wrap { padding: .1rem .55rem; }
+  #exam #timer-display { font-size: .95rem; }
+  #exam .btn-submit-top { padding: .3rem .75rem; font-size: .85rem; }
   #exam .sidebar { width: 168px; min-width: 168px; margin-left: .75rem; padding: .55rem .45rem; }
   #exam .sidebar.collapsed { width: 56px; min-width: 56px; }
   #exam .q-grid { grid-template-columns: repeat(3, 1fr); gap: .4rem; }
@@ -807,7 +932,7 @@ body:not(.kid-mode) #exam .option-btn.selected .option-marker {
   #exam .q-counter { font-size: .8rem; padding: .05rem .6rem; box-shadow: none; }
   #exam .progress-bar-wrap { height: 10px; padding: 1px; }
   #exam .a11y-fab.is-docked { width: 32px; height: 32px; font-size: .85rem; box-shadow: none; }
-  #exam .legend.legend--counts { display: none; }
+  #exam .legend.legend--counts, #exam .sb-tools { display: none; }
   #exam .options-list.options-list--2col { grid-template-columns: repeat(2, 1fr); }
   #exam .q-nav > * { min-height: 40px; }
   #exam .q-nav { padding-top: .4rem; padding-bottom: calc(.45rem + env(safe-area-inset-bottom)); }
@@ -836,7 +961,7 @@ body:not(.kid-mode) #exam .option-btn.selected .option-marker {
   #exam .classify-zones--two { gap: .5rem; }
   #exam .classify-zones--two.is-long { grid-template-columns: 1fr; }
   #exam .classify-zones--two .classify-zone { min-height: 80px; }
-  #exam #q-body:has(.classify-zones--two) :is(.drag-chip, .classify-zone-chip) { font-size: .88rem; padding: .35rem .55rem; }
+  #exam #q-body:has(.classify-zones--two) :is(.drag-chip, .classify-zone-chip) { font-size: .95rem; padding: .35rem .55rem; }
   #exam .classify-zones--two .classify-zone-items { padding: .45rem; }
 }
 
@@ -856,7 +981,7 @@ body:not(.kid-mode) #exam .option-btn.selected .option-marker {
 #exam .match2col-wrap .match2col-right { flex: var(--m2-right, 1) 1 0; min-width: 0; }
 @container qpanel (max-width: 700px) {
   #exam .match2col-wrap { gap: .9rem; }
-  #exam .match2col-item { padding: .5rem .6rem; font-size: .92rem; line-height: 1.35; }
+  #exam .match2col-item { padding: .5rem .6rem; font-size: .97rem; line-height: 1.35; }
 }
 
 /* Nối 2 cột — kéo dây: ô nguồn nổi lên, ô bên kia sáng viền chờ thả */
@@ -884,7 +1009,7 @@ html body:not(.kid-mode) #exam .q-text.q-text--long { font-size: .98rem; line-he
 
 html body #exam .options-list { gap: .45rem; }
 html body #exam .option-btn { padding: .55rem .85rem; gap: .65rem; min-height: 46px; }
-html body:not(.kid-mode) #exam .option-btn { font-size: .97rem; line-height: 1.4; }
+html body:not(.kid-mode) #exam #q-body .option-btn { font-size: .97rem; line-height: 1.4; }
 html body:not(.kid-mode) #exam .option-marker { width: 28px; height: 28px; font-size: .9rem; }
 
 html body #exam :is(.tf-list, .list-q-rows) { gap: .4rem; }
@@ -914,7 +1039,7 @@ html body #exam .q-btn { min-height: 38px; }
   html body:not(.kid-mode) #exam .q-text { font-size: 1rem; }
   html body:not(.kid-mode) #exam .q-text.q-text--long { font-size: .95rem; }
   html body #exam :is(.tf-row, .list-q-row) { padding: .45rem .6rem; }
-  html body:not(.kid-mode) #exam :is(.tf-row-text, .list-q-text, .option-btn, .match2col-item) { font-size: .92rem; }
+  html body:not(.kid-mode) #exam :is(.tf-row-text, .list-q-text, .option-btn, .match2col-item) { font-size: .97rem; }
 }
 
 /* ══ CO GIÃN THEO CHỖ TRỐNG (js/quiz-engine.js § _fitQuestion) ══
@@ -986,6 +1111,26 @@ html body #exam .q-card.fit-s .match2col-col { gap: .48rem; }
 html body #exam .q-card.fit-s .match2col-item { min-height: 46px; padding: .52rem .78rem; font-size: .99rem; }
 html body #exam .q-card.fit-s :is(.drag-chip, .classify-zone-chip) { font-size: .98rem; }
 html body #exam .q-card.fit-s .ordering-row { min-height: 46px; font-size: .99rem; }
+/* 12/2026 — nấc "gọn" (fit-t): chỉ dùng khi KHÔNG nấc nào khác vừa khung (máy tính bảng, laptop thấp, điện thoại, nhất
+   là khi bật Chữ to). Bớt đệm/khoảng cách, chữ vẫn ≥ 15px — để đề + mọi đáp án nằm trọn 1 màn, em không bị sót đáp án
+   phía dưới. Thắng cả cỡ chữ Chữ to (!important ở css/kid-mode.css). */
+html body #exam .q-card.fit-t { padding: .6rem .85rem; }
+html body #exam .q-card.fit-t .q-header { margin-bottom: .45rem; }
+html body #exam .q-card.fit-t .q-text { font-size: 1.05rem !important; line-height: 1.4 !important; }
+html body #exam .q-card.fit-t .q-badge { font-size: 1.05rem !important; }
+html body #exam .q-card.fit-t .options-list { gap: .4rem; }
+html body #exam .q-card.fit-t .option-btn { min-height: 2.9rem; padding: .45rem .8rem; font-size: 1rem; gap: .7rem; }
+html body #exam .q-card.fit-t .option-marker { width: 2rem; height: 2rem; font-size: .95rem; }
+html body #exam .q-card.fit-t :is(.tf-list, .list-q-rows) { gap: .4rem; }
+html body #exam .q-card.fit-t :is(.tf-row, .list-q-row) { padding: .4rem .6rem; }
+html body #exam .q-card.fit-t :is(.tf-row-text, .list-q-text, .match2col-item, .match2col-text, .drag-chip, .classify-zone-chip, .classify-zone-title, .ordering-text, .ordering-row, .match-left-item, .match-right-item, .fillblank-passage, .list-opt-btn) { font-size: 1rem; line-height: 1.4; }
+html body #exam .q-card.fit-t :is(.tf-btn, .list-opt-btn) { min-height: 38px; padding: .3rem .8rem; font-size: .95rem; }
+html body #exam .q-card.fit-t .match2col-col { gap: .4rem; }
+html body #exam .q-card.fit-t .match2col-item { min-height: 40px; padding: .4rem .6rem; }
+html body #exam .q-card.fit-t .ordering-row { min-height: 40px; }
+html body #exam .q-card.fit-t .classify-zone { min-height: 70px; }
+html body #exam .q-card.fit-t .kid-pick { display: none; } /* nấc gọn: chip "Chọn N đáp án / Đã chọn đủ" ở hàng nút đã nói điều này */
+html body #exam .q-card.fit-t .kid-listen { padding: .2rem .7rem; font-size: .85rem; }
 
 /* ── 11/2026: "Kiểm tra đáp án" mỗi câu 1 lần — nút thành "Đã kiểm tra", đáp án khoá (js/quiz-engine.js _lockCheckedAnswer) ── */
 #exam .btn-check-answer.is-done,
@@ -1168,7 +1313,7 @@ html body #exam :is(.tf-btn, .list-opt-btn):is(.selected, .selected-true, .selec
 html body #exam :is(.btn-nav, .btn-check-answer, .btn-submit-top, .tf-btn, .list-opt-btn, .fb-choice) { border-radius: 6px; font-weight: 700; }
 html body #exam .a11y-fab.is-docked { border: 0; border-radius: 6px; background: var(--act); box-shadow: none; }
 html body #exam .q-card .q-header .q-badge { font-size: 1.15em; }
-html body.kid-mode #exam .q-card .q-badge { font-size: clamp(1.3rem, 2.4vw, 1.6rem); line-height: 1.55; }
+html body.kid-mode #exam .q-card .q-badge { font-size: clamp(1.15rem, min(2.4vw, 3.3vh), 1.6rem); line-height: 1.55; }
 /* Khung hẹp: số câu đứng đầu dòng 1, các dòng sau thẳng lề trái */
 @container qpanel (max-width: 640px) { html body #exam .q-card .q-header .q-badge, html body.kid-mode #exam .q-card .q-header .q-badge { height: 1.3em; margin: 0 .4rem 0 0; font-size: 1.2rem; line-height: 1.3; } }
 /* Thông báo nhỏ khi đang làm bài: nằm sát trên thanh nút, không che đề */
@@ -1176,6 +1321,30 @@ body:has(#exam[style*="flex"]) #gs-toast-container { top: auto !important; botto
 #gs-toast-container > div { border: 0 !important; border-radius: 6px !important; box-shadow: none !important; background: #1d2733 !important; font-weight: 500 !important; }
 /* Nhãn "Em chọn" (Chữ to): chữ xanh, không viên thuốc */
 html body.kid-mode #exam .option-btn.selected:not(.kid-correct, .kid-wrong)::after { background: none; color: var(--pick-ink); padding: 0; }
+/* Sau "Kiểm tra đáp án" (js/kid-mode.js tô cho MỌI cỡ chữ): xanh lá = đáp án đúng, đỏ = em chọn sai. Thắng màu
+   "đang chọn" xanh dương ở trên — trước đây ô chọn sai vẫn xanh dương trong khi lời nhắc nói "đáp án đúng là ô xanh". */
+html body #exam #q-body .option-btn.kid-correct { border-color: var(--ok); background: var(--ok-lt); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--ok); }
+html body #exam #q-body .option-btn.kid-wrong { border-color: var(--bad); background: var(--bad-lt); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--bad); }
+html body #exam #q-body .option-btn.kid-correct .option-marker { background: var(--ok); color: #fff; }
+html body #exam #q-body .option-btn.kid-wrong .option-marker { background: var(--bad); color: #fff; }
+html body #exam #q-body .tf-row.kid-correct { border-color: var(--ok); background: var(--ok-lt); }
+html body #exam #q-body .tf-row.kid-wrong { border-color: var(--bad); background: var(--bad-lt); }
+/* Chữ thường: nhãn nhỏ cuối ô (phần tử flex, không đè chữ) */
+html body:not(.kid-mode) #exam #q-body .option-btn:is(.kid-correct, .kid-wrong)::after {
+  margin-left: auto; align-self: center; flex-shrink: 0; padding: .15rem .55rem; border-radius: 5px;
+  color: #fff; font-size: .8rem; font-weight: 800; white-space: nowrap;
+}
+html body:not(.kid-mode) #exam #q-body .option-btn.kid-correct::after { content: "✓ Đáp án đúng"; background: var(--ok); }
+html body:not(.kid-mode) #exam #q-body .option-btn.kid-wrong::after { content: "✗ Em chọn"; background: var(--bad); }
+/* Chữ to: chừa chỗ cho nhãn "✓ Em chọn" / "✓ Đáp án đúng" / "✗ Em chọn" ở mép phải. Các nấc co giãn (.fit-*) đặt lại
+   padding của ô đáp án nên trước đây làm mất khoảng này → chữ dài chui xuống dưới nhãn. #q-body để thắng mọi nấc. */
+html body.kid-mode #exam #q-body .option-btn.selected { padding-right: 8.5rem; }
+html body.kid-mode #exam #q-body .option-btn:is(.kid-correct, .kid-wrong) { padding-right: 10.5rem; }
+html body.kid-mode #exam #q-body .options-list--2col .option-btn.selected { padding-right: 2.6rem; }
+html body.kid-mode #exam #q-body .options-list--2col .option-btn:is(.kid-correct, .kid-wrong) { padding-right: 3.4rem; }
+@media (max-width: 640px) {
+  html body.kid-mode #exam #q-body .option-btn:is(.selected, .kid-correct, .kid-wrong) { padding-right: 1rem; padding-bottom: 2.6rem; }
+}
 @media (prefers-reduced-motion: reduce) { #exam .option-btn.selected .option-marker, #exam :is(.tf-btn, .list-opt-btn) { animation: none !important; } }
 /* ── Hộp thoại nộp bài (js/quiz-engine.js confirmSubmit): hai nút rõ nghĩa, bấm số câu để quay lại ── */
 #submitWarnOverlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
@@ -1200,3 +1369,73 @@ html body.kid-mode #exam .option-btn.selected:not(.kid-correct, .kid-wrong)::aft
 #submitWarnOverlay .sw-submit { background: #17618f; color: #ffffff; border-color: #17618f; }
 [data-theme="dark"] #submitWarnOverlay .sw-back { background: none; color: #eef1f4; border-color: #56626f; }
 [data-theme="dark"] #submitWarnOverlay .sw-submit { border-color: #2474a8; background: #2474a8; }
+
+/* ── 12/2026 (đợt 5) — ĐIỆN THOẠI (dọc ≤720px và xoay ngang thấp ≤500px): dải số câu lên CHUNG hàng với "Câu x/y"
+   (thay thanh tiến độ — chính dải số câu tô màu câu đã làm), bỏ hàng dải riêng + nút thu gọn. Trước: hàng tiến độ +
+   dải số câu + nút ⌃ chiếm ~110px; nay 42px → câu hỏi/đáp án có thêm ~70px, bớt hẳn số câu phải kéo. Khu câu hỏi
+   dùng trọn bề ngang (cả khi xoay ngang). ── */
+@media (max-width: 720px), (max-height: 500px) and (orientation: landscape) and (max-width: 1000px) {
+  /* .exam-body cắt phần tràn (overflow) → kéo CẢ khối lên 42px; hàng "Câu x/y" nằm trên nhưng không chặn ngón tay */
+  #exam .exam-body { flex-direction: column; margin-top: -42px; }
+  #exam .exam-progress-row { height: 42px; padding: 0 .55rem; gap: .5rem; box-sizing: border-box; position: relative; z-index: 4; pointer-events: none; }
+  #exam .exam-progress-row > * { pointer-events: auto; }
+  #exam .q-counter { flex: 0 0 5.1rem; width: 5.1rem; padding: 0; font-size: .85rem; overflow: hidden; text-overflow: clip; }
+  #exam .progress-bar-wrap { visibility: hidden; }
+  #exam .sidebar, #exam .sidebar.collapsed {
+    position: relative; z-index: 3; display: flex; flex-direction: row; align-items: center; flex-shrink: 0;
+    width: auto; min-width: 0; height: 42px; max-height: 42px;
+    margin: 0 2.8rem 0 5.75rem; padding: 0 .15rem;
+    border: 0; border-radius: 0; box-shadow: none; background: transparent;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  }
+  #exam .sidebar::-webkit-scrollbar { display: none; }
+  #exam .sidebar :is(.sidebar-title, .legend, .sb-tools), #exam .sidebar-toggle-btn { display: none !important; }
+  #exam .sidebar .q-grid, #exam .sidebar.collapsed .q-grid { display: flex; flex-wrap: nowrap; gap: .35rem; padding: 0 .1rem; }
+  #exam .sidebar .q-btn, #exam .sidebar.collapsed .q-btn { width: 34px; height: 34px; flex-shrink: 0; aspect-ratio: auto; font-size: .82rem; border-radius: 6px; }
+  #exam .a11y-fab.is-docked { width: 32px; height: 32px; }
+  #exam .q-panel { padding-top: .45rem; }
+  /* Chip "Còn N dòng chưa chọn" mỏng hơn; nút đáy 44px (vẫn đủ lớn cho ngón tay) */
+  #exam .q-nav > .q-pending { min-height: 30px; font-size: .82rem; }
+  #exam .q-nav > * { min-height: 44px; }
+  #exam .q-nav { gap: .4rem .5rem; }
+}
+/* Điện thoại XOAY NGANG (màn chỉ ~375–430px): thanh trên cùng và hàng "Câu x/y · dải số câu" gộp thành MỘT hàng
+   (bên trái: số câu, bên phải: giờ, Chữ to, Nộp bài, sáng/tối) → câu hỏi có thêm ~45px. #exam chỉ đổi sang lưới khi
+   đang hiện (JS đặt style display:flex / none — không đụng tới lúc ẩn). */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 1000px) {
+  #exam[style*="flex"] { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); }
+  #exam > .topbar { grid-column: 2; grid-row: 1; min-width: 0; }
+  #exam > .topbar :is(.topbar-brand, .topbar-info) { display: none; }
+  #exam > .exam-progress-row { grid-column: 1; grid-row: 1; height: auto; min-height: 42px; background: var(--card); border-bottom: var(--line); }
+  #exam .exam-body { display: contents; }
+  #exam .sidebar, #exam .sidebar.collapsed { grid-column: 1; grid-row: 1; align-self: center; margin: 0 2.8rem 0 5.75rem; }
+  #exam .q-panel { grid-column: 1 / -1; grid-row: 2; min-height: 0; }
+  #exam .sidebar, #exam .sidebar.collapsed { z-index: 5; }
+  /* Bề ngang dư, chiều cao thiếu: dòng Đúng/Sai giữ chữ bên trái – nút bên phải; chip "Còn N dòng" nằm chung hàng nút đáy */
+  #exam #q-body .tf-row { flex-direction: row; align-items: center; }
+  #exam #q-body .tf-row-main { flex: 1 1 auto; min-width: 0; }
+  #exam #q-body .tf-row-actions { width: auto; flex: 0 0 auto; }
+  #exam #q-body .tf-row-actions .tf-btn { flex: 0 0 auto; min-width: 4.2rem; }
+  @supports (grid-template-columns: subgrid) {
+    #exam #q-body .tf-list { grid-template-columns: 1fr auto; }
+    #exam #q-body .tf-row { grid-template-columns: subgrid; }
+    #exam #q-body .tf-row-actions { grid-column: 2; justify-self: end; }
+  }
+  #exam .q-nav { flex-wrap: nowrap; }
+  html body #exam .q-nav { padding-top: .3rem; padding-bottom: calc(.3rem + env(safe-area-inset-bottom)); }
+  html body #exam .q-nav > * { min-height: 40px; }
+  html body #exam .btn-nav { padding-top: .3rem; padding-bottom: .3rem; }
+  html body #exam .q-card { margin-bottom: .3rem; }
+  #exam .q-nav > .q-pending { order: 3; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 .6rem; }
+}
+/* .q-side (js/quiz-engine.js _fitQuestion tự thử, giữ nếu vừa khung hơn): ĐỀ (+ hình) cột trái, đáp án cột phải —
+   màn ngang (điện thoại xoay ngang, laptop thấp) không đủ cao để xếp chồng đề, hình, đáp án. */
+#exam .q-card.q-side:not(.has-check) {
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr auto;
+  column-gap: 1rem; align-items: start;
+}
+#exam .q-card.q-side:not(.has-check) > * { grid-column: 2; min-width: 0; }
+#exam .q-card.q-side:not(.has-check) > #q-body { grid-row: 1 / span 2; }
+#exam .q-card.q-side:not(.has-check) > .q-header { grid-column: 1; grid-row: 1; }
+#exam .q-card.q-side:not(.has-check) > :is(.img-illus-custom, .img-illus) { grid-column: 1; grid-row: 2; margin: 0; align-self: start; }
+#exam .q-card.q-side:not(.has-check) .options-list.options-list--2col { grid-template-columns: 1fr; }

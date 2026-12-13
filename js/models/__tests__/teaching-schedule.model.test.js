@@ -30,5 +30,23 @@ assertEq('TKB cũ dạng chuỗi thẳng vẫn đọc được', M.effectivePeri
 assertEq('cắt khoảng trắng mã lớp', M.effectivePeriods({ periods: [' 4.1 '] }, [], cellOf), ['4.1', '', '', '', '']);
 assertEq('không có gì → 5 tiết trống', M.effectivePeriods(null, null, cellOf), ['', '', '', '', '']);
 
+// 12/2026 — trường thi, giáo viên chuyển buổi sang "Soạn bài": TKB lớp cũ (6A4, 6A1) và mã lớp gõ dở KHÔNG được hiện nữa.
+var mkh = [cell(''), { maLop: '6A4', truong: 'THCS Mạch Kiếm Hùng' }, { maLop: '6A1', truong: 'THCS Mạch Kiếm Hùng' }, cell(''), cell('')];
+assertEq('Soạn bài: bỏ lớp cũ trong TKB lớp', M.effectivePeriods({ type: 'Soạn bài', periods: ['', '', '', '', ''] }, mkh, cellOf), ['', '', '', '', '']);
+assertEq('Soạn bài: bỏ cả mã lớp còn sót ở Lịch tuần', M.effectivePeriods({ type: 'Soạn bài', periods: ['', '6A4', '6A1', '', ''] }, mkh, cellOf), ['', '', '', '', '']);
+assertEq('Nghỉ lễ / Nghỉ phép / loại cũ "Nghỉ phép/ lễ" đều là cả buổi không dạy', ['Nghỉ lễ', 'Nghỉ phép', 'Nghỉ phép/ lễ', 'WFH'].map(M.isNonTeachingType), [true, true, true, true]);
+assertEq('Dạy chính, Ôn Thi, trống: vẫn là buổi dạy', ['Dạy chính', 'Ôn Thi', ''].map(M.isNonTeachingType), [false, false, false]);
+assertEq('Nghỉ phép và Nghỉ lễ là 2 loại riêng, không còn "Nghỉ phép/ lễ" trong danh sách chọn',
+  [M.TASK_TYPES.includes('Nghỉ phép'), M.TASK_TYPES.includes('Nghỉ lễ'), M.TASK_TYPES.includes('Nghỉ phép/ lễ')], [true, true, false]);
+var wk = M.emptyDays();
+wk['4'].afternoon = { type: 'Soạn bài', location: '', periods: ['', '6A4', '6A1', '', ''], periodSchools: ['', 'THCS Mạch Kiếm Hùng', 'THCS Mạch Kiếm Hùng', '', ''] };
+wk['5'].morning = { type: 'Nghỉ phép', location: '', periods: ['', '', '', '', ''] };
+wk['6'].morning = { type: 'Nghỉ lễ', location: '', periods: ['', '', '', '', ''] };
+wk['6'].afternoon = { type: 'Nghỉ phép/ lễ', location: '', periods: ['', '', '', '', ''] };
+assertEq('lưu: bỏ 2 tiết sót của buổi Soạn bài', M.clearNonTeachingPeriods(wk), 2);
+assertEq('lưu: buổi Soạn bài còn 5 tiết trống, không còn trường từng tiết', [wk['4'].afternoon.periods, 'periodSchools' in wk['4'].afternoon], [['', '', '', '', ''], false]);
+var st = M.computeWeekStats(wk);
+assertEq('thống kê đếm riêng buổi nghỉ phép (kể cả loại cũ) và buổi nghỉ lễ', [st.sessionsLeave, st.sessionsHoliday, st.sessionsPrep], [2, 1, 1]);
+
 console.log(failures ? '\n' + failures + ' FAIL' : '\nTất cả PASS');
 process.exit(failures ? 1 : 0);
