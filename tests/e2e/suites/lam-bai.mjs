@@ -33,6 +33,92 @@ export default async function ({ base, page, check, shot, sleep }) {
       check(`${theme}, ${big ? 'Chữ to' : 'chữ thường'}: đáp án đang chọn đọc rõ (tương phản ≥ 4,5)`, r >= 4.5, r);
       await shot(p, `lam-bai-${theme}${big ? '-to' : ''}.png`, { fullPage: false });
     }
+    // Ôn luyện, bấm Kiểm tra: dòng Đúng/Sai + ô đáp án đúng (xanh lá) + ô chọn sai (đỏ) cùng nằm trong màn, không phải kéo
+    // (trước 12/2026: kết quả nằm dưới đáp án, tự cuộn xuống làm khuất các ô vừa tô). Cả Chữ to lẫn chữ thường.
+    for (const big of [true, false]) {
+      await p.evaluate((b) => {
+        localStorage.setItem('eduquiz_kidmode', b ? 'on' : 'off'); // js/kid-mode.js đặt lại lớp kid-mode theo lựa chọn này mỗi lần vẽ câu
+        document.body.classList.toggle('kid-mode', b);
+        const raw = [{ type: 'multi', question: 'Những cách nào điện thoại thông minh có thể kết nối với Internet? (Chọn 2)', options: ['Wifi', 'USB', 'Gói dữ liệu từ nhà cung cấp dịch vụ di động', 'Ethernet'],
+          correct: ['Wifi', 'Gói dữ liệu từ nhà cung cấp dịch vụ di động'], explanation: 'Điện thoại vào Internet qua Wifi hoặc gói dữ liệu di động của nhà mạng; Ethernet cần cổng cắm dây mà điện thoại không có, còn USB chỉ dùng để truyền file hoặc sạc.' }];
+        for (let i = 2; i <= 16; i++) raw.push({ type: 'single', question: 'Câu ' + i, options: ['Một', 'Hai'], correct: ['Một'] });
+        State.questions = prepareQuestions(raw, { keepOrder: true }); State.answers = {}; State.checked = {}; State.flags = new Set();
+        buildSidebar(); renderQuestion(0);
+        const opts = [...document.querySelectorAll('#exam .option-btn')];
+        opts.find((o) => o.textContent.includes('Wifi')).click(); opts.find((o) => o.textContent.includes('USB')).click();
+      }, big);
+      await sleep(300);
+      await p.evaluate(() => document.querySelector('#exam .btn-check-answer').click());
+      await sleep(900);
+      const r = await p.evaluate(() => {
+        const navTop = document.querySelector('#exam .q-nav').getBoundingClientRect().top;
+        const inView = (el) => { if (!el) return false; const b = el.getBoundingClientRect(); return b.top >= 0 && b.bottom <= navTop + 1; };
+        const ok = document.querySelector('#exam .option-btn.kid-correct'), bad = document.querySelector('#exam .option-btn.kid-wrong');
+        const bg = (el) => el && getComputedStyle(el).backgroundColor;
+        return { banner: inView(document.querySelector('.q-check-banner')), dung: inView(ok), sai: inView(bad),
+          mauKhac: !!ok && !!bad && bg(ok) !== bg(bad) && bg(bad) !== getComputedStyle(document.querySelector('#exam .option-btn:not(.kid-correct):not(.kid-wrong)')).backgroundColor };
+      });
+      check(`${theme}, ${big ? 'Chữ to' : 'chữ thường'}: bấm Kiểm tra — Đúng/Sai, ô đúng, ô sai cùng trong màn, không kéo; ô sai khác màu ô đúng`, r.banner && r.dung && r.sai && r.mauKhac, r);
+      await shot(p, `kiem-tra-${theme}${big ? '-to' : ''}.png`, { fullPage: false });
+    }
+    // Cột số câu thu gọn: 16 câu vừa trọn, không phải cuộn
+    await p.evaluate(() => { toggleSidebar(); });
+    await sleep(450);
+    const thuGon = await p.evaluate(() => { const s = document.getElementById('examSidebar'); return s.scrollHeight - s.clientHeight; });
+    check(`${theme}: cột số câu thu gọn — 16 câu không phải cuộn`, thuGon <= 2, thuGon);
+    await p.evaluate(() => { toggleSidebar(); localStorage.removeItem('ic3_sidebar_collapsed'); });
+    await sleep(450); // chờ cột mở rộng xong (hiệu ứng .28s) rồi mới đo nhãn bên dưới
+    // Câu có hình: thấy trọn đề + hình + MỌI đáp án trong 1 màn, không cuộn (trước 12/2026: hình cao 64% màn đẩy đáp án xuống
+    // dưới thanh nút). Hàng nút đáy không tràn ngang ở laptop/tablet 1024 khi có chip "Còn N mục chưa nối" (trước: Nộp bài lòi ra).
+    const imgQs = [
+      { type: 'multi', question: 'Đâu là ba thiết bị nhập khi được kết nối với máy tính không có màn hình? (Chọn 3)', imageUrl: 'img/img-c333f1414e89ae897a66763dabf194edd4a0c421.webp',
+        options: ['Chuột (Mouse)', 'Bàn phím (Keyboard)', 'Micro (Microphone)', 'Màn hình (Monitor)', 'Loa (Speakers)', 'Máy in (Printer)'], correct: ['Chuột (Mouse)', 'Bàn phím (Keyboard)', 'Micro (Microphone)'] },
+      { type: 'matching', question: 'Quan sát hình. Đánh giá hình ảnh bên dưới và xác định từng loại kết nối.', imageUrl: 'img/img-34350712bec273716f19f21fb806b935506a64ff.webp',
+        pairs: [{ left: 'Dây cáp bên phải (màu xanh dương)', right: 'Đầu nối Micro USB' }, { left: 'Dây cáp ở giữa (màu đen)', right: 'Đầu nối USB-C' }, { left: 'Dây cáp bên trái (màu xám)', right: 'Đầu nối Lightning' }] },
+    ];
+    for (const [w, h] of [[1912, 800], [1366, 768], [1024, 768], [768, 1024]]) {
+      for (const big of [true, false]) {
+        await p.setViewport({ width: w, height: h });
+        const r = await p.evaluate(async (qs, b) => {
+          localStorage.setItem('eduquiz_kidmode', b ? 'on' : 'off');
+          State.questions = prepareQuestions(qs, { keepOrder: true }); State.answers = {}; State.checked = {}; State.matching = {};
+          buildSidebar();
+          const out = [];
+          for (let i = 0; i < qs.length; i++) {
+            renderQuestion(i);
+            await Promise.all([...document.querySelectorAll('#qPanel img')].map((im) => im.complete ? 0 : new Promise((ok) => { im.onload = im.onerror = ok; })));
+            await new Promise((ok) => setTimeout(ok, 300));
+            const panel = document.getElementById('qPanel');
+            out.push({ loai: qs[i].type, cuon: panel.scrollHeight - panel.clientHeight, ngang: panel.scrollWidth - panel.clientWidth, docNgang: document.documentElement.scrollWidth - innerWidth });
+          }
+          return out;
+        }, imgQs, big);
+        const ok = r.every((x) => x.cuon <= 2 && x.ngang <= 1 && x.docNgang <= 0);
+        check(`${theme}, ${w}×${h}, ${big ? 'Chữ to' : 'chữ thường'}: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang`, ok, r);
+      }
+    }
+    // Điện thoại dọc + xoay ngang (đợt 5): dải số câu nằm CHUNG hàng "Câu x/y" (không chiếm hàng riêng) và bấm được;
+    // câu Đúng/Sai 3 dòng thấy trọn, không cuộn; xoay ngang thì đề + đáp án không bị đẩy dưới thanh nút.
+    const tfQ = { type: 'truefalse', question: 'Với mỗi câu phát biểu về sự khác biệt giữa mạng có dây và không dây, hãy chọn Đúng hoặc Sai.',
+      statements: [{ text: 'Kết nối Wi-Fi được mã hóa an toàn hơn so với kết nối Ethernet.', answer: 'false' }, { text: 'Kết nối Ethernet thường cung cấp tốc độ kết nối mạng nhanh hơn kết nối Wi-Fi.', answer: 'true' },
+        { text: 'Kết nối Wi-Fi thường ít xảy ra độ trễ khi truyền dữ liệu hơn so với kết nối Ethernet.', answer: 'false' }], label_true: 'Đúng', label_false: 'Sai' };
+    for (const [w, h] of [[390, 844], [360, 740], [844, 390], [667, 375]]) {
+      await p.setViewport({ width: w, height: h });
+      const r = await p.evaluate(async (q) => {
+        localStorage.setItem('eduquiz_kidmode', 'off');
+        State.questions = prepareQuestions([q, q, q], { keepOrder: true }); State.answers = {}; State.checked = {};
+        buildSidebar(); renderQuestion(0);
+        await new Promise((ok) => setTimeout(ok, 400));
+        const panel = document.getElementById('qPanel'), row = document.querySelector('#exam .exam-progress-row').getBoundingClientRect();
+        const b = document.getElementById('qbtn-1').getBoundingClientRect();
+        const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return { cuon: panel.scrollHeight - panel.clientHeight, chungHang: b.top >= row.top - 1 && b.bottom <= row.bottom + 1,
+          bamDuoc: !!hit?.closest('#qbtn-1'), docNgang: document.documentElement.scrollWidth - innerWidth };
+      }, tfQ);
+      check(`${theme}, điện thoại ${w}×${h}: dải số câu chung hàng "Câu x/y", bấm được; câu Đúng/Sai 3 dòng không cuộn`, r.cuon <= 2 && r.chungHang && r.bamDuoc && r.docNgang <= 0, r);
+    }
+    await p.setViewport({ width: 1366, height: 650 });
+    await p.evaluate(() => localStorage.removeItem('eduquiz_kidmode'));
     const leg = await p.evaluate(() => [...document.querySelectorAll('#exam .legend--counts span')].filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right > e.parentElement.getBoundingClientRect().right + 1; }).map((e) => e.textContent));
     check(`${theme}: nhãn Đã làm, Đánh dấu, Chưa làm nằm gọn trong ô`, !leg.length, leg);
     // Màn kết quả kiểu phiếu điểm (css/result-flat.css): Làm tiếp nằm TRÊN danh sách câu, mỗi nút một khối gọn, không tràn

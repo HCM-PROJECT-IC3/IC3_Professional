@@ -1414,7 +1414,7 @@ body {
 
 @media (max-width: 640px) {
   .match2col-wrap { gap: 1.1rem }
-  .match2col-item { padding: .55rem .6rem; font-size: .8rem; min-height: 42px; gap: .4rem }
+  .match2col-item { padding: .55rem .6rem; font-size: .9rem; min-height: 42px; gap: .4rem }
   .match2col-num { width: 19px; height: 19px; font-size: .65rem }
 }
 
@@ -2399,7 +2399,7 @@ body {
   .option-btn { font-size: .95rem; padding: .9rem 1rem; gap: .8rem }
   .option-marker { width: 30px; height: 30px; font-size: .8rem }
   .match-left-item { font-size: .9rem; padding: .65rem .85rem; min-height: 48px }
-  .drag-chip { font-size: .82rem; padding: .4rem .8rem }
+  .drag-chip { font-size: .9rem; padding: .4rem .8rem }
   .match-row { padding: .55rem .65rem }
   .match-row .match-drop-slot { flex: 1 1 100%; max-width: 100%; margin-top: .1rem }
   .theme-toggle { top: 10px; right: 10px; width: 38px; height: 38px; font-size: 1rem }

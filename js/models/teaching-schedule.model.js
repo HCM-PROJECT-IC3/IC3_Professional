@@ -65,8 +65,21 @@
     'Làm việc tại cty',
     'WFH',
     'Khám SK',
-    'Nghỉ phép/ lễ',
+    // 12/2026: tách "Nghỉ phép/ lễ" thành 2 loại riêng — nghỉ phép (cá nhân, có đơn) khác hẳn nghỉ lễ (cả trường/cả
+    // nước nghỉ). Dữ liệu cũ còn giá trị LEGACY_LEAVE_TYPE vẫn đọc/hiện được (xem NON_TEACHING_TYPES, ô chọn ở
+    // teaching-schedule.js chỉ hiện giá trị cũ khi buổi đó đang dùng nó).
+    'Nghỉ phép',
+    'Nghỉ lễ',
   ]);
+  const LEGACY_LEAVE_TYPE = 'Nghỉ phép/ lễ';
+
+  // Loại hình áp cho CẢ BUỔI, KHÔNG có tiết/lớp (12/2026 — nguồn chung cho Tổng quan, TKB lớp, Điểm danh, sửa lịch).
+  // Buổi mang loại này thì mọi tiết TRỐNG: bỏ cả mã lớp gõ ở Lịch tuần lẫn lớp cũ trong TKB lớp. Trước: buổi chuyển
+  // "Soạn bài" (trường thi, giáo viên được nghỉ dạy) vẫn hiện "Soạn bài · 6A4", "Soạn bài · 6A1" lấy từ TKB lớp cũ.
+  const NON_TEACHING_TYPES = Object.freeze(['Soạn bài', 'Làm việc tại cty', 'WFH', 'Khám SK', 'Nghỉ phép', 'Nghỉ lễ', LEGACY_LEAVE_TYPE]);
+  function isNonTeachingType(type) {
+    return NON_TEACHING_TYPES.includes(String(type || '').trim());
+  }
 
   // Thứ tự hiển thị Thứ 2 → Thứ 7 (Excel không có Chủ nhật trong lịch này).
   const WEEKDAYS = Object.freeze([2, 3, 4, 5, 6, 7]);
@@ -115,6 +128,10 @@
    * Trước đây TKB luôn được ưu tiên: sửa Lịch tuần bớt 1 tiết thì "Tổng quan"
    * vẫn hiện tiết cũ (TKB không tự xoá ô) — giáo viên báo "sửa rồi vẫn 3 tiết". */
   function effectivePeriods(sess, ttCells, cellOf) {
+    if (sess && isNonTeachingType(sess.type)) {
+      const n = Math.max(PERIODS_PER_SESSION, Array.isArray(ttCells) ? ttCells.length : 0);
+      return Array.from({ length: n }, () => '');
+    }
     const own = (sess && Array.isArray(sess.periods) ? sess.periods : [])
       .map((p) => (typeof p === 'string' ? p.trim() : ''));
     const tt = (Array.isArray(ttCells) ? ttCells : [])
@@ -124,6 +141,25 @@
     return Array.from({ length: len }, (_, i) => (ownWins && i < PERIODS_PER_SESSION ? own[i] || '' : tt[i] || ''));
   }
   /** Khung ngày trống đủ 7 (Thứ2→7) cho 1 giáo viên/tuần mới tinh. */
+  /** Buổi đã chuyển sang loại hình không dạy (Soạn bài, Nghỉ lễ…) → bỏ mã lớp/trường từng tiết của buổi đó, giữ
+   * nguyên loại hình (và địa điểm, nếu người dùng tự ghi sau khi chuyển). Dùng khi LƯU (dữ liệu sạch, không còn
+   * "Soạn bài · 6A4"). Trả về số tiết đã bỏ. */
+  function clearNonTeachingPeriods(days) {
+    let removed = 0;
+    WEEKDAYS.forEach((d) => {
+      const day = days && days[String(d)];
+      if (!day) return;
+      SESSIONS.forEach((s) => {
+        const sess = day[s];
+        if (!sess || !isNonTeachingType(sess.type)) return;
+        removed += (sess.periods || []).filter((p) => (typeof p === 'string' ? p.trim() : !!p)).length;
+        sess.periods = ['', '', '', '', ''];
+        if (sess.periodSchools) delete sess.periodSchools;
+      });
+    });
+    return removed;
+  }
+
   function emptyDays() {
     const days = {};
     WEEKDAYS.forEach((d) => { days[String(d)] = emptyDay(); });
@@ -143,7 +179,7 @@
   function computeWeekStats(days) {
     const locSet = { 'Dạy chính': new Set(), 'Dạy Trám': new Set() };
     let periodsMain = 0, periodsSub = 0, periodsReview = 0;
-    let sessionsPrep = 0, sessionsOffice = 0, sessionsMentor = 0;
+    let sessionsPrep = 0, sessionsOffice = 0, sessionsMentor = 0, sessionsLeave = 0, sessionsHoliday = 0;
     const reviewLocSet = new Set();
 
     WEEKDAYS.forEach((d) => {
@@ -171,6 +207,10 @@
           sessionsOffice++;
         } else if (sess.type === 'Trợ Giảng' || sess.type === 'Dự Giảng') {
           sessionsMentor++;
+        } else if (sess.type === 'Nghỉ phép' || sess.type === LEGACY_LEAVE_TYPE) {
+          sessionsLeave++;
+        } else if (sess.type === 'Nghỉ lễ') {
+          sessionsHoliday++;
         }
       });
     });
@@ -185,6 +225,8 @@
       sessionsPrep,
       sessionsOffice,
       sessionsMentor,
+      sessionsLeave,
+      sessionsHoliday,
     };
   }
 
@@ -256,6 +298,10 @@
     WEEKS_COLLECTION,
     SCHEDULE_COLLECTION,
     TASK_TYPES,
+    LEGACY_LEAVE_TYPE,
+    NON_TEACHING_TYPES,
+    isNonTeachingType,
+    clearNonTeachingPeriods,
     WEEKDAYS,
     WEEKDAY_LABELS,
     SESSIONS,

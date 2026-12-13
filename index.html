@@ -322,6 +322,12 @@
           <div class="legend-item"><div class="legend-dot unanswered"></div><b id="legendLeft">0</b><span>Chưa làm</span></div>
         </div>
         <div class="q-grid" id="qGrid"></div>
+        <!-- Dưới lưới số câu (trước đây bỏ trống): Ôn luyện thì đếm đúng/sai đã kiểm tra; nút nhảy tới câu chưa làm kế tiếp.
+             js/quiz-engine.js _updateSidebarTools(); ẩn khi cột thu gọn hoặc màn hẹp. -->
+        <div class="sb-tools" id="sbTools">
+          <p class="sb-tally" id="sbTally" hidden></p>
+          <button type="button" class="sb-next" id="sbNext" hidden></button>
+        </div>
       </div>
       <button type="button" class="sidebar-toggle-btn" id="sidebarToggle" onclick="toggleSidebar()"
         aria-label="Thu gọn/Mở rộng danh sách câu hỏi" title="Thu gọn/Mở rộng danh sách câu hỏi">

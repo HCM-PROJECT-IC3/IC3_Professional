@@ -159,7 +159,8 @@
     weekEntries.forEach(({ days, weekKey }) => {
       M.WEEKDAYS.forEach((d) => {
         const day = (days && days[String(d)]) || M.emptyDay();
-        const hasTaughtPeriod = M.SESSIONS.some((s) => ((day[s] && day[s].periods) || []).some((p) => !!p));
+        // Buổi Soạn bài / Nghỉ phép / Nghỉ lễ… không phải ngày đi công tác dù còn sót mã lớp (dữ liệu trước 12/2026).
+        const hasTaughtPeriod = M.SESSIONS.some((s) => day[s] && !(M.isNonTeachingType && M.isNonTeachingType(day[s].type)) && (day[s].periods || []).some((p) => !!p));
         if (!hasTaughtPeriod) return;
         const date = dateObjForWeekday(weekKey, d);
         items.push({ date, weekdayNum: d, sortKey: date ? date.getTime() : Infinity });

@@ -120,7 +120,8 @@
         if (!hit) return; inWeek = true;
         const sess = days && days[i + 2] && days[i + 2][s];
         if (sess && sess.type && !/nghỉ/i.test(sess.type)) {
-          const cls = (sess.periods || []).filter(Boolean).join(', ');
+          const off = window.EduModels && window.EduModels.TeachingSchedule && window.EduModels.TeachingSchedule.isNonTeachingType(sess.type);
+          const cls = off ? '' : (sess.periods || []).filter(Boolean).join(', ');
           rows.push(`${['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][i]} ${vn(d)} · ${s === 'morning' ? 'Sáng' : 'Chiều'}: ${sess.type}${sess.location ? ' — ' + sess.location : ''}${cls ? ' (' + cls + ')' : ''}`);
         }
       });

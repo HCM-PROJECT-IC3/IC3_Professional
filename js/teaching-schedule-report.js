@@ -41,7 +41,7 @@
     'Dạy chính': '#17b3a3', 'Dạy Trám': '#2e8cf0', 'Dạy Trực Tuyến': '#21b36b',
     'Ôn Thi': '#4f6bff', 'Trợ Giảng': '#dd4fa6', 'Dự Giảng': '#ff8a3d',
     'Soạn bài': '#8892c8', 'Làm việc tại cty': '#f0483e', 'WFH': '#f6a723',
-    'Khám SK': '#c0392b', 'Nghỉ phép/ lễ': '#2b2f45',
+    'Khám SK': '#c0392b', 'Nghỉ phép': '#2b2f45', 'Nghỉ lễ': '#8a5a2b', 'Nghỉ phép/ lễ': '#2b2f45',
   };
 
   const state = { role: '', weeks: [] };
@@ -195,7 +195,7 @@
     if (!canvas) return;
     if (!chartJsReady()) { showLibUnavailable(canvas); return; }
     hideLibUnavailable(canvas);
-    const labels = M.TASK_TYPES.filter((t) => byType[t] > 0);
+    const labels = [...M.TASK_TYPES, M.LEGACY_LEAVE_TYPE].filter((t) => t && byType[t] > 0); // kể cả loại cũ "Nghỉ phép/ lễ" (dữ liệu trước 12/2026)
     if (!labels.length) { showEmpty(canvas, 'Chưa có dữ liệu trong khoảng tuần này.'); return; }
     charts.byType = new Chart(canvas, {
       type: 'bar',
@@ -266,7 +266,7 @@
   function renderPivotTable(teacherList, byType) {
     const table = document.getElementById('reportPivotTable');
     if (!table) return;
-    const typesUsed = M.TASK_TYPES.filter((t) => byType[t] > 0);
+    const typesUsed = [...M.TASK_TYPES, M.LEGACY_LEAVE_TYPE].filter((t) => t && byType[t] > 0);
     if (!teacherList.length || !typesUsed.length) {
       table.innerHTML = '<thead><tr><th>Không có dữ liệu</th></tr></thead><tbody></tbody>';
       return;

@@ -46,6 +46,12 @@ var classesOf = function (days, d, s) { return days[d][s].map(function (c) { ret
   var m2 = mergeWeek({ days: { '2': { morning: sess(['3/1', '6/2', '', '', ''], 'TiH A + THCS B', ['TiH A', 'THCS B']) } } }, null);
   assertEq('buổi 2 trường → trường theo từng tiết (periodSchools)', [m2['2'].morning[0].truong, m2['2'].morning[1].truong], ['TiH A', 'THCS B']);
   assertEq('không có lớp nào → null', [mergeWeek(null, null), mergeWeek({ days: { '2': { morning: sess(['', '', '', '', '']) } } }, null)], [null, null]);
+  // 12/2026: trường thi → buổi chuyển "Soạn bài": không xếp lớp cũ của TKB lớp; cả tuần nghỉ vẫn là tuần đã có lịch (không mượn tuần khác)
+  var mOff = mergeWeek({ days: { '4': { afternoon: { type: 'Soạn bài', location: '', periods: ['', '', '', '', ''] } } } },
+    { days: { '4': { afternoon: [{ maLop: '', truong: '' }, { maLop: '6A4', truong: 'THCS Mạch Kiếm Hùng' }, { maLop: '6A1', truong: 'THCS Mạch Kiếm Hùng' }] } } });
+  assertEq('Soạn bài: bỏ lớp 6A4, 6A1 của TKB lớp, tuần vẫn có lịch', [mOff !== null, mOff && mOff['4'].afternoon.some(function (c) { return c.maLop; })], [true, false]);
+  var mHol = mergeWeek({ days: { '2': { morning: { type: 'Nghỉ lễ', periods: ['4.1', '', '', '', ''] } } } }, null);
+  assertEq('Nghỉ lễ: mã lớp còn sót cũng bỏ', mHol && mHol['2'].morning[0].maLop, '');
 
   var t = Date.UTC(2026, 10, 11, 3); // Thứ 4 11/11/2026
   var clock = function () { return t; };

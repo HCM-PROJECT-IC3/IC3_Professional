@@ -28,6 +28,8 @@
   const CUR_TTL = 6 * HOUR, PAST_TTL = 30 * DAY, LIST_TTL = 3 * DAY, ERR_TTL = 30 * 60e3;
   const MAX_WEEKS = 16;
   const OWN_PERIODS = 5; // = TeachingSchedule.PERIODS_PER_SESSION
+  // = TeachingSchedule.NON_TEACHING_TYPES (file này chạy được cả khi trang không nạp model, nên chép lại)
+  const OFF_TYPES = ['Soạn bài', 'Làm việc tại cty', 'WFH', 'Khám SK', 'Nghỉ phép', 'Nghỉ lễ', 'Nghỉ phép/ lễ'];
   const WEEKDAYS = ['2', '3', '4', '5', '6', '7'], SESSIONS = ['morning', 'afternoon'];
 
   const plain = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -46,6 +48,11 @@
       SESSIONS.forEach((s) => {
         const sess = (sched && sched.days && sched.days[d] && sched.days[d][s]) || null;
         const ttc = ((tt && tt.days && tt.days[d] && tt.days[d][s]) || []).map(cellOf);
+        // Buổi Lịch tuần ghi KHÔNG dạy (Soạn bài, Nghỉ phép, Nghỉ lễ, WFH…) → không lớp nào, kể cả lớp cũ ở TKB lớp
+        // (cùng quy ước TeachingSchedule.effectivePeriods) — Điểm danh không xếp lớp vào buổi giáo viên không dạy.
+        // Tuần có buổi như vậy vẫn là tuần "đã có lịch" (any = true) — không mượn lớp của tuần khác (tuần trường thi
+        // cả tuần Soạn bài từng hiện lại lớp tuần trước).
+        if (sess && OFF_TYPES.includes(str(sess.type))) { any = true; out[d][s] = Array.from({ length: Math.max(OWN_PERIODS, ttc.length) }, () => ({ maLop: '', truong: '' })); return; }
         const own = (sess && Array.isArray(sess.periods) ? sess.periods : []).map(str);
         const ownWins = own.some(Boolean), len = Math.max(OWN_PERIODS, own.length, ttc.length);
         const locs = String((sess && sess.location) || '').split(' + ').map((x) => x.trim()).filter(Boolean);

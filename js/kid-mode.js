@@ -7,7 +7,8 @@
      • Dòng nhắc dưới đáp án: "Em đã chọn: B. Máy quét" / "Em hãy bấm 1 đáp án".
      • Nghe câu hỏi (đọc to câu hỏi + đáp án, giọng tiếng Việt của máy).
      • Ôn luyện → "Kiểm tra đáp án": tô xanh/đỏ NGAY trên đáp án (không lặp
-       lại danh sách bên dưới) + thẻ "Ghi nhớ" ghi đáp án đúng, đọc to được.
+       lại danh sách bên dưới) + thẻ "Ghi nhớ" gồm đáp án đúng và giải thích, đọc to được.
+       Riêng phần tô xanh/đỏ trên đáp án chạy cả khi tắt Chữ to (12/2026).
 
    Chỉ đổi giao diện — không đụng chấm điểm. Nhận tín hiệu từ
    js/quiz-engine.js: 'edu:quiz-updated' (updateSidebar) và
@@ -79,8 +80,7 @@
       const on = !document.body.classList.contains('kid-mode');
       // Trùng với mặc định theo lớp → xoá ưu tiên (lần sau lại tự theo lớp)
       setPref(on === autoKid() ? '' : (on ? 'on' : 'off'));
-      refresh();
-      if (!on) clearMarks();
+      refresh(); // tô đúng/sai trên đáp án giữ nguyên: nó dùng cho mọi cỡ chữ
     });
     submit.insertAdjacentElement('beforebegin', btn);
     return btn;
@@ -178,7 +178,7 @@
     if (!body) return;
     delete body.dataset.kidChecked;
     body.querySelectorAll('.kid-correct, .kid-wrong').forEach((e) => e.classList.remove('kid-correct', 'kid-wrong'));
-    document.getElementById('qCheckResult')?.classList.remove('kid-inline');
+    document.getElementById('qCheckResult')?.classList.remove('kid-inline', 'kid-merged');
   }
 
   function onChecked(e) {
@@ -187,20 +187,16 @@
     const d = e.detail;
     const res = document.getElementById('qCheckResult');
     const body = document.getElementById('q-body');
-    if (!d || !res || !body || !document.body.classList.contains('kid-mode')) return;
-
-    const banner = res.querySelector('.q-check-banner');
-    if (d.status === 'skipped') {
-      if (banner) banner.innerHTML = '<span class="kid-big-emoji" aria-hidden="true"><i class="fa-solid fa-hand" aria-hidden="true"></i></span><span>Em chưa trả lời câu này. Chọn đáp án rồi bấm <b>Kiểm tra</b> lại.</span>';
+    if (!d || !res || !body || d.status === 'skipped') {
+      if (d && res && document.body.classList.contains('kid-mode')) {
+        const b = res.querySelector('.q-check-banner');
+        if (b) b.innerHTML = '<span class="kid-big-emoji" aria-hidden="true"><i class="fa-solid fa-hand" aria-hidden="true"></i></span><span>Em chưa trả lời câu này. Chọn đáp án rồi bấm <b>Kiểm tra</b> lại.</span>';
+      }
       return;
     }
-    const ok = d.status === 'correct';
-    if (banner) {
-      banner.innerHTML = ok
-        ? '<span class="kid-big-emoji" aria-hidden="true"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span><span>Đúng rồi!</span>'
-        : '<span class="kid-big-emoji" aria-hidden="true"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></span><span>Chưa đúng. Đáp án đúng là ô <b>màu xanh</b>.</span>';
-    }
 
+    // Tô đúng/sai ngay trên đáp án — MỌI cỡ chữ (12/2026; trước chỉ Chữ to): xanh lá = đáp án đúng, đỏ = em chọn sai.
+    // css/quiz-play.css cho 2 màu này thắng màu "đang chọn" (xanh dương), không thì ô chọn sai cũng trông "xanh".
     const r = d.raw || {};
     let answerText = '';
     if (d.type === 'single' || d.type === 'multi') {
@@ -224,17 +220,29 @@
     }
     body.dataset.kidChecked = '1';
     lastSig = selectionSig(body);
-    // Kết quả nằm dưới các đáp án → cuộn tới cho em thấy ngay.
-    setTimeout(() => res.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50);
+    if (!document.body.classList.contains('kid-mode')) return;
 
-    // Thẻ "Nhớ nhé": đáp án đúng + giải thích, đọc to được — nhìn + nghe để nhớ lâu.
+    const banner = res.querySelector('.q-check-banner');
+    if (banner) {
+      const hint = (d.type === 'single' || d.type === 'multi') ? 'Đáp án đúng là ô <b>xanh lá</b>.'
+        : d.type === 'truefalse' ? 'Dòng <b>đỏ</b> là dòng em làm sai.' : 'Em xem lại đáp án đúng nhé.';
+      banner.innerHTML = d.status === 'correct'
+        ? '<span class="kid-big-emoji" aria-hidden="true"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span><span>Đúng rồi!</span>'
+        : `<span class="kid-big-emoji" aria-hidden="true"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></span><span>Chưa đúng. ${hint}</span>`;
+    }
+    // Không tự cuộn ở đây: quiz-engine.js _showCheckResult() xếp kết quả cạnh đáp án và co chữ cho vừa 1 khung.
+
+    // Thẻ "Ghi nhớ": đáp án đúng + vì sao, trong 1 thẻ, đọc to được. Không chép lại đề (đề ở ngay trên) — thẻ ngắn
+    // thì vừa màn hình cùng các đáp án đã tô, em không phải kéo xuống.
     const explain = plain(d.explanation);
     if (!answerText && !explain) return;
     const card = document.createElement('div');
     card.className = 'kid-remember';
-    card.innerHTML = `<div class="kid-remember-head"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> Ghi nhớ</div>` +
-      (answerText ? `<div class="kid-remember-answer">${esc(plain(d.fullText || ''))}<br>Đáp án: <b>${esc(answerText)}</b></div>` : '') +
-      (canSpeak ? '<button type="button" class="kid-listen kid-remember-listen"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Nghe lại</button>' : '');
+    card.innerHTML = `<div class="kid-remember-head"><span><i class="fa-solid fa-bookmark" aria-hidden="true"></i> Ghi nhớ</span>` +
+      (canSpeak ? '<button type="button" class="kid-listen kid-remember-listen"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Nghe lại</button>' : '') + '</div>' +
+      (answerText ? `<div class="kid-remember-answer">Đáp án đúng: <b>${esc(answerText)}</b></div>` : '') +
+      (explain ? `<p class="kid-remember-why">${esc(explain)}</p>` : '');
+    if (explain) res.classList.add('kid-merged'); // giải thích đã vào thẻ → ẩn ô giải thích lặp lại
     res.querySelector('.rd-explain')?.insertAdjacentElement('beforebegin', card) || res.appendChild(card);
     card.querySelector('.kid-remember-listen')?.addEventListener('click', () => {
       speak([answerText && `Đáp án đúng là: ${answerText}`, explain].filter(Boolean).join('. '));
