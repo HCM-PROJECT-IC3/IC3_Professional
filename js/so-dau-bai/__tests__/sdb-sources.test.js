@@ -157,5 +157,20 @@ var ls2 = fakeLS({ eduquiz_solop_v1: JSON.stringify({ links: [1], cache: { a: { 
 assertEq('bỏ bản đọc cũ nhất', [X.trimSoLop(ls2, 2), Object.keys(JSON.parse(ls2.getItem('eduquiz_solop_v1')).cache), JSON.parse(ls2.getItem('eduquiz_solop_v1')).links], [true, ['a'], [1]]);
 assertEq('hết bản đọc để bỏ', X.trimSoLop(fakeLS({ eduquiz_solop_v1: '{"cache":{}}' }), 2), false);
 
+// ── TKB của Sổ đầu bài → ô TKB cho trang Điểm danh (0 lượt Firestore) ──
+var BOOK = { v: 1, owner: 'u1', settings: { school: 'TH Thử Nghiệm', teacher: 'Nguyễn Hoài Bảo', week1: '2026-09-07', bell: { 'Sáng': '07:15', 'Chiều': '14:00', len: 35, gap: 5, recess: 20 } },
+  tkb: [{ dow: 3, buoi: 'Sáng', tiet: 1, cls: '4.4' }, { dow: 3, buoi: 'Sáng', tiet: 3, cls: '4A4' }, { dow: 2, buoi: 'Sáng', tiet: 1, label: 'Chào cờ' }, { dow: 6, buoi: 'Chiều', tiet: 2, cls: '4.2' }],
+  tkbFrom: 15, tkbOld: [{ from: 1, to: 14, tkb: [{ dow: 4, buoi: 'Sáng', tiet: 2, cls: '5.1' }] }], entries: [] };
+var wk15 = X.bookCells(BOOK, new Date(2026, 11, 14)), wk14 = X.bookCells(BOOK, new Date(2026, 11, 7));
+assertEq('TKB sổ: tuần 15 dùng TKB mới, bỏ ô nhãn Chào cờ', wk15.map(function (c) { return c.cls + '@' + c.dow + c.b + c.tiet; }), ['4.4@2m1', '4.4@2m3', '4.2@5a2']);
+assertEq('TKB sổ: tuần 14 dùng TKB cũ (áp dụng từ tuần 15)', wk14.map(function (c) { return c.cls + '@' + c.dow + c.b + c.tiet; }), ['5.1@3m2']);
+assertEq('TKB sổ: giờ tiết theo Cài đặt (tiết 3 sau giờ ra chơi, chiều tiết 2)', [wk15[1].start + '–' + wk15[1].end, wk15[2].start + '–' + wk15[2].end], ['08:55–09:30', '14:40–15:15']);
+assertEq('TKB sổ: tìm được bằng EduSoLop.tkbFor (trường, ngày)', L.tkbFor(wk15, '4A4', 'TiH Thử Nghiệm', new Date(2026, 11, 15), X.sameSchool).tiet, [1, 3]);
+var lsB = fakeLS({ sodaubai_v1: JSON.stringify(BOOK) });
+assertEq('theo tài khoản + tên giáo viên', [X.cellsFromBooks(lsB, 'u1', new Date(2026, 11, 14), 'Hoài Bảo').length, X.cellsFromBooks(lsB, 'u1', new Date(2026, 11, 14), 'Văn Hùng').length, X.cellsFromBooks(lsB, 'u2', new Date(2026, 11, 14), '').length, X.cellsFromBooks(lsB, 'u1', new Date(2026, 11, 14), '').length], [3, 0, 0, 3]);
+// ── Tab sổ lớp cũ cần đọc lại ──
+var stS = { cache: { 'f1|9': { at: 1000, csv: att }, 'f1|10': { at: 99990000, csv: att } } };
+assertEq('tab cũ của lớp 3.1 → đọc lại; hạn 0 thì lấy bản mới nhất của lớp; lớp khác thì không', [X.staleKeys(stS, L, ['3A1'], 100000000, 1800000), X.staleKeys(stS, L, ['3.2'], 100000000, 1800000), X.staleKeys(stS, L, ['3.1'], 100000000, 0)], [['f1|9'], [], ['f1|10']]);
+
 console.log(failures ? '\n' + failures + ' FAIL' : '\nTất cả PASS');
 process.exit(failures ? 1 : 0);

@@ -299,5 +299,23 @@ assertEq('cột I: GV theo TKB', W.colClip(NS, NEW, 'teacher').tsv.split('\n').s
 assertEq('tkbPairs bỏ qua dòng chưa gán', Object.keys(W.tkbPairs(NS)).length > 0, true);
 assertEq('week1From nhận "Tuần học thứ 12"', W.week1From({ weekText: 'Tuần học thứ 12 (Từ ngày 23/11/2026 đến ngày 27/11/2026)', warnings: [] }), '2026-09-07');
 
+// Rà soát bảng tuần — mẫu rút từ tab "Tuần 14" thật của trường (tên giáo viên, học sinh đã thay bằng ký hiệu)
+var R = (cls, date, buoi, tiet, teacher, cur) => ({ cls: cls, date: date, buoi: buoi, tiet: tiet, teacher: teacher, cur: cur });
+var okC = 'Ưu điểm: Biết đóng bớt thẻ không dùng tới.\nHạn chế: Còn vài em lẫn thẻ với cửa sổ.';
+var rv = W.reviewSheet([
+  R('3.1', '2026-12-08', 'Sáng', 1, 'GV A', ['0', '', okC]),
+  R('4.4', '2026-12-08', 'Sáng', 1, 'GV B', ['1', 'HS 1', okC]),           // khác giáo viên: không báo trùng ô
+  R('3.2', '2026-12-09', 'Chiều', 2, 'GV A', ['0', '', 'Ưu điểm: Làm bài tự giác.\nHạn chế: Không.']),
+  R('3.3', '2026-12-09', 'Chiều', 2, 'GV A', ['0', '', 'Ưu điểm: Làm bài tự giác nhé.']),
+  R('3.4', '2026-12-10', 'Sáng', 1, 'GV A', ['2', 'HS 1', 'Hạn chế: Một số em gõ sai.']),
+], 'GV A');
+assertEq('rà bảng tuần: cùng GV 2 lớp 1 ô tiết', rv.filter(function (m) { return /cùng ô/.test(m); }).length, 1);
+assertEq('rà bảng tuần: khác GV cùng ô thì không báo', rv.some(function (m) { return /4\.4/.test(m); }), false);
+assertEq('rà bảng tuần: Hạn chế ghi Không', rv.some(function (m) { return /3\.2.*Hạn chế ghi/.test(m); }), true);
+assertEq('rà bảng tuần: thiếu Hạn chế / Ưu điểm', [rv.some(function (m) { return /3\.3.*thiếu Hạn chế/.test(m); }), rv.some(function (m) { return /3\.4.*thiếu Ưu điểm/.test(m); })], [true, true]);
+assertEq('rà bảng tuần: vắng lệch số tên', rv.some(function (m) { return /3\.4.*vắng 2 nhưng có 1 tên/.test(m); }), true);
+var lap = W.reviewSheet([R('3.1', '2026-12-08', 'Sáng', 1, 'GV A', ['0', '', okC]), R('3.2', '2026-12-09', 'Sáng', 1, 'GV A', ['0', '', okC]), R('3.3', '2026-12-10', 'Sáng', 1, 'GV A', ['0', '', okC])], 'GV A');
+assertEq('rà bảng tuần: câu lặp ≥ 3 lớp bị nhắc, tuần sạch thì không', [lap.filter(function (m) { return /lặp ở 3 lớp/.test(m); }).length, W.reviewSheet([R('3.1', '2026-12-08', 'Sáng', 1, 'GV A', ['0', '', okC])], 'GV A')], [2, []]);
+
 console.log(failures ? '\n' + failures + ' FAIL' : '\nTất cả đều PASS');
 process.exit(failures ? 1 : 0);

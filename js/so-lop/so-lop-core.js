@@ -491,8 +491,21 @@
     return g;
   }
 
+  /** Bản đồ vắng của 1 lớp (đọc từ parseClass): các tiết đã điểm danh gần nhất × các bạn có vắng.
+      → { sessions: [{ col, tiet, ngay }], rows: [{ name, cells: ['v' vắng | 'x' có mặt | ''], vang }], size } — nhiều vắng nhất lên trước. */
+  function absenceMap(cls, max) {
+    if (!cls || !cls.sessions) return { sessions: [], rows: [], size: 0 };
+    const done = cls.sessions.filter((s) => cls.students.some((st) => st.marks[s.col])).slice(-(max || 24));
+    const rows = cls.students.map((st) => {
+      const cells = done.map((s) => (st.marks[s.col] === 'v' ? 'v' : st.marks[s.col] === 'x' ? 'x' : ''));
+      return { name: st.name, cells, vang: cells.filter((c) => c === 'v').length };
+    }).filter((r) => r.vang).sort((a, b) => b.vang - a.vang || byName(a.name, b.name));
+    return { sessions: done.map((s) => ({ col: s.col, tiet: s.tiet, ngay: s.ngay })), rows, size: cls.students.length };
+  }
+  const byName = (a, b) => String(a).localeCompare(String(b), 'vi');
+
   global.EduSoLop = {
-    buoiOf, buoiGrid, classKey, tkbCells, tkbFor, tkbTime,
+    buoiOf, buoiGrid, classKey, tkbCells, tkbFor, tkbTime, absenceMap,
     parseLinks, parsePaste, parseTabs, isClassTab, parseCSV, mark, parseClass,
     lessonOf, matchName, lessonsOf, dateOf, todaySession, nextSession, perDay, sessionGroup, summary,
     stats, pasteText, colName, cellRef, isMine, teacherKey, teachersOf, taughtBy, mondayOf, weekPlan, monthCount, monthLog, watchList, untickedSessions, draftChanges, draftMark, compactCSV, SHEET_MARK, THU,

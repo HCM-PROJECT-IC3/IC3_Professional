@@ -168,6 +168,39 @@ function soLop() {
   let s = {}; try { s = JSON.parse(localStorage.getItem(SOLOP_KEY)) || {}; } catch { }
   return solopMemo = s.owner && ME && s.owner !== ME ? {} : s; // sổ lớp của người khác trên máy dùng chung thì bỏ qua
 }
+/* ---------- đồng bộ điểm danh từ sổ lớp của Điều phối (link CSV công khai của Google; 0 Firebase, 0 Apps Script) ---------- */
+const ATT_FRESH = 30 * 60e3;   // bản đọc mới hơn 30 phút thì dùng lại, không tải
+let attSync = { at: 0, busy: false, n: 0, fail: 0, auto: false };
+/** Đọc lại các tab sổ lớp của lớp tôi dạy hôm nay nếu đã cũ. Sổ riêng tư (không công khai) thì bỏ qua — mở trang Điểm danh để đọc. */
+async function syncAttendance(force) {
+  if (attSync.busy || !window.EduSoLop) return;
+  const cls = [...new Set(weekItems(curWeek()).filter(it => it.cls && it.date === today()).map(it => it.cls))];
+  if (!cls.length) return;
+  const keys = SRC.staleKeys(soLop(), window.EduSoLop, cls, Date.now(), force ? 0 : ATT_FRESH, S.settings.school);
+  if (!keys.length) { attSync.at = attSync.at || Date.now(); return; }
+  attSync = { ...attSync, busy: true, n: 0, fail: 0 }; paintSync();
+  let store; try { store = JSON.parse(localStorage.getItem(SOLOP_KEY)) || {}; } catch { store = {}; }
+  await pool(keys, 3, async k => {
+    const [id, gid] = k.split('|');
+    try {
+      const r = await fetch(`${sheetBase(id)}/export?format=csv&gid=${gid}`, { cache: 'no-store', credentials: 'omit' });
+      const csv = r.ok ? await r.text() : '';
+      if (!csv || /^\s*<(!doctype|html)/i.test(csv)) throw new Error('closed');
+      if (store.cache && store.cache[k]) store.cache[k] = { ...store.cache[k], at: Date.now(), csv };
+      attSync.n++;
+    } catch { attSync.fail++; }
+  });
+  try { localStorage.setItem(SOLOP_KEY, JSON.stringify(store)); } catch { /* bộ nhớ đầy: lần sau đọc lại */ }
+  solopMemo = sheetMemo = null;
+  attSync = { ...attSync, busy: false, at: Date.now() };
+  if (UI.view === 'home' && !dialogOpen()) render(); else paintSync();
+}
+function paintSync() {
+  const el = document.getElementById('syncLine'); if (!el) return;
+  const hm = d => `${pad(new Date(d).getHours())}:${pad(new Date(d).getMinutes())}`;
+  el.innerHTML = attSync.busy ? 'Đang cập nhật điểm danh từ sổ lớp của Điều phối…'
+    : `Điểm danh lấy từ sổ lớp của Điều phối${attSync.at ? ` · cập nhật ${hm(attSync.at)}` : ''}${attSync.fail ? ` · <span style="color:var(--amber)">${attSync.fail} sổ riêng tư chưa đọc được: mở <a href="diem-danh.html">Điểm danh</a> để đọc</span>` : ''} <button type="button" class="btn sm ghost" id="syncNow">Cập nhật ngay</button>`;
+}
 /** Tiết có ngày trên sổ lớp của trường đang mở; mine = tiết của giáo viên này. */
 function sheetRows() {
   const teacher = soLop().me || S.settings.teacher || '', k = `${S.settings.school}|${teacher}`;
@@ -192,6 +225,17 @@ function ensureClass(cls, school) {
 const progName = id => (S.programs.find(p => p.id === id) || { name: id }).name;
 const ppctOf = (prog, cls) => S.ppct[`${prog}|${gradeOf(cls)}`] || [];
 const lessonAt = (prog, cls, t) => (ppctOf(prog, cls).find(r => +r.t === +t) || {}).name || '';
+/** TKB áp dụng ở tuần n: tuần thuộc một TKB cũ (đổi TKB "từ tuần N") dùng bản cũ, còn lại dùng TKB hiện tại. */
+const tkbFor = n => ((S.tkbOld || []).find(v => n >= v.from && n <= v.to) || {}).tkb || S.tkb;
+const tkbFrom = () => S.tkbFrom || 1;
+/** Đặt TKB mới áp dụng từ tuần fromWeek; TKB đang dùng được giữ lại cho các tuần trước đó (tiết đã qua không bị đổi theo). */
+function setTkb(list, fromWeek) {
+  const w = Math.max(1, Math.floor(+fromWeek) || tkbFrom()), start = tkbFrom();
+  const olds = (S.tkbOld || []).filter(v => v.from < w).map(v => ({ ...v, to: Math.min(v.to, w - 1) }));
+  if (w > start && S.tkb.some(t => t.cls)) olds.push({ from: start, to: w - 1, tkb: S.tkb });
+  S.tkbOld = olds.filter(v => v.from <= v.to).sort((a, b) => a.from - b.from);
+  S.tkbFrom = w; S.tkb = list;
+}
 const multiProg = () => new Set(S.entries.map(e => e.prog).concat(S.tkb.filter(t => t.cls).map(t => t.prog))).size > 1;
 
 /* ---------- tính toán ---------- */
@@ -204,7 +248,7 @@ function lastPPCT(prog, cls, before) {
 // + tiết của tôi có ngày trên sổ lớp mà TKB không có lớp đó hôm đó (chưa nhập TKB, dạy bù). Sheet không có giờ học nên tạm xếp từ tiết 1 buổi sáng, khung ghi mở sẵn ô đổi tiết.
 function weekItems(n) {
   const dates = weekDates(n), out = [], used = new Set();
-  for (const s of S.tkb) {
+  for (const s of tkbFor(n)) {
     const date = dates[s.dow - 2]; if (!date) continue;
     if (!s.cls) { out.push({ ...s, date }); continue; }
     const e = S.entries.find(x => x.date === date && x.cls === s.cls && x.buoi === s.buoi && +x.tiet === +s.tiet);
@@ -276,7 +320,7 @@ const isMissing = it => it.cls && !it.entry && it.date <= today();
 function slotIndex(c) {
   const order = slotOrder(c), dow = parseD(c.date).getDay() + 1;
   return Math.max(S.entries.filter(x => x.cls === c.cls && x.date === c.date && slotOrder(x) < order).length,
-    S.tkb.filter(t => t.cls === c.cls && t.dow === dow && slotOrder({ date: c.date, buoi: t.buoi, tiet: t.tiet }) < order).length);
+    tkbFor(weekOf(c.date)).filter(t => t.cls === c.cls && t.dow === dow && slotOrder({ date: c.date, buoi: t.buoi, tiet: t.tiet }) < order).length);
 }
 /** Bài gợi ý: theo Sheet ngày đó (ho = bài gửi từ Điểm danh), không có thì tiết kế tiếp của sổ. */
 function suggestFor(c, ho, sheet) {
@@ -304,6 +348,21 @@ function phraseFreq(field, defaults) {
   for (const e of S.entries) { const v = (e[field] || '').trim(); if (v && v.length < 70) m.set(v, (m.get(v) || 0) + 1); }
   const top = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(x => x[0]);
   return [...new Set([...top, ...defaults])].slice(0, 14);
+}
+/** Rà soát nhận xét của các tiết đã ghi: thiếu Ưu điểm / Hạn chế, hai dòng giống nhau, "Hạn chế: Không". → [{ e, why }] */
+function reviewIssues(entries) {
+  const out = [], norm = x => String(x || '').trim().toLocaleLowerCase('vi').replace(/[.\s]+$/g, '');
+  for (const e of entries) {
+    if (e.off) continue;
+    const why = [];
+    if (e.auto) why.push('ghi tự động, chưa xem lại');
+    if (!norm(e.uu)) why.push('thiếu Ưu điểm');
+    if (!norm(e.hc)) why.push('thiếu Hạn chế');
+    else if (/^(không|không có|chưa có|k)$/.test(norm(e.hc))) why.push('Hạn chế ghi “Không”');
+    if (norm(e.uu) && norm(e.uu) === norm(e.hc)) why.push('Ưu điểm và Hạn chế giống nhau');
+    if (why.length) out.push({ e, why });
+  }
+  return out;
 }
 const commentText = e => [e.uu && `Ưu: ${e.uu}`, e.hc && `Hạn chế: ${e.hc}`].filter(Boolean).join('\n');
 const absentText = e => (e.absent || []).map(a => a.name + (a.type === 'K' ? ' (K)' : '')).join(', ');
@@ -432,6 +491,14 @@ function bindWeekNav(root) {
 }
 
 /* ---------- thẻ tiết dạy ---------- */
+/** Điểm danh của lớp trong ngày, đọc từ sổ lớp Điều phối đã lưu trên máy (0 mạng). Chỉ cho ngày đã tới. */
+function attBadge(it) {
+  if (!it.cls || it.date > today() || !window.EduSoLop || !isClass(it.cls)) return '';
+  let a = null;
+  try { a = SRC.attendanceOn(soLop(), window.EduSoLop, { school: (S.srcSchool || {})[it.cls] || S.settings.school, cls: it.cls, date: parseD(it.date) }); } catch { a = null; }
+  if (!a) return `<a class="tag warn att-go" href="diem-danh.html" title="Điểm danh ở sổ lớp của Điều phối thì danh sách vắng tự điền vào sổ">Chưa điểm danh</a>`;
+  return `<span class="tag ok" title="Lấy từ sổ lớp của Điều phối, mở Ghi sổ là vắng tự điền">Đã điểm danh · ${a.absent.length ? `vắng ${a.absent.length}` : 'đủ sĩ số'}</span>`;
+}
 function lessonCard(it, { comment = false } = {}) {
   if (it.label) return `<div class="lesson label"><div class="when"><b>Tiết ${it.tiet}</b><span>${it.buoi}</span></div><div>${esc(it.label)}</div></div>`;
   const i = CARDS.push(it) - 1, e = it.entry;
@@ -443,13 +510,13 @@ function lessonCard(it, { comment = false } = {}) {
     const late = it.date < today();
     return `<article class="lesson todo" data-ci="${i}">${when}${clsBadge(it.cls)}
       <div class="what"><div class="ttl">${name ? esc(name) : 'Chưa ghi sổ'}</div>
-        <div class="sub"><span>Gợi ý tiết PPCT ${next}${fromSheet ? ' theo sổ lớp' : ''}</span>${prog}${late ? '<span class="tag warn">Chưa ghi</span>' : ''}</div></div>
+        <div class="sub"><span>Gợi ý tiết PPCT ${next}${fromSheet ? ' theo sổ lớp' : ''}</span>${prog}${late ? '<span class="tag warn">Chưa ghi</span>' : ''}${attBadge(it)}</div></div>
       <div class="act"><button type="button" class="btn ghost" data-act="off">${ic('pause')}Nghỉ</button><button type="button" class="btn primary lg" data-act="write">${ic('edit')}Ghi sổ</button></div></article>`;
   }
   const abs = (e.absent || []);
   return `<article class="lesson click ${e.off ? 'off' : ''}" data-ci="${i}">${when}${clsBadge(it.cls)}
     <div class="what"><div class="ttl">${e.off ? '<span class="tag warn">Nghỉ</span> ' : ''}${esc(e.lesson)}</div>
-      <div class="sub">${e.off ? '' : `<span>Tiết PPCT ${esc(e.ppct)}</span>`}${prog}${it.extra ? '<span>Ngoài TKB</span>' : ''}
+      <div class="sub">${e.off ? '' : `<span>Tiết PPCT ${esc(e.ppct)}</span>`}${e.auto ? '<span class="tag brand">Tự động</span>' : ''}${prog}${it.extra ? '<span>Ngoài TKB</span>' : ''}
         ${e.off ? '' : abs.length ? `<span style="color:var(--amber)">Vắng ${abs.length}: ${esc(absentText(e))}</span>` : '<span>Đủ sĩ số</span>'}</div>
       ${comment && commentText(e) ? `<div class="cmt">${esc(commentText(e))}</div>` : ''}</div>
     <div class="act">${!e.off && it.date === today() ? `<button type="button" class="btn" data-act="pick" title="Mở Gọi tên: bỏ qua bạn vắng, câu hỏi theo bài này">${ic('mega')}Gọi tên</button>` : ''}<span class="done-mark">${ic('check')}Đã ghi</span></div></article>`;
@@ -482,6 +549,30 @@ function backupCard() {
   return `<section class="panel"><div class="panel-b mini"><div><div class="grow"><div class="t">${days == null ? 'Sổ chưa được sao lưu' : `Đã ${days} ngày chưa sao lưu`}</div><div class="s">Sổ chỉ nằm trên máy này. Xóa dữ liệu trình duyệt là mất.</div></div><button type="button" class="btn sm" id="hBackup">${ic('save')}Sao lưu</button></div></div></section>`;
 }
 /** Một ngày nghỉ chung (lễ, trường có việc): đánh dấu mọi tiết chưa ghi của ngày trong 1 lần. */
+/* ---------- Ghi tự động: điểm danh (sổ lớp của Điều phối) + bài + nhận xét → tiết đã ghi, chỉ còn xem lại ---------- */
+const attOf = it => { try { return SRC.attendanceOn(soLop(), window.EduSoLop, { school: (S.srcSchool || {})[it.cls] || S.settings.school, cls: it.cls, date: parseD(it.date) }); } catch { return null; } };
+/** Tiết đã tới, chưa ghi sổ, mà sổ lớp đã có buổi của lớp đó (đã điểm danh). */
+const autoCandidates = items => items.filter(it => it.cls && !it.entry && !it.label && it.date <= today() && window.EduSoLop && attOf(it));
+function autoEntry(it) {
+  const a = attOf(it); if (!a) return null;
+  ensureClass(it.cls, a.school);
+  const e = { id: uid(), date: it.date, cls: it.cls, prog: it.prog || S.programs[0]?.id, buoi: it.buoi, tiet: it.tiet, ppct: '', lesson: '', absent: [], uu: '', hc: '', teacher: S.settings.teacher, note: '', off: false, auto: true };
+  const sg = suggestFor(e, { cls: it.cls, date: it.date, bai: a.bai }, it.sheet);
+  if (!sg.lesson) return null; // chưa biết bài: để thầy/cô ghi tay
+  e.ppct = sg.ppct; e.lesson = sg.lesson;
+  const byLow = new Map((S.students[e.cls] || []).map(x => [x.name.toLocaleLowerCase('vi'), x.name]));
+  e.absent = a.absent.map(n => ({ name: byLow.get(n.toLocaleLowerCase('vi')) || n, type: 'P' }));
+  if (window.SDB_COMMENT_BANK) { const r = autoComment({ cls: e.cls, date: e.date, tiet: e.tiet, lesson: e.lesson, ppct: e.ppct }, e.absent.length, (S.students[e.cls] || []).length, 0); e.uu = r.uu; e.hc = r.hc; }
+  return e;
+}
+function autoWrite(items) {
+  const todo = autoCandidates(items).sort((x, y) => slotOrder(x) - slotOrder(y)), added = [];
+  for (const it of todo) { const e = autoEntry(it); if (e) { S.entries.push(e); added.push(e); } } // đẩy ngay để tiết sau của cùng lớp lấy PPCT kế tiếp
+  if (!added.length) return toast('Chưa tiết nào đủ dữ liệu (cần bài trong sổ lớp hoặc PPCT) — ghi tay các tiết còn lại');
+  save(); render();
+  const abs = added.reduce((n, e) => n + e.absent.length, 0);
+  toast(`Đã ghi tự động ${added.length} tiết (${abs} lượt vắng). Xem lại ở khung “Nhận xét cần xem lại”.`, { label: 'Hoàn tác', fn: () => { S.entries = S.entries.filter(e => !added.includes(e)); save(); render(); } });
+}
 function offDay(date, items) {
   modal(`Nghỉ cả ngày ${thu(date)}, ${shortDate(date)}`, `<p style="margin-top:0">${items.length} tiết chưa ghi của ngày này sẽ được đánh dấu nghỉ, không tính vào tiến độ. Tiết đã ghi giữ nguyên.</p>
     <div class="chips" id="odChips">${OFF_REASONS.map(r => `<button type="button" class="chip">${esc(r)}</button>`).join('')}</div>
@@ -512,12 +603,15 @@ function viewHome(root) {
   const missing = real.filter(isMissing), catchUp = missing.filter(it => it.date !== UI.day); // tiết của ngày đang xem đã hiện ở cột trái
   const absences = real.reduce((a, it) => a + ((it.entry && it.entry.absent) || []).length, 0);
   const hot = hotStudents();
+  const autoN = autoCandidates(real).length;
   const prog = progressRows();
 
   root.innerHTML = `${phead(longDate(UI.day), `Tuần ${pad(wk)} · ${vnDate(dates[0])} – ${vnDate(dates[5])}`)}
   ${setupCard()}
+  <p class="faint sm-t" id="syncLine" style="margin:0 0 12px"></p>
   <div class="layout-home">
     <div>
+      ${autoN ? `<section class="panel" style="margin-bottom:14px"><div class="panel-b row" style="gap:14px;flex-wrap:wrap"><div class="grow"><b>${autoN} tiết đã có điểm danh, chưa ghi sổ</b><div class="faint sm-t">Ghi tự động: vắng lấy từ sổ lớp của Điều phối, bài theo sổ lớp/PPCT, nhận xét gợi ý theo bài. Ghi xong chỉ cần xem lại.</div></div><button type="button" class="btn primary lg" id="hAuto">${ic('check')}Ghi tự động ${autoN} tiết</button></div></section>` : ''}
       <div class="days" style="grid-template-columns:repeat(${teachDays.length},minmax(0,1fr))">${teachDays.map(d => {
         const its = items.filter(it => it.date === d && it.cls), done = its.every(it => it.entry);
         const st = !its.length ? '' : done ? 'done' : d <= today() ? 'miss' : 'future';
@@ -547,6 +641,13 @@ function viewHome(root) {
         <div class="summary"><div><b>${real.filter(it => it.entry).length}<span class="faint" style="font-size:16px">/${real.length}</span></b><span>tiết đã ghi</span></div>
         <div><b style="color:${missing.length ? 'var(--amber)' : 'var(--green)'}">${missing.length}</b><span>chưa ghi</span></div>
         <div><b>${absences}</b><span>lượt vắng</span></div></div></div></section>
+      ${(() => {
+        const iss = reviewIssues(real.map(it => it.entry).filter(Boolean));
+        if (!iss.length) return '';
+        return `<section class="panel" id="reviewBox"><div class="panel-h"><h2>Nhận xét cần xem lại</h2><span class="grow"></span>${S.entries.some(e => e.auto) ? '<button type="button" class="btn sm" id="rvOk" title="Đã đọc các tiết ghi tự động, không cần sửa">Xác nhận đã xem</button> ' : ''}<span class="badge">${iss.length}</span></div><div class="panel-b mini">
+          ${iss.slice(0, 5).map(x => `<div>${clsBadge(x.e.cls, true)}<div class="grow"><div class="t">${thu(x.e.date)} ${shortDate(x.e.date)} · tiết ${x.e.tiet}</div><div class="s">${esc(x.why.join(', '))}</div></div><button type="button" class="btn sm" data-ci="${CARDS.push({ date: x.e.date, cls: x.e.cls, entry: x.e }) - 1}">Sửa</button></div>`).join('')}
+          ${iss.length > 5 ? `<div><span class="faint sm-t">Còn ${iss.length - 5} tiết nữa.</span></div>` : ''}</div></section>`;
+      })()}
       <section class="panel"><div class="panel-h"><h2>Học sinh cần chú ý</h2></div><div class="panel-b mini">
         ${hot.length ? hot.slice(0, 6).map(o => `<div>${clsBadge(o.cls, true)}<div class="grow"><div class="t">${esc(o.name)}</div><div class="s">Vắng ${o.P + o.K} buổi (${o.P} P, ${o.K} K)</div></div><span class="tag bad">Báo GVCN</span></div>`).join('')
           : '<div><span class="faint sm-t">Chưa có học sinh vắng nhiều.</span></div>'}
@@ -560,6 +661,11 @@ function viewHome(root) {
   </div>`;
   $$('[data-day]', root).forEach(b => b.onclick = () => { UI.day = b.dataset.day; saveUI(); render(); });
   if ($('#hNew', root)) $('#hNew', root).onclick = () => $('#newEntry').click();
+  if ($('#hAuto', root)) $('#hAuto', root).onclick = () => autoWrite(real);
+  if ($('#rvOk', root)) $('#rvOk', root).onclick = () => { S.entries.forEach(e => { delete e.auto; }); save(); render(); toast('Đã xác nhận các tiết ghi tự động'); };
+  paintSync();
+  if ($('#syncNow', root)) $('#syncNow', root).onclick = () => syncAttendance(true);
+  if (!attSync.auto) { attSync.auto = true; setTimeout(() => syncAttendance(false), 300); } // mở sổ lần đầu: tự cập nhật nếu bản đọc đã cũ
   if ($('#hHideSetup', root)) $('#hHideSetup', root).onclick = () => { UI.hideSetup = true; saveUI(); render(); toast('Đã ẩn — các bước vẫn ở Cài đặt, Học sinh, Thời khóa biểu'); };
   $$('[data-go]', root).forEach(b => b.onclick = () => go(b.dataset.go));
   const od = $('#hOffDay', root); if (od) od.onclick = () => offDay(UI.day, dayTodo);
@@ -789,7 +895,7 @@ function openEntry(src) {
     const dup = S.entries.find(x => x.id !== e.id && x.date === c.date && x.cls === c.cls && x.buoi === c.buoi && +x.tiet === c.tiet);
     if (dup && !await ask({ title: 'Tiết này đã được ghi', body: `Lớp ${esc(c.cls)} đã có tiết ${c.tiet} buổi ${c.buoi.toLowerCase()} ngày ${vnDate(c.date)} (“${esc(dup.lesson)}”). Vẫn lưu thêm một tiết?`, ok: 'Vẫn lưu' })) return;
     Object.assign(e, c, {
-      off, ppct: off ? '' : F('ppct').value, lesson, absent: off ? [] : e.absent,
+      off, auto: false, ppct: off ? '' : F('ppct').value, lesson, absent: off ? [] : e.absent,
       uu: off ? '' : F('uu').value.trim(), hc: off ? '' : F('hc').value.trim(), teacher: F('teacher').value.trim(), note: F('note').value.trim(),
     });
     S = load() || S; fixBook(); // tab khác có thể vừa ghi lúc khung này đang mở
@@ -834,11 +940,15 @@ function viewTKB(root) {
   const count = S.tkb.filter(s => s.cls).length;
   root.innerHTML = `${phead('Thời khóa biểu', `${esc(S.settings.teacher)} · ${count} tiết mỗi tuần`, `<span class="tag warn hide" id="tDirty">Chưa lưu</span><button type="button" class="btn" id="tSchool">${ic('link')}Lấy TKB của trường</button><button type="button" class="btn primary" id="tSave">${ic('check')}Lưu thời khóa biểu</button>`)}
   <div class="panel"><div class="panel-b tw"><table class="tkb"><thead><tr><th></th>${days.map(d => `<th>${DOW[d - 1]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="panel" style="margin-top:16px"><div class="panel-b sm-t" style="line-height:1.8">
+    <label class="row gap-s" for="tFrom" style="flex-wrap:wrap"><b>TKB này áp dụng từ tuần</b><input class="inp" id="tFrom" type="number" min="1" max="60" value="${tkbFrom()}" style="width:5.5em"><span class="muted">Đổi sang TKB mới giữa năm thì nhập tuần bắt đầu dùng: các tuần trước đó vẫn theo TKB cũ nên tiết đã dạy không bị tính thiếu.</span></label>
+    ${(S.tkbOld || []).length ? `<div class="muted" style="margin-top:6px">TKB cũ được giữ: ${(S.tkbOld || []).map(v => `tuần ${v.from}${v.to > v.from ? '–' + v.to : ''} (${v.tkb.filter(t => t.cls).length} tiết)`).join(' · ')}.</div>` : ''}
+  </div></div>
   <div class="panel" style="margin-top:16px"><div class="panel-b muted sm-t" style="line-height:1.8">
     Gõ tên lớp vào ô, ví dụ <b>4.6</b> hoặc <b>4A6</b>. Ô có chữ khác (như <b>Chào cờ</b>) chỉ để hiển thị.
     ${S.programs.length > 1 ? `<br>Lớp học chương trình khác thì thêm mã sau tên lớp, ví dụ <b>3.2 ${esc(S.programs[1].id)}</b>. Mã: ${S.programs.map((p, i) => `<b>${esc(p.id)}</b> = ${esc(p.name)}${i === 0 ? ' (mặc định)' : ''}`).join(' · ')}` : ''}
   </div></div>`;
-  root.oninput = ev => { if (ev.target.matches('.tkb input')) { ev.target.className = cellCls(ev.target.value); $('#tDirty').classList.remove('hide'); } };
+  root.oninput = ev => { if (ev.target.matches('.tkb input, #tFrom')) { if (ev.target.matches('.tkb input')) ev.target.className = cellCls(ev.target.value); $('#tDirty').classList.remove('hide'); } };
   $('#tSchool').onclick = () => openSchoolTkb();
   $('#tSave').onclick = async () => {
     const out = [], bad = [];
@@ -854,7 +964,7 @@ function viewTKB(root) {
       } else out.push({ ...base, label: v });
     }
     if (bad.length && !await ask({ title: 'Không nhận ra mã chương trình', body: `Các ô ${bad.map(esc).join(', ')} sẽ dùng chương trình mặc định “${esc(progName(def))}”.`, ok: 'Tiếp tục lưu' })) return;
-    S.classes.sort(cmpClass); S.tkb = out; save(); render(); toast('Đã lưu thời khóa biểu');
+    S.classes.sort(cmpClass); setTkb(out, $('#tFrom').value); save(); render(); toast(tkbFrom() > 1 ? `Đã lưu thời khóa biểu, áp dụng từ tuần ${tkbFrom()}` : 'Đã lưu thời khóa biểu');
   };
 }
 
@@ -1467,7 +1577,7 @@ async function loadBooks(school, onStep, only) {
   booksSave(st);
 }
 /** TKB của trường (tab giáo viên bộ môn Tin học): link tab hoặc bảng dán → tiết dạy của tôi vào TKB + tên GV từng lớp để đối chiếu bảng tuần. */
-async function schoolTkbLoad(text) {
+async function schoolTkbLoad(text, fromWeek) {
   const src = WKL.readSource(text);
   if (!src) throw new Error('Chưa nhận ra link Google Sheet hoặc bảng dán vào.');
   let raw;
@@ -1486,7 +1596,9 @@ async function schoolTkbLoad(text) {
   if (!mine.length) throw new Error(`Không thấy tiết của “${me || 'chưa nhập tên giáo viên'}” trong tab này. Các GV trong tab: ${blocks.map(b => b.name).join(', ')}. Sửa tên ở Cài đặt rồi thử lại.`);
   const school = (raw.flat().map(c => String(c || '').trim()).find(c => /^trường\s/i.test(c))) || '';
   const def = S.programs[0]?.id;
-  S.tkb = S.tkb.filter(t => !t.cls).concat(mine.map(x => ({ dow: x.dow, buoi: x.buoi, tiet: x.tiet, cls: x.cls, prog: def })));
+  // Tab có dòng "Áp dụng từ tuần N" thì theo đó; không thì theo ô tuần ở hộp lấy TKB
+  const nd = /áp dụng từ tuần\s*(\d{1,2})/i.exec(raw.flat().map(c => String(c || '')).join(' '));
+  setTkb(S.tkb.filter(t => !t.cls).concat(mine.map(x => ({ dow: x.dow, buoi: x.buoi, tiet: x.tiet, cls: x.cls, prog: def }))), nd ? +nd[1] : fromWeek);
   for (const x of mine) if (!S.classes.includes(x.cls)) S.classes.push(x.cls);
   S.classes.sort(cmpClass); save();
   const st = booksStore();
@@ -1496,13 +1608,13 @@ async function schoolTkbLoad(text) {
 }
 /** Hộp "Lấy TKB của trường" — dùng ở mục Thời khóa biểu và tự mở khi tab tuần chưa có ngày/tiết. onDone chạy sau khi lấy xong. */
 function openSchoolTkb(onDone) {
-  const m = modal('Lấy TKB của trường', `<div class="stack" style="gap:12px"><div class="muted sm-t" style="line-height:1.7">Mở tab <b>THỜI KHÓA BIỂU GIẢNG DẠY CỦA GIÁO VIÊN … TIN HỌC</b> của trường, sao chép link trên thanh địa chỉ (hoặc Ctrl+A, Ctrl+C rồi dán cả bảng). Web chỉ lấy các tiết <b>QT</b> của <b>${esc(S.settings.teacher || 'giáo viên chưa nhập tên')}</b>, thay TKB hiện tại và nhớ tên giáo viên từng lớp để cảnh báo khi bảng tuần ghi sai tên.</div><textarea class="inp" id="skSrc" rows="4" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=…">${esc(UI.tkbLink || '')}</textarea><div class="faint sm-t hide" id="skMsg"></div></div>`,
+  const m = modal('Lấy TKB của trường', `<div class="stack" style="gap:12px"><div class="muted sm-t" style="line-height:1.7">Mở tab <b>THỜI KHÓA BIỂU GIẢNG DẠY CỦA GIÁO VIÊN … TIN HỌC</b> của trường, sao chép link trên thanh địa chỉ (hoặc Ctrl+A, Ctrl+C rồi dán cả bảng). Web chỉ lấy các tiết <b>QT</b> của <b>${esc(S.settings.teacher || 'giáo viên chưa nhập tên')}</b>, thay TKB hiện tại và nhớ tên giáo viên từng lớp để cảnh báo khi bảng tuần ghi sai tên.</div><label class="row gap-s muted sm-t" for="skFrom"><b>Áp dụng từ tuần</b><input class="inp" id="skFrom" type="number" min="1" max="60" value="${S.tkbFrom || (S.tkb.some(t => t.cls) ? curWeek() : 1)}" style="width:5.5em"><span>Tab có dòng “Áp dụng từ tuần N” thì web lấy số đó. Các tuần trước vẫn theo TKB cũ.</span></label><textarea class="inp" id="skSrc" rows="4" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=…">${esc(UI.tkbLink || '')}</textarea><div class="faint sm-t hide" id="skMsg"></div></div>`,
     '<button type="button" class="btn ghost" id="skCancel">Hủy</button><button type="button" class="btn primary" id="skGo">Lấy TKB</button>');
   $('#skCancel').onclick = () => m.close();
   $('#skGo').onclick = async () => {
     const msg = $('#skMsg'), text = $('#skSrc').value.trim(); msg.classList.remove('hide'); msg.textContent = 'Đang đọc…';
     try {
-      const n = await schoolTkbLoad(text);
+      const n = await schoolTkbLoad(text, +$('#skFrom').value);
       if (WKL.readSource(text)?.kind === 'link') { UI.tkbLink = text; saveUI(); }
       m.close(); toast(`Đã lấy ${n} tiết/tuần từ TKB của trường`);
       if (onDone) onDone(); else render();
@@ -1668,6 +1780,7 @@ function viewFill(root) {
   const checks = WK && nCls ? wkChecks() : { wrong: [], undated: [] };
   const warns = WK ? [...WK.sheet.warnings, ...(checks.wrong.length ? [`Tab tuần khác sổ lớp (${checks.wrong.length} tiết): ${checks.wrong.slice(0, 12).join(' · ')}${checks.wrong.length > 12 ? ' …' : ''}`] : []),
     ...(() => { const sk = booksStore().schoolTkb, w = sk && sk.owners ? WKL.checkTeachers(WK.sheet, sk.owners) : []; return w.length ? [`Cột GV khác TKB của trường (${w.length} lớp): ${w.slice(0, 12).join(' · ')}${w.length > 12 ? ' …' : ''}`] : []; })(),
+    ...(() => { const w = WKL.reviewSheet(WK.sheet.rows, S.settings.teacher); return w.length ? [`Rà soát tuần (${w.length} chỗ): ${w.slice(0, 8).join(' · ')}${w.length > 8 ? ' …' : ''}`] : []; })(),
     ...(checks.undated.length ? [`Sổ lớp chưa ghi ô NGÀY (đã khớp theo tiết PPCT): lớp ${checks.undated.join(', ')} – nhờ điều phối điền để bảng tuần sau tạo được đủ lớp.`] : [])] : [];
   root.innerHTML = `${phead('Bảng tuần', 'Tạo bảng theo dõi giảng dạy của tuần từ sổ lớp – xuất Excel để in nộp trường')}
   <section class="panel" style="margin-bottom:20px"><div class="panel-b stack" style="gap:12px">
@@ -1964,6 +2077,12 @@ async function sendToPicker(e) {
 
 /** Nút "Ghi sổ đầu bài" ở Điểm danh: mở đúng sổ của trường rồi mở khung ghi của buổi đó. */
 function takeHandoff() {
+  if (new URLSearchParams(location.search).get('auto') === '1') { // từ Điểm danh: ghi tự động mọi tiết đã điểm danh trong tuần
+    history.replaceState(null, '', location.pathname);
+    UI.view = 'home'; saveUI(); render();
+    syncAttendance(false).then(() => autoWrite(weekItems(curWeek()).filter(it => it.cls)));
+    return;
+  }
   if (new URLSearchParams(location.search).get('ghi') !== '1') return;
   history.replaceState(null, '', location.pathname);
   let ho = null;

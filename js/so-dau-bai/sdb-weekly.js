@@ -637,13 +637,44 @@
       html: '<table>' + grid.map((l) => '<tr>' + l.map((v) => `<td>${escHTML(v).replace(/\n/g, '<br>')}</td>`).join('') + '</tr>').join('') + '</table>',
     };
   }
+  /**
+   * Rà soát bảng tuần đã đọc (parseWeekSheet().rows): cùng giáo viên 2 lớp 1 ô tiết, nhận xét thiếu "Ưu điểm:" hoặc "Hạn chế:" /
+   * "Hạn chế: Không", số vắng lệch số tên, và câu nhận xét lặp ≥ 3 lần trong tuần (câu máy móc). teacher: chỉ rà dòng của giáo viên này.
+   * → ['3.1 thứ Hai 08/12: ...'] mỗi phần tử 1 việc cần xem lại
+   */
+  function reviewSheet(rows, teacher) {
+    const list = (rows || []).filter((x) => x && x.cls && (!teacher || !x.teacher || sameTeacher(x.teacher, teacher)));
+    const out = [], tag = (x) => `${x.cls} ${vn(x.date)}`;
+    const slots = {};
+    for (const x of list) { const k = `${plain(x.teacher)}|${x.date}|${x.buoi}|${x.tiet}`; (slots[k] = slots[k] || []).push(x); }
+    for (const g of Object.values(slots)) if (g.length > 1) out.push(`${g.map((x) => x.cls).join(' và ')} cùng ô ${vn(g[0].date)} ${g[0].buoi.toLowerCase()} tiết ${g[0].tiet} (một giáo viên không dạy 2 lớp cùng lúc)`);
+    const uses = {};
+    for (const x of list) {
+      const cur = x.cur || [], text = norm(String(cur[2] || '').replace(/\n/g, ' '));
+      if (text) {
+        const uu = /ưu điểm\s*:\s*(.*?)(?=hạn chế\s*:|$)/i.exec(text), hc = /hạn chế\s*:\s*(.*)$/i.exec(text);
+        const hcText = hc ? norm(hc[1]).replace(/[.\s]+$/g, '').toLocaleLowerCase('vi') : '';
+        if (!uu || !norm(uu[1])) out.push(`${tag(x)}: nhận xét thiếu Ưu điểm`);
+        if (!hc || !hcText) out.push(`${tag(x)}: nhận xét thiếu Hạn chế`);
+        else if (/^(không|không có|chưa có)$/.test(hcText)) out.push(`${tag(x)}: Hạn chế ghi “Không” — ghi một điều cần cải thiện cụ thể`);
+        for (const sent of text.replace(/ưu điểm\s*:|hạn chế\s*:/gi, '').split(/(?<=[.!?])\s+/)) {
+          const k = norm(sent).toLocaleLowerCase('vi'); if (k.length >= 12) (uses[k] = uses[k] || []).push(x.cls);
+        }
+      }
+      const n = +cur[0] || 0, names = splitNames(cur[1] || '').length;
+      if (n !== names && (n || names)) out.push(`${tag(x)}: ghi vắng ${n} nhưng có ${names} tên`);
+    }
+    for (const [k, v] of Object.entries(uses)) if (v.length >= 3) out.push(`Câu “${k.charAt(0).toLocaleUpperCase('vi')}${k.slice(1)}” lặp ở ${v.length} lớp (${[...new Set(v)].join(', ')}) — đổi bớt cho khác nhau`);
+    return out;
+  }
+
   const dmy = (d) => `${+d.slice(8, 10)}/${+d.slice(5, 7)}/${d.slice(0, 4)}`;
 
   global.EduSdbWeekly = {
     parseTSV, readSource, dateISO, parseWeekSheet, signBlock, sameTeacher, kindOf, topicOf, hash,
     shortLesson, pickComment, splitNames, namesText, absentCells, clipBlock, colName,
     cleanGoal, parseGoals, goalsFor, asHS, sessionFor, absentAt, crossCheck, buildWeek, tkbMap, gridClip, dmy,
-    weekSessions, tkbPairs, week1From, planBlock,
+    weekSessions, tkbPairs, week1From, planBlock, reviewSheet,
     parseSchoolTkb, teacherPeriods, schoolTkbPairs, classTeachers, checkTeachers, classSlots, datePlan, colClip,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

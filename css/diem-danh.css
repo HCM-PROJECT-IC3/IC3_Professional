@@ -305,3 +305,20 @@ html .btn { border-radius: 8px; }
 .dd-more summary { cursor: pointer; font-weight: 600; font-size: .84rem; color: var(--dd-accent); padding: 8px 2px; }
 .dd-more .dd-tasks { margin: 0; padding: 0; }
 #ddAttend .dd-acts { position: sticky; bottom: 0; z-index: 2; background: var(--dd-paper); padding: 8px 0; margin-top: 4px; border-top: 1px solid var(--dd-line); }
+
+/* Việc cần làm: ghi tự động vào Sổ đầu bài (1 lần bấm) */
+.dd-step { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.dd-link { padding: 4px 12px; border-radius: 8px; background: var(--dd-accent); color: #fff; font-size: .875rem; font-weight: 600; text-decoration: none; }
+.dd-link[hidden] { display: none; }
+.dd-link:hover { filter: brightness(1.08); }
+.dd-link:focus-visible { outline: 2px solid var(--dd-accent); outline-offset: 2px; }
+
+/* Bản đồ vắng: bạn có vắng × tiết gần nhất */
+.dd-map { margin-top: 10px; }
+.dd-map summary { cursor: pointer; font-weight: 600; font-size: .875rem; color: var(--dd-accent); padding: 6px 2px; }
+.dd-map-w { overflow-x: auto; }
+.dd-map table { border-collapse: collapse; font-size: .875rem; }
+.dd-map th, .dd-map td { padding: 3px 7px; border-bottom: 1px solid var(--dd-line, rgba(127, 140, 160, .25)); text-align: center; white-space: nowrap; }
+.dd-map th:first-child, .dd-map td:first-child { text-align: left; position: sticky; left: 0; background: var(--dd-card, inherit); }
+.dd-map td.is-v { background: rgba(220, 80, 60, .22); font-weight: 700; }
+.dd-map tr.is-warn td:first-child { font-weight: 700; }

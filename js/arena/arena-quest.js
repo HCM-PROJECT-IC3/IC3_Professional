@@ -76,6 +76,7 @@
     return `<div class="ar-q-title">
         <h2 class="ar-h2">Hành trình IC3</h2>
         <p class="ar-hint">7 vùng theo 7 chủ đề IC3, cuối cùng là Trùm cuối. Mọi chặng trong vùng có sao thì mở được rương.</p>
+        ${(() => { const nx = Q.nextNode(q, key); return nx ? `<button type="button" class="ar-q-tiep" data-tiep="${esc(nx.id)}">Chơi chặng tiếp theo<small>${esc(info(nx).title)}</small></button>` : '<p class="ar-q-tiep-xong">Em đã đi hết bản đồ này. Thử cấp độ khác hoặc lấy thêm sao.</p>'; })()}
         <div class="ar-q-levels" role="radiogroup" aria-label="Cấp độ của bản đồ">${LEVELS.map((l) => {
           const on = l.key === key;
           return `<button type="button" class="ar-q-lv${on ? ' is-on' : ''}" role="radio" aria-checked="${on}" data-lv="${esc(l.key)}">${esc(l.name)}<small>${Q.totalStars(q, l.key)}★</small></button>`;
@@ -422,6 +423,8 @@
     if (map) {
       map.addEventListener('click', (e) => { const b = e.target.closest('.ar-q-node'); if (b && !going) openSheet(b.dataset.node); });
       $('arQuestHead').addEventListener('click', (e) => {
+        const t = e.target.closest('[data-tiep]');
+        if (t && !going) { A.sfx('click'); openSheet(t.dataset.tiep); return; }
         const b = e.target.closest('.ar-q-lv');
         if (!b) return;
         qp().lv = b.dataset.lv; A.save(); A.sfx('click'); paint();

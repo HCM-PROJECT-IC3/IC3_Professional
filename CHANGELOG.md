@@ -23,6 +23,29 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 14/12/2026 (2) — Sổ đầu bài: mỗi tiết chưa ghi cho biết lớp đã điểm danh ở sổ lớp của Điều phối chưa
+
+- Thẻ tiết chưa ghi ở "Hôm nay" có nhãn **Đã điểm danh · vắng N** (hoặc "đủ sĩ số") khi sổ lớp của Điều phối đã có buổi đó; chưa có thì nhãn **Chưa điểm danh** dẫn thẳng sang trang Điểm danh. Mở "Ghi sổ" là danh sách vắng tự điền như trước.
+- Đọc từ sổ lớp đã lưu trên máy (`eduquiz_solop_v1`): **0 lượt Firebase, 0 lượt Apps Script**.
+- E2E: bộ mới `so-dau-bai-diem-danh` (cả hai nhánh, không lỗi JS).
+
+### Sổ đầu bài: thời khóa biểu mới "áp dụng từ tuần N" (học từ dự án Teacher Feedback Studio)
+
+- Trước đây Sổ đầu bài dùng **một** TKB cho mọi tuần: đổi sang TKB mới giữa năm thì các tuần đã qua cũng bị tính lại, tiết đã dạy theo TKB cũ thành "ghi thiếu" hoặc biến mất.
+- Mục **Thời khóa biểu** có ô **Áp dụng từ tuần** và hộp **Lấy TKB của trường** cũng có ô này (tab có dòng "Áp dụng từ tuần N" thì lấy số đó). TKB cũ được giữ cho các tuần trước, ghi ngay dưới bảng ("TKB cũ được giữ: tuần 1–14 (12 tiết)").
+- Để nguyên ô (mặc định là tuần bắt đầu hiện tại) thì sửa TKB như trước, không tạo bản cũ. Dữ liệu nằm trong sổ trên máy (`tkbOld`, `tkbFrom`), 0 lượt Firebase/Apps Script.
+- **Hôm nay** có khung **Nhận xét cần xem lại**: liệt kê tiết đã ghi thiếu Ưu điểm hoặc Hạn chế, ghi "Hạn chế: Không", hoặc hai dòng giống nhau; bấm Sửa mở đúng tiết (học từ "Rà soát nhận xét" của Teacher Feedback Studio).
+- Trang **Bảng tuần** có thêm cảnh báo **Rà soát tuần** khi đọc tab tuần của trường: cùng giáo viên 2 lớp cùng ô tiết, nhận xét thiếu Ưu điểm/Hạn chế hoặc ghi "Hạn chế: Không", số vắng lệch số tên, câu nhận xét lặp từ 3 lớp trở lên. Đã thử trên tab "Tuần 14" thật của trường (36 dòng, 3 giáo viên): đọc đúng cả 36 dòng, không báo nhầm.
+
+### Điểm danh và Sổ đầu bài dùng chung dữ liệu, bớt lượt đọc Firebase
+
+- **Điểm danh → Lịch dạy** lấy buổi, tiết, giờ dạy từ **thời khóa biểu trong Sổ đầu bài** của thầy/cô (có sẵn trên máy, đúng "áp dụng từ tuần N" và giờ vào tiết ở Cài đặt). Có TKB trong sổ thì **không đọc Lịch giảng dạy ở Firestore nữa** (trước đó 2 lượt đọc mỗi tuần xem). Hết cảnh báo "Chưa tìm thấy giáo viên … xếp buổi bằng tay" và hàng "Chưa xếp buổi" cho lớp có trong TKB. Xem lịch của giáo viên khác thì vẫn đọc Lịch giảng dạy như cũ.
+- **Bản đồ vắng** (thẻ Điểm danh → Chuyên cần): bảng các bạn có vắng × các tiết đã điểm danh gần nhất (tối đa 20), ô V tô đỏ, bạn vắng từ 3 tiết trở lên in đậm; mở rộng/thu gọn được. Đọc từ sổ lớp đã tải, không thêm lượt đọc nào.
+- **Điểm danh gọn hơn:** lần đầu mở, ô **Trường** chọn sẵn trường của Sổ đầu bài; danh sách **Lớp** ở thẻ Điểm danh chỉ hiện lớp của trường đang lọc (trước đây gộp 45 lớp của 4 trường), đổi ô Trường thì danh sách đổi theo; lớp đang mở vẫn giữ trong danh sách.
+- **Ghi tự động (điểm danh + nhận xét một bước):** ở Sổ đầu bài → Hôm nay, tiết đã dạy mà sổ lớp của Điều phối đã có buổi (đã điểm danh) hiện nút **Ghi tự động N tiết**: vắng lấy từ sổ lớp, tên bài/tiết PPCT theo sổ lớp hoặc PPCT, Ưu điểm/Hạn chế gợi ý theo bài. Tiết tự ghi có nhãn **Tự động** và nằm trong khung **Nhận xét cần xem lại** (nút **Xác nhận đã xem** khi đã đọc xong; sửa tiết nào thì tiết đó hết dấu); có **Hoàn tác**. Ở Điểm danh → Việc cần làm có nút **Ghi tự động vào Sổ đầu bài** mở thẳng Sổ đầu bài và ghi luôn. Quy trình cũ: Điểm danh → Ghi sổ → mở khung → gợi ý nhận xét → lưu cho từng tiết.
+- **Sổ đầu bài → Hôm nay** tự cập nhật điểm danh từ sổ lớp của Điều phối: mở sổ thì đọc lại các tab của lớp dạy hôm nay nếu bản đọc đã quá 30 phút, qua link CSV công khai của Google (**0 Firebase, 0 Apps Script**); có dòng "cập nhật lúc …" và nút "Cập nhật ngay". Sổ riêng tư thì báo và dẫn sang Điểm danh để đọc.
+- Chưa đưa sang: tự đồng bộ/ghi lên Google Sheets bằng Apps Script, nhắc việc 16:30, câu nhận xét riêng từng bài 9–35.
+
 ## 14/12/2026 — Lịch giảng dạy: buổi "Soạn bài" (trường thi) không còn hiện lớp cũ, tách Nghỉ phép / Nghỉ lễ, chuyển nhanh theo trường
 
 **Firebase: 0 lượt thêm.** Apps Script: 0. Lưu lịch tuần vẫn đúng 1 lượt đọc + 1 lượt ghi như trước (đo bằng e2e `lich-giang-day`, Firestore giả).

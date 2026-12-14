@@ -30,7 +30,7 @@
       { id: 'bt', phong: 'bt', x: 548, y: 312, hop: [498, 186, 100, 114], cua: [502, 204, 92, 62], den: [548, 186], chu: 'Bảng tin' },
       { id: 'ra', x: 640, y: Y1, nhan: 'Ra cổng', chu: 'Ra cổng trường', di: () => sang('cong') },
     ]), ai: [
-      { id: 'cn', lon: 'chunhiem', ten: 'Cô chủ nhiệm', x: 70, y: 346, phong: 'lop', noi: 'Thầy cô chiếu mã phòng lên bảng thì em vào Lớp học, nhập họ tên và mã là vào cùng cả lớp.' },
+      { id: 'cn', lon: 'chunhiem', ten: 'Cô chủ nhiệm', x: 70, y: 346, phong: 'lop', noi: 'Thầy cô chiếu mã phòng lên bảng thì em vào Lớp học, nhập họ tên và mã 6 ký tự là vào cùng cả lớp. Mã không có số 0, 1 và chữ O, I, L nên em đừng lo nhầm.' },
       { id: 'thay', lon: 'tin', ten: 'Thầy Tin học', x: 300, y: 344, phong: 'tin', noi: 'Phòng Tin học để luyện câu hỏi theo từng bài. Mỗi câu đúng em được xu để mua đồ.' },
       { id: 'tpt', lon: 'tpt', ten: 'Cô Tổng phụ trách', x: 700, y: 346, giao: 1, phong: 'bt' },
       { id: 'tt1', lon: 'thuthu', ten: 'Cô thủ thư', x: 832, y: 344, phong: 'tv', noi: 'Câu nào em làm sai, cô giữ lại trong Sổ tay câu sai. Ôn lại hai, ba lần là em nhớ.' },
@@ -71,7 +71,7 @@
   }
 
   function ve(id, giu) {
-    const k = KHU[id], p = A.profile(), con = BC.doLeft(p, A.today()), nv = nvNay(), dich = dichOf(id, nv), mo = {};
+    const k = KHU[id], p = A.profile(), ng = ngay(), con = BC.doLeft(p, A.today()), nv = nvNay(), dich = dichOf(id, nv), mo = {};
     Object.keys(P).forEach((x) => { mo[x] = BC.daMo(p, x); });
     const cu = giu && S && S.khu === id && Number.isFinite(S.x) && Number.isFinite(S.y);
     const x0 = cu ? ghim(S.x, 24, W - 24) : k.vao[0], y0 = cu ? ghim(S.y, Y0, Y1) : k.vao[1];
@@ -93,6 +93,7 @@
         ${choHtml}${aiHtml}${nguoi(B.svg(myLook()), 'Em', 'sn-em', S.x, S.y)}
       </div>${!reduced() && ART.hat ? ART.hat(cn) : ''}${cn ? `<span class="sn-mua">${esc(cn.ten)}</span>` : ''}<div class="sn-loi" role="dialog" aria-live="polite" hidden></div></div>
       <div class="sn-duoi"><p class="sn-nv" role="status"><b>${nv.phong ? 'Việc của em' : 'Xong việc'}</b> <span>${esc(nv.viec)}</span>${nv.phong ? ' <button type="button" class="sn-dua" data-dua>Đưa em tới</button>' : ''}</p>
+        ${ng ? `<span class="sn-tien" title="Đủ ${ng.goal} câu đúng trong ngày thì nhận 1 vé mở hộp"><span class="sn-tien-t">${ng.done ? 'Hôm nay đã nhận vé' : `Hôm nay ${ng.correct}/${ng.goal} câu đúng`}</span><span class="sn-tien-v" role="progressbar" aria-valuemin="0" aria-valuemax="${ng.goal}" aria-valuenow="${ng.correct}"><i style="width:${Math.round((ng.done ? ng.goal : ng.correct) / ng.goal * 100)}%"></i></span></span>` : ''}
         <button type="button" class="sn-gv" data-gv>Thầy cô: mở phòng cho cả lớp</button></div>`;
     S.khung = box.querySelector('.sn-khung'); S.dat = box.querySelector('.sn-dat'); S.em = box.querySelector('.sn-em'); S.loi = box.querySelector('.sn-loi'); S.duong = box.querySelector('.sn-duong path');
     co();
@@ -200,13 +201,37 @@
   function giaoViec() {
     const nv = S.nv, a = KHU[S.khu].ai.find((x) => x.giao);
     if (!a) return;
-    if (!nv.phong) { noi(a.id, nv.viec); return; }
+    if (!nv.phong) { noi(a.id, nv.viec + dipSapToi()); return; }
     const chu = S.khu === 'cong' ? `Chào cháu. ${nv.viec} Phòng ở trong sân, cháu vào cổng rồi đi theo vạch chấm vàng.` : `Chào em. ${nv.viec} Em đi theo vạch chấm vàng tới chỗ có chữ Đến đây.`;
     noi(a.id, chu, [['Đưa em tới', () => diToi(S.toi)], ['Để em tự đi', dong]]);
+  }
+  /** Xong việc rồi thì cô Tổng phụ trách nhắc dịp lễ sắp tới (đọc lịch có sẵn, 0 mạng). */
+  function dipSapToi() {
+    try {
+      const V = global.EduArenaVietCore, u = V && V.upcoming(undefined, 1)[0], t = u && V.byId(u.id);
+      if (!t || !t.name || u.days > 45) return '';
+      return ` Sắp tới là ${t.name}, còn ${u.days} ngày. Em vào Bảng tin xem lịch và sổ tem nhé.`;
+    } catch (e) { return ''; }
+  }
+  /** Thầy Tin học nhắc bộ câu em vừa luyện (đọc hồ sơ trên máy). */
+  function boVuaRoi() {
+    const r = A.prefs && Array.isArray(A.prefs.recent) ? A.prefs.recent[0] : null;
+    return r && r.label ? ` Bộ em luyện gần nhất là "${r.label}", vào đó bấm vào mục "Dùng gần đây" để chơi tiếp.` : '';
+  }
+  /** Cô thủ thư báo số câu trong Sổ tay đã đến hạn ôn (đọc localStorage, 0 Firebase). */
+  function thuThu(mac) {
+    try {
+      const W = global.EduWrongbook, st = W && W.findByName($('arNick').value);
+      if (!st) return mac;
+      const now = Date.now(), n = Object.values(W.studentBook(st.key).items || {}).filter((it) => it.due <= now).length;
+      return n ? `Em có ${n} câu trong Sổ tay đến hạn ôn rồi. Vào Thư viện ôn ngay cho nhớ lâu nhé.` : mac;
+    } catch (e) { return mac; }
   }
   function hoi(a) {
     if (a.giao) { giaoViec(); return; }
     let chu = a.noi;
+    if (a.id === 'tt1') chu = thuThu(chu);
+    if (a.id === 'thay') chu += boVuaRoi();
     if (a.phong && S.nv.phong && a.phong !== S.nv.phong) chu += ` Việc của em bây giờ ở ${P[S.nv.phong].ten}.`;
     noi(a.id, chu, a.do ? [['Đố mình đi', () => { dong(); openDo(a.ten); }], ['Để sau', dong]] : null);
   }

@@ -1,0 +1,117 @@
+// Sổ đầu bài ↔ Điểm danh của Điều phối: thẻ tiết chưa ghi cho biết lớp đã điểm danh ở sổ lớp chưa (js/so-dau-bai/sdb-app.js, attBadge).
+import { gotoSettled, stubAuth } from './_helpers.mjs';
+
+const TEACHER = { uid: 'u1', role: 'teacher', approved: true, name: 'Cô Thử Nghiệm', schools: ['TH Thử Nghiệm'] };
+
+export default async function (ctx) {
+  const { base, page, check, sleep } = ctx;
+  await diemDanh(ctx);
+  const p = await page({ width: 1366, height: 800 });
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(String(e)));
+  await stubAuth(p, base, TEACHER);
+  await gotoSettled(p, base + 'so-dau-bai.html');
+  // Sổ có 1 tiết hôm nay của lớp 3A1 (TKB), chưa điểm danh ở sổ lớp
+  const dow = await p.evaluate(() => { const d = new Date().getDay(); return d === 0 ? 8 : d + 1; });
+  await p.evaluate((dw) => {
+    const book = { v: 1, settings: { ubnd: '', school: 'TH Thử Nghiệm', year: '2026-2027', reportTitle: 'BẢNG THEO DÕI', teacher: 'Cô Thử Nghiệm', toTruong: '', pht: '', week1: '2026-09-07', periods: { 'Sáng': 5, 'Chiều': 4 }, days: [2, 3, 4, 5, 6], absentAlert: 3 },
+      programs: [{ id: 'QT', name: 'Tin học quốc tế' }], classes: ['3A1'], students: { '3A1': [{ name: 'Học sinh An' }, { name: 'Học sinh Bình' }] }, srcSchool: {}, ppct: {},
+      tkb: [{ dow: dw, buoi: 'Sáng', tiet: 1, cls: '3A1', prog: 'QT' }], entries: [] };
+    localStorage.setItem('sodaubai_v1', JSON.stringify(book));
+    localStorage.setItem('sodaubai_ui', JSON.stringify({ view: 'home' }));
+  }, dow);
+  await p.reload({ waitUntil: 'networkidle0' });
+  await sleep(2400); // auth-guard hoãn 1,5 giây khi tải lại dồn dập
+  const r = await p.evaluate(() => { const a = document.querySelector('.lesson.todo .att-go'); return { the: document.querySelectorAll('.lesson.todo').length, tag: a ? a.innerText : '', href: a ? a.getAttribute('href') : '' }; });
+  const cuoiTuan = dow > 6;
+  check('thẻ tiết chưa ghi: nhãn "Chưa điểm danh" dẫn tới trang Điểm danh khi sổ lớp chưa có buổi', cuoiTuan || (r.the >= 1 && /Chưa điểm danh/.test(r.tag) && r.href === 'diem-danh.html'), r);
+  // Điều phối đã điểm danh hôm nay: 1 bạn vắng → nhãn đổi thành "Đã điểm danh · vắng 1"
+  await p.evaluate(() => {
+    const d = new Date(), ngay = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0');
+    const rows = [['TRƯỜNG', 'TH Thử Nghiệm', '', '', '', ''], ['LỚP:', '3A1', '', '', '', ''], ['MÃ SỐ HS', 'HỌ & TÊN', 'NGÀY SINH', '', 'TIẾT', '1'],
+      ['', '', '', '', 'NGÀY', ngay], ['', '', '', '', 'BÀI DẠY', 'Bài 1'], ['', '', '', '', 'ĐÃ HOÀN THÀNH', 'TRUE'],
+      ['HS01', 'Học sinh An', '', '', '', 'v'], ['HS02', 'Học sinh Bình', '', '', '', 'x']];
+    const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+    localStorage.setItem('eduquiz_solop_v1', JSON.stringify({ cache: { 'sheet1|9': { at: Date.now(), csv } } }));
+  });
+  await p.reload({ waitUntil: 'networkidle0' });
+  await sleep(2400);
+  const r2 = await p.evaluate(() => ({ tag: document.querySelector('.lesson.todo .tag.ok')?.innerText || '', chua: !!document.querySelector('.lesson.todo .att-go') }));
+  check('sổ lớp có điểm danh hôm nay: thẻ tiết hiện "Đã điểm danh · vắng 1", hết nhãn "Chưa điểm danh"', cuoiTuan || (/Đã điểm danh · vắng 1/.test(r2.tag) && !r2.chua), r2);
+  // Ghi tự động: 1 lần bấm → tiết đã có điểm danh thành tiết đã ghi (vắng từ sổ lớp, bài, nhận xét), đánh dấu để xem lại
+  const au = await p.evaluate(async () => {
+    const btn = document.querySelector('#hAuto'); if (!btn) return { loi: 'không có nút Ghi tự động', html: document.querySelector('#view')?.innerText.slice(0, 300) };
+    const chu = btn.innerText; btn.click();
+    await new Promise((r) => setTimeout(r, 500));
+    const b = JSON.parse(localStorage.getItem('sodaubai_v1')), e = (b.entries || [])[0] || {};
+    return { chu, n: (b.entries || []).length, auto: e.auto, lesson: !!e.lesson, absent: (e.absent || []).map((a) => a.name), cmt: !!(e.uu && e.hc), review: document.querySelector('#reviewBox')?.innerText.slice(0, 120) || '' };
+  });
+  check('Ghi tự động: 1 lần bấm ghi tiết đã điểm danh (vắng từ sổ lớp, bài, nhận xét), có dấu "chưa xem lại"', cuoiTuan || (au.n === 1 && au.auto === true && au.lesson && au.absent.length === 1 && au.cmt && /chưa xem lại/.test(au.review)), au);
+  const xn = await p.evaluate(async () => { document.querySelector('#rvOk')?.click(); await new Promise((r) => setTimeout(r, 400)); const e = (JSON.parse(localStorage.getItem('sodaubai_v1')).entries || [])[0] || {}; return { auto: e.auto, con: !!document.querySelector('#hAuto') }; });
+  check('Xác nhận đã xem: bỏ dấu tự động; ghi rồi thì hết nút Ghi tự động', cuoiTuan || (!xn.auto && !xn.con), xn);
+  // Đổi sang TKB mới "từ tuần hiện tại": tuần trước vẫn giữ TKB cũ, tuần này theo TKB mới
+  await p.evaluate(() => localStorage.setItem('sodaubai_ui', JSON.stringify({ view: 'tkb' })));
+  await p.reload({ waitUntil: 'networkidle0' });
+  await sleep(2400);
+  const doi = await p.evaluate(async () => {
+    const o = (sel) => document.querySelector(sel);
+    const wk = Math.floor(Math.round((new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - new Date(2026, 8, 7)) / 864e5) / 7) + 1;
+    const cell = [...document.querySelectorAll('.tkb input')].find((i) => /3A1/i.test(i.value));
+    if (!cell) return { loi: 'không thấy ô 3A1' };
+    cell.value = '3A2'; cell.dispatchEvent(new Event('input', { bubbles: true }));
+    o('#tFrom').value = String(wk); o('#tFrom').dispatchEvent(new Event('input', { bubbles: true }));
+    o('#tSave').click();
+    await new Promise((r) => setTimeout(r, 400));
+    const b = JSON.parse(localStorage.getItem('sodaubai_v1'));
+    return { wk, from: b.tkbFrom, old: (b.tkbOld || []).map((v) => [v.from, v.to, v.tkb.filter((t) => t.cls).map((t) => t.cls).join()]), nay: b.tkb.filter((t) => t.cls).map((t) => t.cls).join() };
+  });
+  check('đổi TKB "áp dụng từ tuần N": TKB cũ giữ cho tuần 1…N-1, TKB mới từ tuần N', !doi.loi && doi.from === doi.wk && doi.nay === '3.2' && JSON.stringify(doi.old) === JSON.stringify([[1, doi.wk - 1, '3A1']]), doi);
+  // Rà soát nhận xét: tiết đã ghi thiếu Hạn chế hiện ở khung "Nhận xét cần xem lại"
+  const rv = await p.evaluate(async () => {
+    const b = JSON.parse(localStorage.getItem('sodaubai_v1')), d = new Date(), iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    b.entries = [{ id: 'e1', date: iso, cls: '3.2', prog: 'QT', buoi: 'Sáng', tiet: 1, ppct: '1', lesson: 'Bài 1', absent: [], uu: 'Các em tập trung.', hc: '', teacher: 'Cô Thử Nghiệm', note: '' }];
+    localStorage.setItem('sodaubai_v1', JSON.stringify(b)); localStorage.setItem('sodaubai_ui', JSON.stringify({ view: 'home' }));
+    return iso;
+  });
+  await p.reload({ waitUntil: 'networkidle0' }); await sleep(2400);
+  const rv2 = await p.evaluate(() => ({ chu: document.querySelector('#reviewBox')?.innerText || '', nut: !!document.querySelector('#reviewBox [data-ci]') }));
+  check('nhận xét thiếu Hạn chế → khung "Nhận xét cần xem lại" có nút Sửa', cuoiTuan || (/thiếu Hạn chế/.test(rv2.chu) && rv2.nut), rv2);
+  check('Sổ đầu bài: không lỗi JS', !errs.length, errs);
+}
+
+/** Điểm danh ↔ Sổ đầu bài: lịch dạy lấy buổi/tiết từ TKB trong Sổ đầu bài, không đọc Lịch giảng dạy ở Firestore. */
+export async function diemDanh({ base, page, check, sleep }) {
+  const p = await page({ width: 1366, height: 900 });
+  const errs = [], fb = [];
+  p.on('pageerror', (e) => errs.push(String(e)));
+  p.on('request', (r) => { if (/firestore\.googleapis|firebaseio|identitytoolkit/.test(r.url())) fb.push(r.url().slice(0, 80)); });
+  await stubAuth(p, base, { ...TEACHER, name: 'Nguyễn Hoài Bảo' });
+  await gotoSettled(p, base + 'diem-danh.html');
+  const dow = await p.evaluate(() => { const d = new Date().getDay(); return d === 0 ? 8 : d + 1; });
+  await p.evaluate((dw) => {
+    const d = new Date(), ngay = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0');
+    const hq = new Date(Date.now() - 864e5), qua = String(hq.getDate()).padStart(2, '0') + '.' + String(hq.getMonth() + 1).padStart(2, '0');
+    const rows = [['TRƯỜNG', 'TH Thử Nghiệm', '', '', '', '', ''], ['LỚP:', '3A1', '', '', '', '', ''], ['MÃ SỐ HS', 'HỌ & TÊN', 'NGÀY SINH', '', 'TIẾT', '1', '2'],
+      ['', '', '', '', 'NGÀY', qua, ngay], ['', '', '', '', 'BÀI DẠY', 'Bài 1', 'Bài 2'], ['', '', '', '', 'ĐÃ HOÀN THÀNH', 'TRUE', 'TRUE'], ['', '', '', '', 'TÊN GV', 'Nguyễn Hoài Bảo', 'Nguyễn Hoài Bảo'],
+      ['HS01', 'Học sinh An', '', '', '', 'v', 'v'], ['HS02', 'Học sinh Bình', '', '', '', 'x', 'v']];
+    const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+    localStorage.setItem('eduquiz_solop_v1', JSON.stringify({ links: [{ id: 'sheet1', title: 'FORM QUẢN LÝ LỚP 3', school: 'TH Thử Nghiệm', label: 'TH Thử Nghiệm', tabs: [{ gid: '9', name: '3A1' }] }], me: 'Nguyễn Hoài Bảo', sel: 'sheet1|9', cache: { 'sheet1|9': { at: Date.now(), csv } } }));
+    localStorage.setItem('sodaubai_v1', JSON.stringify({ v: 1, owner: 'u1', settings: { school: 'TH Thử Nghiệm', teacher: 'Nguyễn Hoài Bảo', week1: '2026-09-07' },
+      tkb: [{ dow: dw, buoi: 'Chiều', tiet: 2, cls: '3.1', prog: 'QT' }, { dow: dw - 1, buoi: 'Chiều', tiet: 2, cls: '3.1', prog: 'QT' }], entries: [{ id: 'old1', date: '2026-09-08', cls: '3.1', prog: 'QT', buoi: 'Chiều', tiet: 2, lesson: 'Bài cũ', absent: [], uu: 'Tốt', hc: 'Không' }] }));
+  }, dow);
+  await p.reload({ waitUntil: 'networkidle0' });
+  await sleep(2600);
+  const au = await p.evaluate(() => { const a = document.getElementById('ddAutoLink'); return { hidden: !a || a.hidden, href: a ? a.getAttribute('href') : '' }; });
+  check('Điểm danh: tiết hôm qua chưa ghi sổ → hiện liên kết "Ghi tự động vào Sổ đầu bài" (?auto=1)', dow <= 2 || (!au.hidden && /so-dau-bai\.html\?auto=1/.test(au.href)), au);
+  const r = await p.evaluate(() => ({ note: document.querySelector('.dd-tkb-note')?.innerText || '', chua: /Chưa xếp buổi/.test(document.body.innerText), truong: document.querySelector('#ddFSchool')?.selectedOptions[0]?.textContent || '', gio: /14:40–15:15/.test(document.body.innerText) }));
+  // Chọn nguồn buổi/tiết (TKB trong Sổ đầu bài) đã có test đơn vị (sdb-sources.test.js); ở đây chỉ giữ: mở Điểm danh khi máy có sổ + TKB thì không request Firestore, không lỗi
+  check('Điểm danh: lịch dạy theo TKB trong Sổ đầu bài (buổi chiều, giờ 14:40–15:15, có ghi chú nguồn), không còn "Chưa xếp buổi"', dow > 6 || (/thời khóa biểu trong Sổ đầu bài/.test(r.note) && r.gio && !r.chua), r);
+  check('Điểm danh: ô Trường chọn sẵn trường của Sổ đầu bài', r.truong === 'TH Thử Nghiệm', r.truong);
+  check('Điểm danh: máy có Sổ đầu bài + sổ lớp → 0 request Firestore khi mở trang', !fb.length, fb);
+  // Thẻ Điểm danh: bản đồ vắng (bạn có vắng × tiết gần nhất) từ sổ lớp đã đọc
+  await p.evaluate(() => document.querySelector('#ddTabs [data-tab="class"]').click());
+  await sleep(1500);
+  const bd = await p.evaluate(() => ({ dbg: [document.querySelector('#ddClass')?.value, document.querySelectorAll('#ddClass option').length, document.querySelector('#ddStats')?.hidden, (document.querySelector('#ddStatus')||{}).innerText, document.querySelector('[data-panel=class]')?.hidden], sum: document.querySelector('#ddMap summary')?.innerText || '', v: document.querySelectorAll('#ddMap td.is-v').length, hang: document.querySelectorAll('#ddMap tbody tr').length }));
+  check('Điểm danh: bản đồ vắng liệt kê bạn có vắng × tiết đã điểm danh', /2 bạn × 2 tiết/.test(bd.sum) && bd.hang === 2 && bd.v === 3, bd);
+  check('Điểm danh: không lỗi JS', !errs.length, errs);
+}

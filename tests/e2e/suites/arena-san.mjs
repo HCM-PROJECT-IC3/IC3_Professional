@@ -35,6 +35,8 @@ export default async function (ctx) {
     check('em mới: chỉ Lớp học và Phòng Tin học mở, 3 chỗ còn khoá', dau.khoa.join() === 'tv,tt,bt', dau.khoa);
     check('nhiệm vụ đầu: Phòng Tin học sáng lên, có dấu Đến đây, cô Tổng phụ trách nhắc', dau.dich.join() === 'tin' && /Tổng phụ trách/.test(dau.loi) && /Phòng Tin học/.test(dau.loi) && /Phòng Tin học/.test(dau.nv), dau);
     check('sân trường: không emoji', !EMOJI.test(dau.chu), dau.chu);
+    const tien = await p.evaluate(() => { const t = document.querySelector('.sn-tien'), v = t && t.querySelector('[role=progressbar]'), d = document.querySelector('.sn-duoi'); return { chu: t ? t.innerText : '', now: v ? v.getAttribute('aria-valuenow') : null, max: v ? v.getAttribute('aria-valuemax') : null, vien: d ? getComputedStyle(d).borderTopWidth : '' }; });
+    check('thẻ việc của em: có tiến độ trong ngày (số câu đúng/mục tiêu) và viền thẻ', /Hôm nay \d+\/\d+ câu đúng/.test(tien.chu) && tien.now === '0' && +tien.max > 0 && tien.vien === '1px', tien);
     check('lời nhắc và em nằm trong khung', !(await trongKhung(p)).length, await trongKhung(p));
     await shot(p, 'san-san.png');
     const che = await p.evaluate(() => [...document.querySelectorAll('.sn-cho, .sn-bien')].filter((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + Math.min(r.height - 4, 30)); return !b.contains(e); }).map((b) => b.dataset.cho));
@@ -84,6 +86,18 @@ export default async function (ctx) {
     // Thầy cô, các bạn: bấm vào là hỏi chuyện được
     await p.evaluate(() => document.querySelector('[data-ai="nam"]').click());
     check('bấm vào bạn Nam → em đi tới, Nam nói chuyện', await toi(p, () => /Nam/.test(document.querySelector('.sn-loi:not([hidden])')?.innerText || '')));
+    await p.evaluate(() => { localStorage.setItem('eduquiz_wrongbook_v1', JSON.stringify({ 'bin||': { name: 'Bin', items: { a: { due: 0, box: 1, q: { text: 'x' } }, b: { due: 0, box: 1, q: { text: 'y' } }, c: { due: 9e15, box: 2, q: { text: 'z' } } } } })); });
+    await p.evaluate(() => document.querySelector('[data-ai="tt1"]').click());
+    await toi(p, () => /thủ thư/.test(document.querySelector('.sn-loi:not([hidden])')?.innerText || ''));
+    const loiTv = await p.evaluate(() => document.querySelector('.sn-loi').innerText);
+    check('cô thủ thư báo đúng 2 câu đến hạn ôn (câu chưa tới hạn không tính)', /Em có 2 câu trong Sổ tay đến hạn/.test(loiTv), loiTv);
+    await p.keyboard.press('Escape'); await sleep(200);
+    await p.evaluate(() => { EduArena.api.prefs.recent = [{ cat: 'x', lvl: 'y', mt: 'z', label: 'Bài thử nghiệm' }]; });
+    const loiThay = await (async () => { await p.evaluate(() => document.querySelector('[data-ai="thay"]').click()); await toi(p, () => /Phòng Tin học/.test(document.querySelector('.sn-loi:not([hidden])')?.innerText || '')); return p.evaluate(() => document.querySelector('.sn-loi').innerText); })();
+    check('thầy Tin học nhắc bộ luyện gần nhất', /Bài thử nghiệm/.test(loiThay) && /Dùng gần đây/.test(loiThay), loiThay);
+    const loiCo = await (async () => { await p.evaluate(() => document.querySelector('[data-ai="cn"]').click()); await toi(p, () => /Lớp học/.test(document.querySelector('.sn-loi:not([hidden])')?.innerText || '')); return p.evaluate(() => document.querySelector('.sn-loi').innerText); })();
+    check('cô chủ nhiệm nói rõ mã phòng 6 ký tự, không có 0 1 O I L', /6 ký tự/.test(loiCo) && /O, I, L/.test(loiCo), loiCo);
+    await p.keyboard.press('Escape'); await sleep(200);
     await p.evaluate(() => document.querySelector('[data-cho="ra"]').click());
     check('Ra cổng → cổng trường có bác bảo vệ, cổng là nơi cần đến', await toi(p, () => EduArenaSan.state().khu === 'cong' && document.querySelector('.sn-cho.is-dich')?.dataset.cho === 'vao' && !!document.querySelector('[data-ai="bv"]')));
     await sleep(400); await shot(p, 'san-cong.png');
@@ -150,6 +164,16 @@ export default async function (ctx) {
     let ra = [];
     for (let i = 0; i < 14 && await p.evaluate(() => EduArena.api.role()) === 'san'; i++) { ra = ra.concat(await trongKhung(p)); await sleep(300); }
     check('điện thoại: em đi suốt đường vẫn trong khung, tới nơi mở Hành trình IC3', !ra.length && await p.evaluate(() => EduArena.api.role()) === 'minigame', ra);
+    const tiep = await p.evaluate(() => { const b = document.querySelector('.ar-q-tiep[data-tiep]'); return b ? { chu: b.innerText, id: b.dataset.tiep, co: !!document.querySelector('.ar-q-node.is-next') } : null; });
+    check('Phòng Truyền thống: nút "Chơi chặng tiếp theo" trùng chặng đang sáng trên bản đồ', !!tiep && /Chơi chặng tiếp theo/.test(tiep.chu) && tiep.co, tiep);
+    await p.evaluate(() => document.querySelector('.ar-q-tiep').click());
+    check('bấm nút → mở thẻ chặng đó', await toi(p, () => { const s = document.getElementById('arQuestSheet'); return !!s && !s.hidden && s.offsetHeight > 0; }));
+    await p.evaluate(() => { const A = EduArena.api, pr = A.profile(); pr.games = 3; pr.sanDi = { tv: 1, tt: 1, bt: 1 }; pr.daily = { day: A.today(), correct: 99, done: true }; A.save(); });
+    await p.reload({ waitUntil: 'networkidle0' }); await sleep(600);
+    await p.evaluate(() => document.querySelector('[data-ai="tpt"]').click());
+    await toi(p, () => /Tổng phụ trách/.test(document.querySelector('.sn-loi:not([hidden])')?.innerText || ''));
+    const loiBt = await p.evaluate(() => ({ nv: document.querySelector('.sn-nv')?.innerText, loi: document.querySelector('.sn-loi').innerText }));
+    check('Bảng tin: xong việc hôm nay → cô Tổng phụ trách nhắc dịp lễ sắp tới (nếu còn trong 45 ngày)', /xong việc/.test(loiBt.nv) && (/Sắp tới là .+, còn \d+ ngày/.test(loiBt.loi) || !/Sắp tới/.test(loiBt.loi)), loiBt);
     // Sân vẽ khi đang ẩn rồi mới hiện: em không bị vẽ lệch ra góc trên
     await p.evaluate(() => { EduArena.api.setRole('san'); });
     await sleep(200);
