@@ -355,7 +355,8 @@
   const selFile = () => fileOf(S.sel);
   const selTab = () => tabOf(S.sel);
   function paintPick() {
-    const sc = schools().filter((s) => s.files.length);
+    const keep = selFile() ? lower(schoolOf(selFile())) : '';
+    const sc = schools().filter((s) => s.files.length && (!S.fSchool || lower(s.name) === S.fSchool || lower(s.name) === keep)); // lọc theo ô Trường; lớp đang mở vẫn hiện
     $('ddClass').innerHTML = sc.length
       ? sc.map((s) => `<optgroup label="${esc(s.name)}">${s.files.flatMap((f) => f.tabs.map((t) => ({ f, t }))).sort((a, b) => byText(a.t.name, b.t.name))
         .map(({ f, t }) => `<option value="${f.id}|${t.gid}">${esc(t.name)} — ${esc(s.name)}</option>`).join('')}</optgroup>`).join('')
@@ -620,6 +621,11 @@
         <b>${esc(x.name)}</b> <span>${x.nl ? 'Nghỉ luôn' : `vắng ${x.vang} tiết`}${x.lien >= 2 ? ` · ${x.lien} tiết liền` : ''}</span>
         ${x.vang ? `<small>Tiết ${tiets(x.name).join(', ')}</small>` : ''}</li>`).join('')
       : '<li class="dd-empty">Chưa bạn nào vắng. Tuyệt vời!</li>';
+    // Bản đồ vắng: các bạn có vắng × các tiết đã điểm danh gần nhất (chỉ đọc sổ lớp đã tải)
+    const m = L.absenceMap(cls, 20);
+    $('ddMap').innerHTML = m.rows.length ? `<details class="dd-map"><summary>Bản đồ vắng · ${m.rows.length} bạn × ${m.sessions.length} tiết gần nhất</summary><div class="dd-map-w"><table>
+      <thead><tr><th>Học sinh</th>${m.sessions.map((s) => `<th title="${esc(s.ngay)}">${s.tiet}</th>`).join('')}<th>Vắng</th></tr></thead>
+      <tbody>${m.rows.map((r) => `<tr class="${r.vang >= 3 ? 'is-warn' : ''}"><td>${esc(r.name)}</td>${r.cells.map((c) => `<td class="${c === 'v' ? 'is-v' : ''}" aria-label="${c === 'v' ? 'vắng' : c === 'x' ? 'có mặt' : 'chưa điểm danh'}">${c === 'v' ? 'V' : ''}</td>`).join('')}<td><b>${r.vang}</b></td></tr>`).join('')}</tbody></table></div></details>` : '';
   }
 
   // ============================================================
@@ -780,6 +786,15 @@
   function paintFilters(rows) {
     const sc = new Map();
     rows.forEach((r) => { const k = lower(schoolOf(r.f)); if (!sc.has(k)) sc.set(k, schoolOf(r.f)); });
+    // Lần đầu: chọn sẵn trường của Sổ đầu bài (khỏi lọc tay trong danh sách mọi trường, mọi lớp)
+    if (!S.fInit && sc.size) {
+      S.fInit = true;
+      try {
+        const bk = SRC.listBooks(localStorage, (global.EduCurrentUser && global.EduCurrentUser.uid) || '').find((b) => b.school);
+        const hit = bk && [...sc.entries()].find(([, n]) => SRC.sameSchool(n, bk.school));
+        if (hit && !S.fSchool) { S.fSchool = hit[0]; save(); paintPick(); }
+      } catch (e) { /* không có sổ đầu bài: giữ Tất cả trường */ }
+    }
     if (S.fSchool && !sc.has(S.fSchool)) S.fSchool = '';
     $('ddFSchool').innerHTML = '<option value="">Tất cả trường</option>' + [...sc.entries()].sort((a, b) => byText(a[1], b[1]))
       .map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('');
@@ -810,6 +825,11 @@
     if (!TKB || !who) return;
     const k = tkbKey(who, mon);
     if (tkbMemo.has(k)) return;
+    // Ưu tiên TKB trong Sổ đầu bài của tôi (nằm sẵn trên máy): có TKB thì khỏi đọc Lịch giảng dạy ở Firestore (0 lượt đọc)
+    try {
+      const cells = SRC.cellsFromBooks(localStorage, (global.EduCurrentUser && global.EduCurrentUser.uid) || (profile && profile.uid) || '', mon, who);
+      if (cells.length) { tkbMemo.set(k, { cells, sdb: true }); return; }
+    } catch (e) { /* không có sổ → đọc Lịch giảng dạy như trước */ }
     tkbMemo.set(k, { loading: true });
     (async () => {
       const code = await TKB.codeOf(who, profile);
@@ -853,6 +873,7 @@
     const m = tkbMemo.get(tkbKey(who, mon));
     if (!TKB || !m) return '';
     if (m.loading) return 'Đang đọc TKB ở Lịch giảng dạy...';
+    if (m.sdb) return 'Buổi, tiết, giờ dạy theo thời khóa biểu trong Sổ đầu bài của thầy/cô (sửa ở Sổ đầu bài → Thời khóa biểu).';
     if (m.cells) return m.fallback ? `Tuần này Lịch giảng dạy chưa có lớp — xếp theo Lịch tuần ${esc(m.from.split('-').reverse().slice(0, 2).join('/'))} (TKB gần nhất).` : 'Buổi, tiết, giờ dạy theo Lịch tuần + Giờ tiết ở Lịch giảng dạy.';
     if (m.code === '?') return 'Không đọc được Lịch giảng dạy (mạng hoặc quyền — chi tiết ở Console) — đang dùng buổi xếp tay.';
     if (!m.code) return `Chưa tìm thấy giáo viên "${esc(who)}" ở Lịch giảng dạy — xếp buổi bằng tay.`;
@@ -911,6 +932,7 @@
       .concat(miss.map((e) => item(e.key, -1, title(e), `${e.school} · ngày thường dạy nhưng Sheet chưa có buổi — điểm danh và ghi ngày`, 'Mở')))
       .concat(past.map((e) => item(e.key, e.sessions[0].col, title(e), `${e.school} · ${tietOf(e.sessions)} chưa ghi sổ đầu bài`, '', bookBtn(e.key, e.sessions[0].col))));
     $('ddTodoN').textContent = todo.length ? `${todo.length}` : '';
+    $('ddAutoLink').hidden = !past.length; // có tiết đã dạy chưa ghi sổ đầu bài → ghi tự động 1 lần (vắng + bài + nhận xét)
     const TODO_SHOW = 5, more = todo.length - TODO_SHOW;
     $('ddTodoList').innerHTML = todo.length ? todo.slice(0, TODO_SHOW).join('')
       + (more > 0 ? `<li class="dd-more"><details><summary>Xem thêm ${more} việc</summary><ul class="dd-tasks">${todo.slice(TODO_SHOW).join('')}</ul></details></li>` : '') : '<li class="dd-muted"><i class="fa-solid fa-check" aria-hidden="true"></i> Không còn việc tồn — Sheet đã cập nhật đủ.</li>';
@@ -1249,7 +1271,7 @@
     $('ddClass').addEventListener('change', () => { S.sel = $('ddClass').value; save(); paintPick(); openClass(false); });
     $('ddReload').addEventListener('click', () => openClass(true));
     $('ddOvLoad').addEventListener('click', () => loadAll());
-    $('ddFSchool').addEventListener('change', () => { S.fSchool = $('ddFSchool').value; save(); paintOverview(); });
+    $('ddFSchool').addEventListener('change', () => { S.fSchool = $('ddFSchool').value; save(); paintOverview(); paintPick(); });
     $('ddFTeacher').addEventListener('change', () => {
       S.fTeacher = $('ddFTeacher').value;
       S.fTeacherName = S.fTeacher ? $('ddFTeacher').selectedOptions[0].textContent.split(' — ')[0] : '';

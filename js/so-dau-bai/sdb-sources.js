@@ -169,7 +169,7 @@
   // ── Sổ theo trường + tài khoản: sodaubai_v1 là sổ đầu tiên, sổ khác ở sodaubai_v1:<mã>. Mỗi sổ tự ghi owner, settings.school. ──
   const BOOK_KEY = 'sodaubai_v1';
   /** Các sổ của tài khoản uid trên máy này (sổ chưa có chủ cũng tính — bản trước chưa ghi chủ). */
-  function listBooks(ls, uid) {
+  function listBooks(ls, uid, withBook) {
     const out = [];
     for (let i = 0; i < ls.length; i++) {
       const key = ls.key(i);
@@ -177,9 +177,56 @@
       let b = null;
       try { b = JSON.parse(ls.getItem(key)); } catch (e) { b = null; }
       if (!b || !b.v || (b.owner && b.owner !== uid)) continue;
-      out.push({ key, owner: b.owner || '', school: norm(b.settings && b.settings.school), entries: b.entries || [] });
+      out.push(Object.assign({ key, owner: b.owner || '', school: norm(b.settings && b.settings.school), entries: b.entries || [] }, withBook ? { book: b } : null));
     }
     return out.sort((a, b) => (a.key === BOOK_KEY ? -1 : b.key === BOOK_KEY ? 1 : a.school.localeCompare(b.school, 'vi')));
+  }
+  /** Các bản đọc sổ lớp ('id|gid') của những lớp trong `classes` (tên lớp, trường tuỳ chọn) đã cũ hơn maxAge ms → để đọc lại. */
+  function staleKeys(store, L, classes, now, maxAge, school) {
+    const cache = usableCache(store), want = new Set((classes || []).map(normClass)), out = [], seen = new Set();
+    Object.keys(cache).sort((a, b) => (cache[b].at || 0) - (cache[a].at || 0)).forEach((k) => {
+      if (now - (cache[k].at || 0) < maxAge) return;
+      let c;
+      try { c = L.parseClass(L.parseCSV(cache[k].csv)); } catch (e) { c = null; }
+      if (!c || !want.has(normClass(c.cls)) || (school && !sameSchool(c.school, school) && low(c.school) !== low(school))) return;
+      const id = low(c.school) + '|' + normClass(c.cls);
+      if (!seen.has(id) && !out.includes(k)) { seen.add(id); out.push(k); }
+    });
+    return out;
+  }
+  /** Sổ đầu bài của tôi trên máy → ô TKB cùng dạng EduSoLop.tkbCells của tuần có thứ Hai `monday` (Date).
+   *  Dùng TKB đúng với tuần đó (đổi TKB "áp dụng từ tuần N" thì tuần cũ theo bản cũ) và giờ vào tiết ở Cài đặt của sổ.
+   *  → [{ dow (getDay), b 'm'|'a', tiet, cls, school, start, end }] — 0 lượt Firebase. */
+  function bookCells(book, monday) {
+    if (!book || !book.tkb || !monday) return [];
+    const st = book.settings || {}, w1 = String(st.week1 || '').split('-').map(Number);
+    const n = w1.length === 3 ? Math.floor(Math.round((new Date(monday.getFullYear(), monday.getMonth(), monday.getDate()) - new Date(w1[0], w1[1] - 1, w1[2])) / 864e5) / 7) + 1 : 0;
+    const ver = (book.tkbOld || []).find((v) => n >= v.from && n <= v.to);
+    const bell = Object.assign({ 'Sáng': '07:15', 'Chiều': '14:00', len: 35, gap: 5, recess: 20 }, st.bell);
+    const hm = (t) => { const [h, m] = String(t || '').split(':').map(Number); return h * 60 + (m || 0); };
+    const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    const clock = (buoi, tiet) => {
+      let start = hm(bell[buoi]);
+      for (let i = 1; i < tiet; i++) start += (+bell.len || 35) + (+bell.gap || 0) + (i === 2 ? +bell.recess || 0 : 0);
+      return { start: fmt(start), end: fmt(start + (+bell.len || 35)) };
+    };
+    const out = [];
+    for (const t of (ver ? ver.tkb : book.tkb)) {
+      if (!t || !t.cls || !(t.dow >= 2 && t.dow <= 7)) continue;
+      const buoi = t.buoi === 'Chiều' ? 'Chiều' : 'Sáng', c = clock(buoi, +t.tiet);
+      out.push({ dow: t.dow - 1, b: buoi === 'Sáng' ? 'm' : 'a', tiet: +t.tiet, cls: normClass(t.cls), school: norm(st.school), start: c.start, end: c.end });
+    }
+    return out;
+  }
+  /** Ô TKB từ mọi sổ của tài khoản uid trên máy (mỗi sổ 1 trường). Rỗng nếu chưa có sổ nào có TKB. */
+  function cellsFromBooks(ls, uid, monday, who) {
+    const out = [], pl = (x) => low(x).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+    for (const b of listBooks(ls, uid, true)) {
+      const t = pl(b.book.settings && b.book.settings.teacher), w = pl(who);
+      if (w && t && !t.includes(w) && !w.includes(t)) continue; // đang xem lịch của giáo viên khác: TKB trong sổ không phải của họ
+      out.push(...bookCells(b.book, monday));
+    }
+    return out;
   }
   const bookForSchool = (list, school) => (list || []).find((b) => sameSchool(b.school, school) || (b.school && low(b.school) === low(school))) || null;
   /** Số tiết (kể cả tiết nghỉ) đã ghi cho lớp trong ngày ở sổ của trường đó. date: 'YYYY-MM-DD'. */
@@ -255,6 +302,6 @@
 
   global.EduSdbSources = {
     normClass, isClass, schoolKey, sameSchool, usableCache, fromRoster, fromSoLop, attendanceOn, absentOf, sheetSessions, pickLesson, groupBySchool, mergeStudents, tietForLesson, rosterHit, goitenPatch, goitenDay,
-    isoDay, listBooks, bookForSchool, bookEntries, trimSoLop,
+    isoDay, listBooks, bookForSchool, bookEntries, trimSoLop, bookCells, cellsFromBooks, staleKeys,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

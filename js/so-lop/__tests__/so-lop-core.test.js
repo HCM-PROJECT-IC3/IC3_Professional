@@ -54,6 +54,9 @@ assertEq('buổi: tiết, ngày, bài, đã hoàn thành', c.sessions.map(functi
   [[1, '06.10', 'Giới thiệu', true], [2, '07.10', 'Bài 1', true], [3, '13.10', 'Bài 2', true], [4, '', 'Bài 3', false], [5, '', 'Ôn tập CĐ1', false]]);
 assertEq('học sinh: bỏ dòng mã trống tên, giữ số dòng trên Sheet', c.students.map(function (s) { return s.name + '@' + s.row; }), ['Đặng Minh Anh@10', 'Hoàng Trâm Anh@11', 'Phạm Chi@13', 'Lê Mới@14']);
 assertEq('ký hiệu X/V/NL/Mới', [c.students[0].marks, c.students[2].marks, c.students[3].marks], [{ 5: 'x', 6: 'x', 7: 'v' }, { 5: 'x', 6: 'nl', 7: 'nl' }, { 7: 'moi' }]);
+var am = L.absenceMap(c);
+assertEq('bản đồ vắng: chỉ tiết đã điểm danh, chỉ bạn có vắng, vắng nhiều lên trước', [am.sessions.map(function (x) { return x.tiet; }), am.rows.map(function (r) { return r.name + ':' + r.cells.join('') + ':' + r.vang; }), am.size], [[1, 2, 3], ['Hoàng Trâm Anh:vvx:2', 'Đặng Minh Anh:xxv:1'], 4]);
+assertEq('bản đồ vắng: lấy tối đa N tiết gần nhất; tab null thì rỗng', [L.absenceMap(c, 2).sessions.map(function (x) { return x.tiet; }), L.absenceMap(null).rows], [[2, 3], []]);
 assertEq('tab không đúng mẫu → null', L.parseClass([['a', 'b'], ['c']]), null);
 
 assertEq('tiết tiếp theo', L.nextSession(c.sessions).tiet, 4);

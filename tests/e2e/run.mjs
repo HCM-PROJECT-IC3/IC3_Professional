@@ -20,7 +20,7 @@ import { startServer } from './server.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // E2E_ROOT=../../dist-hosting: chạy cả bộ trên bản rút gọn cho Firebase Hosting (scripts/build-hosting.mjs).
 const ROOT = process.env.E2E_ROOT ? path.resolve(process.env.E2E_ROOT) : path.resolve(HERE, '..', '..');
-const SUITES = ['foundation', 'kpi', 'offline', 'student', 'learning', 'deeplink', 'plain-text', 'play', 'minigames', 'firebase-reads', 'lich-giang-day', 'arena-room', 'arena-solo', 'arena-home', 'arena-viet', 'arena-kinds', 'arena-san', 'lam-bai', 'pages', 'teacher', 'coordinator', 'admin', 'techrealm', 'responsive'];
+const SUITES = ['foundation', 'kpi', 'offline', 'student', 'learning', 'deeplink', 'plain-text', 'play', 'minigames', 'firebase-reads', 'lich-giang-day', 'arena-room', 'arena-solo', 'arena-home', 'arena-viet', 'arena-kinds', 'arena-san', 'so-dau-bai-diem-danh', 'lam-bai', 'pages', 'teacher', 'coordinator', 'admin', 'techrealm', 'responsive'];
 
 function findChrome() {
   const c = [
