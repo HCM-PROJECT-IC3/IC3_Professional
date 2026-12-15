@@ -3,7 +3,9 @@
    Nạp SAU CÙNG (ghi đè lobby-skin.css, lobby-flat.css). Không gradient, không phát sáng:
      • thẻ nổi nhẹ (bóng mềm 2 phía), ô chọn lõm xuống, nút đang chọn "ấn xuống"
      • màn rộng: bỏ thanh tiêu đề (tên trang + nút sáng/tối đã ở thanh trái), các thẻ cao theo nội dung
-     • dải dưới: Sân trường + 4 ô Thử thách / Góc học tập / Đấu trường / Thêm (ô nổi, chữ 1 dòng); cả khối giữa màn theo chiều dọc
+     • từ 1200px: Sân trường lấp chỗ dưới bước 2–3 (cạnh bước 1), hàng 4 ô Thử thách / Góc học tập / Đấu trường / Thêm ở đáy;
+     cả khối giữa màn theo chiều dọc; chữ 1 dòng
+   • thanh trái: "Kết quả của em" luôn có khung số liệu; menu thầy cô mở lên trên thành danh sách nổi, không đẩy thanh
    ============================================================ */
 :root {
   --soft-hi: rgba(255, 255, 255, .95);
@@ -25,8 +27,10 @@
   border-radius: 14px; border: 1px solid color-mix(in srgb, var(--glass-line) 55%, transparent);
   box-shadow: 6px 8px 20px var(--soft-lo), -5px -5px 14px var(--soft-hi);
 }
-#lobby .lobby-card .lobby-col.is-buoc { box-shadow: 6px 8px 20px var(--soft-lo), -5px -5px 14px var(--soft-hi), 0 0 0 1px #d9b44a; }
-[data-theme="dark"] #lobby .lobby-card .lobby-col.is-buoc { box-shadow: 6px 8px 20px var(--soft-lo), -5px -5px 14px var(--soft-hi), 0 0 0 1px #9a7f2c; }
+/* Không tô vàng khung bước, không nhãn "Làm bước này": dẫn đường bằng viền xanh ở ô cần chọn + dòng "Bước …" dưới nút Bắt đầu */
+#lobby .lobby-card .lobby-col.is-buoc,
+[data-theme="dark"] #lobby .lobby-card .lobby-col.is-buoc { background: var(--glass); border-color: color-mix(in srgb, var(--glass-line) 55%, transparent); }
+#lobby .lobby-card .lobby-col.is-buoc .lobby-step::after { content: none; }
 
 /* Ô chọn: lõm xuống (nhận biết ngay đây là chỗ để chọn) */
 #lobby .lobby-card .ss-trigger {
@@ -87,8 +91,14 @@
   /* Tên ô luôn 1 dòng (đủ chỗ: 4 ô từ 1280px, 2×2 hẹp hơn) */
   #lobby .lobby-col-more :is(.ls-t b, .dc-open-text b) { white-space: nowrap; }
 
-  /* Thanh trái: nổi nhẹ tách khỏi nền */
-  #lobby .lobby-side { border-right-color: transparent; box-shadow: 4px 0 18px var(--soft-lo); }
+  /* Thanh trái: thẻ nổi cao vừa nội dung, giữa màn cùng khối bài (trước: cột cao hết màn, giữa thanh trống) */
+  #lobby .lobby-side {
+    /* dính giữa màn đang xem (trang dài thì vẫn ở giữa khi cuộn) */
+    align-self: start; position: sticky; top: 50%; transform: translateY(-50%); height: auto; margin: 0 0 0 .9rem; padding: 1rem .75rem .75rem; overflow: visible;
+    border: 1px solid color-mix(in srgb, var(--glass-line) 55%, transparent); border-radius: 14px;
+    box-shadow: 6px 8px 20px var(--soft-lo), -5px -5px 14px var(--soft-hi);
+  }
+  #lobby .lobby-side-foot { margin-top: .5rem; }
   .lobby-side-brand { align-items: center; }
   .lobby-side-brand > .theme-toggle {
     position: relative; inset: auto; top: auto; right: auto; flex: none; margin-left: auto; width: 34px; height: 34px; border-radius: 10px;
@@ -96,8 +106,42 @@
   }
   .lobby-nav, .lobby-side-foot .lobby-staff-label { border-radius: 10px; }
   #lobby .lobby-nav[aria-current="page"] { box-shadow: var(--soft-press); }
+  /* "Kết quả của em" luôn hiện (khung số liệu "—" khi chưa chọn tên) — lấp phần giữa thanh */
+  #lobby .lobby-me, #lobby .lobby-me:not(:has(dl, ul)) { display: block; }
+  #lobby .lobby-me p { margin-top: .5rem; }
+  /* Menu thầy cô: mở LÊN TRÊN thành danh sách nổi (không đẩy thanh, không khung lồng khung), chữ 1 dòng */
+  #lobby .lobby-side-foot { position: relative; }
+  #lobby .lobby-side-foot .lobby-staff { display: block; background: none; }
+  #lobby .lobby-side-foot .lobby-staff[open] { background: none; }
+  #lobby .lobby-side-foot .lobby-staff[open] > .lobby-staff-label { box-shadow: var(--soft-press); }
+  #lobby .lobby-side-foot .lobby-staff-links {
+    position: absolute; left: 0; bottom: calc(100% + .5rem); top: auto; right: auto; z-index: 40; width: max-content; min-width: 100%; max-width: 280px;
+    display: grid; gap: .1rem; padding: .4rem; border: 1px solid color-mix(in srgb, var(--glass-line) 70%, transparent); border-radius: 12px;
+    background: var(--card, var(--glass)); box-shadow: 0 12px 28px rgba(16, 24, 40, .22), -3px -3px 10px var(--soft-hi);
+  }
+  #lobby .lobby-side-foot .lobby-staff-btn { min-height: 2.5rem; padding: .35rem .75rem; border-radius: 9px; font-size: .88rem; font-weight: 600; white-space: nowrap; }
 
 }
+/* Từ 1200px (3 cột): Sân trường lên chỗ trống dưới bước 2–3, ngay cạnh bước 1 — nhìn thấy ngay, bấm gần;
+   4 lối đi tiếp thành hàng ô riêng ở đáy. .lobby-col-more chỉ còn là vỏ (display: contents), không thêm ô lồng ô. */
+@media (min-width: 1200px) {
+  #lobby .lobby-card { grid-template-areas: "c1 c2 c3" "c1 san san" "t t t"; grid-template-rows: auto 1fr auto; }
+  #lobby .lobby-card > .lobby-col-more { display: contents; }
+  #lobby .lobby-card > .lobby-col-more > .lobby-more-label { display: none; }
+  #lobby .lobby-card > .lobby-col-more > .ls-san {
+    grid-area: san; align-self: stretch; min-width: 0; margin: 0; padding: .9rem 1.4rem; gap: 1.3rem;
+    border: 1px solid color-mix(in srgb, var(--glass-line) 55%, transparent); border-radius: 14px; background: var(--glass);
+    box-shadow: 6px 8px 20px var(--soft-lo), -5px -5px 14px var(--soft-hi);
+  }
+  #lobby .lobby-card > .lobby-col-more > .ls-san:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+  #lobby .lobby-card > .lobby-col-more > .ls-san .ls-di { padding: .45rem .9rem; border-radius: 10px; box-shadow: 3px 3px 8px var(--soft-lo), -3px -3px 8px var(--soft-hi); text-decoration: none; }
+  #lobby .lobby-card > .lobby-col-more > .ls-san:hover .ls-di { box-shadow: var(--soft-press); }
+  #lobby .lobby-card > .lobby-col-more > .lobby-extras { grid-area: t; min-width: 0; margin: 0; }
+  /* Bước 1 cao bằng bước 2 + Sân trường: chia đều khoảng dư giữa Trường / Lớp + Họ tên (không để trống dưới khung) */
+  #lobby .lobby-card > .lobby-col-1 { align-self: stretch; display: flex; flex-direction: column; }
+  #lobby .lobby-card > .lobby-col-1 > :is(.form-group:not([hidden]), .form-row) { margin-top: auto; margin-bottom: auto; }
+}
+
 /* Màn rộng nhưng chưa đủ chỗ cho 4 ô một hàng: 2×2, chữ không xuống dòng, không bị cắt */
 @media (min-width: 1100px) and (max-width: 1279px) {
   #lobby .lobby-col-more > .lobby-extras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
