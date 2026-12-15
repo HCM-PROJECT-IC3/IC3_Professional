@@ -12,6 +12,8 @@
      • "Xem dạng trang": trình xem Drive (/preview) — các slide xếp dọc,
        không hiệu ứng, nhưng mở được mọi cỡ file.
    Không gọi Firebase hay Apps Script.
+   Bài lân cận theo sổ lớp (js/tai-lieu-progress.js): khung "Lớp đang học" + nhãn Đã học / Hôm nay / Sắp học / Tiếp theo
+   trên từng bài, đọc sổ lớp đã lưu trên máy (eduquiz_solop_v1) — 0 lượt đọc thêm.
    Link sâu: tai-lieu-nam-hoc.html#IC3_LV1/B05 mở thẳng slide Bài 5 IC3 LV1.
    Phím tắt (khi con trỏ không nằm trong iframe/ô tìm): Shift+← → bài trước/
    sau, F, L, /, M. ← → để dành cho trình chiếu (bút trình chiếu gửi phím này).
@@ -39,9 +41,12 @@
     window.location.href = 'login.html';
   });
 
+  let myName = '';
   window.addEventListener('edu:ready', ({ detail }) => {
     const { user, profile } = detail;
     document.getElementById('whoami').textContent = `${profile.name || user.email} · ${EduAuth.ROLE_LABEL[profile.role] || profile.role || ''}`;
+    myName = profile.name || '';
+    if (manifest) refreshProgress();
   });
 
   // ---- Slide bài giảng ----
@@ -74,6 +79,70 @@
   let flat = [];       // [{ lessonKey, lessonTitle, file }] của khoá đang chọn
   let current = -1;
 
+  // ---- Bài lân cận theo sổ lớp (chỉ đọc bản lưu trên máy) ----
+  const SOLOP_KEY = 'eduquiz_solop_v1';
+  let prog = { courses: {}, at: 0 };
+  const baiOf = (lessonKey) => { const m = /^B(\d+)$/.exec(lessonKey || ''); return m ? +m[1] : 0; };
+  const escH = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function readProgress() {
+    const P = window.EduSlideProgress;
+    if (!P || !window.EduSoLop) return { courses: {}, at: 0 };
+    let store = {};
+    try { store = JSON.parse(localStorage.getItem(SOLOP_KEY)) || {}; } catch (e) { store = {}; }
+    try { return P.build(store, { me: myName }); } catch (e) { return { courses: {}, at: 0 }; }
+  }
+  function refreshProgress() {
+    prog = readProgress();
+    if (!course) return;
+    renderCourses();
+    renderNear();
+    renderList();
+  }
+  /** Bài đang học gần nhất của khoá (lớp hôm nay trước) → mở sẵn khi chọn khoá */
+  function nowLessonKey(key) {
+    const box = prog.courses[key];
+    const c = box && box.classes.find((x) => x.cur.length);
+    return c ? `B${String(c.cur[0]).padStart(2, '0')}` : '';
+  }
+  function lessonLabel(n) {
+    const l = manifest.courses[course].lessons.find((x) => baiOf(x.key) === n);
+    return l ? l.title : `Bài ${n}`;
+  }
+  function renderNear() {
+    const el = $('slidesNear');
+    const box = course && prog.courses[course];
+    if (!box || !box.classes.length) { el.hidden = true; el.innerHTML = ''; return; }
+    const step = (nums, cls, icon, tip) => nums.filter((n) => manifest.courses[course].lessons.some((l) => baiOf(l.key) === n)).map((n) =>
+      `<button type="button" class="near-step ${cls}" data-bai="${n}" title="${escH(tip + ': ' + lessonLabel(n))}">${icon}Bài ${n}</button>`).join('');
+    const rows = box.classes.slice(0, 4).map((c) => {
+      const nowTip = c.today ? 'Hôm nay học' : c.guess ? 'Sắp học (đoán theo bài đã học)' : 'Sắp học';
+      const nowCell = c.cur.length ? step(c.cur, 'is-now', '', nowTip) : '<span class="near-step is-review">Ôn tập</span>';
+      return `<div class="near-row${c.today ? ' is-today' : ''}">
+        <div class="near-cls"><b>${escH(c.name)}</b><span>${escH(c.when || 'Chưa ghi ngày')}</span></div>
+        <div class="near-steps">${step(c.prev, 'is-done', '<i class="fa-solid fa-check" aria-hidden="true"></i>', 'Vừa học')}${nowCell}${step(c.next, 'is-soon', '', 'Tiếp theo')}</div>
+      </div>`;
+    }).join('');
+    const more = box.classes.length > 4 ? `<div class="near-more">+${box.classes.length - 4} lớp nữa</div>` : '';
+    const at = prog.at ? new Date(prog.at) : null;
+    const atText = at ? ` · sổ lớp đọc ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')} ${at.getDate()}/${at.getMonth() + 1}` : '';
+    el.innerHTML = `<div class="near-h">Lớp đang học${atText}</div>${rows}${more}`;
+    el.hidden = false;
+  }
+  /** Nhãn bên phải 1 bài: Hôm nay / Sắp học / Tiếp theo (kèm lớp), hoặc dấu đã học */
+  function markOf(lessonKey) {
+    const box = course && prog.courses[course];
+    const m = box && box.marks[baiOf(lessonKey)];
+    if (!m) return null;
+    const names = (a) => (a.length > 2 ? `${a.slice(0, 2).join(', ')} +${a.length - 2}` : a.join(', '));
+    if (m.now.length) {
+      const today = box.classes.some((c) => c.today && m.now.includes(c.name));
+      return { cls: 'is-now', text: `${today ? 'Hôm nay' : 'Sắp học'} · ${names(m.now)}` };
+    }
+    if (m.soon.length) return { cls: 'is-soon', text: `Tiếp theo · ${names(m.soon)}` };
+    if (m.done.length) return { cls: 'is-done', text: '', tip: `Đã học: ${m.done.join(', ')}` };
+    return null;
+  }
+
   function remember(courseKey, lessonKey, fileId) {
     try { localStorage.setItem(LAST_KEY, JSON.stringify({ courseKey, lessonKey, fileId })); } catch (e) { /* ẩn danh/khoá kho: bỏ qua */ }
   }
@@ -93,9 +162,11 @@
       n.className = 'count';
       n.textContent = c.lessons.length;
       b.appendChild(n);
-      b.title = `${c.label}: ${c.lessons.length} bài, ${c.lessons.reduce((s, l) => s + l.files.length, 0)} slide`;
+      const mineN = prog.courses[key] ? prog.courses[key].classes.length : 0;
+      b.title = `${c.label}: ${c.lessons.length} bài, ${c.lessons.reduce((s, l) => s + l.files.length, 0)} slide${mineN ? ` · ${mineN} lớp đang học` : ''}`;
+      if (mineN) b.classList.add('has-class');
       b.setAttribute('aria-pressed', String(key === course));
-      b.addEventListener('click', () => { selectCourse(key); remember(key); });
+      b.addEventListener('click', () => { selectCourse(key, nowLessonKey(key)); remember(key); });
       box.appendChild(b);
     }
   }
@@ -118,8 +189,21 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = it.single ? 'slides-file single' : 'slides-file';
-      b.textContent = it.single ? it.lessonTitle : it.file.name;
+      const name = document.createElement('span');
+      name.className = 'slides-file-name';
+      name.textContent = it.single ? it.lessonTitle : it.file.name;
+      b.appendChild(name);
       b.title = it.file.name;
+      const mk = (it.single || it.lessonKey !== (flat[i - 1] || {}).lessonKey) ? markOf(it.lessonKey) : null;
+      if (mk) {
+        b.classList.add(mk.cls);
+        const tag = document.createElement('span');
+        tag.className = 'slides-mark';
+        if (mk.text) tag.textContent = mk.text;
+        else { tag.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>'; tag.setAttribute('aria-label', mk.tip); }
+        if (mk.tip) b.title = `${it.file.name} · ${mk.tip}`;
+        b.appendChild(tag);
+      }
       if (i === current) b.setAttribute('aria-current', 'true');
       b.addEventListener('click', () => show(i));
       box.appendChild(b);
@@ -135,6 +219,7 @@
     }
     current = -1;
     renderCourses();
+    renderNear();
     let idx = -1;
     if (fileId) idx = flat.findIndex((it) => it.file.id === fileId);
     if (idx < 0 && lessonKey) idx = flat.findIndex((it) => it.lessonKey === lessonKey);
@@ -299,6 +384,14 @@
   }
 
   $('slidesSearch').addEventListener('input', renderList);
+  $('slidesNear').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-bai]');
+    if (!b) return;
+    const i = flat.findIndex((it) => baiOf(it.lessonKey) === +b.dataset.bai);
+    if (i >= 0) show(i, true);
+  });
+  // Sổ đầu bài & điểm danh (tab khác) vừa đọc lại sổ lớp → cập nhật ngay
+  window.addEventListener('storage', (e) => { if (e.key === SOLOP_KEY && manifest) refreshProgress(); });
   $('slidesPrev').addEventListener('click', () => show(current - 1, true));
   $('slidesNext').addEventListener('click', () => show(current + 1, true));
   $('slidesFull').addEventListener('click', toggleFullscreen);
@@ -344,11 +437,19 @@
         return;
       }
       manifest = m;
+      prog = readProgress();
       $('slidesSection').hidden = false;
       if (openFromHash()) return;
       const last = recall();
       if (last && m.courses[last.courseKey]) selectCourse(last.courseKey, last.lessonKey, last.fileId);
-      else selectCourse(Object.keys(m.courses)[0]);
+      else {
+        // Lần đầu mở: khoá có lớp học hôm nay/sớm nhất, mở đúng bài đang học
+        const first = Object.keys(prog.courses).filter((k) => m.courses[k])
+          .sort((a, b) => (prog.courses[b].classes[0].today - prog.courses[a].classes[0].today)
+            || ((prog.courses[a].classes[0].date || 9e15) - (prog.courses[b].classes[0].date || 9e15)))[0];
+        if (first) selectCourse(first, nowLessonKey(first));
+        else selectCourse(Object.keys(m.courses)[0]);
+      }
     })
     .catch(() => notice('Không tải được danh sách slide. Kiểm tra kết nối mạng rồi tải lại trang.'));
 })();

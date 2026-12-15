@@ -30,7 +30,9 @@
   .slides-course[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: #fff; }
   .slides-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 1rem; }
   .slides-layout.list-hidden { grid-template-columns: minmax(0, 1fr); }
-  .slides-layout.list-hidden .slides-list { display: none; }
+  .slides-layout.list-hidden .slides-side { display: none; }
+  .slides-side { display: flex; flex-direction: column; gap: .6rem; min-height: 0; }
+  .slides-side .slides-list { flex: 1; min-height: 0; }
   .slides-bar #slidesToggleList[aria-pressed="true"] { color: var(--purple-ink); }
   .slides-notice {
     background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
@@ -57,6 +59,30 @@
     font: inherit; font-size: .85rem; padding: .4rem .8rem .4rem 1.3rem; cursor: pointer; line-height: 1.35;
   }
   .slides-file.single { padding-left: .8rem; }
+  .slides-file { display: flex; align-items: baseline; gap: .5rem; }
+  .slides-file-name { flex: 1; min-width: 0; }
+  .slides-mark { flex: none; font-size: .72rem; font-weight: 600; white-space: nowrap; border-radius: 6px; padding: .05rem .4rem; }
+  .slides-file.is-now .slides-mark { background: var(--purple); color: #fff; }
+  .slides-file.is-soon .slides-mark { border: 1px dashed var(--purple); color: var(--purple-ink); }
+  .slides-file.is-done { color: var(--muted); }
+  .slides-file.is-done .slides-mark { color: var(--muted); padding: 0; }
+  .slides-course.has-class::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-left: .4rem; vertical-align: middle; opacity: .8; }
+  /* Lớp đang học: mỗi lớp 1 dòng — vừa học → đang/sắp học → tiếp theo */
+  .slides-near { flex: none; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .6rem .8rem .7rem; display: grid; gap: .5rem; }
+  .near-h { font-size: .75rem; font-weight: 700; color: var(--muted); }
+  .near-row { display: grid; gap: .25rem; }
+  .near-cls { display: flex; align-items: baseline; gap: .5rem; font-size: .85rem; }
+  .near-cls span { color: var(--muted); font-size: .78rem; }
+  .near-row.is-today .near-cls span { color: var(--purple-ink); font-weight: 600; }
+  .near-steps { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .near-step { font: inherit; font-size: .78rem; font-weight: 600; border-radius: 6px; padding: .2rem .55rem; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  .near-step i { margin-right: .3rem; font-size: .7rem; }
+  .near-step.is-done { color: var(--muted); }
+  .near-step.is-now { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .near-step.is-soon { border-style: dashed; border-color: var(--purple); color: var(--purple-ink); }
+  .near-step.is-review { cursor: default; }
+  .near-step:hover:not(.is-review) { filter: brightness(1.08); }
+  .near-more { font-size: .75rem; color: var(--muted); }
   .slides-file:hover { background: var(--card2); }
   .slides-file[aria-current="true"] { background: var(--purple-lt); color: var(--purple-ink); font-weight: 700; box-shadow: inset 3px 0 0 var(--purple); }
   .slides-viewer { display: flex; flex-direction: column; min-height: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
@@ -118,9 +144,13 @@
       <p class="slides-keys" title="Các phím khác ← → chỉ chạy khi con trỏ ở ngoài khung slide — bấm ra ngoài khung trước">Bấm vào slide rồi <kbd>←</kbd> <kbd>→</kbd> hoặc bút trình chiếu để chuyển slide · <kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd> bài trước/sau · <kbd>F</kbd> toàn màn hình · <kbd>M</kbd> trình chiếu/xem trang · <kbd>L</kbd> danh sách · <kbd>/</kbd> tìm bài</p>
     </div>
     <div class="slides-layout" id="slidesLayout">
+      <div class="slides-side">
+      <!-- Bài vừa học / đang học / tiếp theo của các lớp khối này, theo sổ lớp lưu trên máy (js/tai-lieu-progress.js) -->
+      <div class="slides-near" id="slidesNear" hidden></div>
       <div class="slides-list" id="slidesList">
         <input type="search" class="slides-search" id="slidesSearch" placeholder="Tìm bài…" aria-label="Tìm bài">
         <div id="slidesItems"></div>
+      </div>
       </div>
       <div class="slides-viewer">
         <div class="slides-bar">
@@ -160,6 +190,8 @@
 <script src="js/auth-guard.js"></script>
 <script src="js/idle-logout.js"></script>
 
+<script src="js/so-lop/so-lop-core.js"></script>
+<script src="js/tai-lieu-progress.js"></script>
 <script src="js/tai-lieu-nam-hoc.js"></script>
 <script src="js/motion.js"></script>
 </body>
