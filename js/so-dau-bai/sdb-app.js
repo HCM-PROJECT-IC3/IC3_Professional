@@ -2083,6 +2083,11 @@ function takeHandoff() {
     syncAttendance(false).then(() => autoWrite(weekItems(curWeek()).filter(it => it.cls)));
     return;
   }
+  if (new URLSearchParams(location.search).get('tkb') === '1') { // từ Điểm danh: chưa có TKB → mở thẳng hộp "Lấy TKB của trường"
+    history.replaceState(null, '', location.pathname);
+    UI.view = 'tkb'; saveUI(); render(); openSchoolTkb();
+    return;
+  }
   if (new URLSearchParams(location.search).get('ghi') !== '1') return;
   history.replaceState(null, '', location.pathname);
   let ho = null;

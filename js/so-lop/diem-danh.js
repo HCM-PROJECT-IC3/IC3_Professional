@@ -884,8 +884,9 @@
     if (m.sdb) return 'Buổi, tiết, giờ dạy theo thời khóa biểu trong Sổ đầu bài của thầy/cô (sửa ở Sổ đầu bài → Thời khóa biểu).';
     if (m.cells) return m.fallback ? `Tuần này Lịch giảng dạy chưa có lớp — xếp theo Lịch tuần ${esc(m.from.split('-').reverse().slice(0, 2).join('/'))} (TKB gần nhất).` : 'Buổi, tiết, giờ dạy theo Lịch tuần + Giờ tiết ở Lịch giảng dạy.';
     if (m.code === '?') return 'Không đọc được Lịch giảng dạy (mạng hoặc quyền — chi tiết ở Console) — đang dùng buổi xếp tay.';
-    if (!m.code) return `Chưa tìm thấy giáo viên "${esc(who)}" ở Lịch giảng dạy — xếp buổi bằng tay.`;
-    return 'Lịch giảng dạy chưa có TKB của giáo viên này — xếp buổi bằng tay.';
+    const go = ' <a href="so-dau-bai.html?tkb=1" target="eduquiz-sodaubai"><b>Lấy TKB của trường</b></a> (dán link tab TKB giáo viên bộ môn, 1 lần) để lịch tự xếp đúng buổi, tiết.';
+    if (!m.code) return `Chưa có TKB của "${esc(who)}" (Sổ đầu bài chưa có TKB, Lịch giảng dạy không thấy tên).${go}`;
+    return `Chưa có TKB của giáo viên này ở Sổ đầu bài và Lịch giảng dạy.${go}`;
   }
   function weekText(e, nm) {
     if (e.kind === 'missing') return 'Ngày thường dạy — chưa có buổi trên Sheet';

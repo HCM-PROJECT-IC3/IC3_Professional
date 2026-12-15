@@ -218,12 +218,20 @@
     }
     return out;
   }
+  /** Tên GV viết khác nhau vẫn là một người: "Thầy Bảo" · "Bảo" · "Hoài Bảo" · "Nguyễn Hoài Bảo" (đã bỏ dấu, chữ thường). */
+  function sameName(a, b) {
+    const tk = (x) => String(x).replace(/^(thay|co|gv|giao vien)\s+/, '').split(/\s+/).filter(Boolean);
+    const x = tk(a), y = tk(b);
+    if (!x.length || !y.length) return false;
+    const [s, l] = x.length <= y.length ? [x, y] : [y, x];
+    return s.every((w, i) => w === l[l.length - s.length + i]); // tên ngắn là phần cuối của tên dài
+  }
   /** Ô TKB từ mọi sổ của tài khoản uid trên máy (mỗi sổ 1 trường). Rỗng nếu chưa có sổ nào có TKB. */
   function cellsFromBooks(ls, uid, monday, who) {
     const out = [], pl = (x) => low(x).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
     for (const b of listBooks(ls, uid, true)) {
       const t = pl(b.book.settings && b.book.settings.teacher), w = pl(who);
-      if (w && t && !t.includes(w) && !w.includes(t)) continue; // đang xem lịch của giáo viên khác: TKB trong sổ không phải của họ
+      if (w && t && !sameName(t, w)) continue; // đang xem lịch của giáo viên khác: TKB trong sổ không phải của họ
       out.push(...bookCells(b.book, monday));
     }
     return out;
