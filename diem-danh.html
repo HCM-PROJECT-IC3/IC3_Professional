@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/admin-common.css">
 <link rel="stylesheet" href="css/diem-danh.css">
+<link rel="stylesheet" href="css/select-picker.css">
 </head>
 <body class="dd-body">
 <!-- Điểm danh & tiến độ (js/so-lop/): đọc sổ lớp Google Sheet của Điều phối qua link CSV công khai, ghi qua Apps Script. Chỉ giáo viên/admin. Danh sách sổ theo trường nằm ở Apps Script (tab SoLopTruong, chỉ trả cho giáo viên được Admin gán trường); bản trên máy ở localStorage eduquiz_solop_v1. Không đưa link vào repo vì Sheet có ngày sinh học sinh. -->
@@ -51,8 +52,8 @@
   </nav>
 
   <div class="dd-toolbar" id="ddToolbar">
-    <label class="dd-field"><span>Trường</span><select id="ddFSchool"></select></label>
-    <label class="dd-field"><span>Giáo viên</span><select id="ddFTeacher"></select></label>
+    <label class="dd-field"><span>Trường</span><select data-picker id="ddFSchool"></select></label>
+    <label class="dd-field"><span>Giáo viên</span><select data-picker id="ddFTeacher"></select></label>
     <button type="button" class="dd-small" id="ddOvLoad" title="Đọc lại mọi tab lớp trên Google Sheet (bỏ qua tab đã đọc trong 6 giờ)"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Cập nhật tất cả</button>
     <small class="dd-muted" id="ddOvInfo"></small>
   </div>
@@ -113,7 +114,7 @@
   <div class="dd-panel" id="ddPanelClass" data-panel="class" role="tabpanel" hidden>
     <section class="dd-card dd-classbar">
       <div class="dd-pick">
-        <label class="dd-field"><span>Lớp</span><select id="ddClass"></select></label>
+        <label class="dd-field"><span>Lớp</span><select data-picker id="ddClass"></select></label>
         <button type="button" class="dd-small" id="ddReload"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Tải lại từ Sheet</button>
         <a class="dd-small dd-a" id="ddOpenSheet" target="_blank" rel="noopener" hidden><i class="fa-solid fa-table" aria-hidden="true"></i> Mở Sheet</a>
         <a class="dd-small dd-a" id="ddOpenFolder" target="_blank" rel="noopener" hidden><i class="fa-brands fa-google-drive" aria-hidden="true"></i> Thư mục trường</a>
@@ -236,5 +237,6 @@
 <script src="js/so-dau-bai/sdb-sources.js"></script>
 <script src="js/services/teacher-sync.js"></script>
 <script src="js/so-lop/diem-danh.js"></script>
+<script src="js/ui/select-picker.js"></script>
 </body>
 </html>

@@ -22,6 +22,7 @@
 <script src="js/services/firebase-loader.js" defer></script>
 <script src="js/auth.js" defer></script>
 <script src="js/services/profile-cache-service.js" defer></script>
+<link rel="stylesheet" href="css/select-picker.css">
 </head>
 <body>
 
@@ -81,7 +82,7 @@
 
   <div class="gv-certs-toolbar">
     <label class="gv-certs-filter-label" for="gvCertsTeacherFilter">Xem chứng chỉ của
-      <select id="gvCertsTeacherFilter"><option value="">Tất cả giáo viên</option></select>
+      <select data-picker id="gvCertsTeacherFilter"><option value="">Tất cả giáo viên</option></select>
     </label>
   </div>
 
@@ -195,5 +196,6 @@
 </div>
 
 <script src="js/portfolio.js" defer></script>
+<script src="js/ui/select-picker.js"></script>
 </body>
 </html>

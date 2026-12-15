@@ -611,3 +611,7 @@ input[type="range"] { width: 100%; accent-color: var(--np-accent); height: 28px;
 /* Emoji trong chữ vẽ dạng nét một màu (theo màu chữ) thay vì hình 3D bóng của Windows — tránh vẻ "mẫu AI". */
 html, html *, html *::before, html *::after { font-variant-emoji: text !important; }
 .np-go { font-variant-emoji: text !important; } /* .np-go đặt font gộp !important ở trên */
+
+/* Ô chọn có tìm kiếm (js/ui/select-picker.js) theo bảng màu Gọi tên */
+.sp-wrap { --surface: var(--np-paper); --card2: var(--np-paper); --border: var(--np-line); --text: var(--np-ink); --muted: var(--np-muted);
+  --purple: var(--np-accent); --purple-ink: var(--np-accent); --purple-lt: color-mix(in srgb, var(--np-accent) 12%, var(--np-paper)); }

@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="lib/fontawesome/css/fa.min.css">
+<link rel="stylesheet" href="css/select-picker.css">
 </head>
 <body>
 
@@ -152,7 +153,7 @@
       </div>
       <div class="sidebar-group">
         <label for="ttTeacherSelect" class="sr-only">Giáo viên</label>
-        <select id="ttTeacherSelect" class="form-input"><option value="">Chọn giáo viên…</option></select>
+        <select data-picker id="ttTeacherSelect" class="form-input"><option value="">Chọn giáo viên…</option></select>
       </div>
       <div class="push-right sidebar-actions">
         <button type="button" class="btn btn-secondary" id="ttPeriodTimesBtn" title="Giờ vào/ra từng tiết theo trường"><i class="fa-solid fa-clock" aria-hidden="true"></i> Giờ tiết</button>
@@ -738,5 +739,6 @@
 <script src="js/teaching-schedule-travel.js"></script>
 <script src="js/teaching-schedule-leave.js"></script>
 <script src="js/motion.js"></script>
+<script src="js/ui/select-picker.js"></script>
 </body>
 </html>

@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/result-pack.css">
 <link rel="stylesheet" href="lib/fontawesome/css/fa.min.css">
+<link rel="stylesheet" href="css/select-picker.css">
 </head>
 <body class="gk-body">
 <!-- Gom kết quả học sinh gửi bằng mã/file từ màn Kết quả. Chạy hoàn toàn trong trình duyệt. Mã/CSV: js/services/result-pack.js; tra câu hỏi: js/services/question-bank-lookup.js. -->
@@ -45,9 +46,9 @@
     <div class="gk-stats" id="gkStats"></div>
     <div class="gk-row">
       <label for="gkFilterClass" class="gk-note">Lọc theo lớp:</label>
-      <select id="gkFilterClass" class="gk-btn"><option value="">Tất cả lớp</option></select>
+      <select data-picker id="gkFilterClass" class="gk-btn"><option value="">Tất cả lớp</option></select>
       <label for="gkFilterTest" class="gk-note">Bài:</label>
-      <select id="gkFilterTest" class="gk-btn"><option value="">Tất cả bài</option></select>
+      <select data-picker id="gkFilterTest" class="gk-btn"><option value="">Tất cả bài</option></select>
     </div>
   </section>
 
@@ -93,5 +94,6 @@
 <script src="js/services/lazy-script-loader.js"></script>
 <script src="js/services/question-bank-lookup.js"></script>
 <script src="js/gom-ket-qua.js"></script>
+<script src="js/ui/select-picker.js"></script>
 </body>
 </html>

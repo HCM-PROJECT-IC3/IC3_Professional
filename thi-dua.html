@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/thi-dua.css">
 <link rel="stylesheet" href="css/ui-select.css">
+<link rel="stylesheet" href="css/select-picker.css">
 </head>
 <body class="td-body">
 <!-- Thi đua lớp học (js/thi-dua/): mọi dữ liệu nằm trong localStorage eduquiz_thidua_v1 của máy giáo viên — không Firebase, không Apps Script.
@@ -25,7 +26,7 @@
     <h1><i class="fa-solid fa-trophy" aria-hidden="true"></i> Thi đua lớp học</h1>
     <div class="td-classbar">
       <label for="tdClass" class="td-sr">Lớp</label>
-      <select id="tdClass" class="td-select" aria-label="Chọn lớp"></select>
+      <select data-picker id="tdClass" class="td-select" aria-label="Chọn lớp"></select>
       <button type="button" class="td-btn" id="tdNewClass"><i class="fa-solid fa-plus" aria-hidden="true"></i> Lớp mới</button>
     </div>
     <div class="td-tools">
@@ -48,7 +49,7 @@
     </div>
     <div class="td-roster" id="tdRosterPick" hidden>
       <label>Lấy từ danh sách lớp có sẵn
-        <span class="td-row"><select id="tdRosterSchool" class="td-select" aria-label="Trường"></select><select id="tdRosterClass" class="td-select" aria-label="Lớp"></select>
+        <span class="td-row"><select data-picker id="tdRosterSchool" class="td-select" aria-label="Trường"></select><select data-picker id="tdRosterClass" class="td-select" aria-label="Lớp"></select>
         <button type="button" class="td-btn" id="tdRosterUse">Điền danh sách</button></span></label>
     </div>
     <label class="td-block">Danh sách học sinh (mỗi dòng 1 tên — dán từ Excel, Word, Zalo đều được)
@@ -159,7 +160,7 @@
     <!-- ===== ĐỔI QUÀ ===== -->
     <section class="td-panel" data-panel="shop" aria-label="Đổi quà" hidden>
       <div class="td-row">
-        <label>Học sinh đổi quà <select id="tdShopStudent" class="td-select"></select></label>
+        <label>Học sinh đổi quà <select data-picker id="tdShopStudent" class="td-select"></select></label>
         <span class="td-pill" id="tdShopBalance"></span>
       </div>
       <p class="td-note">Đổi quà trừ vào <b>điểm còn lại</b>, không trừ điểm thi đua — em vẫn giữ thứ hạng.</p>
@@ -245,5 +246,6 @@
 <script src="js/ui-select.js" data-auto="select.td-select:not(.td-students *)"></script>
 <script src="js/thi-dua/thi-dua-core.js"></script>
 <script src="js/thi-dua/thi-dua.js"></script>
+<script src="js/ui/select-picker.js"></script>
 </body>
 </html>

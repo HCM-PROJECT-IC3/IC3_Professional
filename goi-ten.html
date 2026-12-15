@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/name-picker.css">
 <link rel="stylesheet" href="css/ai-assist.css">
+<link rel="stylesheet" href="css/select-picker.css">
 </head>
 <body class="np-body">
 <!-- Gọi tên học sinh (js/name-picker/): chạy trên máy giáo viên, tranh SVG trong np-art.js; 6 trò thêm trong np-games-extra.js. Tên lấy từ data/roster/students-active.json hoặc danh sách dán vào; thử thách theo bài từ data/ic3/ppct-lessons.json. Không gửi dữ liệu đi đâu (localStorage eduquiz_goiten_v1) — trừ khi bấm "AI soạn thêm câu hỏi": chỉ gửi tên bài + khối lớp cho Gemini (js/services/ai-service.js), câu AI lưu ở eduquiz_goiten_ai_v1. Thẻ "Chia nhóm" dùng N.makeGroups, lưu S.groups theo danh sách. -->
@@ -77,8 +78,8 @@
       </div>
       <div data-pane="class">
         <div class="np-row2">
-          <label class="np-field"><span>Trường</span><select id="npSchool"></select></label>
-          <label class="np-field"><span>Lớp</span><select id="npClass"></select></label>
+          <label class="np-field"><span>Trường</span><select data-picker id="npSchool"></select></label>
+          <label class="np-field"><span>Lớp</span><select data-picker id="npClass"></select></label>
         </div>
         <p class="np-hint" id="npRosterNote">Đang tải danh sách lớp...</p>
         <div class="np-chips" id="npRoster"></div>
@@ -139,5 +140,6 @@
 <script src="js/services/ai-assistant.js"></script>
 <script src="js/services/ai-service.js"></script>
 <script src="js/name-picker/name-picker.js"></script>
+<script src="js/ui/select-picker.js"></script>
 </body>
 </html>

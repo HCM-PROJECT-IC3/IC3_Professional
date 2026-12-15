@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="lib/fontawesome/css/fa.min.css">
 <link rel="stylesheet" href="css/ai-assist.css">
+<link rel="stylesheet" href="css/select-picker.css">
 </head>
 <body>
 
@@ -337,11 +338,11 @@
       <div class="report-filters">
         <div class="report-filter-item">
           <label for="filterClass">Lớp</label>
-          <select id="filterClass"><option value="">Tất cả</option></select>
+          <select data-picker id="filterClass"><option value="">Tất cả</option></select>
         </div>
         <div class="report-filter-item">
           <label for="filterTest">Bộ đề / Bài thi</label>
-          <select id="filterTest"><option value="">Tất cả</option></select>
+          <select data-picker id="filterTest"><option value="">Tất cả</option></select>
         </div>
         <div class="report-filter-item">
           <label for="filterRange">Khoảng thời gian</label>
@@ -608,5 +609,6 @@
 <script src="js/exam-builder.js"></script>
 <script src="js/sw-register.js"></script>
 <script src="js/motion.js"></script>
+<script src="js/ui/select-picker.js"></script>
 </body>
 </html>
