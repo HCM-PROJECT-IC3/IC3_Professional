@@ -23,7 +23,7 @@
     <!-- Thay khối giới thiệu 3 dòng (chiếm hẳn 1 khối phía trên, đẩy lịch
          18 GV — nội dung quan trọng nhất — xuống dưới) bằng 1 nút info
          nhỏ, xem qua tooltip khi cần, không tốn chỗ thường trực. -->
-    <button type="button" class="info-btn" title="Quản lý lịch làm việc/giảng dạy hàng tuần của đội ngũ giáo viên — thay thế việc cập nhật thủ công trên file Excel LỊCH GIẢNG DẠY TEAM GVTH...xlsx. Mỗi tuần gồm lịch của từng giáo viên theo Thứ 2 → Thứ 7, mỗi ngày chia Sáng/Chiều với loại hình phụ trách + địa điểm + tối đa 5 tiết dạy. Có thể nhập nhanh từ file Excel gốc (nút Nhập từ Excel ở sidebar) rồi chỉnh sửa tiếp trực tiếp trên trang này."><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
+    <button type="button" class="info-btn" title="Lịch làm việc từng tuần của giáo viên: Thứ 2–7, sáng/chiều, loại hình, trường, tiết dạy. Nhập nhanh từ Excel ở nút Nhập lịch."><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
   </h1>
   <div class="spacer"></div>
   <div class="whoami-chip" id="whoamiChip">
@@ -63,7 +63,7 @@
           </div>
 
           <div class="sidebar-group">
-            <label for="weekSelect"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Tuần</label>
+            <label for="weekSelect" class="sr-only">Tuần</label>
             <div class="week-nav">
               <button type="button" class="week-nav-btn" id="weekPrevBtn" title="Tuần trước (phím ←)" aria-label="Tuần trước"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
               <select id="weekSelect" class="form-input"><option value="">-- Chưa có tuần nào --</option></select>
@@ -73,7 +73,7 @@
           </div>
 
           <div class="sidebar-group" id="weeklyFiltersWrap">
-            <label for="teacherSearch"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Tìm kiếm</label>
+            <label for="teacherSearch" class="sr-only">Tìm giáo viên</label>
             <input type="search" id="teacherSearch" class="form-input" placeholder="Tên hoặc mã NV — gõ không dấu cũng được" autocomplete="off">
             <small class="search-count" id="teacherSearchCount" aria-live="polite"></small>
           </div>
@@ -82,10 +82,21 @@
 
           <div class="sidebar-actions">
             <button type="button" class="btn btn-secondary" id="newWeekBtn"><i class="fa-solid fa-clone" aria-hidden="true"></i> Tuần mới</button>
-            <button type="button" class="btn btn-secondary" id="importExcelBtn"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Nhập từ Excel</button>
-            <button type="button" class="btn btn-secondary" id="syncSharePointBtn" title="Tải trực tiếp file Excel mới nhất từ SharePoint (cần đăng nhập Microsoft), không cần tải file về máy rồi nhập lại thủ công"><i class="fa-solid fa-link" aria-hidden="true"></i> Đồng bộ SharePoint</button>
-            <button type="button" class="btn btn-ghost" id="exportAllPdfBtn" title="Xuất 1 file PDF gồm lịch của tất cả GV đang hiển thị, mỗi người 1 trang"><i class="fa-solid fa-print" aria-hidden="true"></i> Xuất PDF tất cả</button>
-            <button type="button" class="btn btn-ghost" id="exportAllCongTacBtn" title="Xuất 1 file PDF gồm Phiếu công tác của tất cả GV đang hiển thị, mỗi người 1 trang"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Xuất PDF tất cả Phiếu công tác</button>
+            <!-- Gọn: 2 cách nhập chung 1 menu, 2 kiểu PDF chung 1 menu (menu chỉ còn 1 mục thì thành nút thường — tidyMenus) -->
+            <details class="act-menu">
+              <summary class="btn btn-secondary"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Nhập lịch <i class="fa-solid fa-chevron-down act-caret" aria-hidden="true"></i></summary>
+              <div class="act-list">
+                <button type="button" class="btn btn-ghost" id="importExcelBtn"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Từ file Excel</button>
+                <button type="button" class="btn btn-ghost" id="syncSharePointBtn" title="Tải file Excel mới nhất từ SharePoint (đăng nhập Microsoft)"><i class="fa-solid fa-link" aria-hidden="true"></i> Từ SharePoint</button>
+              </div>
+            </details>
+            <details class="act-menu">
+              <summary class="btn btn-ghost"><i class="fa-solid fa-print" aria-hidden="true"></i> Xuất PDF <i class="fa-solid fa-chevron-down act-caret" aria-hidden="true"></i></summary>
+              <div class="act-list">
+                <button type="button" class="btn btn-ghost" id="exportAllPdfBtn" title="Mỗi giáo viên đang hiển thị 1 trang"><i class="fa-solid fa-calendar-week" aria-hidden="true"></i> Lịch tuần (tất cả GV)</button>
+                <button type="button" class="btn btn-ghost" id="exportAllCongTacBtn" title="Mỗi giáo viên đang hiển thị 1 trang"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Phiếu công tác (tất cả GV)</button>
+              </div>
+            </details>
             <input type="file" id="importExcelInput" accept=".xlsx,.xls" hidden>
           </div>
         </div>
@@ -112,6 +123,7 @@
               <tbody id="dashMatrixBody"><tr><td colspan="8" class="empty-cell">Đang tải...</td></tr></tbody>
             </table>
           </div>
+          <p class="dash-note"><span class="dash-chip main">4.4</span> Dạy chính (ghi mã lớp) · loại khác ghi tên trong ô · rê chuột xem đủ</p>
         </div>
 
         <!-- Thẻ: mỗi giáo viên 1 thẻ, lưới tự xuống dòng. -->

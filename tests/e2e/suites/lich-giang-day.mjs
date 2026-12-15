@@ -87,6 +87,19 @@ export default async function ({ base, page, check, sleep, shot }) {
   });
   check('Tổng quan: Thứ 4 Chiều "Soạn bài" không còn lớp 6A4/6A1 của trường thi', !/6A4|6A1/.test(dash.all) && dash.cells.includes('Soạn bài'), dash.cells);
 
+  // Thanh công cụ gọn: 2 cách nhập chung menu "Nhập lịch", 2 kiểu PDF chung menu "Xuất PDF"; không nhãn bị che
+  const bar = await p.evaluate(async () => {
+    const vis = (el) => !!el && el.offsetParent !== null;
+    const menus = [...document.querySelectorAll('.sidebar-actions .act-menu')].filter(vis).map((d) => d.querySelector('summary').innerText.trim());
+    const loose = [...document.querySelectorAll('.sidebar-actions > button')].filter(vis).map((b) => b.innerText.trim());
+    const d = document.querySelectorAll('.sidebar-actions .act-menu')[1]; d.querySelector('summary').click();
+    await new Promise((r) => setTimeout(r, 150));
+    const items = [...d.querySelectorAll('.act-list button')].filter(vis).map((b) => b.innerText.trim());
+    document.body.click(); await new Promise((r) => setTimeout(r, 100));
+    return { menus, loose, items, closed: !d.open, labels: [...document.querySelectorAll('.weekly-topbar-row .sidebar-group > label')].map((l) => getComputedStyle(l).position) };
+  });
+  check('Thanh công cụ: Tuần mới + menu Nhập lịch + menu Xuất PDF (2 mục), bấm ra ngoài thì đóng; nhãn ô không bị che',
+    JSON.stringify(bar.menus) === '["Nhập lịch","Xuất PDF"]' && bar.loose.join() === 'Tuần mới' && bar.items.length === 2 && bar.closed && bar.labels.every((x) => x === 'absolute'), bar);
   // 2. Hộp sửa: ô tiết của buổi Soạn bài bị khoá, ghi rõ cả buổi; Nghỉ phép / Nghỉ lễ tách riêng
   await shot(p, 'lich-tong-quan.png');
   await p.evaluate(() => document.querySelector('#dashMatrixBody [data-edit-sched="HCM0328"]').click());

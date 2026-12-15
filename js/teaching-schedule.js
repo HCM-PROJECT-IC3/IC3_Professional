@@ -138,6 +138,7 @@
     state.myTeacherCode = profile.teacherCode || '';
     applyRoleUI();
     applyCoordinatorReadOnlyUI();
+    tidyMenus();
     initWhoamiAvatar(user.uid, profile.name || user.email);
     initScheduleAvatars();
     loadEverything();
@@ -223,6 +224,22 @@
    * canEditTeacherRow(), áp dụng ngay trong renderWeeklyTab()/renderDashboardView()).
    * Quyền ghi thật sự vẫn luôn do firestore.rules chốt (chỉ teacherCode ==
    * chính mình), đây chỉ là lớp UX. */
+  /** Menu Nhập lịch / Xuất PDF theo vai trò: không còn mục nào → ẩn; còn 1 mục → thành nút thường (khỏi bấm 2 lần). */
+  function tidyMenus() {
+    document.querySelectorAll('.act-menu').forEach((d) => {
+      const items = [...d.querySelectorAll('.act-list > button')].filter((b) => !b.classList.contains('force-hide') && !b.hidden);
+      if (!items.length) { d.classList.add('force-hide'); return; }
+      if (items.length === 1) {
+        const b = items[0], sum = d.querySelector('summary');
+        b.className = sum.className.replace(/\bbtn-ghost\b/, 'btn-secondary');
+        d.replaceWith(b);
+        return;
+      }
+      // Bấm 1 mục hoặc bấm ra ngoài → đóng menu
+      d.querySelector('.act-list').addEventListener('click', (e) => { if (e.target.closest('button')) d.open = false; });
+      document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target)) d.open = false; });
+    });
+  }
   function applyRoleUI() {
     const hide = (id) => { const el = document.getElementById(id); if (el) el.classList.add('force-hide'); };
     if (!isTeacherRole()) return;
@@ -469,7 +486,8 @@
       sel.innerHTML = '<option value="">-- Chưa có tuần nào --</option>';
       return;
     }
-    sel.innerHTML = state.weeks.map((w) => `<option value="${esc(w.id)}">${esc(w.label || w.id)}</option>`).join('');
+    const cur = pickDefaultWeekKey(state.weeks);
+    sel.innerHTML = state.weeks.map((w) => `<option value="${esc(w.id)}">${esc(w.label || w.id)}${w.id === cur ? ' · tuần này' : ''}</option>`).join('');
     // Giữ nguyên lựa chọn cũ nếu vẫn còn (vd sau khi thêm GV/nhập Excel khi
     // đang xem 1 tuần khác) — CHỈ khi CHƯA có lựa chọn nào (mới mở trang)
     // mới tự chọn mặc định, và mặc định giờ là ĐÚNG TUẦN HIỆN TẠI theo giờ
@@ -761,10 +779,11 @@
     if (value) {
       const hasType = sess && sess.type;
       const suffix = hasType ? (typeColorSuffix(sess.type) || 'prep') : 'main';
-      // Hiện NGUYÊN VĂN tên loại hình đầy đủ (vd "Dạy chính · 5/2") ngay
-      // trong chip — không cần nhớ bảng chú thích viết tắt/màu nữa.
-      const label = hasType ? `${sess.type} · ${value}` : value;
-      return `<span class="dash-chip ${suffix}" title="${esc(label)}">${esc(label)}</span>`;
+      // Dạy chính (loại thường gặp nhất, màu xanh riêng) chỉ ghi mã lớp — đỡ lặp "Dạy chính ·" ở mọi ô;
+      // loại khác (Trám, Dạy thay…) vẫn ghi tên loại kèm mã lớp. Rê chuột luôn thấy đủ.
+      const full = hasType ? `${sess.type} · ${value}` : value;
+      const label = !hasType || sess.type === 'Dạy chính' ? value : full;
+      return `<span class="dash-chip ${suffix}" title="${esc(full)}">${esc(label)}</span>`;
     }
     // Loại hình không tách theo tiết (Cty/WFH/Soạn bài/Nghỉ phép.../Khám
     // SK) — hiện đúng 1 lần ở tiết đầu buổi để biết cả buổi đang bận gì.
