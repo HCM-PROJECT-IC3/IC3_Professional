@@ -29,14 +29,14 @@ export default async function ({ base, page, check, shot }) {
       theme: !!document.querySelector('.lobby-side-brand #themeToggle'),
       cols: [h('.lobby-col-1'), h('.lobby-col-2'), h('.lobby-col-3')],
       // vùng trống trong thẻ: khoảng từ phần tử cuối cùng tới đáy thẻ
-      gap: [2, 3].map((n) => { const c = col(n), last = [...c.children].filter(vis).pop(); return Math.round(c.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom); }),
+      gap: [2, 3].map((n) => { const c = col(n), last = [...c.children].filter(vis).pop(); return Math.round(c.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom - parseFloat(getComputedStyle(c).paddingBottom)); }),
       shadow: getComputedStyle(col(1)).boxShadow,
       sanTxt: document.querySelector('#lobbySan .ls-chu')?.innerText.trim(),
       overX: document.documentElement.scrollWidth > innerWidth,
       // Sân trường ở chỗ trống dưới bước 2–3, cạnh bước 1; hàng 4 ô ở dưới cùng
       sanPos: (() => { const sr = san.getBoundingClientRect(), c1 = col(1).getBoundingClientRect(), c2 = col(2).getBoundingClientRect(), c3 = col(3).getBoundingClientRect(),
         t = document.getElementById('dailyChallengeBtn').getBoundingClientRect();
-        return { canhB1: Math.abs(sr.left - c2.left) <= 2 && Math.abs(sr.right - c3.right) <= 2 && sr.top > Math.max(c2.bottom, c3.bottom) && sr.top < c1.bottom,
+        return { ngang: Math.abs(sr.left - c1.left) <= 2 && Math.abs(sr.right - c3.right) <= 2 && sr.top >= c1.bottom,
           o4: t.top >= Math.max(sr.bottom, c1.bottom), cachB23: Math.round(sr.top - Math.max(c2.bottom, c3.bottom)) }; })(),
       vang: { bg: [getComputedStyle(col(1)).backgroundColor, getComputedStyle(col(2)).backgroundColor], nhan: getComputedStyle(document.getElementById('lobbyStep1'), '::after').content, chu: /Làm bước này/.test(document.body.innerText) },
       me: (() => { const m = document.querySelector('.lobby-me'); return vis(m) && !!m.querySelector('dl') && /—/.test(m.innerText); })(),
@@ -45,7 +45,7 @@ export default async function ({ base, page, check, shot }) {
   check('Màn rộng: bỏ thanh tiêu đề (lời chào/thời tiết), huy hiệu, dòng "Bài học chỉ làm Ôn luyện", "Việc của em"',
     !r.hero && !r.badges && !/Chào buổi|Huy hiệu|Bài học chỉ làm Ôn luyện|Việc của em/.test(r.text), { hero: r.hero, badges: r.badges });
   check('Màn rộng: bỏ mục "Học thêm" ở thanh trái; 4 lối đi tiếp thành 1 hàng ô dưới dải Sân trường; nút sáng/tối ở hàng tên trang', r.noSide && r.below && r.row === 1 && r.theme, { noSide: r.noSide, below: r.below, row: r.row, theme: r.theme });
-  check('Sân trường ở chỗ trống dưới bước 2–3, ngay cạnh bước 1 (cách ≤ 24px); hàng 4 ô ở dưới cùng', r.sanPos.canhB1 && r.sanPos.o4 && r.sanPos.cachB23 <= 24, r.sanPos);
+  check('Chưa chọn trường (bước 1 ngắn): Sân trường trải ngang dưới 3 khung, cách ≤ 24px; hàng 4 ô ở dưới cùng', r.sanPos.ngang && r.sanPos.o4 && r.sanPos.cachB23 <= 24, r.sanPos);
   check('Bỏ hẳn màu vàng: khung bước 1 cùng nền với khung khác, không nhãn "Làm bước này"', r.vang.bg[0] === r.vang.bg[1] && (r.vang.nhan === 'none' || r.vang.nhan === 'normal') && !r.vang.chu, r.vang);
   check('Thanh trái: "Kết quả của em" luôn hiện khung số liệu (— khi chưa chọn tên)', r.me);
   // Menu thầy cô: mở lên trên, nổi, không đẩy thanh trái; chữ 1 dòng
@@ -54,13 +54,14 @@ export default async function ({ base, page, check, shot }) {
     const before = [Math.round(lab.getBoundingClientRect().top), Math.round(nav.getBoundingClientRect().top)];
     lab.click(); await new Promise((x) => setTimeout(x, 200));
     const links = document.querySelector('.lobby-side-foot .lobby-staff-links').getBoundingClientRect(), a = [...document.querySelectorAll('.lobby-side-foot .lobby-staff-btn')];
-    const r = { before, after: [Math.round(lab.getBoundingClientRect().top), Math.round(nav.getBoundingClientRect().top)], tren: links.bottom <= lab.getBoundingClientRect().top + 1,
+    const side = document.querySelector('.lobby-side').getBoundingClientRect();
+    const r = { before, after: [Math.round(lab.getBoundingClientRect().top), Math.round(nav.getBoundingClientRect().top)], tren: links.bottom <= lab.getBoundingClientRect().top + 1 && links.left >= side.left && links.right <= side.right,
       motDong: a.every((e) => e.getBoundingClientRect().height < 48 && e.scrollWidth <= e.clientWidth + 1), trongMan: links.top >= 0 && links.right <= innerWidth };
     lab.click(); return r;
   });
-  check('Menu "Dành cho thầy cô": mở lên trên thành danh sách nổi, thanh trái không xê dịch, mỗi dòng 1 dòng chữ', st.tren && st.before.join() === st.after.join() && st.motDong && st.trongMan, st);
-  check('Màn rộng cao: khối ở giữa màn — khoảng trống trên/dưới lệch ≤ 40px, không dồn trống xuống đáy', Math.abs(r.space[0] - r.space[1]) <= 40, r.space);
-  check('Thẻ cao theo nội dung: không vùng trống dưới nội dung bước 2, 3 (≤ 24px)', r.gap.every((g) => g <= 24), { gap: r.gap, cols: r.cols });
+  check('Menu "Dành cho thầy cô": mở phía trên nút, nằm trong thanh trái (không đè khung bước 1), thanh không xê dịch, mỗi dòng 1 dòng chữ', st.tren && st.before.join() === st.after.join() && st.motDong && st.trongMan, st);
+  check('Màn rộng: khối bài phủ đủ chiều cao màn — không dải trống trên/dưới (≤ 24px)', r.space[0] <= 24 && r.space[1] <= 24, r.space);
+  check('Thẻ cao theo nội dung: không vùng trống dưới nội dung bước 2, 3 (ngoài lề trong của thẻ, ≤ 24px)', r.gap.every((g) => g <= 24), { gap: r.gap, cols: r.cols });
   check('Nổi khối nhẹ: thẻ có bóng mềm 2 phía', (r.shadow.match(/rgba?\(/g) || []).length >= 2, r.shadow);
   check('Sân trường: chỉ còn tên (việc của em ở tên nút)', r.sanTxt === 'Sân trường', r.sanTxt);
   check('Màn rộng: không tràn ngang', !r.overX);
@@ -87,6 +88,36 @@ export default async function ({ base, page, check, shot }) {
   }
   await p.setViewport({ width: 1915, height: 990 });
 
+  // Đã chọn trường → lớp → tên (như ảnh thầy gửi): vẫn cân — thanh trái thẳng hàng khối bài, 3 khung cùng đáy, không hố dưới nút Bắt đầu
+  for (const [w, h] of [[1915, 880], [1366, 768]]) {
+    await p.setViewport({ width: w, height: h });
+    await p.evaluate(async () => {
+      const wait = (ms) => new Promise((x) => setTimeout(x, ms));
+      const sc = document.getElementById('studentSchool'); if (!sc.value) { sc.value = [...sc.options].find((o) => o.value).value; sc.dispatchEvent(new Event('change', { bubbles: true })); await wait(500); }
+      const cls = document.getElementById('studentClass');
+      if (!cls.value) {
+        const b = document.querySelector('.cp-classes button') || document.querySelector('.cp button'); b && b.click(); await wait(400);
+        // lưới lớp đang mở (bước 1 cao) → Sân trường cạnh bước 1
+        const q = (s) => document.querySelector(s).getBoundingClientRect(), sr = q('#lobbySan'), c1 = q('.lobby-col-1'), c2 = q('.lobby-col-2');
+        window.__canhB1 = !!document.querySelector('.lobby-col-1 .cp-classes') && Math.abs(sr.left - c2.left) <= 2 && sr.top < c1.bottom && Math.abs(sr.bottom - c1.bottom) <= 2;
+        const b2 = document.querySelector('.cp-classes button'); b2 && b2.click(); await wait(400);
+      }
+      const nm = document.getElementById('studentName'); if (!nm.value) { nm.value = [...nm.options].find((o) => o.value).value; nm.dispatchEvent(new Event('change', { bubbles: true })); await wait(400); }
+    });
+    await p.keyboard.press('Escape'); await p.mouse.click(5, 5); await new Promise((x) => setTimeout(x, 300));
+    const g = await p.evaluate(() => {
+      const q = (s) => document.querySelector(s).getBoundingClientRect(), side = q('.lobby-side'), card = q('.lobby-card');
+      const c = [1, 2, 3].map((n) => q('.lobby-col-' + n)), start = q('#btnStart'), san = q('#lobbySan');
+      return { name: document.getElementById('studentName').value, side: [Math.round(side.top - card.top), Math.round(side.bottom - card.bottom)],
+        day23: Math.round(Math.abs(c[1].bottom - c[2].bottom)), day1: Math.round(Math.abs(c[0].bottom - c[1].bottom)), sanSat: Math.round(san.top - c[0].bottom),
+        hoStart: Math.round(c[2].bottom - start.bottom), canhB1: window.__canhB1, sanNgang: Math.abs(san.left - c[0].left) <= 2,
+        lo: [1, 2, 3].map((n) => { const col = document.querySelector('.lobby-col-' + n), k = [...col.children].filter((e) => e.offsetParent && getComputedStyle(e).display !== 'none'), r = k.map((e) => e.getBoundingClientRect());
+          let m = 0; for (let i = 1; i < r.length; i++) m = Math.max(m, r[i].top - r[i - 1].bottom); return Math.round(m); }), duoi: Math.round(innerHeight - card.bottom), tren: Math.round(card.top), logo: Math.round(q('.lobby-side-brand').top - side.top) };
+    });
+    check(`${w}×${h} đang chọn lớp: Sân trường cạnh bước 1; đã chọn tên: Sân trường trải ngang, khoảng giữa các nhóm trong khung ≤ 120px, thanh trái thẳng hàng khối bài (±4px), logo không bị cắt, 3 khung cùng đáy, Sân trường ngay dưới (≤ 24px), nút Bắt đầu sát đáy khung, không dải trống`,
+      !!g.name && (w < 1900 || g.canhB1 !== false) && g.sanNgang && g.lo.every((x) => x <= 120) && Math.abs(g.side[0]) <= 4 && Math.abs(g.side[1]) <= 4 && g.logo >= 0 && g.day23 <= 2 && g.day1 <= 2 && g.sanSat >= 0 && g.sanSat <= 24 && g.hoStart <= 70 && g.duoi <= 24 && g.tren <= 24, g);
+    await shot(p, `trang-chu-chon-ten-${w}.png`);
+  }
   check('Trang chủ: không lỗi JS', !p.errors.length, p.errors);
   await p.closeAll();
 
