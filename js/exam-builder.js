@@ -1236,11 +1236,24 @@
     return [[0, 'Không hạn'], [end(d), 'Hết hôm nay'], [end(sun), 'Hết Chủ nhật'], [plus(7), '1 tuần']];
   }
 
+  /** "Thứ 3 15/12, 23:59 · còn 3 giờ" — đọc nhanh hạn nộp thay cho định dạng ngày của trình duyệt */
+  function deadlineText(ms, now) {
+    if (!ms) return 'Không hạn. Nộp sau hạn vẫn nhận, bài ghi “nộp muộn”.';
+    const d = new Date(ms), t = now || Date.now();
+    const THU = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+    const p = (n) => String(n).padStart(2, '0');
+    const left = ms - t, h = Math.round(left / 36e5);
+    const rel = left < 0 ? 'đã qua — học sinh nộp sẽ bị ghi “nộp muộn”'
+      : h < 1 ? 'còn dưới 1 giờ' : h < 48 ? `còn ${h} giờ` : `còn ${Math.round(left / 864e5)} ngày`;
+    return `Hạn: ${THU[d.getDay()]} ${p(d.getDate())}/${p(d.getMonth() + 1)}, ${p(d.getHours())}:${p(d.getMinutes())} · ${rel}`;
+  }
+
   function openSettings(focusTitle) {
     const picks = deadlinePicks();
     const body = modal('<i class="fa-solid fa-sliders"></i> Cài đặt đề', `
       <div class="eb-set">
-        <div class="eb-set-cover" id="ebSetCover" style="background:${flatCover(COVERS[B.theme.color] || COVERS[0])}">${iconHtml(B.theme.icon || '📝')}</div>
+        <div class="eb-set-preview"><div class="eb-set-cover" id="ebSetCover" style="background:${flatCover(COVERS[B.theme.color] || COVERS[0])}">${iconHtml(B.theme.icon || '📝')}</div>
+          <b class="eb-set-ptitle" id="ebSetPTitle"></b></div>
         <div class="eb-set-fields">
           <label class="eb-field"><span>Tên đề *</span><input id="ebSetTitle" maxlength="120" value="${esc(B.title)}" placeholder="VD: Kiểm tra giữa kỳ – Khối 7" aria-describedby="ebSetTitleErr"></label>
           <small class="eb-set-err" id="ebSetTitleErr" hidden>Nhập tên đề.</small>
@@ -1265,7 +1278,7 @@
       <div class="eb-field"><span>Hạn nộp <em>giao về nhà</em></span>
         <div class="eb-chips" id="ebSetDlPicks">${picks.map(([v, t]) => `<button type="button" class="eb-chip" data-dl="${v}">${t}</button>`).join('')}
           <input type="datetime-local" id="ebSetDeadline" value="${toLocalInput(B.deadline)}" aria-label="Hạn nộp"></div>
-        <small class="eb-set-hint">Nộp sau hạn vẫn nhận, bài ghi “nộp muộn”.</small>
+        <small class="eb-set-hint" id="ebSetDlText">Nộp sau hạn vẫn nhận, bài ghi “nộp muộn”.</small>
       </div>
       <label class="eb-switch"><input type="checkbox" id="ebSetShuffle" ${B.shuffle ? 'checked' : ''}><span>Trộn thứ tự câu khi học sinh làm bài</span></label>`,
     `<button class="btn-cancel" onclick="closeModal()">Huỷ</button><button class="btn-save" id="ebSetOk"><i class="fa-solid fa-check"></i> Xong</button>`, 'eb-set-modal');
@@ -1279,6 +1292,9 @@
       body.querySelectorAll('[data-dur]').forEach((b) => b.classList.toggle('is-active', +b.dataset.dur === dur));
       const dl = $('ebSetDeadline').value ? new Date($('ebSetDeadline').value).getTime() : 0;
       body.querySelectorAll('[data-dl]').forEach((b) => b.classList.toggle('is-active', +b.dataset.dl === dl));
+      $('ebSetDlText').textContent = deadlineText(dl);
+      $('ebSetDlText').classList.toggle('is-warn', !!dl && dl < Date.now());
+      $('ebSetPTitle').textContent = $('ebSetTitle').value.trim() || 'Đề chưa đặt tên';
     };
     paint();
     body.querySelectorAll('[data-color]').forEach((b) => b.addEventListener('click', () => { color = +b.dataset.color; paint(); }));
@@ -1295,7 +1311,7 @@
       $('ebSetTitle').setAttribute('aria-invalid', String(!ok));
       return ok;
     };
-    $('ebSetTitle').addEventListener('input', () => { if (!$('ebSetTitleErr').hidden) titleOk(); });
+    $('ebSetTitle').addEventListener('input', () => { if (!$('ebSetTitleErr').hidden) titleOk(); paint(); });
     $('ebSetOk').addEventListener('click', () => {
       if (!titleOk()) { $('ebSetTitle').focus(); return; }
       B.title = $('ebSetTitle').value.trim();
