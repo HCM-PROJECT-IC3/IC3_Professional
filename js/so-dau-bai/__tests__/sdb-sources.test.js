@@ -168,6 +168,12 @@ assertEq('TKB sổ: giờ tiết theo Cài đặt (tiết 3 sau giờ ra chơi, 
 assertEq('TKB sổ: tìm được bằng EduSoLop.tkbFor (trường, ngày)', L.tkbFor(wk15, '4A4', 'TiH Thử Nghiệm', new Date(2026, 11, 15), X.sameSchool).tiet, [1, 3]);
 var lsB = fakeLS({ sodaubai_v1: JSON.stringify(BOOK) });
 assertEq('theo tài khoản + tên giáo viên', [X.cellsFromBooks(lsB, 'u1', new Date(2026, 11, 14), 'Hoài Bảo').length, X.cellsFromBooks(lsB, 'u1', new Date(2026, 11, 14), 'Văn Hùng').length, X.cellsFromBooks(lsB, 'u2', new Date(2026, 11, 14), '').length, X.cellsFromBooks(lsB, 'u1', new Date(2026, 11, 14), '').length], [3, 0, 0, 3]);
+['Thầy Bảo', 'Bảo', 'Nguyễn Hoài Bảo', 'Hoài Bảo'].forEach(function (nm) {
+  var b2 = JSON.parse(JSON.stringify(BOOK)); b2.settings.teacher = nm;
+  var ls2 = fakeLS({ sodaubai_v1: JSON.stringify(b2) });
+  assertEq('tên GV trong sổ "' + nm + '" vẫn là Nguyễn Hoài Bảo', X.cellsFromBooks(ls2, 'u1', new Date(2026, 11, 14), 'Nguyễn Hoài Bảo').length, 3);
+});
+assertEq('tên khác họ không lẫn (Hoài Bảo ≠ Văn Bảo)', (function () { var b3 = JSON.parse(JSON.stringify(BOOK)); b3.settings.teacher = 'Văn Bảo'; return X.cellsFromBooks(fakeLS({ sodaubai_v1: JSON.stringify(b3) }), 'u1', new Date(2026, 11, 14), 'Hoài Bảo').length; })(), 0);
 // ── Tab sổ lớp cũ cần đọc lại ──
 var stS = { cache: { 'f1|9': { at: 1000, csv: att }, 'f1|10': { at: 99990000, csv: att } } };
 assertEq('tab cũ của lớp 3.1 → đọc lại; hạn 0 thì lấy bản mới nhất của lớp; lớp khác thì không', [X.staleKeys(stS, L, ['3A1'], 100000000, 1800000), X.staleKeys(stS, L, ['3.2'], 100000000, 1800000), X.staleKeys(stS, L, ['3.1'], 100000000, 0)], [['f1|9'], [], ['f1|10']]);
