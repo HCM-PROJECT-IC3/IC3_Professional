@@ -147,22 +147,22 @@
         <button type="button" class="tab-btn" data-tab="leave" role="tab"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> Nghỉ phép</button>
       </div>
       <div class="sidebar-group">
-        <label for="ttWeekSelect"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Tuần</label>
+        <label for="ttWeekSelect" class="sr-only">Tuần</label>
         <select id="ttWeekSelect" class="form-input"><option value="">-- Chưa có tuần nào --</option></select>
       </div>
       <div class="sidebar-group">
-        <label for="ttTeacherSelect"><i class="fa-solid fa-user" aria-hidden="true"></i> Giáo viên</label>
-        <select id="ttTeacherSelect" class="form-input"><option value="">-- Chọn giáo viên --</option></select>
+        <label for="ttTeacherSelect" class="sr-only">Giáo viên</label>
+        <select id="ttTeacherSelect" class="form-input"><option value="">Chọn giáo viên…</option></select>
       </div>
       <div class="push-right sidebar-actions">
-        <button type="button" class="btn btn-secondary" id="ttPeriodTimesBtn" title="Sửa giờ vào/ra từng tiết của riêng giáo viên này — mỗi trường quy định giờ khác nhau nên cập nhật thủ công theo đúng trường đang dạy"><i class="fa-solid fa-clock" aria-hidden="true"></i> Giờ tiết</button>
-        <button type="button" class="btn btn-secondary" id="ttImportBtn" title="Nhập hàng loạt mã lớp cho nhiều giáo viên/nhiều ngày cùng lúc từ 1 file Excel"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Nhập từ Excel</button>
-        <button type="button" class="btn btn-ghost" id="ttPrintBtn" title="Xuất file PDF đúng thời khoá biểu đang hiển thị, vừa 1 trang A4 ngang, không header/footer trình duyệt"><i class="fa-solid fa-print" aria-hidden="true"></i> Xuất PDF</button>
-        <button type="button" class="btn btn-primary" id="ttSaveBtn"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Lưu thời khoá biểu</button>
+        <button type="button" class="btn btn-secondary" id="ttPeriodTimesBtn" title="Giờ vào/ra từng tiết theo trường"><i class="fa-solid fa-clock" aria-hidden="true"></i> Giờ tiết</button>
+        <button type="button" class="btn btn-secondary" id="ttImportBtn" title="Nhập mã lớp nhiều GV từ file Excel"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Nhập Excel</button>
+        <button type="button" class="btn btn-ghost" id="ttPrintBtn" title="PDF 1 trang A4 ngang"><i class="fa-solid fa-print" aria-hidden="true"></i> Xuất PDF</button>
+        <button type="button" class="btn btn-primary" id="ttSaveBtn"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Lưu</button>
       </div>
     </div>
 
-    <div class="tt-empty force-hide" id="ttEmpty">Chọn 1 tuần và 1 giáo viên ở trên để xem/sửa thời khoá biểu.</div>
+    <div class="tt-empty force-hide" id="ttEmpty">Chọn giáo viên để xem thời khoá biểu.</div>
 
     <div class="tt-grid-wrap force-hide" id="ttGridWrap">
       <div class="tt-poster-head" id="ttPosterHead"></div>

@@ -281,6 +281,51 @@
     return `${y}-${m}-${d}`;
   }
 
+  /** Danh sách tuần trong ô chọn: chỉ khoảng 1 tháng quanh tuần này (2 tuần
+   * trước, 2 tuần sau) + tuần đang chọn, cuối cùng là "Xem tất cả…" — đỡ phải
+   * lướt cả năm. weeks đã sort tăng dần theo id. */
+  const WEEK_ALL = '__all';
+  const escW = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function weekWindow(weeks, keep, span) {
+    const n = span == null ? 2 : span;
+    if (weeks.length <= n * 2 + 2) return weeks.slice();
+    const today = todayWeekKey();
+    let i = weeks.findIndex((w) => w.id >= today);
+    if (i < 0) i = weeks.length - 1;
+    const lo = Math.max(0, Math.min(i - n, weeks.length - (n * 2 + 1)));
+    const ids = new Set(weeks.slice(lo, lo + n * 2 + 1).map((w) => w.id));
+    [].concat(keep || []).forEach((k) => { if (k) ids.add(k); });
+    return weeks.filter((w) => ids.has(w.id));
+  }
+  function weekOptionsHtml(weeks, keep, all) {
+    const today = todayWeekKey();
+    const list = all ? weeks : weekWindow(weeks, keep);
+    let html = list.map((w) => `<option value="${escW(w.id)}">${escW(w.label || w.id)}${w.id === today ? ' · tuần này' : ''}</option>`).join('');
+    if (list.length < weeks.length) html += `<option value="${WEEK_ALL}">Xem tất cả ${weeks.length} tuần…</option>`;
+    return html;
+  }
+  /** Điền ô chọn tuần (đã có tuần). Chọn "Xem tất cả…" thì mở rộng danh sách
+   * và giữ nguyên tuần đang xem, không phát sự kiện change ra ngoài. */
+  function fillWeekSelect(sel, weeks, value, opts) {
+    if (!sel) return;
+    const o = opts || {};
+    sel._wk = { weeks, all: !!o.all || !!(sel._wk && sel._wk.all), head: o.head || '' };
+    sel.innerHTML = sel._wk.head + weekOptionsHtml(weeks, [value].concat(o.keep || []), sel._wk.all);
+    sel.value = value || '';
+    sel._wkPrev = sel.value;
+    if (sel._wkBound) return;
+    sel._wkBound = true;
+    sel.addEventListener('change', (e) => {
+      if (sel.value !== WEEK_ALL) { sel._wkPrev = sel.value; return; }
+      e.stopImmediatePropagation();
+      const prev = sel._wkPrev;
+      sel._wk.all = true;
+      sel.innerHTML = sel._wk.head + weekOptionsHtml(sel._wk.weeks, [prev], true);
+      sel.value = prev;
+      setTimeout(() => { try { sel.showPicker && sel.showPicker(); } catch (_) { /* trình duyệt không hỗ trợ */ } }, 0);
+    }, true);
+  }
+
   /** Giáo viên đã nhập ÍT NHẤT 1 buổi có "loại hình phụ trách" trong tuần
    * hay chưa — dùng cho thanh tiến độ + bộ lọc "chỉ hiện GV chưa có lịch". */
   function hasAnySchedule(days) {
@@ -321,5 +366,9 @@
     labelFromMonday,
     todayWeekKey,
     hasAnySchedule,
+    WEEK_ALL,
+    weekWindow,
+    weekOptionsHtml,
+    fillWeekSelect,
   };
 })(window);

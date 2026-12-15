@@ -80,6 +80,20 @@ export default async function ({ base, page, check, sleep, shot }) {
   await p.evaluate(() => { const s = document.getElementById('weekSelect'); if (s && s.value !== '2026-12-21') { s.value = '2026-12-21'; s.dispatchEvent(new Event('change')); } });
   await sleep(800);
 
+  // Ô chọn tuần chỉ ~1 tháng; "Xem tất cả…" mở rộng mà giữ tuần đang xem, không đổi tuần
+  const wk = await p.evaluate(() => {
+    const M = window.EduModels.TeachingSchedule;
+    const weeks = []; for (let i = 0; i < 17; i++) { const x = new Date(2026, 8, 7 + 7 * i); weeks.push({ id: `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`, label: `${x.getDate()}.${x.getMonth() + 1}` }); }
+    const sel = document.createElement('select'); document.body.appendChild(sel);
+    let fired = 0; sel.addEventListener('change', () => { fired++; });
+    M.fillWeekSelect(sel, weeks, '2026-12-14');
+    const before = sel.options.length;
+    sel.value = '__all'; sel.dispatchEvent(new Event('change'));
+    const r = { before, after: sel.options.length, value: sel.value, fired };
+    sel.remove(); return r;
+  });
+  check('Ô chọn tuần: ≤6 tuần + "Xem tất cả", mở rộng đủ 17 tuần, vẫn giữ tuần đang xem', wk.before <= 7 && wk.after === 17 && wk.value === '2026-12-14' && wk.fired === 0, wk);
+
   // 1. Tổng quan: cột Thứ 4 Chiều chỉ còn "Soạn bài", không còn 6A4 / 6A1
   const dash = await p.evaluate(() => {
     const cells = [...document.querySelectorAll('#dashMatrixBody td.dash-matrix-cell[data-day="4"]')].map((td) => td.innerText.trim()).filter(Boolean);

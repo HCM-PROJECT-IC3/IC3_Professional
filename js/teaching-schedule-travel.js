@@ -154,8 +154,8 @@
         if (!state.weeks.length) {
           sel.innerHTML = '<option value="">-- Chưa có tuần nào --</option>';
         } else {
-          sel.innerHTML = state.weeks.map((w) => `<option value="${esc(w.id)}">${esc(w.label || w.id)}</option>`).join('');
-          sel.value = state.weeks[state.weeks.length - 1].id; // mặc định tuần gần nhất
+          // mặc định tuần gần nhất; danh sách chỉ ~1 tháng quanh tuần này
+          window.EduModels.TeachingSchedule.fillWeekSelect(sel, state.weeks, state.weeks[state.weeks.length - 1].id);
         }
       }
       populatePeriodSelectors();
