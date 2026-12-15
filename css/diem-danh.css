@@ -291,8 +291,8 @@ html .btn { border-radius: 8px; }
 .dd-card.is-loading { opacity: .45; transition: opacity .15s; }
 #ddTodoList .dd-tbtn.is-main { background: transparent; border-color: var(--dd-line); color: var(--dd-ink); }
 #ddTodoList .dd-tbtn.is-main:hover { border-color: var(--dd-accent); color: var(--dd-accent); filter: none; }
-/* Lớp đã điểm danh xong: nút Điểm danh thôi nổi (chỉ còn để xem/sửa) */
-#ddTodayList li:has(.dd-tag.is-ok) .dd-tbtn.is-main { background: transparent; border-color: var(--dd-line); color: var(--dd-ink); }
+/* Lớp đã điểm danh xong mà chưa ghi sổ: chỉ "Ghi sổ" nổi bật, "Điểm danh" còn để xem/sửa */
+#ddTodayList li:has(.dd-tag.is-ok) .dd-tbtn.is-main[data-open] { background: transparent; border-color: var(--dd-line); color: var(--dd-ink); }
 /* Lớp xếp theo TKB ở Lịch giảng dạy: nhãn tiết TKB góc phải (không có nút đổi buổi) */
 .dd-ev-tkb { position: absolute; top: 5px; right: 6px; font-style: normal; font-size: .7rem; font-weight: 600; color: var(--dd-muted); }
 .dd-ev:has(.dd-ev-tkb) .dd-ev-main { padding-right: 70px; }
