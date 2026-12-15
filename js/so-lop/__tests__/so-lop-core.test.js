@@ -139,6 +139,8 @@ assertEq('ngày thường dạy đã qua mà Sheet chưa có buổi → nhắc',
 var D = { cls: '3A6', teacher: 'Bảo', students: [], sessions: [ses(5, '15.10', true), ses(6, '16.10', true), ses(7, '22.10', true), ses(8, '23.10', true), ses(9, '', false), ses(10, '', false), ses(11, '', false)] };
 var planD = L.weekPlan([{ key: 'd', school: 'PP2', cls: D, sm: L.summary(D, null, new Date(2026, 9, 28)) }], 'Bảo', L.mondayOf(new Date(2026, 9, 28)), new Date(2026, 9, 28));
 assertEq('2 buổi dự kiến trong tuần nhận lần lượt tiết tiếp theo', planD.map(function (e) { return L.THU[e.date.getDay()] + ':' + e.sessions.map(function (s) { return s.tiet; }).join(','); }), ['Thứ 5:5', 'Thứ 6:6']);
+var planT = L.weekPlan([{ key: 'd', school: 'PP2', cls: D, sm: L.summary(D, null, new Date(2026, 9, 28)) }], 'Bảo', L.mondayOf(new Date(2026, 9, 28)), new Date(2026, 9, 28), { daysOf: function () { return [3]; } });
+assertEq('có TKB: dự kiến theo thứ của TKB (Thứ 4), không đoán theo các buổi đã dạy (Thứ 5, 6)', planT.map(function (e) { return L.THU[e.date.getDay()] + ':' + e.kind; }), ['Thứ 4:expected']);
 assertEq('số tiết đã dạy trong tháng theo trường', [L.monthCount(input, 'Nguyễn Hoài Bảo', 2026, 9), L.monthCount(input, 'Trần Đức', 2026, 9)], [{ PP2: 5, MKH: 1 }, { MKH: 2 }]);
 var log = L.monthLog(input, 'Nguyễn Hoài Bảo', 2026, 9);
 assertEq('bảng công tháng: từng tiết đã dạy theo ngày, cùng ngày xếp theo trường', log.map(function (e) { return e.date.getDate() + ' ' + e.cls + ' T' + e.tiet; }), ['13 6A1 T1', '13 3A1 T1', '14 3A1 T2', '20 3A1 T3', '21 3A1 T4', '27 3A1 T5']);

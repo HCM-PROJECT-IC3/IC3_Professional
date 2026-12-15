@@ -864,6 +864,15 @@
     }
     return { b: L.buoiOf(S.slots, e.key, e.date), tiet: [], tkb: false };
   }
+  /** weekPlan + TKB: lớp có trong TKB thì "Dự kiến" rơi đúng thứ của TKB (không đoán theo các buổi đã dạy). */
+  function planWeek(input, who, mon, now) {
+    const m = tkbMemo.get(tkbKey(who, mon));
+    const daysOf = m && m.cells ? (c) => {
+      const r = lastRows.find((x) => x.key === c.key), names = [r && r.t ? r.t.name : '', c.cls && c.cls.cls].filter(Boolean).map(L.classKey);
+      return [...new Set(m.cells.filter((x) => names.includes(x.cls) && (!x.school || !c.school || SRC.sameSchool(x.school, c.school) || lower(x.school) === lower(c.school))).map((x) => x.dow))];
+    } : null;
+    return L.weekPlan(input, who, mon, now, daysOf ? { daysOf } : undefined);
+  }
   const slotOrder = (x) => BUOI_ORD[x.b] * 100 + (x.tiet[0] || 99);
   /** TKB cho lớp dạy cả sáng lẫn chiều cùng ngày (vd 4/1 tiết 3 + tiết 7) và Sheet có đủ tiết hôm đó → 2 thẻ:
       các tiết đầu vào buổi sáng, phần còn lại vào buổi chiều. Sheet ít tiết hơn TKB thì giữ 1 thẻ (ghi đủ tiết TKB). */
@@ -928,21 +937,21 @@
     // Đã điểm danh xong → nút chính đổi sang "Ghi sổ" (bước kế tiếp), khỏi bấm 2 nút ngang hàng
     const attDone = (e) => { const r = rows.find((x) => x.key === e.key); return !!(r && r.p && e.sessions.length && r.p.students.some((st) => e.sessions.some((x) => st.marks[x.col]))); };
     $('ddTodayDate').textContent = `${L.THU[now.getDay()]} ${fmtDate(now)}`;
-    const today = L.weekPlan(input, who, L.mondayOf(now), now).filter((e) => e.date.toDateString() === now.toDateString() && e.kind !== 'missing')
+    const today = planWeek(input, who, L.mondayOf(now), now).filter((e) => e.date.toDateString() === now.toDateString() && e.kind !== 'missing')
       .map((e, i) => ({ e, i, s: slotOf(e, who) })).sort((x, y) => slotOrder(x.s) - slotOrder(y.s) || x.i - y.i).map((x) => x.e);
     $('ddTodayList').innerHTML = today.length ? today.map((e) => item(e.key, e.sessions[0] ? e.sessions[0].col : -1, name(e.key, e.cls),
       [slotText(slotOf(e, who)), e.school, weekText(e, (rows.find((r) => r.key === e.key) || {}).nm), e.kind === 'done' ? 'đã tick hoàn thành' : '', usesBook && e.sessions.length && !unwritten(e) ? 'đã ghi sổ đầu bài' : ''].filter(Boolean).join(' · '),
       'Điểm danh', e.sessions[0] && (!usesBook || unwritten(e)) ? bookBtn(e.key, e.sessions[0].col, attDone(e)) : '', attTag(e.key, e.sessions))).join('')
       : nextDayHtml(input, who, now, name, item);
     const unt = L.untickedSessions(input, who, now, 30);
-    const miss = L.weekPlan(input, who, L.mondayOf(now), now).filter((e) => e.kind === 'missing');
+    const miss = planWeek(input, who, L.mondayOf(now), now).filter((e) => e.kind === 'missing');
     const title = (e) => `${name(e.key, e.cls)} · ${L.THU[e.date.getDay()]} ${fmtDate(e.date)}`;
     // Điểm danh nháp chưa ghi vào Sheet (nháp chỉ nằm trên máy này, dễ quên nhất nên xếp đầu)
     const drafts = rows.flatMap((r) => Object.keys(S.drafts).filter((k) => k.startsWith(r.key + '|')).map((k) => {
       const col = +k.slice(r.key.length + 1), s = r.p.sessions.find((x) => x.col === col), n = L.draftChanges(r.p, S.drafts[k], col);
       return s && n ? item(r.key, col, `${r.t.name} · Tiết ${s.tiet}`, `${schoolOf(r.f)} · ${n} ô điểm danh chưa ghi vào Sheet`, 'Mở') : '';
     })).filter(Boolean);
-    const past = L.weekPlan(input, who, L.mondayOf(now), now).filter((e) => e.date.toDateString() !== now.toDateString() && e.date < now && unwritten(e));
+    const past = planWeek(input, who, L.mondayOf(now), now).filter((e) => e.date.toDateString() !== now.toDateString() && e.date < now && unwritten(e));
     const todo = drafts.concat(unt.map((e) => item(e.key, e.sessions[0].col, title(e), `${e.school} · ${tietOf(e.sessions)} chưa tick "Đã hoàn thành"`, 'Mở')))
       .concat(miss.map((e) => item(e.key, -1, title(e), `${e.school} · ngày thường dạy nhưng Sheet chưa có buổi — điểm danh và ghi ngày`, 'Mở')))
       .concat(past.map((e) => item(e.key, e.sessions[0].col, title(e), `${e.school} · ${tietOf(e.sessions)} chưa ghi sổ đầu bài`, '', bookBtn(e.key, e.sessions[0].col))));
@@ -957,7 +966,7 @@
     const end = new Date(now); end.setHours(23, 59, 59, 999);
     for (let w = 0; w < 3; w++) {
       const mon = L.mondayOf(now, w);
-      const es = L.weekPlan(input, who, mon, now).filter((e) => e.date > end && e.kind !== 'missing').sort((a, b) => a.date - b.date);
+      const es = planWeek(input, who, mon, now).filter((e) => e.date > end && e.kind !== 'missing').sort((a, b) => a.date - b.date);
       if (!es.length) continue;
       const day = es[0].date.toDateString(), list = es.filter((e) => e.date.toDateString() === day);
       const d = list[0].date;
@@ -1005,7 +1014,7 @@
     needTkb(who, mon);
     paintToday(rows, who);
     paintWeekWarn();
-    const plan = splitByTkb(L.weekPlan(planInput(rows), who, mon, new Date()), who);
+    const plan = splitByTkb(planWeek(planInput(rows), who, mon, new Date()), who);
     const rowOf = (key) => rows.find((r) => r.key === key) || {};
     const today = new Date().toDateString();
     const days = [];
