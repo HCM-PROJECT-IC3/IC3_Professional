@@ -85,12 +85,9 @@
       <p class="dd-legend"><span class="k-done">Đã dạy</span> <span class="k-planned">Chưa tick hoàn thành</span> <span class="k-expected">Dự kiến</span> <span class="k-missing">Sheet chưa cập nhật</span></p>
       <div class="dd-month"><p class="dd-hint" id="ddMonth"></p>
         <button type="button" class="dd-small" id="ddMonthCopy" hidden title="Mỗi tiết đã tick Hoàn thành 1 dòng: ngày, trường, lớp, tiết, bài — dán vào Excel"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Sao chép bảng công tháng</button></div>
-      <details class="dd-help"><summary>Lịch này được tính thế nào?</summary>
-        <p>Lấy từ ngày dạy và tên GV trên Sheet của từng lớp. Lớp nhiều GV dạy luân phiên chỉ tính tiết có tên GV đó.
-          "Dự kiến" là thứ GV thường dạy lớp đó trong các buổi gần nhất. "Sheet chưa cập nhật": ngày thường dạy đã qua mà lớp chưa có buổi nào. Bấm tên lớp để mở điểm danh.</p>
-        <p>Buổi <b>Sáng/Chiều</b>, tiết và giờ dạy lấy từ <a href="teaching-schedule.html">Lịch giảng dạy</a>: mã lớp ở Lịch tuần (như tab TKB lớp), giờ ở "Giờ tiết"
-          (khớp lớp "4A1" với "4/1" theo thứ). Tuần chưa nhập thì dùng tuần gần nhất. Mỗi tuần đọc 1 lần rồi lưu trên máy (tuần hiện tại 6 giờ), nên vừa sửa Lịch tuần thì vài giờ sau mới thấy.
-          Lớp không có trong TKB (dạy bù...) thì bấm "Sáng" hoặc "Chiều" ở hàng "Chưa xếp buổi" (⇅ để đổi) — xếp 1 lần, các tuần sau tự theo, chỉ lưu trên máy này.</p></details>
+      <details class="dd-help"><summary>Lịch lấy từ đâu?</summary>
+        <p>Lớp, thứ, tiết, giờ: theo <a href="teaching-schedule.html">Lịch giảng dạy</a>. Bài, tiết PPCT, điểm danh: theo sổ lớp của điều phối.</p>
+        <p>"Dự kiến": tiết sắp dạy. "Sheet chưa cập nhật": đã qua ngày dạy mà sổ lớp chưa có buổi. Lớp không có trong lịch: bấm Sáng/Chiều một lần.</p></details>
     </section>
   </div>
 
@@ -108,10 +105,7 @@
         <ul class="dd-absent" id="ddWatchList"></ul>
       </div>
       <details class="dd-help"><summary>Ghi chú</summary>
-        <p>Bấm ☆ để đánh dấu lớp của tôi (lớp có tên thầy cô ở ô TÊN GV tự có ★). Chữ đỏ ở cột "Gần nhất": hơn 9 ngày chưa có tiết mới.
-          "Cập nhật tất cả" đọc từng tab lớp trên Google Sheet (không dùng Firebase); bản đọc giữ trên máy 6 giờ.
-          Lớp của tôi tự đọc lại khi mở trang nếu bản trên máy đã cũ hơn 6 giờ. Lớp nào đọc lỗi thì bấm "Đọc lại lớp này" ở dòng đó — chỉ đọc đúng lớp đó.
-          "Học sinh cần chú ý": vắng từ 3 tiết, hoặc vắng 2 tiết liền gần nhất (không tính bạn đã nghỉ luôn).</p></details>
+        <p>☆: đánh dấu lớp của tôi. Chữ đỏ ở "Gần nhất": hơn 9 ngày chưa có tiết. "Học sinh cần chú ý": vắng từ 3 tiết hoặc 2 tiết liền.</p></details>
     </section>
   </div>
 
@@ -161,13 +155,9 @@
             <button type="button" class="dd-small" id="ddCopy"><i class="fa-solid fa-copy" aria-hidden="true"></i> Sao chép cột</button>
             <a class="dd-small dd-a" id="ddOpenCell" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Mở Sheet ở ô</a>
           </div></details>
-        <details class="dd-help"><summary>Ghi vào Sheet hoạt động thế nào?</summary>
-          <p><b>Ghi vào Sheet</b> điền ký hiệu điểm danh vào đúng cột tiết (lớp 2 tiết/buổi điền cả 2 cột), điền ngày vào ô NGÀY nếu đang trống
-            và tick ô "Đã hoàn thành". Trước khi ghi, máy chủ kiểm lại tên từng học sinh — điều phối vừa chèn/xoá dòng thì báo lỗi, không ghi lệch.
-            Tài khoản Google chạy Apps Script phải được điều phối chia sẻ quyền <b>Người chỉnh sửa</b> trên file.</p>
-          <p>Chiều ngược lại: lớp đang mở tự đọc lại Sheet 2 phút/lần (và khi quay lại tab trình duyệt), nên điều phối sửa trên Sheet thì trang cũng đổi theo.</p>
-          <p>Bấm tên để đổi nhanh Có mặt ↔ Vắng. Chưa ghi vào Sheet thì bản nháp vẫn giữ trên máy này và hiện ở "Việc cần làm".</p>
-          <p><b>Ghi sổ đầu bài</b> mở khung ghi tiết với lớp, bài và danh sách vắng của buổi này (kể cả bản nháp), chỉ cần thêm nhận xét rồi lưu.</p></details>
+        <details class="dd-help"><summary>Ghi vào Sheet làm gì?</summary>
+          <p>Điền điểm danh vào đúng cột tiết, điền ngày nếu trống và tick "Đã hoàn thành". Chưa ghi thì bản nháp vẫn giữ trên máy.</p>
+          <p>Bấm tên học sinh để đổi Có mặt ↔ Vắng.</p></details>
       </section>
 
       <section class="dd-card" id="ddStats" aria-label="Chuyên cần" hidden>
@@ -182,19 +172,16 @@
   <div class="dd-panel" id="ddPanelSetup" data-panel="setup" role="tabpanel" hidden>
     <section class="dd-card" id="ddLinks" aria-label="Sổ lớp của điều phối">
       <div class="dd-step"><h2>Thêm sổ lớp cho trường</h2></div>
-      <p class="dd-hint">Chỉ cần 1 giáo viên dán link: mọi giáo viên được Admin gán trường đó tự có sổ, đăng nhập máy nào cũng thấy. Giáo viên trường khác không thấy.</p>
+      <p class="dd-hint">Một giáo viên dán link là cả trường dùng được.</p>
       <label class="dd-field"><span>Dán link điều phối gửi — mỗi dòng "Tên trường: link" (Google Sheet hoặc thư mục Drive)</span>
         <textarea id="ddLinkInput" rows="4" spellcheck="false" placeholder="THCS Mạch Kiếm Hùng: https://drive.google.com/drive/folders/…&#10;TiH Nguyễn Trung Ngạn: https://docs.google.com/spreadsheets/d/…"></textarea></label>
       <label class="dd-field" id="ddLinkSchoolWrap" hidden><span>Trường của sổ (khi tên trên Sheet khác tên trường được gán)</span>
         <select id="ddLinkSchool" class="dd-input"></select></label>
       <div class="dd-row"><button type="button" class="dd-go dd-go-sm" id="ddLinkAdd">Thêm</button></div>
-      <details class="dd-help"><summary>Giữ sổ riêng tư (khuyên dùng — Sheet có ngày sinh học sinh)</summary>
-        <p>Điều phối bấm <b>Chia sẻ</b> trên file: thêm email tài khoản Google chạy Apps Script với quyền <b>Người chỉnh sửa</b>, rồi đổi "Quyền truy cập chung" thành <b>Hạn chế</b>.
-          Trang vẫn đọc và ghi sổ qua máy chủ, chỉ cho giáo viên được gán trường đó. Người có link cũ không mở được nữa; giáo viên muốn bấm "Mở" trên Google thì điều phối thêm email của giáo viên.
-          Sổ riêng tư tự đọc lại 10 phút/lần thay vì 2 phút.</p></details>
-      <details class="dd-help"><summary>Link thư mục Drive dùng thế nào?</summary>
-        <p>Google không cho trang tự xem bên trong thư mục. Trang lưu link thư mục để bấm "Mở thư mục"; trong đó chọn các file <b>FORM QUẢN LÝ LỚP</b>
-          → chuột phải → <b>Chia sẻ → Sao chép đường liên kết</b> → dán vào ô trên.</p></details>
+      <details class="dd-help"><summary>Giữ sổ riêng tư (Sheet có ngày sinh học sinh)</summary>
+        <p>Điều phối chia sẻ file cho tài khoản Apps Script của dự án (Người chỉnh sửa), rồi đặt "Quyền truy cập chung" là <b>Hạn chế</b>. Trang vẫn đọc, ghi bình thường.</p></details>
+      <details class="dd-help"><summary>Link thư mục Drive?</summary>
+        <p>Mở thư mục, chuột phải từng file <b>FORM QUẢN LÝ LỚP</b> → Chia sẻ → Sao chép đường liên kết, rồi dán vào ô trên.</p></details>
     </section>
     <section class="dd-card" id="ddPendingCard" aria-label="Sổ chờ đưa lên trường" hidden>
       <div class="dd-step"><h2>Sổ chờ đưa lên trường</h2></div>
@@ -203,14 +190,13 @@
       <div class="dd-row"><button type="button" class="dd-go dd-go-sm" id="ddPendShare"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Đưa lên trường</button></div>
     </section>
     <section class="dd-card">
-      <label class="dd-field"><span>Tên của tôi (đúng như ô TÊN GV trên Sheet) — để lọc lớp và lịch của tôi</span>
+      <label class="dd-field"><span>Tên của tôi</span>
         <input type="text" id="ddMe" class="dd-input" placeholder="VD: Nguyễn Hoài Bảo" autocomplete="name"></label>
     </section>
     <section class="dd-card">
       <div class="dd-step"><h2>Trường & sổ lớp đã thêm</h2></div>
       <div id="ddSchools"></div>
-      <p class="dd-hint">Khi bấm "Ghi vào Sheet", mã file và cột điểm danh được gửi qua Apps Script của dự án để ghi vào đúng Sheet; máy chủ chỉ cho ghi vào sổ của trường được gán.
-        Nút × chỉ hiện với người đã thêm sổ và Admin.</p>
+      
     </section>
     <section class="dd-card" aria-label="Lưu trên tài khoản">
       <div class="dd-step"><h2><i class="fa-solid fa-cloud" aria-hidden="true"></i> Lưu trên tài khoản</h2></div>
@@ -221,9 +207,7 @@
         <button type="button" class="dd-small" id="ddSyncImportBtn"><i class="fa-solid fa-upload" aria-hidden="true"></i> Nhập tệp sao lưu</button>
         <input type="file" id="ddSyncImport" accept=".json,application/json" hidden>
       </div>
-      <p class="dd-hint">Sổ lớp của trường do máy chủ cấp theo trường được gán, trang tự hỏi lại 30 phút/lần. Thư mục Drive, "Tên của tôi" và các lớp gắn sao lưu vào tài khoản của thầy/cô
-        (chỉ chính tài khoản này đọc được), trang tự kiểm tra 2 giờ/lần. Đồng nghiệp vừa thêm sổ hoặc vừa sửa ở máy khác thì bấm "Đồng bộ ngay".
-        Dữ liệu lớp đọc từ Sheet, điểm danh nháp và Gọi tên vẫn chỉ ở máy này. Tệp sao lưu tải về máy, không qua mạng.</p>
+      <p class="dd-hint">Danh sách sổ và "Tên của tôi" lưu theo tài khoản. Điểm danh nháp chỉ ở máy này.</p>
     </section>
   </div>
 </div>

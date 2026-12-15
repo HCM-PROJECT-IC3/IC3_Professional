@@ -103,6 +103,18 @@ assertEq('vắng nhiều thêm câu sĩ số', /vắng 4 HS/i.test(W.pickComment
 assertEq('vắng 1 không thêm', /vắng 1 HS/i.test(W.pickComment(BANK, { lesson: 'Ôn tập 1', cls: '3.1', date: '2026-11-10', tiet: 3, absent: 1 }).hc), false);
 assertEq('bài lạ vẫn có câu chung', !!W.pickComment(BANK, { lesson: 'Hoạt động trải nghiệm', cls: '3.1', date: '2026-11-10', tiet: 3 }).uu, true);
 
+// ── Nhận xét học từ bảng tuần ──
+var HV = W.harvestComments([
+  { lesson: 'Bài 15: Thẻ trình duyệt', cur: ['0', '', 'Ưu điểm: Biết đóng bớt thẻ.\nHạn chế: Còn lẫn thẻ với cửa sổ.'] },
+  { lesson: 'Bài 15: Thẻ trình duyệt', cur: ['0', '', 'Ưu điểm: Mở thẻ mới nhanh.\nHạn chế: Đóng nhầm thẻ.'] },
+  { lesson: 'Bài 16: Lịch sử', cur: ['0', '', 'Ưu điểm: Tốt.\nHạn chế: Không'] },
+  { lesson: 'Bài 17: Tìm kiếm', cur: ['0', '', 'Lớp ngoan'] }]);
+assertEq('học nhận xét: theo bài, bỏ "Hạn chế: Không" và ô thiếu nhãn', [Object.keys(HV), HV['the trinh duyet'].uu.length], [['the trinh duyet'], 2]);
+var LR = W.mergeLearned({}, HV), pk = {};
+['3.1', '3.2', '3.3', '3.4'].forEach(function (c) { var r = W.pickComment(BANK, { lesson: 'Bài 15: Thẻ trình duyệt', cls: c, date: '2026-12-15', tiet: 1, learned: W.learnedFor(LR, 'Bài 15: Thẻ trình duyệt') }); pk[r.uu] = r.hc; });
+assertEq('có câu đã học cho bài → dùng câu thầy cô viết', Object.keys(pk).every(function (u) { return HV['the trinh duyet'].uu.indexOf(u) >= 0; }) && Object.keys(pk).length > 1, true);
+assertEq('bài chưa học → câu chung', !!W.pickComment(BANK, { lesson: 'Bài 9: Mới', cls: '3.1', date: '2026-12-15', tiet: 1, learned: W.learnedFor(LR, 'Bài 9: Mới') }).uu, true);
+
 // ── Vắng ──
 assertEq('tách tên', W.splitNames('An, Bình (K); Chi'), [{ name: 'An', type: 'P' }, { name: 'Bình', type: 'K' }, { name: 'Chi', type: 'P' }]);
 assertEq('ô vắng', W.absentCells([{ name: 'An', type: 'P' }, { name: 'Bình', type: 'K' }], true, true), ['2', 'An, Bình (K)']);

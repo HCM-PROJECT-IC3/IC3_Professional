@@ -92,6 +92,8 @@ const bySlot = (a, b) => slotOrder(a).localeCompare(slotOrder(b));
 let S = load() || seed();
 fixBook();
 let UI = Object.assign({ view: 'home', week: null, day: null, cls: null, weekCls: '', ppctProg: null, ppctGrade: null }, loadUI());
+// Link bảng tuần lưu trong sổ (có trong tệp Sao lưu): máy mới / xoá bộ nhớ trình duyệt vẫn nhớ link sau khi khôi phục sổ
+if (!UI.wkLink && S.settings && S.settings.wkLink) UI.wkLink = S.settings.wkLink;
 if (UI.view === 'dash') UI.view = 'home';
 if (!UI.week) UI.week = curWeek();
 
@@ -134,7 +136,7 @@ function rememberBook() {
   cur[ME] = KEY;
   try { localStorage.setItem(CUR_KEY, JSON.stringify(cur)); } catch { }
 }
-function useBook(key) { KEY = key; S = load() || seed(); fixBook(); UI.cls = null; UI.weekCls = ''; solopMemo = sheetMemo = null; rememberBook(); }
+function useBook(key) { KEY = key; S = load() || seed(); fixBook(); UI.cls = null; UI.weekCls = ''; if (S.settings.wkLink) UI.wkLink = S.settings.wkLink; solopMemo = sheetMemo = null; rememberBook(); }
 /** Sổ của tài khoản: sổ mở lần trước → sổ đầu tiên. Máy dùng chung: sổ người khác giữ nguyên, người mới có sổ trống. Sổ bản trước chưa có chủ thì thuộc người mở đầu tiên. */
 function bindOwner(me) {
   ME = me; solopMemo = sheetMemo = null;
@@ -364,7 +366,8 @@ function reviewIssues(entries) {
   }
   return out;
 }
-const commentText = e => [e.uu && `Ưu: ${e.uu}`, e.hc && `Hạn chế: ${e.hc}`].filter(Boolean).join('\n');
+// Cùng dạng bảng tuần của trường ("Ưu điểm: …" / "Hạn chế: …") — khung rà soát bảng tuần tìm đúng chữ "Ưu điểm:"
+const commentText = e => [e.uu && `Ưu điểm: ${e.uu}`, e.hc && `Hạn chế: ${e.hc}`].filter(Boolean).join('\n');
 const absentText = e => (e.absent || []).map(a => a.name + (a.type === 'K' ? ' (K)' : '')).join(', ');
 function progressRows() {
   const rows = [];
@@ -1702,6 +1705,7 @@ async function wkLoad(text) {
     raw = window.EduSoLop.parseCSV(body);
   }
   const sheet = WKL.parseWeekSheet(raw);
+  if (sheet) learnFrom(sheet); // nhận xét thầy cô đã viết trong tab → gợi ý cho các lớp học cùng bài
   if (!sheet) throw new Error('Không thấy dòng tiêu đề “Thứ, ngày | Lớp dạy | … | Học sinh vắng | Nhận xét” — đây có phải tab bảng tuần không?');
   if (sheet.allRows.some(x => x.undated)) {
     // Sổ chưa có ngày/tiết (cột A, C trống): điền từ TKB của trường đã lấy ở mục Thời khóa biểu
@@ -1792,10 +1796,19 @@ function wkFill(x) {
 }
 const goalOf = x => window.EduSoLop ? WKL.goalsFor(goalList(x.cls), x.lesson, x.ppct, window.EduSoLop.lessonOf) : null;
 /** Nhận xét tự động: theo Kiến thức cần đạt của bài (BÁO GIẢNG) nếu có, không thì theo chủ đề PPCT. */
+/* ---------- Nhận xét học từ bảng tuần của trường: câu giáo viên viết tay theo từng bài (0 lượt đọc thêm) ---------- */
+const LEARN_KEY = 'sodaubai_cmt_learn';
+function learnLoad() { try { return JSON.parse(localStorage.getItem(LEARN_KEY)) || {}; } catch { return {}; } }
+function learnFrom(sheet) {
+  const got = WKL.harvestComments(sheet && sheet.allRows);
+  if (!Object.keys(got).length) return;
+  const all = WKL.mergeLearned(learnLoad(), got);
+  try { localStorage.setItem(LEARN_KEY, JSON.stringify(all)); } catch { /* bộ nhớ đầy: dùng ngân hàng câu chung */ }
+}
 function autoComment(x, nAbsent, size, turn) {
   const g = goalOf(x);
   const topic = (g && g.topic) || WKL.topicOf(ppctOf(S.programs[0]?.id, x.cls), x.lesson, window.EduSoLop && window.EduSoLop.lessonOf);
-  return WKL.pickComment(window.SDB_COMMENT_BANK, { lesson: x.lesson, topic, goals: g && g.goals, cls: x.cls, date: x.date, tiet: x.tiet, absent: nAbsent, size: size || (S.students[x.cls] || []).length, turn: turn || 0 });
+  return WKL.pickComment(window.SDB_COMMENT_BANK, { lesson: x.lesson, topic, goals: g && g.goals, cls: x.cls, date: x.date, tiet: x.tiet, absent: nAbsent, size: size || (S.students[x.cls] || []).length, turn: turn || 0, learned: WKL.learnedFor(learnLoad(), x.lesson) });
 }
 const wkMine = () => WK ? WK.sheet.rows.filter(x => x.teacher === WK.teacher) : [];
 
@@ -1961,7 +1974,7 @@ function wkSave() {
 /** Đọc bảng tuần + sổ lớp rồi lưu luôn tiết vào sổ (nút Đọc bảng tuần, trang In). onStep(chữ) báo tiến độ. */
 async function wkSync(text, onStep) {
   const src = await wkLoad(text);
-  if (src.kind === 'link') { UI.wkLink = text; saveUI(); }
+  if (src.kind === 'link') { UI.wkLink = text; saveUI(); if (S.settings.wkLink !== text) { S.settings.wkLink = text; save(); } } // link lưu cả trong sổ → có trong tệp Sao lưu
   onStep && onStep('Đang đọc sổ lớp…');
   await loadBooks(WK.sheet.school, (n, all) => onStep && onStep(`Đang đọc sổ lớp ${n}/${all}…`));
   return Object.assign(src, wkSave());
