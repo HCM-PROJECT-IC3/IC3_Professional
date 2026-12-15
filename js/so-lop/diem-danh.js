@@ -898,7 +898,7 @@
     if ($('ddToday').hidden) return;
     const input = planInput(rows), name = (key, c) => { const r = rows.find((x) => x.key === key); return r && r.t ? r.t.name : c.cls; };
     const tietOf = (ss) => ss.length ? `Tiết ${ss.map((x) => x.tiet).join(', ')}` : '';
-    const bookBtn = (key, col) => `<button type="button" class="dd-tbtn" data-book="${key}" data-col="${col}">Ghi sổ</button>`;
+    const bookBtn = (key, col, main) => `<button type="button" class="dd-tbtn${main ? ' is-main' : ''}" data-book="${key}" data-col="${col}">Ghi sổ</button>`;
     const item = (key, col, title, sub, btn, more, tag) => `<li><div><b>${esc(title)}</b>${tag || ''}<small>${esc(sub)}</small></div>
       <span class="dd-task-acts">${more || ''}${btn ? `<button type="button" class="dd-tbtn is-main" data-open="${key}"${col >= 0 ? ` data-col="${col}"` : ''}>${btn}</button>` : ''}</span></li>`;
     // Trạng thái điểm danh buổi đó: nháp trên máy · đã có trên Sheet · chưa (đọc từ bản đã lưu, không mạng)
@@ -912,12 +912,14 @@
     // Sổ đầu bài cùng máy: chỉ nhắc khi thầy/cô đang dùng sổ (đã có tiết ghi), đọc localStorage, không qua mạng
     const books = SRC.listBooks(localStorage, S.owner), usesBook = books.some((b) => b.entries.length);
     const unwritten = (e) => usesBook && e.sessions.length > 0 && SRC.bookEntries(books, e.school, e.cls.cls, SRC.isoDay(e.date)) < e.sessions.length;
+    // Đã điểm danh xong → nút chính đổi sang "Ghi sổ" (bước kế tiếp), khỏi bấm 2 nút ngang hàng
+    const attDone = (e) => { const r = rows.find((x) => x.key === e.key); return !!(r && r.p && e.sessions.length && r.p.students.some((st) => e.sessions.some((x) => st.marks[x.col]))); };
     $('ddTodayDate').textContent = `${L.THU[now.getDay()]} ${fmtDate(now)}`;
     const today = L.weekPlan(input, who, L.mondayOf(now), now).filter((e) => e.date.toDateString() === now.toDateString() && e.kind !== 'missing')
       .map((e, i) => ({ e, i, s: slotOf(e, who) })).sort((x, y) => slotOrder(x.s) - slotOrder(y.s) || x.i - y.i).map((x) => x.e);
     $('ddTodayList').innerHTML = today.length ? today.map((e) => item(e.key, e.sessions[0] ? e.sessions[0].col : -1, name(e.key, e.cls),
       [slotText(slotOf(e, who)), e.school, weekText(e, (rows.find((r) => r.key === e.key) || {}).nm), e.kind === 'done' ? 'đã tick hoàn thành' : '', usesBook && e.sessions.length && !unwritten(e) ? 'đã ghi sổ đầu bài' : ''].filter(Boolean).join(' · '),
-      'Điểm danh', e.sessions[0] && (!usesBook || unwritten(e)) ? bookBtn(e.key, e.sessions[0].col) : '', attTag(e.key, e.sessions))).join('')
+      attDone(e) && usesBook && unwritten(e) ? '' : 'Điểm danh', e.sessions[0] && (!usesBook || unwritten(e)) ? bookBtn(e.key, e.sessions[0].col, attDone(e)) : '', attTag(e.key, e.sessions))).join('')
       : nextDayHtml(input, who, now, name, item);
     const unt = L.untickedSessions(input, who, now, 30);
     const miss = L.weekPlan(input, who, L.mondayOf(now), now).filter((e) => e.kind === 'missing');
