@@ -835,8 +835,11 @@
     if (tkbMemo.has(k)) return;
     // Ưu tiên TKB trong Sổ đầu bài của tôi (nằm sẵn trên máy): có TKB thì khỏi đọc Lịch giảng dạy ở Firestore (0 lượt đọc)
     try {
-      const cells = SRC.cellsFromBooks(localStorage, (global.EduCurrentUser && global.EduCurrentUser.uid) || (profile && profile.uid) || '', mon, who);
-      if (cells.length) { tkbMemo.set(k, { cells, sdb: true }); return; }
+      const uid = (global.EduCurrentUser && global.EduCurrentUser.uid) || (profile && profile.uid) || '';
+      const cells = SRC.cellsFromBooks(localStorage, uid, mon, who);
+      // Lớp chưa có trong TKB của sổ → lấy từ TKB cả trường đã lưu khi "Lấy TKB của trường" (cùng máy, 0 lượt đọc)
+      const more = SRC.cellsFromSchoolTkb(localStorage, uid, mon, new Set(cells.map((c) => c.cls)));
+      if (cells.length || more.length) { tkbMemo.set(k, { cells: cells.concat(more), sdb: true, school: !cells.length }); return; }
     } catch (e) { /* không có sổ → đọc Lịch giảng dạy như trước */ }
     tkbMemo.set(k, { loading: true });
     (async () => {
@@ -881,7 +884,7 @@
     const m = tkbMemo.get(tkbKey(who, mon));
     if (!TKB || !m) return '';
     if (m.loading) return 'Đang đọc TKB ở Lịch giảng dạy...';
-    if (m.sdb) return 'Buổi, tiết, giờ dạy theo thời khóa biểu trong Sổ đầu bài của thầy/cô (sửa ở Sổ đầu bài → Thời khóa biểu).';
+    if (m.sdb) return m.school ? 'Buổi, tiết, giờ dạy theo TKB của trường đã lấy ở Sổ đầu bài (lấy lại khi trường đổi TKB: Sổ đầu bài → Thời khóa biểu).' : 'Buổi, tiết, giờ dạy theo thời khóa biểu trong Sổ đầu bài của thầy/cô (sửa ở Sổ đầu bài → Thời khóa biểu).';
     if (m.cells) return m.fallback ? `Tuần này Lịch giảng dạy chưa có lớp — xếp theo Lịch tuần ${esc(m.from.split('-').reverse().slice(0, 2).join('/'))} (TKB gần nhất).` : 'Buổi, tiết, giờ dạy theo Lịch tuần + Giờ tiết ở Lịch giảng dạy.';
     if (m.code === '?') return 'Không đọc được Lịch giảng dạy (mạng hoặc quyền — chi tiết ở Console) — đang dùng buổi xếp tay.';
     const go = ' <a href="so-dau-bai.html?tkb=1" target="eduquiz-sodaubai"><b>Lấy TKB của trường</b></a> (dán link tab TKB giáo viên bộ môn, 1 lần) để lịch tự xếp đúng buổi, tiết.';

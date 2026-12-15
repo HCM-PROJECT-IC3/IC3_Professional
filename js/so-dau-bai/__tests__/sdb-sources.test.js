@@ -174,6 +174,14 @@ assertEq('theo tài khoản + tên giáo viên', [X.cellsFromBooks(lsB, 'u1', ne
   assertEq('tên GV trong sổ "' + nm + '" vẫn là Nguyễn Hoài Bảo', X.cellsFromBooks(ls2, 'u1', new Date(2026, 11, 14), 'Nguyễn Hoài Bảo').length, 3);
 });
 assertEq('tên khác họ không lẫn (Hoài Bảo ≠ Văn Bảo)', (function () { var b3 = JSON.parse(JSON.stringify(BOOK)); b3.settings.teacher = 'Văn Bảo'; return X.cellsFromBooks(fakeLS({ sodaubai_v1: JSON.stringify(b3) }), 'u1', new Date(2026, 11, 14), 'Hoài Bảo').length; })(), 0);
+// TKB cả trường (Lấy TKB của trường) → lớp chưa có trong TKB của sổ vẫn xếp đúng buổi/tiết
+var SK = { schoolTkb: { school: 'TRƯỜNG TIỂU HỌC THỬ NGHIỆM', slots: { '4.4': [[3, 'Sáng', 1], [3, 'Sáng', 2]], '3.5': [[3, 'Sáng', 4], [6, 'Chiều', 1]], '4.2': [[6, 'Chiều', 2]] } } };
+var lsS = fakeLS({ sodaubai_v1: JSON.stringify(Object.assign({}, BOOK, { tkb: [] })), sodaubai_solop: JSON.stringify(SK) });
+var sc = X.cellsFromSchoolTkb(lsS, 'u1', new Date(2026, 11, 14));
+assertEq('TKB trường: đủ ô, đúng thứ/buổi/tiết', sc.map(function (c) { return c.cls + '@' + c.dow + c.b + c.tiet; }), ['4.4@2m1', '4.4@2m2', '3.5@2m4', '3.5@5a1', '4.2@5a2']);
+assertEq('TKB trường: khớp lớp 3A5 Thứ 3 (tiết 4 sáng) qua tkbFor', L.tkbFor(sc, '3A5', 'TH Thử Nghiệm', new Date(2026, 11, 15), X.sameSchool).tiet, [4]);
+assertEq('TKB trường: bỏ lớp đã có trong TKB của sổ', X.cellsFromSchoolTkb(lsS, 'u1', new Date(2026, 11, 14), new Set(['4.4'])).filter(function (c) { return c.cls === '4.4'; }).length, 0);
+assertEq('TKB trường: chưa lấy thì rỗng', X.cellsFromSchoolTkb(fakeLS({}), 'u1', new Date(2026, 11, 14)).length, 0);
 // ── Tab sổ lớp cũ cần đọc lại ──
 var stS = { cache: { 'f1|9': { at: 1000, csv: att }, 'f1|10': { at: 99990000, csv: att } } };
 assertEq('tab cũ của lớp 3.1 → đọc lại; hạn 0 thì lấy bản mới nhất của lớp; lớp khác thì không', [X.staleKeys(stS, L, ['3A1'], 100000000, 1800000), X.staleKeys(stS, L, ['3.2'], 100000000, 1800000), X.staleKeys(stS, L, ['3.1'], 100000000, 0)], [['f1|9'], [], ['f1|10']]);

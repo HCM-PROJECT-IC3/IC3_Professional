@@ -236,6 +236,23 @@
     }
     return out;
   }
+  /** TKB cả trường đã lấy ở Sổ đầu bài (sodaubai_solop.schoolTkb.slots: lớp → [[thứ, buổi, tiết]], chỉ ô QT) → ô TKB cho
+   *  các lớp chưa có trong TKB của sổ. Tiết IC3 của lớp cố định dù ai dạy, nên không lọc theo tên GV. 0 lượt mạng. */
+  function cellsFromSchoolTkb(ls, uid, monday, skip) {
+    let st = null;
+    try { st = JSON.parse(ls.getItem('sodaubai_solop')); } catch (e) { return []; }
+    const sk = st && st.schoolTkb;
+    if (!sk || !sk.slots) return [];
+    const books = listBooks(ls, uid, true).map((b) => b.book);
+    const book = books.find((b) => sk.school && b.settings && sameSchool(b.settings.school, sk.school)) || books[0] || {};
+    const settings = Object.assign({}, book.settings, { school: sk.school || (book.settings || {}).school || '' });
+    const tkb = [];
+    for (const cls of Object.keys(sk.slots)) {
+      if (skip && skip.has(normClass(cls))) continue;
+      for (const [dow, buoi, tiet] of sk.slots[cls]) tkb.push({ dow, buoi, tiet, cls });
+    }
+    return bookCells({ settings, tkb }, monday);
+  }
   const bookForSchool = (list, school) => (list || []).find((b) => sameSchool(b.school, school) || (b.school && low(b.school) === low(school))) || null;
   /** Số tiết (kể cả tiết nghỉ) đã ghi cho lớp trong ngày ở sổ của trường đó. date: 'YYYY-MM-DD'. */
   function bookEntries(list, school, cls, date) {
@@ -310,6 +327,6 @@
 
   global.EduSdbSources = {
     normClass, isClass, schoolKey, sameSchool, usableCache, fromRoster, fromSoLop, attendanceOn, absentOf, sheetSessions, pickLesson, groupBySchool, mergeStudents, tietForLesson, rosterHit, goitenPatch, goitenDay,
-    isoDay, listBooks, bookForSchool, bookEntries, trimSoLop, bookCells, cellsFromBooks, staleKeys,
+    isoDay, listBooks, bookForSchool, bookEntries, trimSoLop, bookCells, cellsFromBooks, cellsFromSchoolTkb, staleKeys,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
