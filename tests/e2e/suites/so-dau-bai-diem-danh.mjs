@@ -126,6 +126,16 @@ export async function diemDanh({ base, page, check, sleep, shot }) {
   const bd = await p.evaluate(() => ({ dbg: [document.querySelector('#ddClass')?.value, document.querySelectorAll('#ddClass option').length, document.querySelector('#ddStats')?.hidden, (document.querySelector('#ddStatus')||{}).innerText, document.querySelector('[data-panel=class]')?.hidden], sum: document.querySelector('#ddMap summary')?.innerText || '', v: document.querySelectorAll('#ddMap td.is-v').length, hang: document.querySelectorAll('#ddMap tbody tr').length }));
   check('Điểm danh: bản đồ vắng liệt kê bạn có vắng × tiết đã điểm danh', /2 bạn × 2 tiết/.test(bd.sum) && bd.hang === 2 && bd.v === 3, bd);
   check('Điểm danh: không lỗi JS', !errs.length, errs);
+  // Sổ chưa nhập TKB riêng nhưng đã "Lấy TKB của trường" → lịch vẫn theo TKB trường (lớp 3.1 chiều tiết 2, 14:40–15:15)
+  await p.evaluate((dw) => {
+    const b = JSON.parse(localStorage.getItem('sodaubai_v1')); b.tkb = []; localStorage.setItem('sodaubai_v1', JSON.stringify(b));
+    localStorage.setItem('sodaubai_solop', JSON.stringify({ added: [], books: {}, goals: {}, schoolTkb: { school: 'TRƯỜNG TIỂU HỌC THỬ NGHIỆM', slots: { '3.1': [[dw, 'Chiều', 2], [dw - 1, 'Chiều', 2]] } } }));
+  }, dow);
+  await p.evaluate(() => document.querySelector('#ddTabs [data-tab="week"], #ddTabs [data-tab]')?.click());
+  await p.reload({ waitUntil: 'networkidle0' });
+  await sleep(2600);
+  const sk = await p.evaluate(() => ({ note: document.querySelector('.dd-tkb-note')?.innerText || '', gio: /14:40–15:15/.test(document.body.innerText) }));
+  check('Điểm danh: sổ chưa có TKB riêng → xếp theo TKB trường đã lấy (đúng giờ tiết)', dow > 6 || (/TKB của trường/.test(sk.note) && sk.gio), sk);
   // Bấm "Ghi sổ tự động" ở Hôm nay → mở đúng ?auto=1 (phần ghi tự động từ ?auto=1 đã có test riêng ở bộ Sổ đầu bài bên dưới)
   if (dow > 1 && hn.n) {
     const url = await p.evaluate(() => { let u = ''; window.open = (x) => { u = x; return null; }; document.querySelector('#ddTodayList [data-auto]').click(); return u; });
