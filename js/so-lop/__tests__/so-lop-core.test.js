@@ -144,6 +144,10 @@ assertEq('có TKB: dự kiến theo thứ của TKB (Thứ 4), không đoán the
 assertEq('cùng 1 GV dù Sheet ghi khác tên', [L.sameName('Hoài Bảo', 'Nguyễn Hoài Bảo'), L.sameName('Thầy Bảo', 'nguyễn hoài bảo'), L.sameName('Văn Bảo', 'Hoài Bảo'), L.sameName('', 'Bảo')], [true, true, false, false]);
 var E = { cls: '4A4', teacher: 'Hoài Bảo', students: [], sessions: [ses(5, '13.10', true)] };
 assertEq('lớp ghi "Hoài Bảo" vẫn vào lịch của "Nguyễn Hoài Bảo"', L.taughtBy(E, 'Nguyễn Hoài Bảo').length, 1);
+var F = { cls: '4A4', teacher: 'Lê Hảo', students: [], sessions: [ses(5, '', false), ses(6, '', false)] };
+var inF = [{ key: 'f', school: 'PP2', cls: F, sm: L.summary(F, null, new Date(2026, 9, 28)) }];
+assertEq('Sheet ghi GV khác, lịch giảng dạy có lớp → không lên lịch nếu không nói lớp của GV', L.weekPlan(inF, 'Nguyễn Hoài Bảo', L.mondayOf(new Date(2026, 9, 26)), new Date(2026, 9, 26), { daysOf: function () { return [2]; } }).length, 0);
+assertEq('lịch giảng dạy có lớp (owns) → lên đúng thứ, nhận tiết tới', L.weekPlan(inF, 'Nguyễn Hoài Bảo', L.mondayOf(new Date(2026, 9, 26)), new Date(2026, 9, 26), { daysOf: function () { return [2]; }, owns: function () { return true; } }).map(function (e) { return L.THU[e.date.getDay()] + ':' + e.kind + ':' + e.sessions.map(function (s) { return s.tiet; }).join(','); }), ['Thứ 3:expected:1']);
 assertEq('số tiết đã dạy trong tháng theo trường', [L.monthCount(input, 'Nguyễn Hoài Bảo', 2026, 9), L.monthCount(input, 'Trần Đức', 2026, 9)], [{ PP2: 5, MKH: 1 }, { MKH: 2 }]);
 var log = L.monthLog(input, 'Nguyễn Hoài Bảo', 2026, 9);
 assertEq('bảng công tháng: từng tiết đã dạy theo ngày, cùng ngày xếp theo trường', log.map(function (e) { return e.date.getDate() + ' ' + e.cls + ' T' + e.tiet; }), ['13 6A1 T1', '13 3A1 T1', '14 3A1 T2', '20 3A1 T3', '21 3A1 T4', '27 3A1 T5']);

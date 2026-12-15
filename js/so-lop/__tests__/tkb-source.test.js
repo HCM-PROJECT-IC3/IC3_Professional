@@ -96,6 +96,8 @@ var classesOf = function (days, d, s) { return days[d][s].map(function (c) { ret
   var c3 = await T6.codeOf('Nguyễn Văn Hùng', { name: 'Nguyễn Hoài Bảo', teacherCode: 'HCM0328' });
   var c4 = await T6.codeOf('Người Lạ', null);
   assertEq('mã GV: hồ sơ / tra tên (bỏ GV đã nghỉ trùng tên) / GV khác / không có', [c1, c2, c3, c4], ['HCM0328', 'HCM0328', 'PT222', '']);
+  var c5 = await T6.codeOf('Hoài Bảo', { role: 'admin' }), c6 = await T6.codeOf('Thầy Hùng', { role: 'admin' }), c7 = await T6.codeOf('Văn Bảo', { role: 'admin' });
+  assertEq('mã GV: Sheet ghi tên ngắn vẫn tìm ra (Hoài Bảo, Thầy Hùng), khác họ thì không', [c5, c6, c7], ['HCM0328', 'PT222', '']);
   assertEq('danh sách GV đọc 1 lần', R6.n.teachers, 1);
 
   // 7. Giờ tiết: 1 get, giữ 3 ngày; chưa đặt → null (trang dùng khung mặc định)

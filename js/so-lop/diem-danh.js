@@ -857,23 +857,29 @@
     if (!TKB || !who) return;
     const k = tkbKey(who, mon);
     if (tkbMemo.has(k)) return;
-    // Ưu tiên TKB trong Sổ đầu bài của tôi (nằm sẵn trên máy): có TKB thì khỏi đọc Lịch giảng dạy ở Firestore (0 lượt đọc)
+    // 1) Vẽ ngay từ bản trên máy (0 lượt đọc): TKB trong Sổ đầu bài + TKB trường đã lấy. own = ô TKB riêng của GV này.
+    let local = null;
     try {
       const uid = (global.EduCurrentUser && global.EduCurrentUser.uid) || (profile && profile.uid) || '';
       const cells = SRC.cellsFromBooks(localStorage, uid, mon, who);
-      // Lớp chưa có trong TKB của sổ → lấy từ TKB cả trường đã lưu khi "Lấy TKB của trường" (cùng máy, 0 lượt đọc)
       const more = SRC.cellsFromSchoolTkb(localStorage, uid, mon, new Set(cells.map((c) => c.cls)));
-      if (cells.length || more.length) { tkbMemo.set(k, { cells: cells.concat(more), sdb: true, school: !cells.length }); return; }
-    } catch (e) { /* không có sổ → đọc Lịch giảng dạy như trước */ }
-    tkbMemo.set(k, { loading: true });
+      if (cells.length || more.length) local = { cells: cells.concat(more), own: cells, sdb: true, school: !cells.length };
+    } catch (e) { /* không có sổ */ }
+    tkbMemo.set(k, local ? Object.assign({ loading: true }, local) : { loading: true });
+    // 2) Lịch giảng dạy (nguồn chính: lớp, thứ, tiết, giờ thật, cả trường khác). Bản đọc lưu trên máy theo tuần nên
+    //    mở lại không đọc lại; chỉ tuần đang xem + "Hôm nay". Lớp không có trong Lịch giảng dạy vẫn theo bản trên máy.
     (async () => {
       const code = await TKB.codeOf(who, profile);
       const [w, raw] = code ? await Promise.all([TKB.week(code, mon), TKB.periods(code)]) : [null, null];
-      // Giờ tiết như trang TKB lớp: bản GV tự đặt, chưa đặt thì khung mặc định (normalizePeriodTimesDoc)
       const TT = global.EduModels && global.EduModels.TeachingTimetable;
       const times = TT && TT.normalizePeriodTimesDoc ? TT.normalizePeriodTimesDoc(raw) : (raw && raw.byDay) || null;
-      tkbMemo.set(k, w ? { cells: L.tkbCells(w.days, times), from: w.from, fallback: w.fallback } : { none: true, code: code == null ? '?' : code });
-    })().catch(() => { tkbMemo.set(k, { none: true, code: '?' }); }).then(() => paintWeek());
+      const lgd = w ? L.tkbCells(w.days, times) : [];
+      if (lgd.length) {
+        const has = new Set(lgd.map((c) => c.cls));
+        const rest = local ? local.cells.filter((c) => !has.has(c.cls)) : [];
+        tkbMemo.set(k, { cells: lgd.concat(rest), own: lgd.concat(local ? local.own.filter((c) => !has.has(c.cls)) : []), lgd: true, from: w.from, fallback: w.fallback });
+      } else tkbMemo.set(k, local || { none: true, code: code == null ? '?' : code });
+    })().catch(() => { tkbMemo.set(k, local || { none: true, code: '?' }); }).then(() => paintWeek());
   }
   /** Buổi của 1 mục lịch: TKB khớp lớp + thứ (+ trường) trước; không khớp (dạy bù, chưa có TKB) → buổi GV tự xếp. */
   function slotOf(e, who) {
@@ -895,7 +901,12 @@
       const r = lastRows.find((x) => x.key === c.key), names = [r && r.t ? r.t.name : '', c.cls && c.cls.cls].filter(Boolean).map(L.classKey);
       return [...new Set(m.cells.filter((x) => names.includes(x.cls) && (!x.school || !c.school || SRC.sameSchool(x.school, c.school) || lower(x.school) === lower(c.school))).map((x) => x.dow))];
     } : null;
-    return L.weekPlan(input, who, mon, now, daysOf ? { daysOf } : undefined);
+    // Lớp có trong lịch riêng của GV (Lịch giảng dạy / TKB của sổ) là lớp của GV dù Sheet ghi tên khác
+    const owns = m && m.own && m.own.length ? (c) => {
+      const r = lastRows.find((x) => x.key === c.key), names = [r && r.t ? r.t.name : '', c.cls && c.cls.cls].filter(Boolean).map(L.classKey);
+      return m.own.some((x) => names.includes(x.cls) && (!x.school || !c.school || SRC.sameSchool(x.school, c.school) || lower(x.school) === lower(c.school)));
+    } : null;
+    return L.weekPlan(input, who, mon, now, daysOf ? { daysOf, owns } : undefined);
   }
   const slotOrder = (x) => BUOI_ORD[x.b] * 100 + (x.tiet[0] || 99);
   /** TKB cho lớp dạy cả sáng lẫn chiều cùng ngày (vd 4/1 tiết 3 + tiết 7) và Sheet có đủ tiết hôm đó → 2 thẻ:
@@ -916,7 +927,8 @@
   function tkbNote(who, mon) {
     const m = tkbMemo.get(tkbKey(who, mon));
     if (!TKB || !m) return '';
-    if (m.loading) return 'Đang đọc TKB ở Lịch giảng dạy...';
+    if (m.loading && !m.cells) return 'Đang đọc Lịch giảng dạy...';
+    if (m.lgd) return m.fallback ? `Tuần này Lịch giảng dạy chưa có lịch — xếp theo tuần ${esc(m.from.split('-').reverse().slice(0, 2).join('/'))} (gần nhất). Bài, tiết PPCT và điểm danh lấy từ sổ lớp của Điều phối.` : 'Lớp, buổi, tiết, giờ theo Lịch giảng dạy của thầy/cô · bài, tiết PPCT và điểm danh lấy từ sổ lớp của Điều phối.';
     if (m.sdb) return m.school ? 'Buổi, tiết, giờ dạy theo TKB của trường đã lấy ở Sổ đầu bài (lấy lại khi trường đổi TKB: Sổ đầu bài → Thời khóa biểu).' : 'Buổi, tiết, giờ dạy theo thời khóa biểu trong Sổ đầu bài của thầy/cô (sửa ở Sổ đầu bài → Thời khóa biểu).';
     if (m.cells) return m.fallback ? `Tuần này Lịch giảng dạy chưa có lớp — xếp theo Lịch tuần ${esc(m.from.split('-').reverse().slice(0, 2).join('/'))} (TKB gần nhất).` : 'Buổi, tiết, giờ dạy theo Lịch tuần + Giờ tiết ở Lịch giảng dạy.';
     if (m.code === '?') return 'Không đọc được Lịch giảng dạy (mạng hoặc quyền — chi tiết ở Console) — đang dùng buổi xếp tay.';
