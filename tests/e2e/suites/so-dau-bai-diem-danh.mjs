@@ -32,8 +32,12 @@ export default async function (ctx) {
     const g = await p.evaluate(() => {
       const f = document.querySelector('#ddHost iframe'), d = f && f.contentDocument;
       return { url: location.pathname, view: !document.querySelector('#ddHost').hidden, main: document.querySelector('#view').hidden, src: f ? f.getAttribute('src') : '',
-        topbar: d ? getComputedStyle(d.querySelector('.topbar')).display : '', tabs: d ? !!d.querySelector('#ddTabs') : false, nav: document.querySelector('#nav [data-v="dd"]')?.classList.contains('on') };
+        topbar: d ? getComputedStyle(d.querySelector('.topbar')).display : '', tabs: d ? !!d.querySelector('#ddTabs') : false, nav: document.querySelector('#nav [data-v="dd"]')?.classList.contains('on'),
+        // Gộp: Hôm nay + Cài đặt dùng của sổ (khung ẩn bản riêng); nhãn "Chưa điểm danh" mở thẳng thẻ lớp
+        dupToday: d ? getComputedStyle(d.querySelector('#ddToday > section[aria-label="Hôm nay"]')).display : '', dupSetup: d ? getComputedStyle(d.querySelector('#ddTabs [data-tab="setup"]')).display : '',
+        tab: d ? d.querySelector('#ddTabs .is-on')?.dataset.tab : '' };
     });
+    check('Gộp trong Sổ đầu bài: khung điểm danh không lặp "Hôm nay" và "Cài đặt"; "Chưa điểm danh" mở thẳng lớp', g.dupToday === 'none' && g.dupSetup === 'none' && /^(class|classes|setup)$/.test(g.tab || ''), g);
     await ctx.shot(p, 'mot-trang.png', { fullPage: false });
     check('1 trang: "Chưa điểm danh" mở mục Lịch dạy & điểm danh ngay trong Sổ đầu bài (khung nhúng, ẩn thanh trên)', /so-dau-bai/.test(g.url) && g.view && g.main && g.src === 'diem-danh.html?embed=1' && g.topbar === 'none' && g.tabs && g.nav, g);
     // Từ khung điểm danh nhờ mở Sổ đầu bài → chuyển ngay sang mục Hôm nay của sổ, vẫn 1 trang
@@ -119,6 +123,17 @@ export default async function (ctx) {
     return { strip, tkb: b.tkb.filter((t) => t.cls).map((t) => `${t.dow}${t.buoi}${t.tiet}:${t.cls}`).sort().join(), old: (b.tkbOld || []).length, con: !!document.querySelector('#lgdUse') };
   });
   check('TKB của sổ khác Lịch giảng dạy → nút cập nhật 1 chạm (đúng thứ, buổi, tiết; tuần trước giữ TKB cũ)', /khác Lịch giảng dạy/.test(dong.strip) && dong.tkb === '3Chiều3:3.4,5Sáng1:3.1' && dong.old >= 1 && !dong.con, dong);
+  // Cài đặt 1 chỗ: Cài đặt của sổ có phần "Sổ lớp của Điều phối" → mở đúng thẻ cài đặt sổ lớp trong khung
+  await p.evaluate(() => localStorage.setItem('sodaubai_ui', JSON.stringify({ view: 'settings' })));
+  await p.reload({ waitUntil: 'networkidle0' }); await sleep(2400);
+  const cd = await p.evaluate(async () => {
+    const panel = !!document.querySelector('#sDdSetup');
+    document.querySelector('#sDdSetup')?.click();
+    await new Promise((r) => setTimeout(r, 3500));
+    const d = document.querySelector('#ddHost iframe')?.contentDocument;
+    return { panel, tab: d ? d.querySelector('#ddTabs .is-on')?.dataset.tab : '', setup: d ? !d.querySelector('#ddPanelSetup').hidden : false };
+  });
+  check('Cài đặt của sổ có "Sổ lớp của Điều phối" → mở thẳng cài đặt sổ lớp (không còn 2 chỗ Cài đặt)', cd.panel && cd.tab === 'setup' && cd.setup, cd);
   check('Sổ đầu bài: không lỗi JS', !errs.length, errs);
   // Menu trang quản lý gọn: mỗi việc 1 mục (Soạn đề trong Bộ đề; 3 trang kết quả → "Kết quả"; Sổ đầu bài gồm điểm danh)
   for (const role of ['teacher', 'admin']) {

@@ -331,4 +331,6 @@ html .btn { border-radius: 8px; }
 
 /* Nằm trong Sổ đầu bài (?embed=1): bỏ thanh trên cùng (Sổ đầu bài đã có), sát lề hơn */
 .dd-embed .topbar{display:none}
+/* Trong Sổ đầu bài: "Hôm nay" và "Cài đặt" dùng của sổ (1 chỗ), khung chỉ giữ Việc cần làm + lịch tuần, lớp, điểm danh */
+.dd-embed #ddToday > section[aria-label="Hôm nay"], .dd-embed #ddTabs [data-tab="setup"]{display:none}
 .dd-embed .dd-wrap{padding-top:12px}

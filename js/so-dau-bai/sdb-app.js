@@ -388,8 +388,8 @@ function progressRows() {
    ========================================================= */
 const NAV = [
   { head: 'Hằng ngày' },
-  { v: 'dd', label: 'Lịch dạy & điểm danh', short: 'Điểm danh', icon: 'check' },
   { v: 'home', label: 'Hôm nay', short: 'Hôm nay', icon: 'home' },
+  { v: 'dd', label: 'Lịch dạy & điểm danh', short: 'Điểm danh', icon: 'check' },
   { v: 'week', label: 'Sổ đầu bài', short: 'Sổ tuần', icon: 'book' },
   { v: 'fill', label: 'Điền bảng tuần', short: 'Bảng tuần', icon: 'clip' },
   { v: 'report', label: 'In & xuất file', short: 'In', icon: 'printer' },
@@ -424,13 +424,19 @@ function render() {
   VIEWS[UI.view](root);
 }
 /* ---------- Lịch dạy & điểm danh: trang Điểm danh nhúng trong Sổ đầu bài (1 trang cho cả 2 việc) ---------- */
-let ddFrame = null;
+let ddFrame = null, ddReady = false;
+const ddQueue = [];
+/** Nhờ khung Lịch dạy & điểm danh làm 1 việc: mở lớp (dd-open), mở thẻ (dd-tab). Khung chưa tải xong thì đợi. */
+function ddSend(msg) {
+  if (!ddFrame || !ddReady) { ddQueue.push(msg); return; }
+  try { ddFrame.contentWindow.postMessage(msg, location.origin); } catch { /* khung đã đóng */ }
+}
 function viewDD() {
   const host = $('#ddHost');
   if (!ddFrame) { // tải lần đầu khi mở mục này (không mở thì không tốn lượt đọc nào)
     ddFrame = document.createElement('iframe');
     ddFrame.src = 'diem-danh.html?embed=1'; ddFrame.title = 'Lịch dạy & điểm danh'; ddFrame.className = 'dd-frame';
-    ddFrame.addEventListener('load', () => ddPost());
+    ddFrame.addEventListener('load', () => { ddReady = true; ddPost(); ddQueue.splice(0).forEach(m => ddSend(m)); });
     host.appendChild(ddFrame);
   } else ddPost();
 }
@@ -452,6 +458,7 @@ document.addEventListener('click', ev => {
   const a = ev.target.closest && ev.target.closest('a[href^="diem-danh.html"]');
   if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
   ev.preventDefault(); go('dd');
+  if (a.dataset.cls) ddSend({ type: 'dd-open', cls: a.dataset.cls, school: a.dataset.school || '', date: a.dataset.date || '' });
 });
 
 $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); });
@@ -532,7 +539,7 @@ function attBadge(it) {
   if (!it.cls || it.date > today() || !window.EduSoLop || !isClass(it.cls)) return '';
   let a = null;
   try { a = SRC.attendanceOn(soLop(), window.EduSoLop, { school: (S.srcSchool || {})[it.cls] || S.settings.school, cls: it.cls, date: parseD(it.date) }); } catch { a = null; }
-  if (!a) return `<a class="tag warn att-go" href="diem-danh.html" title="Điểm danh ở sổ lớp của Điều phối thì danh sách vắng tự điền vào sổ">Chưa điểm danh</a>`;
+  if (!a) return `<a class="tag warn att-go" href="diem-danh.html" data-cls="${esc(it.cls)}" data-school="${esc((S.srcSchool || {})[it.cls] || S.settings.school || '')}" data-date="${esc(it.date)}" title="Mở điểm danh lớp này (sổ lớp của Điều phối) — vắng tự điền vào sổ">Chưa điểm danh</a>`;
   return `<span class="tag ok" title="Lấy từ sổ lớp của Điều phối, mở Ghi sổ là vắng tự điền">Đã điểm danh · ${a.absent.length ? `vắng ${a.absent.length}` : 'đủ sĩ số'}</span>`;
 }
 function lessonCard(it, { comment = false } = {}) {
@@ -1344,8 +1351,12 @@ function exportXlsx(weeks) {
 function viewSettings(root) {
   const st = S.settings;
   const fld = (k, label, type = 'text') => `<label class="field"><span>${label}</span><input class="inp" type="${type}" data-k="${k}" value="${esc(st[k])}"></label>`;
+  const sl = soLop(), nLinks = (sl.links || []).length, nCls = (sl.links || []).reduce((a, f) => a + ((f.tabs || []).length), 0);
   root.innerHTML = `${phead('Cài đặt', 'Thông tin in trên sổ, năm học và dữ liệu')}
   <div class="stack">
+  <section class="panel"><div class="panel-h"><h2>Sổ lớp của Điều phối (điểm danh)</h2></div><div class="panel-b row" style="gap:12px;flex-wrap:wrap">
+    <div class="grow muted sm-t">${nLinks ? `${nLinks} sổ · ${nCls} lớp. Link sổ lớp, "Tên của tôi", đồng bộ tài khoản.` : 'Chưa có sổ lớp. Dán link sổ lớp điều phối gửi để điểm danh, vắng tự điền vào sổ.'}</div>
+    <button type="button" class="btn${nLinks ? '' : ' primary'}" id="sDdSetup">${nLinks ? 'Mở cài đặt sổ lớp' : 'Thêm sổ lớp'}</button></div></section>
   <section class="panel"><div class="panel-h"><h2>Trường &amp; người ký</h2></div><div class="panel-b">
     <div class="grid c3">${fld('ubnd', 'Cơ quan chủ quản')}${fld('school', 'Tên trường')}${fld('year', 'Năm học')}</div>
     <div class="grid" style="margin-top:14px">${fld('reportTitle', 'Tiêu đề bảng khi in')}</div>
@@ -1441,6 +1452,7 @@ function viewSettings(root) {
     };
   };
   $('#bImportOld').onclick = () => pickFile('.xlsx,.xls', importOldBook);
+  $('#sDdSetup', root).onclick = () => { go('dd'); ddSend({ type: 'dd-tab', tab: 'setup' }); };
 }
 function downloadBackup() {
   S.backupAt = Date.now(); save();
