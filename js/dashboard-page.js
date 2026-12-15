@@ -59,14 +59,16 @@ window.addEventListener('edu:ready', ({ detail }) => {
   show('adminUsersLink', role === 'admin');
   show('schoolsLink', role === 'admin' || role === 'school_admin');
   show('imageManagerLink', role === 'admin');
-  show('teacherDashboardLink', role === 'admin' || role === 'teacher');
+  // Kết quả: giáo viên → "Kết quả" là trang lớp của tôi; admin → mục Kết quả trong trang (có nút Lớp của tôi, Gom kết quả)
+  show('teacherDashboardLink', role === 'teacher');
+  show('repMyClasses', role === 'admin' || role === 'teacher');
+  show('repGather', role === 'admin' || role === 'teacher');
   show('docsSchoolYearLink', role === 'admin' || role === 'teacher');
   // Công cụ lớp học (trước chỉ có ở sảnh học sinh): diem-danh.html chỉ cho admin/teacher
   // (EDU_ALLOWED_ROLES của trang đó); Gọi tên/Gom kết quả không cần đăng nhập.
-  show('attendanceLink', role === 'admin' || role === 'teacher');
   show('lessonBookLink', role === 'admin' || role === 'teacher');
   show('kpiHubLink', ['admin', 'teacher', 'coordinator', 'teaching_coordinator'].includes(role)); // khớp EDU_ALLOWED_ROLES của kpi-hub.html
-  show('gatherResultsNavLink', role === 'admin' || role === 'teacher');
+  show('gatherResultsNavLink', false); // gom về Kết quả (nút "Gom kết quả")
   show('rosterManagerLink', role === 'admin' || isSchoolStaff);
   // "Điều phối giáo viên" (teaching_coordinator) được XEM (không sửa)
   // Lịch tuần + TKB lớp + tab "Báo cáo"/"Hỗ trợ xăng xe" ở
@@ -84,7 +86,7 @@ window.addEventListener('edu:ready', ({ detail }) => {
   // / Báo cáo kết quả / Cài đặt hệ thống.
   show('navOverview', role === 'admin' || role === 'teacher');
   show('navMySets', role === 'admin' || role === 'teacher');
-  show('navBuilder', role === 'admin' || role === 'teacher');
+  show('navBuilder', false); // Soạn đề mở từ nút "Soạn đề mới" của Bộ đề
   show('navReports', role === 'admin' || isSchoolStaff);
   // Giáo viên cần mục này để sao lưu/khôi phục bộ đề tự soạn (chỉ nằm trong trình duyệt);
   // nút "Kiểm tra Apps Script ngay" vẫn chỉ hiện cho admin (js/dashboard-settings.js).

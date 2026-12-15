@@ -120,6 +120,18 @@ export default async function (ctx) {
   });
   check('TKB của sổ khác Lịch giảng dạy → nút cập nhật 1 chạm (đúng thứ, buổi, tiết; tuần trước giữ TKB cũ)', /khác Lịch giảng dạy/.test(dong.strip) && dong.tkb === '3Chiều3:3.4,5Sáng1:3.1' && dong.old >= 1 && !dong.con, dong);
   check('Sổ đầu bài: không lỗi JS', !errs.length, errs);
+  // Menu trang quản lý gọn: mỗi việc 1 mục (Soạn đề trong Bộ đề; 3 trang kết quả → "Kết quả"; Sổ đầu bài gồm điểm danh)
+  for (const role of ['teacher', 'admin']) {
+    const q = await page({ width: 1366, height: 800 });
+    await stubAuth(q, base, Object.assign({}, TEACHER, { role }));
+    await gotoSettled(q, base + 'ic3-dashboard.html');
+    await sleep(1500);
+    const nav = await q.evaluate(() => [...document.querySelectorAll('.sidebar-nav .nav-item')].filter((e) => e.style.display !== 'none' && getComputedStyle(e).display !== 'none').map((e) => e.innerText.trim()));
+    const n = (t) => nav.filter((x) => x === t).length;
+    check(`Menu (${role}): không trùng — 1 "Kết quả", 1 "Sổ đầu bài & điểm danh", không còn Soạn đề / Gom kết quả / Lịch dạy & điểm danh riêng`,
+      n('Kết quả') === 1 && n('Sổ đầu bài & điểm danh') === 1 && !n('Soạn đề') && !n('Gom kết quả') && !n('Lịch dạy & điểm danh') && !n('Báo cáo kết quả') && !n('Kết quả lớp của tôi'), nav);
+    await q.close();
+  }
 }
 
 /** Điểm danh ↔ Sổ đầu bài: lịch dạy lấy buổi/tiết từ TKB trong Sổ đầu bài, không đọc Lịch giảng dạy ở Firestore. */

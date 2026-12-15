@@ -1033,6 +1033,7 @@ body {
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
 }
+.reports-header h2 { margin-right: auto; }
 .reports-header h2 {
   font-family: 'Baloo 2', cursive;
   font-size: 22px; font-weight: 800;
