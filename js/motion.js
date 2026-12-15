@@ -30,7 +30,7 @@
   var RIPPLE_SELECTOR =
     '.btn-start, .btn-secondary, .btn-retry, .btn-submit-top, ' +
     '.btn-back-lobby, .btn-export, .btn-danger, .option-btn, ' +
-    '.tf-btn, .topic-card, .drag-chip, .hotspot-region, .q-btn, ' +
+    '.tf-btn, .topic-card, .drag-chip, .hotspot-region, ' + // .q-btn: ô số câu nhỏ, không gợn sóng
     '[data-ripple]';
 
   /* 1) SCROLL REVEAL ---------------------------------------- */
@@ -66,6 +66,9 @@
 
   /* 2) CLICK / TAP RIPPLE ------------------------------------ */
   function initRipple() {
+    // Máy tắt hiệu ứng (Windows chế độ hiệu năng → prefers-reduced-motion): CSS bỏ animation nên vòng không co lại và
+    // animationend không bao giờ chạy → vòng tròn đọng lại thành vết ố trên nút (máy phòng tin của trường). Không gợn sóng.
+    if (reduced) return;
     document.addEventListener('pointerdown', function (e) {
       var el = e.target.closest && e.target.closest(RIPPLE_SELECTOR);
       if (!el || el.disabled) return;
@@ -82,7 +85,9 @@
       }
       el.classList.add('mo-ripple-host');
       el.appendChild(span);
-      span.addEventListener('animationend', function () { span.remove(); });
+      var done = function () { if (span.parentNode) span.remove(); };
+      span.addEventListener('animationend', done);
+      setTimeout(done, 800); // máy yếu/trình duyệt cũ bỏ lỡ animationend vẫn xoá vòng
     }, { passive: true });
   }
 
