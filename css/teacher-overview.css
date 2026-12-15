@@ -33,6 +33,8 @@
 .ov-day li.k-done { border-left-color: var(--green); }
 .ov-day li.k-planned { border-left-color: var(--yellow); }
 .ov-day li.k-expected { border-left-color: var(--blue); }
+.ov-day li.k-tkb { border-left-style: dotted; }
+.ov-day li time { font-size: .76rem; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
 .ov-day li small { color: var(--muted); }
 .ov-day li span { display: block; }
 .ov-day li em { font-style: normal; font-size: .76rem; color: var(--muted); }

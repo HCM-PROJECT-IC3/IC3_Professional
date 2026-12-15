@@ -219,7 +219,24 @@
       save(st);
     }
 
-    return { codeOf, week, periods, weekKeyOf, remember };
+    /** Chỉ đọc bản trên máy (0 lượt đọc, không gọi mạng) — cho Tổng quan: TKB tuần `monday` của GV `name`.
+        → { days, times (giờ tiết theo thứ | null), fallback } | null (máy chưa có Lịch giảng dạy của GV này). */
+    function peek(name, profile, monday) {
+      const st = load(), want = plain(name);
+      const pn = plain(profile && (profile.name || profile.displayName));
+      const code = (profile && profile.teacherCode && (!want || !pn || pn === want) ? profile.teacherCode : '') || (st.t && st.t.map && st.t.map[want]) || '';
+      if (!code) return null;
+      const wk = weekKeyOf(monday), e = st.w[`${code}__${wk}`];
+      const hit = e && e.days ? { wk, days: e.days } : pickNear(st, code, wk);
+      if (!hit) return null;
+      const raw = st.p[code] ? st.p[code].raw : null;
+      const TT = global.EduModels && global.EduModels.TeachingTimetable;
+      const times = TT && TT.normalizePeriodTimesDoc ? TT.normalizePeriodTimesDoc(raw)
+        : raw && raw.byDay ? raw.byDay : raw && (raw.morning || raw.afternoon) ? Object.fromEntries(WEEKDAYS.map((d) => [d, raw])) : null;
+      return { days: hit.days, times, fallback: hit.wk !== wk };
+    }
+
+    return { codeOf, week, periods, weekKeyOf, remember, peek };
   }
 
   global.EduSoLopTkb = create({ repos: () => global.EduRepositories, storage: (() => { try { return global.localStorage; } catch (e) { return null; } })() });

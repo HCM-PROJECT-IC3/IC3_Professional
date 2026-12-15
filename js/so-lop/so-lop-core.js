@@ -489,6 +489,44 @@
     return { b: hit[0].b, tiet: hit.map((c) => c.tiet), m: of('m').map((c) => c.tiet), a: of('a').map((c) => c.tiet), time: { m: tkbTime(of('m')), a: tkbTime(of('a')) } };
   }
 
+  /** Lịch tuần theo TKB (dùng chung cho Lịch dạy & điểm danh và Tổng quan).
+      o = { cells: tkbCells tuần đó, own: ô TKB riêng của GV (mặc định = cells), namesOf(c) → tên lớp của mục (tab + Sheet),
+            same(a, b) so tên trường, strict: true khi cells là Lịch giảng dạy (nguồn chính) }
+      strict: lớp không có trong TKB không đoán ngày "Dự kiến"; lớp có trong TKB mà chưa có sổ lớp → mục kind 'tkb'
+      (key '', đúng thứ, buổi, giờ, không điểm danh được). Không có cells → như weekPlan (đoán theo các buổi đã dạy). */
+  function tkbPlan(classes, teacher, monday, today, o) {
+    o = o || {};
+    const cells = o.cells || [], own = o.own || cells;
+    const same = o.same || ((a, b) => norm(a).toLowerCase() === norm(b).toLowerCase());
+    const namesOf = (c) => (o.namesOf ? o.namesOf(c) : [c.cls && c.cls.cls]).filter(Boolean).map(classKey);
+    const fits = (c) => { const ns = namesOf(c); return (x) => ns.includes(x.cls) && (!x.school || !c.school || same(x.school, c.school)); };
+    const plan = weekPlan(classes, teacher, monday, today, cells.length ? {
+      daysOf: (c) => [...new Set(cells.filter(fits(c)).map((x) => x.dow))],
+      owns: own.length ? (c) => own.some(fits(c)) : null,
+      onlyTkb: !!o.strict,
+    } : undefined);
+    if (!o.strict || !cells.length) return plan;
+    const mon = day0(monday), seen = new Map();
+    cells.filter((x) => !(classes || []).some((c) => fits(c)(x))).forEach((x) => {
+      const k = `${x.cls}|${norm(x.school).toLowerCase()}|${x.dow}`;
+      if (seen.has(k)) return;
+      const d = new Date(mon); d.setDate(d.getDate() + ((x.dow + 6) % 7));
+      seen.set(k, { date: d, key: '', school: x.school || '', cls: { cls: x.name || x.cls, sessions: [] }, sessions: [], kind: 'tkb' });
+    });
+    return plan.concat([...seen.values()]).sort((a, b) => a.date - b.date);
+  }
+  /** Thứ dạy của lớp trong TKB: "Thứ 3 sáng, Thứ 5 chiều" | '' (không có trong TKB). */
+  function tkbDaysText(cells, cls, school, same) {
+    const eq = same || ((a, b) => norm(a).toLowerCase() === norm(b).toLowerCase());
+    const ks = [].concat(cls).filter(Boolean).map(classKey);
+    const hit = (cells || []).filter((c) => ks.includes(c.cls) && (!c.school || !school || eq(c.school, school)));
+    const by = new Map();
+    hit.sort((a, b) => a.dow - b.dow || (a.b === b.b ? 0 : a.b === 'm' ? -1 : 1)).forEach((c) => {
+      const k = c.dow, v = by.get(k) || new Set(); v.add(c.b); by.set(k, v);
+    });
+    return [...by.entries()].map(([d, bs]) => `${THU[d]} ${[...bs].map((b) => (b === 'm' ? 'sáng' : 'chiều')).join(', ')}`).join(', ');
+  }
+
   /** Lưới TKB của 1 tuần: { m, a, u } — mỗi hàng là mảng theo `days` (cùng thứ tự), mỗi ô là các mục weekPlan của buổi đó.
       u = chưa xếp buổi. Trong 1 ô giữ thứ tự của weekPlan (trường → lớp). */
   function buoiGrid(plan, slots, days) {
@@ -522,6 +560,6 @@
     buoiOf, buoiGrid, classKey, tkbCells, tkbFor, tkbTime, absenceMap,
     parseLinks, parsePaste, parseTabs, isClassTab, parseCSV, mark, parseClass,
     lessonOf, matchName, lessonsOf, dateOf, todaySession, nextSession, perDay, sessionGroup, summary,
-    stats, pasteText, colName, cellRef, isMine, teacherKey, sameName, teachersOf, taughtBy, mondayOf, weekPlan, monthCount, monthLog, watchList, untickedSessions, draftChanges, draftMark, compactCSV, SHEET_MARK, THU,
+    stats, pasteText, tkbPlan, tkbDaysText, colName, cellRef, isMine, teacherKey, sameName, teachersOf, taughtBy, mondayOf, weekPlan, monthCount, monthLog, watchList, untickedSessions, draftChanges, draftMark, compactCSV, SHEET_MARK, THU,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

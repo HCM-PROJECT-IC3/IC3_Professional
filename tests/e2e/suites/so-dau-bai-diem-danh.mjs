@@ -154,8 +154,9 @@ export async function diemDanh({ base, page, check, sleep, shot }) {
   fb.length = 0;
   await p.reload({ waitUntil: 'load' });
   await sleep(3000);
-  const lg = await p.evaluate(() => ({ note: document.querySelector('.dd-tkb-note')?.innerText || '', grid: document.querySelector('#ddWeekGrid')?.innerText || '', only: [...document.querySelectorAll('#ddWeekGrid .dd-ev.k-tkb')].map((e) => e.innerText.replace(/\s+/g, ' ')), sang: [...document.querySelectorAll('#ddWeekGrid *')].some((e) => /^Sáng$/.test(e.innerText) ) && /3A1/.test(document.querySelector('#ddWeekGrid')?.innerText || '') }));
+  const lg = await p.evaluate(() => ({ note: document.querySelector('.dd-tkb-note')?.innerText || '', grid: document.querySelector('#ddWeekGrid')?.innerText || '', lichCol: [...document.querySelectorAll('#ddOv tbody tr')].map((tr) => [tr.cells[1]?.innerText, tr.cells[0]?.innerText, tr.cells[5]?.querySelector('b')?.innerText || '']), only: [...document.querySelectorAll('#ddWeekGrid .dd-ev.k-tkb')].map((e) => e.innerText.replace(/\s+/g, ' ')), sang: [...document.querySelectorAll('#ddWeekGrid *')].some((e) => /^Sáng$/.test(e.innerText) ) && /3A1/.test(document.querySelector('#ddWeekGrid')?.innerText || '') }));
   check('Điểm danh: lịch theo Lịch giảng dạy (nguồn chính, đè TKB trong sổ) — mở lại 0 request Firestore', dow > 6 || (/theo Lịch giảng dạy/.test(lg.note) && !fb.length), { lg, fb });
+  check('Các lớp: cột Lịch + ★ Lớp của tôi theo Lịch giảng dạy', dow > 6 || lg.lichCol.some(([n, st, b]) => n === '3A1' && st === '★' && b.includes(['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date().getDay()] + ' sáng')), lg.lichCol);
   check('Điểm danh: giờ theo Giờ tiết từng thứ của Lịch giảng dạy; lớp trường khác chưa có sổ vẫn hiện đúng buổi, giờ', dow > 6 || (/07:35–08:10/.test(lg.grid) && lg.only.length === 1 && /6A4/.test(lg.only[0]) && /14:20–15:05/.test(lg.only[0])), lg);
   // Thẻ Điểm danh: bản đồ vắng (bạn có vắng × tiết gần nhất) từ sổ lớp đã đọc
   await p.evaluate(() => document.querySelector('#ddTabs [data-tab="class"]').click());

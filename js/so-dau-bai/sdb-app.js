@@ -430,10 +430,13 @@ function viewDD() {
   if (!ddFrame) { // tải lần đầu khi mở mục này (không mở thì không tốn lượt đọc nào)
     ddFrame = document.createElement('iframe');
     ddFrame.src = 'diem-danh.html?embed=1'; ddFrame.title = 'Lịch dạy & điểm danh'; ddFrame.className = 'dd-frame';
+    ddFrame.addEventListener('load', () => ddPost());
     host.appendChild(ddFrame);
-  } else {
-    try { ddFrame.contentWindow.postMessage({ type: 'dd-refresh' }, location.origin); } catch { /* khung chưa sẵn sàng */ }
-  }
+  } else ddPost();
+}
+/** Khung Lịch dạy & điểm danh theo sổ đang mở: cùng trường + giáo viên của sổ (đổi sổ ở đầu trang là lịch đổi theo). */
+function ddPost() {
+  try { ddFrame.contentWindow.postMessage({ type: 'dd-refresh', school: S.settings.school || '', teacher: S.settings.teacher || '' }, location.origin); } catch { /* khung chưa sẵn sàng */ }
 }
 // Điểm danh (trong khung) nhờ mở 1 việc của Sổ đầu bài: ?auto=1 ghi tự động · ?ghi=1 khung ghi tiết · ?tkb=1 lấy TKB trường
 window.addEventListener('message', ev => {
@@ -1478,7 +1481,7 @@ async function openSourcePicker() {
   ].filter(k => src[k.id].length);
   if (!kinds.length) {
     body().innerHTML = emptyBox('users', 'Chưa có dữ liệu lớp trên máy này',
-      '<div>Mở trang <a href="diem-danh.html" target="_blank" rel="noopener">Điểm danh &amp; tiến độ</a>, dán link sổ lớp và bấm “Cập nhật tất cả”, rồi quay lại đây.</div>');
+      '<div>Mở mục <a href="diem-danh.html">Lịch dạy &amp; điểm danh</a>, dán link sổ lớp và bấm “Cập nhật tất cả”, rồi quay lại đây.</div>');
     return;
   }
   // Mặc định: nguồn có trường của sổ này, ưu tiên sổ lớp Điều phối (đủ thông tin hơn)

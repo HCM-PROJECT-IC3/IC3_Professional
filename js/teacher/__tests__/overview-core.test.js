@@ -38,6 +38,14 @@ assertEq('không có tên: mọi lớp', build([], '').kpi.classes, 2);
 var none = build([], 'Người Khác');
 assertEq('có sổ lớp nhưng sai tên: báo để sửa tên', [none.hasData, none.unmatched], [false, true]);
 assertEq('lớp gắn sao vẫn tính dù khác tên', build([], 'Người Khác', Object.assign({}, store, { mine: { 'f|2': true } })).kpi.classes, 1);
+// Có Lịch giảng dạy trên máy: lớp của tôi + lịch theo đó (3A2 Sheet ghi GV khác vẫn là của tôi; 3A1 không có trong lịch → bỏ;
+// 6A4 trường khác chưa có sổ lớp vẫn lên lịch, kèm giờ)
+var cellsT = L.tkbCells({ '5': { morning: [{ maLop: '3/2', truong: 'TiH Phong Phú 2' }] }, '4': { afternoon: [{ maLop: '', truong: '' }, { maLop: '6A4', truong: 'THCS Mạch Kiếm Hùng' }] } },
+  { '5': { morning: [{ start: '07:30', end: '08:05' }] }, '4': { afternoon: [{ start: '13:30', end: '14:05' }, { start: '14:20', end: '15:05' }] } });
+var rT = O.build({ store: store, books: [], teacher: 'Bảo', now: now, L: L, SRC: SRC, tkb: { cells: cellsT, strict: true } });
+assertEq('Lịch giảng dạy: lớp của tôi = lớp trong lịch (+ lớp trường khác chưa có sổ)', [rT.kpi.classes, rT.progress.map(function (p) { return p.name; })], [2, ['3A2']]);
+assertEq('Lịch giảng dạy: lịch tuần đúng thứ, có giờ, lớp chưa có sổ ghi rõ', rT.week.map(function (e) { return [L.THU[e.date.getDay()], e.name, e.kind, e.time]; }),
+  [['Thứ 3', '3A2', 'done', ''], ['Thứ 4', '6A4', 'tkb', '14:20–15:05'], ['Thứ 5', '3A2', 'planned', '07:30–08:05']]);
 assertEq('máy chưa có sổ lớp', [build([], 'Bảo', {}).hasData, build([], 'Bảo', {}).unmatched], [false, false]);
 
 console.log(failures ? failures + ' FAIL' : 'Tất cả PASS');

@@ -86,7 +86,9 @@
     });
     // Quay lại mục Lịch dạy & điểm danh: vẽ lại từ bộ nhớ trên máy (sổ vừa ghi), không đọc mạng
     global.addEventListener('message', (ev) => {
-      if (ev.origin === global.location.origin && ev.data && ev.data.type === 'dd-refresh') { try { paintWeek(); } catch (e) { /* chưa nạp xong */ } }
+      if (ev.origin !== global.location.origin || !ev.data || ev.data.type !== 'dd-refresh') return;
+      bookWant = (ev.data.school || ev.data.teacher) ? { school: String(ev.data.school || ''), teacher: String(ev.data.teacher || '') } : null;
+      try { if (!(bookWant && followBook())) paintWeek(); } catch (e) { /* chưa nạp xong: áp ở lần vẽ đầu */ }
     });
   }
   function toast(msg, act) {
@@ -737,6 +739,22 @@
     const keys = new Set(lastRows.filter((r) => (S.mine[r.key] || r.mineByName) && r.at && Date.now() - r.at >= FRESH_MS).map((r) => r.key));
     if (keys.size) loadAll(keys);
   }
+  /** Trong Sổ đầu bài: lọc theo trường + giáo viên của sổ đang mở (chỉ khi đổi sổ — chọn tay sau đó vẫn giữ). */
+  let bookWant = null, bookSeen = '', bookTeacher = '';
+  function followBook() {
+    const d = bookWant;
+    if (!d || !lastRows.some((r) => r.p)) return false;
+    bookWant = null;
+    const sig = `${lower(d.school)}|${lower(d.teacher)}`;
+    if (sig === bookSeen) return false;
+    bookSeen = sig;
+    let changed = false;
+    const sch = d.school && [...new Set(lastRows.map((r) => schoolOf(r.f)))].find((n) => SRC.sameSchool(n, d.school));
+    if (sch && lower(sch) !== S.fSchool) { S.fSchool = lower(sch); changed = true; }
+    bookTeacher = d.teacher || ''; // GV của sổ khác GV đang xem → lịch tuần có nút "Xem lịch" (không tự đổi)
+    if (changed) { save(); paintOverview(); }
+    return changed;
+  }
   let ovSeq = 0;
   async function paintOverview() {
     if (!S.links.length) { ['ddOverview', 'ddWeek', 'ddToday'].forEach((id) => { $(id).hidden = true; }); return; }
@@ -748,13 +766,19 @@
     if (await fillSchools(false)) { paintLinks(); paintPick(); }
     if (seq !== ovSeq) return;
     lastRows = rows;
+    if (bookWant && followBook()) return; // sổ vừa đổi: vẽ lại theo trường + GV của sổ
     // Nhớ lớp có tên mình trên Sheet (vài chục byte) — bản đọc bị dọn vẫn biết lớp nào là của tôi để đọc lại đúng lớp đó
     const auto = {};
-    rows.forEach((r) => { if (r.mineByName) auto[r.key] = 1; });
+    // Lịch giảng dạy (đã có trên máy) là nguồn chính của "Lớp của tôi": lớp có trong lịch tuần này. Chưa có lịch → theo tên trên Sheet
+    const who = curTeacher() || S.me;
+    needTkb(who, L.mondayOf(new Date()));
+    const tk = tkbNow(who), lgd = !!(tk && tk.lgd);
+    const inTkb = (r) => !!(tk && tk.own && tk.own.length && L.tkbDaysText(tk.own, [r.t.name, r.p && r.p.cls], schoolOf(r.f), sameSch));
+    rows.forEach((r) => { r.mineByTkb = inTkb(r); if (r.mineByTkb || (!lgd && r.mineByName)) auto[r.key] = 1; });
     if (rows.some((r) => r.p) && JSON.stringify(auto) !== JSON.stringify(S.mineAuto || {})) { S.mineAuto = auto; save(); }
     paintFilters(rows);
     const today = new Date().getDay(), loaded = rows.filter((r) => r.sm);
-    const isMine = (r) => S.mine[r.key] || r.mineByName;
+    const isMine = (r) => S.mine[r.key] || r.mineByTkb || (!lgd && r.mineByName);
     let shown = filtered(rows);
     if (S.scope === 'mine') shown = shown.filter(isMine);
     const bad = rows.filter((r) => r.missing && failed.has(r.key)).length, missing = rows.filter((r) => r.missing).length - bad;
@@ -766,18 +790,23 @@
     $('ddOv').innerHTML = shown.length ? [...by.values()].sort((a, b) => byText(a.name, b.name)).map(({ name: school, rows: rs }) => `<h3>${esc(school)}</h3>
       <table class="dd-table"><thead><tr><th scope="col"><span class="sr-only">Lớp của tôi</span></th><th scope="col">Lớp</th><th scope="col">Đã dạy</th><th scope="col">Gần nhất</th><th scope="col">Tiếp theo</th><th scope="col">Lịch</th></tr></thead>
       <tbody>${rs.sort((a, b) => byText(a.t.name, b.t.name)).map((r) => {
-        const sm = r.sm, star = S.mine[r.key] ? '★' : r.mineByName ? '★' : '☆';
+        const sm = r.sm, star = isMine(r) ? '★' : '☆';
+        const starTip = S.mine[r.key] ? 'Lớp của tôi (đã đánh dấu)' : r.mineByTkb ? 'Có trong Lịch giảng dạy' : isMine(r) ? 'Có tên thầy cô trên Sheet' : 'Đánh dấu lớp của tôi';
         if (!sm) {
           const why = r.bad ? 'không đúng mẫu FORM' : failed.has(r.key) ? 'không đọc được lần trước' : 'chưa đọc';
           return `<tr class="${failed.has(r.key) ? 'is-fail' : ''}"><td><button type="button" class="dd-star" data-star="${r.key}" aria-pressed="${!!S.mine[r.key]}" title="Lớp của tôi">${star}</button></td><td><button type="button" class="dd-link" data-open="${r.key}">${esc(r.t.name)}</button></td><td colspan="4" class="dd-muted">${why}${r.bad ? '' : ` <button type="button" class="dd-tbtn" data-read="${r.key}">Đọc lại lớp này</button>`}</td></tr>`;
         }
         const nx = sm.next, nxText = nx ? `Tiết ${nx.tiet} · ${nx.bai ? lessonText(sm.nextLesson, r.nm) || nx.bai : sm.nextLesson ? 'dự kiến ' + lessonText(sm.nextLesson, r.nm) : '—'}` : 'xong';
         const stale = sm.lastDate && (Date.now() - sm.lastDate) > 9 * 864e5 && nx;
-        return `<tr class="${sm.days.includes(today) ? 'is-today' : ''}"><td><button type="button" class="dd-star" data-star="${r.key}" aria-pressed="${!!S.mine[r.key]}" title="${r.mineByName && !S.mine[r.key] ? 'Có tên thầy cô trên Sheet' : 'Lớp của tôi'}">${star}</button></td>
+        // Cột Lịch: theo TKB (Lịch giảng dạy / sổ) khi có; không có trong TKB thì ghi mờ các thứ đã dạy gần đây
+        const tkbDays = tk && tk.cells ? L.tkbDaysText(tk.cells, [r.t.name, r.p.cls], schoolOf(r.f), sameSch) : '';
+        const dayCell = tkbDays ? `<b>${esc(tkbDays)}</b>` : sm.daysText ? `<span class="dd-muted" title="Không có trong ${lgd ? 'Lịch giảng dạy' : 'TKB'} tuần này — các thứ đã dạy gần đây">${esc(sm.daysText)}</span>` : '—';
+        const todayRow = tkbDays ? tkbDays.includes(L.THU[today] + ' ') : sm.days.includes(today);
+        return `<tr class="${todayRow ? 'is-today' : ''}"><td><button type="button" class="dd-star" data-star="${r.key}" aria-pressed="${!!S.mine[r.key]}" title="${starTip}">${star}</button></td>
           <td><button type="button" class="dd-link" data-open="${r.key}">${esc(r.t.name)}</button></td>
           <td><span class="dd-mini" style="--p:${sm.total ? Math.round((sm.done / sm.total) * 100) : 0}%"></span> ${sm.done}/${sm.total}</td>
           <td class="${stale ? 'is-stale' : ''}" title="${stale ? 'Hơn 9 ngày chưa có tiết mới — kiểm tra lịch hoặc nhắc cập nhật Sheet' : ''}">${esc(sm.last ? `${sm.last.ngay} · ${sm.last.bai}` : '—')}</td>
-          <td>${esc(nxText)}</td><td>${esc(sm.daysText)}${sm.perDay === 2 ? ' · 2 tiết' : ''}</td></tr>`;
+          <td>${esc(nxText)}</td><td>${dayCell}${sm.perDay === 2 ? ' · 2 tiết' : ''}</td></tr>`;
       }).join('')}</tbody></table>`).join('') : `<p class="dd-hint">${esc(empty)}</p>`;
     paintWatch(shown);
     paintWeek();
@@ -840,8 +869,10 @@
     });
     if (S.fTeacher && !tc.has(S.fTeacher)) { const k2 = [...tc.keys()].find((x) => L.sameName(x, S.fTeacher)); if (k2) { S.fTeacher = k2; S.fTeacherName = tc.get(k2).name; save(); } }
     if (S.fTeacher && !tc.has(S.fTeacher)) { S.fTeacher = ''; S.fTeacherName = ''; }
-    $('ddFTeacher').innerHTML = `<option value="">Tất cả giáo viên${tc.size ? ` (${tc.size})` : ''}</option>` + [...tc.entries()].sort((a, b) => byText(a[1].name, b[1].name))
-      .map(([k, v]) => `<option value="${esc(k)}">${esc(v.name)} — ${v.classes} lớp${v.tiet ? ` · ${v.tiet} tiết đã dạy` : ''}</option>`).join('');
+    // Tôi ("Tên của tôi") đứng đầu danh sách, các thầy cô khác theo tên
+    const isMe = (n) => !!(S.me && L.sameName(n, S.me));
+    $('ddFTeacher').innerHTML = `<option value="">Tất cả giáo viên${tc.size ? ` (${tc.size})` : ''}</option>` + [...tc.entries()].sort((a, b) => isMe(b[1].name) - isMe(a[1].name) || byText(a[1].name, b[1].name))
+      .map(([k, v]) => `<option value="${esc(k)}">${esc(v.name)}${isMe(v.name) ? ' (tôi)' : ''} — ${v.classes} lớp${v.tiet ? ` · ${v.tiet} tiết đã dạy` : ''}</option>`).join('');
     $('ddFTeacher').value = S.fTeacher || '';
   }
   const KIND = { done: 'Đã dạy', planned: 'Chưa tick hoàn thành', expected: 'Dự kiến', missing: 'Sheet chưa cập nhật', tkb: 'Chưa có sổ lớp' };
@@ -879,7 +910,7 @@
         const rest = local ? local.cells.filter((c) => !has.has(c.cls)) : [];
         tkbMemo.set(k, { cells: lgd.concat(rest), own: lgd.concat(local ? local.own.filter((c) => !has.has(c.cls)) : []), lgd: true, from: w.from, fallback: w.fallback });
       } else tkbMemo.set(k, local || { none: true, code: code == null ? '?' : code });
-    })().catch(() => { tkbMemo.set(k, local || { none: true, code: '?' }); }).then(() => paintWeek());
+    })().catch(() => { tkbMemo.set(k, local || { none: true, code: '?' }); }).then(() => paintOverview()); // cả thẻ Các lớp (cột Lịch, Lớp của tôi)
   }
   /** Buổi của 1 mục lịch: TKB khớp lớp + thứ (+ trường) trước; không khớp (dạy bù, chưa có TKB) → buổi GV tự xếp. */
   function slotOf(e, who) {
@@ -894,37 +925,16 @@
     }
     return { b: L.buoiOf(S.slots, e.key, e.date), tiet: [], tkb: false };
   }
-  /** weekPlan + TKB: lớp có trong TKB thì "Dự kiến" rơi đúng thứ của TKB (không đoán theo các buổi đã dạy). */
+  /** Lịch tuần theo TKB (L.tkbPlan): có Lịch giảng dạy thì theo đúng lịch đó — lớp ngoài lịch không đoán "Dự kiến",
+      lớp trong lịch chưa có sổ lớp vẫn hiện (thẻ "Chưa có sổ lớp"). Chưa có TKB nào → đoán theo các buổi đã dạy. */
+  const sameSch = (a, b) => SRC.sameSchool(a, b) || lower(a) === lower(b);
+  const namesOf = (c) => { const r = lastRows.find((x) => x.key === c.key); return [r && r.t ? r.t.name : '', c.cls && c.cls.cls]; };
   function planWeek(input, who, mon, now) {
-    const m = tkbMemo.get(tkbKey(who, mon));
-    const daysOf = m && m.cells ? (c) => {
-      const r = lastRows.find((x) => x.key === c.key), names = [r && r.t ? r.t.name : '', c.cls && c.cls.cls].filter(Boolean).map(L.classKey);
-      return [...new Set(m.cells.filter((x) => names.includes(x.cls) && (!x.school || !c.school || SRC.sameSchool(x.school, c.school) || lower(x.school) === lower(c.school))).map((x) => x.dow))];
-    } : null;
-    // Lớp có trong lịch riêng của GV (Lịch giảng dạy / TKB của sổ) là lớp của GV dù Sheet ghi tên khác
-    const owns = m && m.own && m.own.length ? (c) => {
-      const r = lastRows.find((x) => x.key === c.key), names = [r && r.t ? r.t.name : '', c.cls && c.cls.cls].filter(Boolean).map(L.classKey);
-      return m.own.some((x) => names.includes(x.cls) && (!x.school || !c.school || SRC.sameSchool(x.school, c.school) || lower(x.school) === lower(c.school)));
-    } : null;
-    const plan = L.weekPlan(input, who, mon, now, daysOf ? { daysOf, owns, onlyTkb: !!m.lgd } : undefined);
-    return m && m.lgd ? plan.concat(lgdOnly(m.cells, input, mon)) : plan;
+    const m = tkbMemo.get(tkbKey(who, mon)) || {};
+    return L.tkbPlan(input, who, mon, now, { cells: m.cells || [], own: m.own || [], namesOf, same: sameSch, strict: !!m.lgd });
   }
-  /** Lớp có trong Lịch giảng dạy mà không có sổ lớp nào đã đọc (vd trường khác, chưa dán link) → vẫn hiện đúng thứ, buổi,
-      giờ trên lịch (thẻ "Theo Lịch giảng dạy", không mở được điểm danh). 0 lượt đọc thêm. */
-  function lgdOnly(cells, input, mon) {
-    const has = (c) => input.some((x) => {
-      const r = lastRows.find((y) => y.key === x.key), names = [r && r.t ? r.t.name : '', x.cls && x.cls.cls].filter(Boolean).map(L.classKey);
-      return names.includes(c.cls) && (!c.school || !x.school || SRC.sameSchool(c.school, x.school) || lower(c.school) === lower(x.school));
-    });
-    const seen = new Map();
-    cells.filter((c) => !has(c)).forEach((c) => {
-      const k = `${c.cls}|${lower(c.school)}|${c.dow}`;
-      if (seen.has(k)) return;
-      const d = new Date(mon); d.setDate(d.getDate() + ((c.dow + 6) % 7));
-      seen.set(k, { date: d, key: '', school: c.school || '', cls: { cls: c.name || c.cls, sessions: [] }, sessions: [], kind: 'tkb' });
-    });
-    return [...seen.values()];
-  }
+  /** Bản TKB tuần này của GV đang xem (đã có trên máy) — cột Lịch + "Lớp của tôi" ở thẻ Các lớp. */
+  const tkbNow = (who) => (who ? tkbMemo.get(tkbKey(who, L.mondayOf(new Date()))) : null) || null;
   const slotOrder = (x) => BUOI_ORD[x.b] * 100 + (x.tiet[0] || 99);
   /** TKB cho lớp dạy cả sáng lẫn chiều cùng ngày (vd 4/1 tiết 3 + tiết 7) và Sheet có đủ tiết hôm đó → 2 thẻ:
       các tiết đầu vào buổi sáng, phần còn lại vào buổi chiều. Sheet ít tiết hơn TKB thì giữ 1 thẻ (ghi đủ tiết TKB). */
@@ -1057,6 +1067,9 @@
     const mon = L.mondayOf(new Date(), weekOff), sun = new Date(mon); sun.setDate(sun.getDate() + 6);
     $('ddWeekRange').textContent = `${fmtDate(mon)} – ${fmtDate(sun)}${weekOff === 0 ? ' (tuần này)' : ''}`;
     $('ddWeekWho').textContent = who ? `GV ${who}${S.fSchool ? ' · ' + $('ddFSchool').selectedOptions[0].textContent : ''}` : '';
+    // Sổ đầu bài đang mở là của thầy/cô khác → 1 chạm xem lịch của người đó
+    const other = bookTeacher && !(who && L.sameName(who, bookTeacher)) && lastRows.some((r) => r.p && Object.values(L.teachersOf(r.p)).some((v) => L.sameName(v.name, bookTeacher)));
+    if (other) $('ddWeekWho').insertAdjacentHTML('beforeend', ` <button type="button" class="dd-tbtn" id="ddWeekBook" title="Sổ đang mở là của ${esc(bookTeacher)}">Xem lịch ${esc(bookTeacher)}</button>`);
     if (!who) {
       $('ddWeekWarn').hidden = true;
       $('ddWeekGrid').innerHTML = '<p class="dd-hint">Chọn giáo viên ở ô "Giáo viên" phía trên (hoặc nhập "Tên của tôi" ở thẻ Cài đặt) để xem lịch giảng dạy.</p>';
@@ -1353,8 +1366,14 @@
     $('ddFSchool').addEventListener('change', () => { S.fSchool = $('ddFSchool').value; save(); paintOverview(); paintPick(); });
     $('ddFTeacher').addEventListener('change', () => {
       S.fTeacher = $('ddFTeacher').value;
-      S.fTeacherName = S.fTeacher ? $('ddFTeacher').selectedOptions[0].textContent.split(' — ')[0] : '';
+      S.fTeacherName = S.fTeacher ? $('ddFTeacher').selectedOptions[0].textContent.split(' — ')[0].replace(/ \(tôi\)$/, '') : '';
       save(); paintOverview();
+    });
+    $('ddWeekWho').addEventListener('click', (e) => {
+      if (!e.target.closest('#ddWeekBook')) return;
+      const t = lastRows.map((r) => r.p && Object.values(L.teachersOf(r.p)).find((v) => L.sameName(v.name, bookTeacher))).find(Boolean);
+      if (!t) return;
+      S.fTeacher = L.teacherKey(t.name); S.fTeacherName = t.name; save(); paintOverview();
     });
     $('ddWeekPrev').addEventListener('click', () => { weekOff--; paintWeek(); });
     $('ddWeekNext').addEventListener('click', () => { weekOff++; paintWeek(); });
