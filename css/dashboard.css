@@ -1279,6 +1279,8 @@ tr:hover td { background: var(--sidebar-active-bg); }
   background: var(--bg-card);
   border-radius: 20px;
   width: 100%; max-width: 480px;
+  /* Không cao quá màn hình: đầu + chân hộp luôn thấy, phần giữa tự cuộn */
+  max-height: calc(100dvh - 40px); display: flex; flex-direction: column;
   box-shadow: 0 20px 60px rgba(0,0,0,0.3);
   border: 2px solid var(--border-color);
   animation: modalIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1311,7 +1313,8 @@ tr:hover td { background: var(--sidebar-active-bg); }
 }
 .modal-close:hover { background: #fee2e2; border-color: #fca5a5; color: #ef4444; }
 
-.modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+.modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; min-height: 0; }
+.modal-header, .modal-footer { flex: none; }
 
 .form-group { display: flex; flex-direction: column; gap: 6px; }
 .form-group label { font-size: 13px; font-weight: 800; color: var(--text-secondary); }
