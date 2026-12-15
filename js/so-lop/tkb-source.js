@@ -78,16 +78,27 @@
     try { OLD_KEYS.forEach((k) => storage && storage.removeItem && storage.removeItem(k)); } catch (e) { /* bỏ qua */ }
 
     function load() {
-      try { const v = JSON.parse(storage.getItem(KEY)); if (v && typeof v === 'object') return { w: v.w || {}, t: v.t || null, l: v.l || {}, p: v.p || {} }; } catch (e) { /* hỏng → làm lại */ }
-      return { w: {}, t: null, l: {}, p: {} };
+      try { const v = JSON.parse(storage.getItem(KEY)); if (v && typeof v === 'object') return { w: v.w || {}, t: v.t || null, l: v.l || {}, p: v.p || {}, e: v.e || {} }; } catch (e) { /* hỏng → làm lại */ }
+      return { w: {}, t: null, l: {}, p: {}, e: {} };
     }
     function save(st) {
       Object.keys(st.w).sort((a, b) => (a.split('__')[1] < b.split('__')[1] ? 1 : -1)).slice(MAX_WEEKS).forEach((k) => delete st.w[k]);
       try { storage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* đầy bộ nhớ: lần sau đọc lại */ }
     }
     const ttl = (wk) => (weekEnd(wk) <= now() ? PAST_TTL : CUR_TTL);
-    const failedRecently = (k) => errAt.has(k) && now() - errAt.get(k) < ERR_TTL;
-    const fail = (k, e) => { errAt.set(k, now()); log(k, (e && (e.code || e.message)) || e); };
+    // Mốc đọc lỗi lưu cả trên máy: mở lại trang (hay khung điểm danh trong Sổ đầu bài) không thử lại liền — máy không có
+    // quyền / mạng chập chờn ở trường không tốn lượt đọc mỗi lần mở
+    const failedRecently = (k) => {
+      const at = errAt.has(k) ? errAt.get(k) : (load().e || {})[k];
+      return !!at && now() - at < ERR_TTL;
+    };
+    const fail = (k, e) => {
+      errAt.set(k, now());
+      const st = load(); st.e = st.e || {};
+      Object.keys(st.e).forEach((x) => { if (now() - st.e[x] >= ERR_TTL) delete st.e[x]; });
+      st.e[k] = now(); save(st);
+      log(k, (e && (e.code || e.message)) || e);
+    };
     function once(k, fn) {
       if (inflight.has(k)) return inflight.get(k);
       const p = Promise.resolve().then(fn).finally(() => inflight.delete(k));
@@ -117,7 +128,15 @@
         }
       }
       if (!st.t) return null;
-      return st.t.map[want] || '';
+      if (st.t.map[want]) return st.t.map[want];
+      // Sheet ghi tên ngắn ("Hoài Bảo", "Thầy Bảo") còn Lịch giảng dạy ghi đủ "Nguyễn Hoài Bảo": khớp phần cuối, chỉ khi duy nhất 1 người
+      const tk = (x) => x.replace(/^(thay|co|gv|giao vien)\s+/, '').split(/\s+/).filter(Boolean);
+      const w = tk(want);
+      const hits = Object.keys(st.t.map).filter((k) => {
+        const x = tk(k), [sh, lg] = x.length <= w.length ? [x, w] : [w, x];
+        return sh.length && sh.every((t, i) => t === lg[lg.length - sh.length + i]);
+      });
+      return hits.length === 1 ? st.t.map[hits[0]] : '';
     }
 
     /** "Giờ tiết" của GV (bản thô teaching_timetable_periods, null = chưa đặt → trang dùng khung mặc định). */

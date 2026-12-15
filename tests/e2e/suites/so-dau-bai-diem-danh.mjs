@@ -125,7 +125,7 @@ export async function diemDanh({ base, page, check, sleep, shot }) {
     localStorage.setItem('sodaubai_v1', JSON.stringify({ v: 1, owner: 'u1', settings: { school: 'TH Thử Nghiệm', teacher: 'Nguyễn Hoài Bảo', week1: '2026-09-07' },
       tkb: [{ dow: dw, buoi: 'Chiều', tiet: 2, cls: '3.1', prog: 'QT' }, { dow: dw - 1, buoi: 'Chiều', tiet: 2, cls: '3.1', prog: 'QT' }], entries: [{ id: 'old1', date: '2026-09-08', cls: '3.1', prog: 'QT', buoi: 'Chiều', tiet: 2, lesson: 'Bài cũ', absent: [], uu: 'Tốt', hc: 'Không' }] }));
   }, dow);
-  await p.reload({ waitUntil: 'networkidle0' });
+  await p.reload({ waitUntil: 'load' });
   await sleep(2600);
   const au = await p.evaluate(() => { const a = document.getElementById('ddAutoLink'); return { hidden: !a || a.hidden, href: a ? a.getAttribute('href') : '' }; });
   check('Điểm danh: tiết hôm qua chưa ghi sổ → hiện liên kết "Ghi tự động vào Sổ đầu bài" (?auto=1)', dow <= 2 || (!au.hidden && /so-dau-bai\.html\?auto=1/.test(au.href)), au);
@@ -137,7 +137,23 @@ export async function diemDanh({ base, page, check, sleep, shot }) {
   // Chọn nguồn buổi/tiết (TKB trong Sổ đầu bài) đã có test đơn vị (sdb-sources.test.js); ở đây chỉ giữ: mở Điểm danh khi máy có sổ + TKB thì không request Firestore, không lỗi
   check('Điểm danh: lịch dạy theo TKB trong Sổ đầu bài (buổi chiều, giờ 14:40–15:15, có ghi chú nguồn), không còn "Chưa xếp buổi"', dow > 6 || (/thời khóa biểu trong Sổ đầu bài/.test(r.note) && r.gio && !r.chua), r);
   check('Điểm danh: ô Trường chọn sẵn trường của Sổ đầu bài', r.truong === 'TH Thử Nghiệm', r.truong);
-  check('Điểm danh: máy có Sổ đầu bài + sổ lớp → 0 request Firestore khi mở trang', !fb.length, fb);
+  // Lịch giảng dạy (Firestore) đọc 1 lần/tuần rồi lưu trên máy → mở lại trang không đọc lại
+  // Lịch giảng dạy là nguồn chính: máy đã có bản Lịch giảng dạy của tuần (lưu từ lần mở trước) → lớp xếp theo đó,
+  // 0 lượt đọc Firestore. Lịch giảng dạy đặt 3.1 buổi SÁNG tiết 1 hôm nay (TKB trong sổ ghi chiều tiết 2) → trang theo Lịch giảng dạy.
+  await p.evaluate(() => {
+    const d = new Date(), mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+    const wk = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
+    const day = String(d.getDay() + 1), days = {};
+    ['2', '3', '4', '5', '6', '7'].forEach((k) => { days[k] = { morning: Array.from({ length: 5 }, () => ({ maLop: '', truong: '' })), afternoon: Array.from({ length: 4 }, () => ({ maLop: '', truong: '' })) }; });
+    if (days[day]) days[day].morning[0] = { maLop: '3.1', truong: 'TH Thử Nghiệm' };
+    localStorage.setItem('eduquiz_tkb_v2', JSON.stringify({ t: { at: Date.now(), map: { 'nguyen hoai bao': 'GV01', 'nguyễn hoài bảo': 'GV01' } },
+      w: { ['GV01__' + wk]: { at: Date.now(), days } }, l: {}, p: { GV01: { at: Date.now(), raw: null } }, e: {} }));
+  });
+  fb.length = 0;
+  await p.reload({ waitUntil: 'load' });
+  await sleep(3000);
+  const lg = await p.evaluate(() => ({ note: document.querySelector('.dd-tkb-note')?.innerText || '', sang: [...document.querySelectorAll('#ddWeekGrid *')].some((e) => /^Sáng$/.test(e.innerText) ) && /3A1/.test(document.querySelector('#ddWeekGrid')?.innerText || '') }));
+  check('Điểm danh: lịch theo Lịch giảng dạy (nguồn chính, đè TKB trong sổ) — mở lại 0 request Firestore', dow > 6 || (/theo Lịch giảng dạy/.test(lg.note) && !fb.length), { lg, fb });
   // Thẻ Điểm danh: bản đồ vắng (bạn có vắng × tiết gần nhất) từ sổ lớp đã đọc
   await p.evaluate(() => document.querySelector('#ddTabs [data-tab="class"]').click());
   await sleep(1500);
@@ -147,10 +163,11 @@ export async function diemDanh({ base, page, check, sleep, shot }) {
   // Sổ chưa nhập TKB riêng nhưng đã "Lấy TKB của trường" → lịch vẫn theo TKB trường (lớp 3.1 chiều tiết 2, 14:40–15:15)
   await p.evaluate((dw) => {
     const b = JSON.parse(localStorage.getItem('sodaubai_v1')); b.tkb = []; localStorage.setItem('sodaubai_v1', JSON.stringify(b));
+    localStorage.removeItem('eduquiz_tkb_v2'); // không có Lịch giảng dạy trên máy → dùng TKB trường
     localStorage.setItem('sodaubai_solop', JSON.stringify({ added: [], books: {}, goals: {}, schoolTkb: { school: 'TRƯỜNG TIỂU HỌC THỬ NGHIỆM', slots: { '3.1': [[dw, 'Chiều', 2], [dw - 1, 'Chiều', 2]] } } }));
   }, dow);
   await p.evaluate(() => document.querySelector('#ddTabs [data-tab="week"], #ddTabs [data-tab]')?.click());
-  await p.reload({ waitUntil: 'networkidle0' });
+  await p.reload({ waitUntil: 'load' });
   await sleep(2600);
   const sk = await p.evaluate(() => ({ note: document.querySelector('.dd-tkb-note')?.innerText || '', gio: /14:40–15:15/.test(document.body.innerText) }));
   check('Điểm danh: sổ chưa có TKB riêng → xếp theo TKB trường đã lấy (đúng giờ tiết)', dow > 6 || (/TKB của trường/.test(sk.note) && sk.gio), sk);

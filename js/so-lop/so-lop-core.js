@@ -348,8 +348,11 @@
     const mon = day0(monday), now = day0(today || new Date()), end = new Date(mon); end.setDate(end.getDate() + 7);
     const out = [];
     (classes || []).forEach((c) => {
-      const mine = taughtBy(c.cls, teacher);
-      if (!mine.length || (teacher && !mine.some((s) => s.done || s.ngay))) return;
+      // opts.owns(c): lớp có trong lịch giảng dạy / TKB của GV này → là lớp của GV dù Sheet ghi tên GV khác hoặc để trống
+      const own = !!(opts && opts.owns && opts.owns(c));
+      let mine = taughtBy(c.cls, teacher);
+      if (own && !mine.length) mine = c.cls.sessions.filter((s) => !s.gv || sameName(s.gv, teacher)).length ? c.cls.sessions.filter((s) => !s.gv || sameName(s.gv, teacher)) : c.cls.sessions.slice();
+      if (!mine.length || (teacher && !own && !mine.some((s) => s.done || s.ngay))) return;
       const seen = new Set();
       mine.forEach((s) => {
         const d = dateOf(s.ngay, now);
