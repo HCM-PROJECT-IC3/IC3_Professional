@@ -238,14 +238,14 @@
     const bai = shortLesson(i.lesson);
     const fill = (s) => String(s || '').replace(/\{bai\}/g, bai);
     // Có "Kiến thức cần đạt" của bài (tab BÁO GIẢNG): Ưu = 1 mục tiêu đã đạt, Hạn chế = 1 mục tiêu khác "chưa … được".
-    const goals = kind === 'lesson' ? (i.goals || []) : [];
+    const goals = kind === 'lesson' ? (i.goals || []).filter((g) => String(g).split(/\s+/).length <= 14) : []; // mục tiêu dài đọc như văn mẫu → bỏ
     const gi = goals.length ? seed % goals.length : -1;
     const weak = goals.filter((g, k) => k !== gi && /^(\S+\s+){1,2}được\s/.test(g)); // "Trình bày được …", "Phân biệt được …"
     let know = gi >= 0 ? asHS(goals[gi]) + '.' : at((group && group.uu) || (B.common || {}).know, seed);
     const att = at((B.common || {}).uu, seed >>> 3);
     let hc = weak.length && (seed >>> 5) % 3 ? `Một số HS chưa ${lowerFirst(at(weak, seed >>> 9))}.` : at((group && group.hc) || (B.common || {}).hc, seed >>> 5);
     if (gi >= 0 && goals.length > 2 && (seed >>> 11) % 2) know = `Đa số HS ${lowerFirst(goals[gi].replace(/^(hs|học sinh)\s+/i, ''))}.`;
-    const uu = [fill(know), fill(att)].filter(Boolean);
+    const uu = [fill(know), (seed >>> 13) % 3 ? fill(att) : ''].filter(Boolean); // 2/3 số tiết thêm câu thái độ, còn lại chỉ 1 câu cho ngắn
     const h = [fill(hc)];
     const size = +i.size || 0, n = +i.absent || 0;
     if (n >= 3 || (size && n / size >= 0.15)) h.push(fill(at((B.common || {}).absent, seed >>> 7)).replace(/\{n\}/g, n));

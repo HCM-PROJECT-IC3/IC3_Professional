@@ -145,7 +145,7 @@ assertEq('Ưu theo Kiến thức cần đạt', /HS (trình bày được khái 
 var weakSeen = false;
 for (var i = 0; i < 12; i++) { var x = W.pickComment(BANK, { lesson: 'Bài 9: Bắt nạt trực tuyến', topic: 'AN TOÀN VÀ BẢO MẬT', goals: G[1].goals, cls: '3.' + i, date: '2026-11-11', tiet: 2 }); if (/^Một số HS chưa (trình bày|nêu) được/.test(x.hc)) weakSeen = true; if (/chưa biết không/.test(x.hc)) weakSeen = 'bad'; }
 assertEq('Hạn chế "chưa … được", không ghép câu gượng', weakSeen, true);
-assertEq('ôn tập không dùng mục tiêu bài', /^HS (ôn|tự giác)|^Đa số HS trả lời/.test(W.pickComment(BANK, { lesson: 'Ôn tập 1', goals: G[1].goals, cls: '3.1', date: '2026-11-09', tiet: 2 }).uu), true);
+assertEq('ôn tập không dùng mục tiêu bài', /^(Nhớ được|Đa số trả lời|Tự giác làm)/.test(W.pickComment(BANK, { lesson: 'Ôn tập 1', goals: G[1].goals, cls: '3.1', date: '2026-11-09', tiet: 2 }).uu), true);
 
 // ── Sổ lớp: tab lớp ──
 function classCSV(ngay, bai, marks) {
