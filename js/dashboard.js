@@ -1061,6 +1061,8 @@ function openModalEl() {
 }
 function closeModal() {
   document.getElementById('modal-overlay').classList.remove('open');
+  const box = document.getElementById('modal-box');
+  if (box) box.className = 'modal'; // bỏ cỡ riêng của hộp vừa đóng (vd Cài đặt đề rộng hơn)
 }
 function closeModalOnOverlay(e) {
   if (e.target === document.getElementById('modal-overlay')) closeModal();

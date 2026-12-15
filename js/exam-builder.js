@@ -1216,48 +1216,92 @@
   // ============================================================
   // HỘP THOẠI: CÀI ĐẶT ĐỀ / NHẬP NHANH / MA TRẬN / IN
   // ============================================================
-  function modal(titleHtml, bodyHtml, footerHtml) {
+  function modal(titleHtml, bodyHtml, footerHtml, boxClass) {
     $('modal-title').innerHTML = titleHtml;
     $('modal-body').innerHTML = bodyHtml;
     $('modal-footer').innerHTML = footerHtml;
+    const box = $('modal-box');
+    if (box) box.className = `modal${boxClass ? ' ' + boxClass : ''}`;
     global.openModalEl?.();
     return $('modal-body');
   }
 
+  // Chọn nhanh thời gian làm bài / hạn nộp (vẫn gõ tay được)
+  const DUR_PICKS = [[0, 'HS tự chọn'], [15, '15 phút'], [30, '30 phút'], [45, '45 phút']];
+  function deadlinePicks(now) {
+    const d = now || new Date();
+    const end = (x) => { const y = new Date(x); y.setHours(23, 59, 0, 0); return y.getTime(); };
+    const plus = (n) => { const y = new Date(d); y.setDate(y.getDate() + n); return end(y); };
+    const sun = new Date(d); sun.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+    return [[0, 'Không hạn'], [end(d), 'Hết hôm nay'], [end(sun), 'Hết Chủ nhật'], [plus(7), '1 tuần']];
+  }
+
   function openSettings(focusTitle) {
+    const picks = deadlinePicks();
     const body = modal('<i class="fa-solid fa-sliders"></i> Cài đặt đề', `
       <div class="eb-set">
         <div class="eb-set-cover" id="ebSetCover" style="background:${flatCover(COVERS[B.theme.color] || COVERS[0])}">${iconHtml(B.theme.icon || '📝')}</div>
         <div class="eb-set-fields">
-          <label class="eb-field"><span>Tên đề *</span><input id="ebSetTitle" maxlength="120" value="${esc(B.title)}" placeholder="VD: Kiểm tra giữa kỳ – Khối 7"></label>
-          <label class="eb-field"><span>Mô tả ngắn</span><input id="ebSetDesc" maxlength="300" value="${esc(B.desc)}" placeholder="VD: Ôn tập chủ đề 1–3, làm trong tiết 2"></label>
+          <label class="eb-field"><span>Tên đề *</span><input id="ebSetTitle" maxlength="120" value="${esc(B.title)}" placeholder="VD: Kiểm tra giữa kỳ – Khối 7" aria-describedby="ebSetTitleErr"></label>
+          <small class="eb-set-err" id="ebSetTitleErr" hidden>Nhập tên đề.</small>
+          <label class="eb-field"><span>Mô tả ngắn</span><input id="ebSetDesc" maxlength="300" value="${esc(B.desc)}" placeholder="VD: Ôn tập chủ đề 1–3"></label>
         </div>
       </div>
-      <div class="eb-field"><span>Màu bìa</span><div class="eb-swatches">${COVERS.map((g, i) => `<button type="button" class="eb-swatch${i === B.theme.color ? ' is-active' : ''}" data-color="${i}" style="background:${flatCover(g)}" aria-label="Màu ${i + 1}"></button>`).join('')}</div></div>
-      <div class="eb-field"><span>Biểu tượng</span><div class="eb-icons">${COVER_ICONS.map((ic) => `<button type="button" class="eb-icon-pick${ic === B.theme.icon ? ' is-active' : ''}" data-icon="${ic}" aria-label="Biểu tượng ${ICON_FA[ic] ? ICON_FA[ic].slice(3) : ''}">${iconHtml(ic)}</button>`).join('')}</div></div>
-      <div class="eb-field-row">
-        <label class="eb-field"><span>Cấp học</span><select id="ebSetType"><option value="elementary">Tiểu học</option><option value="middle">THCS</option></select></label>
-        <label class="eb-field"><span>Thời gian Kiểm tra (phút)</span><input type="number" id="ebSetDur" min="0" max="180" value="${B.duration || ''}" placeholder="Trống = HS tự chọn"></label>
+      <div class="eb-field"><span>Bìa</span>
+        <div class="eb-cover-pick">
+          <div class="eb-swatches" role="radiogroup" aria-label="Màu bìa">${COVERS.map((g, i) => `<button type="button" class="eb-swatch${i === B.theme.color ? ' is-active' : ''}" data-color="${i}" style="background:${flatCover(g)}" role="radio" aria-checked="${i === B.theme.color}" aria-label="Màu ${i + 1}"></button>`).join('')}</div>
+          <div class="eb-icons" role="radiogroup" aria-label="Biểu tượng bìa">${COVER_ICONS.map((ic) => `<button type="button" class="eb-icon-pick${ic === B.theme.icon ? ' is-active' : ''}" data-icon="${ic}" role="radio" aria-checked="${ic === B.theme.icon}" aria-label="Biểu tượng ${ICON_FA[ic] ? ICON_FA[ic].slice(3) : ''}">${iconHtml(ic)}</button>`).join('')}</div>
+        </div>
       </div>
-      <label class="eb-field"><span>Hạn nộp (giao bài về nhà — tuỳ chọn)</span>
-        <input type="datetime-local" id="ebSetDeadline" value="${toLocalInput(B.deadline)}">
-        <small class="eb-set-hint">Học sinh thấy hạn ở trang làm bài; làm sau hạn vẫn được nhưng bài ghi "(nộp muộn)" trong Báo cáo kết quả.</small></label>
-      <label class="eb-check"><input type="checkbox" id="ebSetShuffle" ${B.shuffle ? 'checked' : ''}> Trộn thứ tự câu khi học sinh làm bài</label>`,
-    `<button class="btn-cancel" onclick="closeModal()">Huỷ</button><button class="btn-save" id="ebSetOk"><i class="fa-solid fa-check"></i> Xong</button>`);
-    $('ebSetType').value = B.type || defaultType();
-    let color = B.theme.color, icon = B.theme.icon;
+      <div class="eb-field"><span>Cấp học</span>
+        <div class="eb-seg" role="radiogroup" aria-label="Cấp học">
+          <button type="button" role="radio" data-type="elementary">Tiểu học</button><button type="button" role="radio" data-type="middle">THCS</button>
+        </div>
+      </div>
+      <div class="eb-field"><span>Thời gian làm bài</span>
+        <div class="eb-chips" id="ebSetDurPicks">${DUR_PICKS.map(([v, t]) => `<button type="button" class="eb-chip" data-dur="${v}">${t}</button>`).join('')}
+          <label class="eb-chip-input"><input type="number" id="ebSetDur" min="0" max="180" value="${B.duration || ''}" placeholder="Khác" aria-label="Số phút khác"> phút</label></div>
+      </div>
+      <div class="eb-field"><span>Hạn nộp <em>giao về nhà</em></span>
+        <div class="eb-chips" id="ebSetDlPicks">${picks.map(([v, t]) => `<button type="button" class="eb-chip" data-dl="${v}">${t}</button>`).join('')}
+          <input type="datetime-local" id="ebSetDeadline" value="${toLocalInput(B.deadline)}" aria-label="Hạn nộp"></div>
+        <small class="eb-set-hint">Nộp sau hạn vẫn nhận, bài ghi “nộp muộn”.</small>
+      </div>
+      <label class="eb-switch"><input type="checkbox" id="ebSetShuffle" ${B.shuffle ? 'checked' : ''}><span>Trộn thứ tự câu khi học sinh làm bài</span></label>`,
+    `<button class="btn-cancel" onclick="closeModal()">Huỷ</button><button class="btn-save" id="ebSetOk"><i class="fa-solid fa-check"></i> Xong</button>`, 'eb-set-modal');
+    let color = B.theme.color, icon = B.theme.icon, type = B.type || defaultType();
     const paint = () => {
       $('ebSetCover').style.background = flatCover(COVERS[color]); $('ebSetCover').innerHTML = iconHtml(icon);
-      body.querySelectorAll('[data-color]').forEach((b) => b.classList.toggle('is-active', +b.dataset.color === color));
-      body.querySelectorAll('[data-icon]').forEach((b) => b.classList.toggle('is-active', b.dataset.icon === icon));
+      body.querySelectorAll('[data-color]').forEach((b) => { const on = +b.dataset.color === color; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', on); });
+      body.querySelectorAll('[data-icon]').forEach((b) => { const on = b.dataset.icon === icon; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', on); });
+      body.querySelectorAll('[data-type]').forEach((b) => { const on = b.dataset.type === type; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', on); });
+      const dur = parseInt($('ebSetDur').value, 10) || 0;
+      body.querySelectorAll('[data-dur]').forEach((b) => b.classList.toggle('is-active', +b.dataset.dur === dur));
+      const dl = $('ebSetDeadline').value ? new Date($('ebSetDeadline').value).getTime() : 0;
+      body.querySelectorAll('[data-dl]').forEach((b) => b.classList.toggle('is-active', +b.dataset.dl === dl));
     };
+    paint();
     body.querySelectorAll('[data-color]').forEach((b) => b.addEventListener('click', () => { color = +b.dataset.color; paint(); }));
     body.querySelectorAll('[data-icon]').forEach((b) => b.addEventListener('click', () => { icon = b.dataset.icon; paint(); }));
+    body.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => { type = b.dataset.type; paint(); }));
+    body.querySelectorAll('[data-dur]').forEach((b) => b.addEventListener('click', () => { $('ebSetDur').value = +b.dataset.dur || ''; paint(); }));
+    body.querySelectorAll('[data-dl]').forEach((b) => b.addEventListener('click', () => { $('ebSetDeadline').value = toLocalInput(+b.dataset.dl); paint(); }));
+    $('ebSetDur').addEventListener('input', paint);
+    $('ebSetDeadline').addEventListener('input', paint);
+    const titleOk = () => {
+      const ok = !!$('ebSetTitle').value.trim();
+      $('ebSetTitleErr').hidden = ok;
+      $('ebSetTitle').classList.toggle('is-invalid', !ok);
+      $('ebSetTitle').setAttribute('aria-invalid', String(!ok));
+      return ok;
+    };
+    $('ebSetTitle').addEventListener('input', () => { if (!$('ebSetTitleErr').hidden) titleOk(); });
     $('ebSetOk').addEventListener('click', () => {
+      if (!titleOk()) { $('ebSetTitle').focus(); return; }
       B.title = $('ebSetTitle').value.trim();
       B.desc = $('ebSetDesc').value.trim();
       B.theme = { color, icon };
-      B.type = $('ebSetType').value;
+      B.type = type;
       B.duration = Math.min(180, Math.max(0, parseInt($('ebSetDur').value, 10) || 0));
       B.shuffle = $('ebSetShuffle').checked;
       const dl = $('ebSetDeadline').value ? new Date($('ebSetDeadline').value).getTime() : 0;
