@@ -175,4 +175,28 @@ export default async function ({ base, page, check, sleep, shot }) {
   await shot(p, 'lich-tkb-lop.png');
   check('Lịch giảng dạy: không lỗi JS', !p.errors.length, p.errors);
   await p.closeAll();
+
+  // Giáo viên: menu Nhập lịch chỉ còn 1 mục → thành nút thường "Nhập lịch của tôi từ Excel"; không có Xuất PDF / Tuần mới
+  const t = await page({ width: 1600, height: 900 });
+  await t.setBypassServiceWorker(true);
+  await t.setRequestInterception(true);
+  t.on('request', (r) => {
+    if (r.isInterceptResolutionHandled()) return;
+    const u = r.url();
+    if (/gstatic\.com\/firebasejs\/.*firebase-app-compat/.test(u)) return r.respond({ status: 200, contentType: 'text/javascript', body: FAKE_SDK });
+    if (/gstatic\.com\/firebasejs\//.test(u)) return r.respond({ status: 200, contentType: 'text/javascript', body: '' });
+    if (u === base + 'js/auth.js') return r.respond({ status: 200, contentType: 'text/javascript', body: AUTH.replace("role: 'admin'", "role: 'teacher'") });
+    if (!u.startsWith(base)) return r.abort();
+    r.continue();
+  });
+  await t.goto(base + 'teaching-schedule.html', { waitUntil: 'networkidle0' });
+  await sleep(1500);
+  const tv = await t.evaluate(() => {
+    const vis = (el) => !!el && el.offsetParent !== null;
+    return { menus: [...document.querySelectorAll('.sidebar-actions .act-menu')].filter(vis).length,
+      btns: [...document.querySelectorAll('.sidebar-actions button')].filter(vis).map((b) => b.innerText.trim()) };
+  });
+  check('Giáo viên: chỉ 1 nút "Nhập lịch của tôi từ Excel" (không menu 1 mục, không Xuất PDF / Tuần mới)', tv.menus === 0 && tv.btns.length === 1 && /Nhập lịch của tôi từ Excel/.test(tv.btns[0]), tv);
+  check('Lịch giảng dạy (giáo viên): không lỗi JS', !t.errors.length, t.errors);
+  await t.closeAll();
 }
