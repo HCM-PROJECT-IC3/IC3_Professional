@@ -245,12 +245,52 @@
     const att = at((B.common || {}).uu, seed >>> 3);
     let hc = weak.length && (seed >>> 5) % 3 ? `Một số HS chưa ${lowerFirst(at(weak, seed >>> 9))}.` : at((group && group.hc) || (B.common || {}).hc, seed >>> 5);
     if (gi >= 0 && goals.length > 2 && (seed >>> 11) % 2) know = `Đa số HS ${lowerFirst(goals[gi].replace(/^(hs|học sinh)\s+/i, ''))}.`;
+    // Có câu thầy cô đã viết cho đúng bài này (học từ bảng tuần) → dùng câu đó: sát bài, giọng người viết
+    const lr = i.learned;
+    if (lr && lr.uu && lr.uu.length && lr.hc && lr.hc.length) {
+      const h0 = [at(lr.hc, seed >>> 5)];
+      const sz = +i.size || 0, na = +i.absent || 0;
+      if (na >= 3 || (sz && na / sz >= 0.15)) h0.push(at((B.common || {}).absent, seed >>> 7).replace(/\{n\}/g, na));
+      return { uu: at(lr.uu, seed), hc: h0.filter(Boolean).join(' ') };
+    }
     const uu = [fill(know), (seed >>> 13) % 3 ? fill(att) : ''].filter(Boolean); // 2/3 số tiết thêm câu thái độ, còn lại chỉ 1 câu cho ngắn
     const h = [fill(hc)];
     const size = +i.size || 0, n = +i.absent || 0;
     if (n >= 3 || (size && n / size >= 0.15)) h.push(fill(at((B.common || {}).absent, seed >>> 7)).replace(/\{n\}/g, n));
     return { uu: [...new Set(uu)].join(' '), hc: h.filter(Boolean).join(' ') };
   }
+
+  /** Khoá bài để nhớ nhận xét: tên bài bỏ "Bài N:", bỏ dấu ("Ôn tập 2" giữ nguyên số). */
+  const lessonKey = (lesson) => plain(shortLesson(lesson));
+  /** Nhận xét đã viết trong bảng tuần → { [khoá bài]: { uu: [...], hc: [...] } }. Bỏ ô trống, "Không", câu thiếu nhãn. */
+  function harvestComments(rows) {
+    const out = {};
+    for (const x of rows || []) {
+      const text = String((x && x.cur && x.cur[2]) || '');
+      const uu = /ưu(?: điểm)?\s*:\s*([\s\S]*?)(?=hạn chế\s*:|$)/i.exec(text), hc = /hạn chế\s*:\s*([\s\S]*)$/i.exec(text);
+      const k = x && x.lesson ? lessonKey(x.lesson) : '';
+      if (!k || !uu || !hc) continue;
+      const u = norm(uu[1]), h = norm(hc[1]);
+      if (!u || !h || /^không\.?$/i.test(h) || u.length > 200 || h.length > 200) continue;
+      const e = out[k] || (out[k] = { uu: [], hc: [] });
+      if (!e.uu.includes(u)) e.uu.push(u);
+      if (!e.hc.includes(h)) e.hc.push(h);
+    }
+    return out;
+  }
+  /** Gộp câu mới vào bộ đã nhớ: mỗi bài giữ tối đa 12 câu mới nhất mỗi loại, tối đa 400 bài. */
+  function mergeLearned(old, add) {
+    const out = Object.assign({}, old);
+    for (const k of Object.keys(add || {})) {
+      const o = out[k] || { uu: [], hc: [] };
+      const join = (a, b) => [...new Set((b || []).concat(a || []))].slice(0, 12);
+      out[k] = { uu: join(o.uu, add[k].uu), hc: join(o.hc, add[k].hc), at: Date.now() };
+    }
+    const keys = Object.keys(out);
+    if (keys.length > 400) keys.sort((a, b) => (out[a].at || 0) - (out[b].at || 0)).slice(0, keys.length - 400).forEach((k) => delete out[k]);
+    return out;
+  }
+  const learnedFor = (all, lesson) => (all && lesson && all[lessonKey(lesson)]) || null;
 
   /** "An, Bình (K); Chi" → [{ name, type: 'P' | 'K' }] */
   function splitNames(text) {
@@ -672,7 +712,7 @@
 
   global.EduSdbWeekly = {
     parseTSV, readSource, dateISO, parseWeekSheet, signBlock, sameTeacher, kindOf, topicOf, hash,
-    shortLesson, pickComment, splitNames, namesText, absentCells, clipBlock, colName,
+    shortLesson, pickComment, harvestComments, mergeLearned, learnedFor, splitNames, namesText, absentCells, clipBlock, colName,
     cleanGoal, parseGoals, goalsFor, asHS, sessionFor, absentAt, crossCheck, buildWeek, tkbMap, gridClip, dmy,
     weekSessions, tkbPairs, week1From, planBlock, reviewSheet,
     parseSchoolTkb, teacherPeriods, schoolTkbPairs, classTeachers, checkTeachers, classSlots, datePlan, colClip,
