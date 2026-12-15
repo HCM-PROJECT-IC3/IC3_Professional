@@ -1,8 +1,508 @@
 {
-  "version": "20261015052216",
-  "generatedAt": "2026-10-15T05:22:16.761Z",
-  "count": 2838,
+  "version": "20261215155626",
+  "generatedAt": "2026-12-15T15:56:26.785Z",
+  "count": 3292,
   "students": [
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Đồng Nguyễn Thanh Sơn"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Hà Ngọc Thảo Tiên"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Hoàng Gia Ngọc"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Hoàng Nguyễn Gia Khánh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Huỳnh Quốc Bảo"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Lâm Gia Tuệ"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Lê Bảo Quyên"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Lê Công Gia Huy"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Lê Hoàng Thiên Bảo"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Lê Nguyễn Uyên Linh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Lê Phúc Gia Minh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Lê Quỳnh Như"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Lê Trung Minh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Lữ Phước Thanh Ân"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Mai Nhã Uyên"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Băng Di"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Đình Hưng"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Đỗ Ngọc Anh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Hàn Đăng Khoa"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Hoài Tâm"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Hoàng Nam"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Hồ An Nhiên"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Lê Minh Huyền"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Lê Thiên Bảo"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "NGUYỄN MINH ANH"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Minh Thanh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Ngọc Kha"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "NGUYỄN NGỌC NGA"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Nhiên Xuân Long"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "NGUYỄN THỊ BẢO HÂN"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "NGUYỄN THỊ DIỄM HƯƠNG"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Thiện Nhân"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Trí Lâm"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Nguyễn Văn Phúc"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Phạm Huỳnh Bảo Anh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Phạm Ngọc Minh Thảo"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Phạm Nguyễn Phúc Khang"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Phạm Trúc Anh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Phan Thanh Lâm"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Trần Duy Khang"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Trần Gia Phú"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "TRẦN HẢI MINH"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Trần Ngọc Khánh Tiên"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Trần Nguyễn Mai Chi"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Trần Thanh Dung"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Trần Thiện An"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Trần Thiện Khang"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Trần Văn Minh Đức"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Võ Phúc Hưng"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "6A4",
+      "name": "Vũ Hoàng Việt Anh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Bùi Thúy Vy"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Cao Thuận Ân"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Châu Hoàng Anh Thư"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Dương Nguyễn Đình Tú"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Đào Kim Thi"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Đinh Gia Bảo"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Đinh Hà Gia Hân"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Hoàng Nguyễn Đức Đạt"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Huỳnh Nguyễn Phúc Thịnh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Huỳnh Nguyễn Thảo Như"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Lê Minh Tâm"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Lê Phước An Huy"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Lê Thiên Ý Nguyệt"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Lê Trần Phương Quỳnh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Lê Trương Thanh Nhàn"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Mai Gia Huy"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Duy Phước"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Đoàn Thái Bảo"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Gia Minh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Giang Thiên Kim"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Kim Hương"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Lê Thảo Nguyên"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Nhật Huy"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Quốc Huy"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Thanh Quý"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Thị Bảo Vân"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Thiện Đức"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Thu Thảo"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Trần Anh Đức"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Trần Gia Hân"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Nguyễn Văn Thiên Phú"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Pam Gia Sheng"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Phạm Anh Hiếu"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Phạm Đỗ Minh Tú"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Phạm Lê Thảo My"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Phạm Nguyễn Minh Minh"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Phan Thanh Hiền"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Phan Thanh Hoan"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Phan Tường Ân"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Phan Võ Nhật Thy"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Quan Mẫn Nghi"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Thái Minh Đạt"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Tô Thanh Sang"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Trần Gia Bảo"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Trần Minh Khôi"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Trần Ngọc Quỳnh Lam"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Trần Nguyễn Thanh Tâm"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Trần Thị Phương Trang"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Võ Nguyễn Hoàng Long"
+    },
+    {
+      "school": "THCS Hà Huy Tập",
+      "className": "8A5",
+      "name": "Vũ Phạm Khánh Chi"
+    },
     {
       "school": "THCS Huỳnh Tấn Phát",
       "className": "8A1",
@@ -6884,6 +7384,1076 @@
       "name": "Vũ Lê Ngọc Diệp"
     },
     {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Bùi Phương Bảo Hân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Đào Việt Tiến"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Hà Tâm Anh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Huỳnh Hữu Đăng Khôi"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Huỳnh Kim Lâm"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Huỳnh Lê Minh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Huỳnh Nhã Thy"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Ngô Huỳnh Thiên Kim"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn An Nhi"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Đăng Khoa"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Đức Thành"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Gia Bảo"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Gia Phú"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Hoàng Bảo Trân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Lê Khả My"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Minh Hiếu"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Minh Khôi"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Phạm Nhật Huy"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Phúc Khang"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Quốc Huy Hoàng"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Quỳnh Hương"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Thành Hưng"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Nguyễn Trần Gia Hân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Phạm Bạch Bảo Ngọc"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Phạm Quỳnh Anh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Phạm Quỳnh Trâm"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Phan Hà Tâm"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Phan Phúc Nguyên"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Trần Bùi Hải Đăng"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Trần Gia Phúc"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Trần Hải Nam"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Trần Khánh Ngọc"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Trần Nguyễn Nhã Vy"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Trần Phạm Kim Ngân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Vân Thiên Hào"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Võ Gia Ngân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Võ Hoàng Gia Bảo"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Võ Phúc Điền"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3C",
+      "name": "Vũ Ngọc Lan Hương"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Bùi Hà Du Uyên"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Đặng Vũ Anh Minh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Đinh Trần Ngọc Hân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Đỗ Hà Phương"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Hà Ngọc Thiên Kim"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Hoàng Cao Phát"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Hồ Bá Anh Quân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Hồ Ngọc Diệp"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Hồ Nguyễn Ánh Dương"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Hồ Sỹ Hải"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Huỳnh Bảo Khang"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Huỳnh Trương Nhã Uyên"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Lâm Hoàng Anh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Lê Thị Thanh Nhã"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Lương Nguyễn Gia Hân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Lý Diệp Anh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Mai Giáp Gia Linh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Ngô Thị Huỳnh Như"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Diệu My"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Huỳnh Đăng Khôi"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Lâm Tuấn Khôi"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Minh Huy"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Minh Trang"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Mỹ Bảo Trâm"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Năng Huy Hoàng"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Ngọc Như Quỳnh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Ngọc Như Ý"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Ngọc Thiên Di"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Ngọc Thiên Phúc"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Thảo Nhi"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Thiên Ân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Tiến Phát"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Nguyễn Vũ Gia Hân."
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Phạm Hồ Bảo Anh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Phạm Thành Danh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Phan Nguyễn Đăng Khôi"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Tô Nguyễn Khánh Vy"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Trần Bá Quân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Trần Đại Nghĩa"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Trần Đức Nghĩa"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Trần Lý Vĩnh Phát"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Trần Ngọc Nhật Vy"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Trần Nguyễn Minh Anh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Trương Nhã Phương"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Trương Nhật Thiên Ý"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3G",
+      "name": "Vũ Đình Anh Tuấn"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "A Huy"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Bùi Lương Khải Tường"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Dương Khánh Ngọc"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Đào Đức Mạnh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Đào Thị Minh An"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Hồ Thiên Minh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Huỳnh Phương Dung"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Lê Hoàng Kim Anh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Lê Ngọc Trúc"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Lê Nguyễn Thiên Thanh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Lê Tâm Như"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Lê Văn Tuấn Anh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Ngô Minh Thiên"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Ngô Thị Thảo My"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Bắc Nam"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Đăng Gia Bảo"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Hoàng Khải Minh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Hữu Nhất Khôi"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Khánh Vy"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Ngọc Cao"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Ngọc Thảo Vy"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Nhã Hân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Nhật Minh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Phúc Khang"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Thị Huyền Trang"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Thị Như Thảo"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Nguyễn Thị Trà My"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Phạm Duy Khang"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Phạm Như Quỳnh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Phạm Thái Như Ý"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Phan Ngọc Bảo Trâm"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Phan Văn Trung Kiên"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Trần Lưu Tú Uyên"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Trần Quỳnh Châu"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Trần Thanh Thanh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Trần Thế Thiên Phước"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Trương Bảo An"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Trương Hữu Minh Khôi"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Võ Anh Kiệt"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "3K",
+      "name": "Vũ Hà Bảo Anh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Bùi Phan An Tường"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Cao Nhật Bình"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Châu Võ Minh Quân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Đặng Anh Khoa"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Đinh Quang Thành"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Đỗ Trương Khởi My"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Giáp Hữu Phước"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Hà Ngọc Phương Nghi"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Hoàng Ngọc Trúc Linh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Hồ Ngọc Gia Hân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Hồ Ngọc Thiên Kim"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Huỳnh Hải Yến"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Huỳnh Ngô Bảo Ngân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Lâm Đăng Khôi"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Lê Quỳnh Như"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Lê Trung Cường"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Lương Thu Trang"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Lưu Duy An"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Mai Thị Mỹ Hằng"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Ngô Hữu Hoàng Khang"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Chí Thiện"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Đặng Tài Nguyên"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Đức Phúc Đạt"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Hoàng Bảo Lâm"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Lê Minh Nhân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Minh Đức"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Ngọc Bảo Anh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Ngọc Cẩm Tú"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Ngọc Khả Ái"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Thành Phúc"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Trần Kim Nguyên"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Trần Nguyên Phong"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Nguyễn Việt An"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Okpala Lê Trần Việt Ny"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Phạm Hải Minh"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Phạm Quỳnh Như"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Thạch Thanh Vân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Trần Thiên Ân"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Trương Như Thiên Ý"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Võ Minh Quang"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Vũ Hoàng Minh Triết"
+    },
+    {
+      "school": "TiH Kim Đồng",
+      "className": "4B",
+      "name": "Vũ Tuệ Anh"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Bùi Thanh An"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Cao Nguyễn Linh Ngọc"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Đào Thiên Ý"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Đặng Ngọc Duy"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Đinh Đức Anh"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Đỗ Nguyễn Bích Giang"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Hồ Ngọc Bảo Quyên"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Hồ Nguyễn Gia Huy"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Huỳnh Ngọc Phương Trinh"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Lê Nguyễn Bảo Linh"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Lê Nguyễn Hoàng Thiên"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Lê Nhã Hân"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Lê Như Phương"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Lê Phan Thanh Thái"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Lê Thiện Nhân"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Mai Quỳnh Anh"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Ngô Phạm Hà Linh"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Gia Khang"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Hoàng Đăng Khôi"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Hoàng Gia Bảo"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Lê Nhi"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Nhật Minh"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Phạm Tuấn Khang"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Phương Tố Quỳnh"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Thị Hà My"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Thị Kim Tuyền"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Trí Dũng"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Trọng Nghĩa"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Văn Thành Trung"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Nguyễn Viết Bảo Hy"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Phạm Minh Anh"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Phạm Quang Anh"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Phan Lê Mạnh Triết"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Phùng Khánh My"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Trần Hoàng Khôi"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Trần Hoàng Phát"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Trần Huỳnh Lộc"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Trần Thanh Anh Quân"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Trần Thiên Phúc"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Trần Tuệ Lâm"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Trần Văn Tú"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Trần Vũ An Nhiên"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Trương Tường An"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Võ Gia Phú"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Vũ Huỳnh Song Thư"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Vũ Xuân Khoa"
+    },
+    {
+      "school": "TiH Nguyễn Thị Định",
+      "className": "4A1",
+      "name": "Vy Bảo Trâm"
+    },
+    {
       "school": "TIH NGUYỄN TRUNG NGẠN",
       "className": "4A1",
       "name": "Dương Viết Tuấn Bảo"
@@ -11892,6 +13462,706 @@
       "school": "TIH PHONG PHÚ 2",
       "className": "5A6",
       "name": "Trương Nhựt Hải"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "BÙI TUẤNHƯNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "DƯƠNG PHÚC HƯNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "ĐẶNG LÊ KIẾN DANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "ĐẶNG MỘC TRÀ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "ĐẶNG NGUYỄN PHƯƠNG THUỲ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "ĐẶNG PHƯƠNG TRÀ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "ĐẶNG THỊ PHƯƠNG QUYÊN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "HÀ MINH KHUÊ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "HOÀNG THỊ QUỲNH NHƯ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "HỒ MINH QUANG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "LÊ THIÊN PHƯƠNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "NGUYỄN ANH KHÔI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "NGUYỄN CAO MINH QUÂN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "NGUYỄN DUY HƯNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "NGUYỄN ĐẶNG ĐỨC DUY"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "NGUYỄN HƯƠNG TRÀ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "NGUYỄN KHẮC ĐỨC ANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "NGUYỄN LÊ DIÊNVỸ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "NGUYỄN MẠNH TUẤN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "NGUYỄN NGỌC NHÃ TUYẾT"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "NGUYỄN NHẬTNAM"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "NÔNG NHẬT MINH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "PHẠM ĐÔNG QUÂN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "PHAN HẠNH PHÚC"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "TRẦN AN AN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "TRẦN ANH KHOA"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "TRẦN ĐÌNH KIỆT"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "TRẦN ĐÌNH PHÚC MINH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "TRẦN LÊ MẪN NGHI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "TRẦN PHÚC LÂM"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "TRƯƠNG MINH KHUÊ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "VÕ KHÔINGUYÊN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "VÕ MẪN NHI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "VÕ NGỌC MINH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A1",
+      "name": "VŨ ANH MINH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "ĐẶNG TRẦN QUANG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "HỒ NGỌC KHÁNH HƯƠNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "HUỲNH PHÚC KHANG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "HUỲNH TẤN MINH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "LÊ HỒNG GIA HUY"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "LÊ NGỌC HANA"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "LÊ VIẾT KHÔI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "LÝ NGUYỄN AN NHIÊN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "MAI NGUYỄN NGỌC AN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGÔ NGỌC TƯỜNG LAM"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN HOÀNG MY"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN HỮU GIA HÂN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN KHẢI ANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN LÊ HỒNG NGỌC"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN NGỌC TRÂM ANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN PHÚC MINH ĐĂNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN PHƯƠNG NGHI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN TÍN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN TRANG QUỐC ẤN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN TRỊNH THUỶ TIÊN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN TRỌNG KHÁNH LONG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "NGUYỄN TRỌNG NHÂN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "PHẠM HỮU LAN ANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "PHẠM MINH PHÚ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "PHẠM QUỐC MINH TUẤN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "PHAN ANH KIỆT"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "PHAN THÁI MINHNHẬT"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "TẠ KHANG HIẾU"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "TĂNG CÁT TÂM"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "TRẦN MỸ ANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "TRẦN QUỐC KHÁNH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "TRƯƠNG TRẦN GIA AN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "VÕ NHƯ HẢI PHƯƠNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "VŨ DƯƠNG MINH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A2",
+      "name": "VŨ THẢO VÂN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "ĐẶNG MINH KHANG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "ĐẶNG NGỌC MAI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "ĐINH ĐỨC NHÂN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "ĐINH TUẤN MINH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "ĐOÀN DUY ANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "HÀ XUÂN TÙNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "LÊ HIỀN NHI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "LÊ PHÚC ĐẠT"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGHIÊM DIỆU AN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN ÁNH PHƯƠNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN BÁ PHÚ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN DƯƠNG QUỐC THÁI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN HOÀNGBÁCH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN MINH KHANG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN MINH NHÃ AN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN NGỌC HỒNG KHANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN NGỌC NAMPHƯƠNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN PHÚ LÂM"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN PHÚC KHÁNH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN PHƯƠNG DUNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN TRẦN HOÀNG VY"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "NGUYỄN TRƯƠNG MAI ANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "PHẠM NGUYỄN AN NHIÊN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "PHẠM NHẬT MINH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "PHAN ANH THƯ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "PHAN BẢO CHÂU"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "SON THANH HIẾU"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "THÁI MINH QUÂN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "TÔ NGỌC TRÀ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "TRẦN LÊ HUYỀN MY"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "TRẦN MẠNH TÚ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "TRẦN NGỌC UYÊN THẢO"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "TRẦN PHÚC KHÔI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "TRẦN PHÚC LONG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A3",
+      "name": "TRƯƠNG NGUYỄN MINH ANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "BÙI ĐẶNG CÁT TIÊN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "BÙI LÊ KIM NGÂN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "DƯƠNG MINH HIẾU"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "ĐINH NGỌC NHÃ UYÊN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "ĐINH NGUYỄN BẢO NHI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "HOÀNG YẾN PHƯƠNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "HUỲNH HẠO MINH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "HUỲNH NGUYỄN PHƯƠNG THẢO"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "HUỲNH TẤN MINH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "LÊ ĐĂNG KHÔI NGUYÊN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "LÊ NGỌC MINH AN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "NGUYỄN ĐĂNG ANH TÚ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "NGUYỄN ĐẶNG THIÊN KIM"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "NGUYỄN GIA PHÚ"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "NGUYỄN NGỌC THIÊN ÂN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "NGUYỄN NGUYÊN KHANG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "NGUYỄN SINH HÙNG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "NGUYỄN TẤN PHÚC"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "NGUYỄN THÀNH NHÂN ANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "NGUYỄN TRẦN KHÁNH DIỄM"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "NGUYỄN VŨ XUÂN LỘC"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "PHẠM NGỌC THẢOMY"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "TRẦN CÁT NHẬT QUỲNH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "TRẦN GIA NGHI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "TRẦN HOÀNG KHẢI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "TRẦN LÊ THẢO ANH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "TRẦN NGỌCLONG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "TRẦN NGUYỄN MINH KHÔI"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "VĂN TRUNG KIÊN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "VÕ HOÀNG BÁCH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "VÕ THẾ VINH"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "VŨ GIA HÂN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "VŨ MINH THIÊN"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "VŨ PHÚC QUANG"
+    },
+    {
+      "school": "TiH Tân Sơn Nhì",
+      "className": "4A6",
+      "name": "VŨ PHƯƠNG TUỆ ANH"
     },
     {
       "school": "TIH VÕ VĂN TẦN",
