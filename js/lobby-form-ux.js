@@ -136,22 +136,15 @@
     mq.addEventListener ? mq.addEventListener('change', put) : mq.addListener(put);
   }
 
-  /** Màn rộng: Thử thách hôm nay / Góc học tập / Đấu trường / Thêm lên thanh trái (thay hàng nút dưới đáy, lấp chỗ trống
-      của thanh), nút sáng/tối vào hàng tên trang (thanh tiêu đề đã bỏ). Màn hẹp (không có thanh trái): về chỗ cũ.
-      Các module chèn nút tìm khối theo id #lobbyExtras / nút #lobbyMoreBtn nên chuyển chỗ không ảnh hưởng. */
-  function placeTools() {
-    const extras = $('lobbyExtras'), tools = $('lobbyTools'), col = document.querySelector('.lobby-col-more');
+  /** Màn rộng: nút sáng/tối vào hàng tên trang ở thanh trái (thanh tiêu đề đã bỏ). Màn hẹp (không có thanh trái): về chỗ cũ.
+      Thử thách / Góc học tập / Đấu trường / Thêm ở yên dưới dải Sân trường (css/lobby-soft.css). */
+  function placeTheme() {
     const theme = $('themeToggle'), brand = document.querySelector('.lobby-side-brand');
-    if (!extras || !tools || !col) return;
+    if (!theme || !brand) return;
     const mq = window.matchMedia('(min-width: 1100px)');
     const put = () => {
-      if (mq.matches) {
-        if (extras.parentNode !== tools) tools.appendChild(extras);
-        if (theme && brand && theme.parentNode !== brand) brand.appendChild(theme);
-      } else {
-        if (extras.parentNode !== col) col.appendChild(extras);
-        if (theme && theme.parentNode === brand) document.body.prepend(theme);
-      }
+      if (mq.matches) { if (theme.parentNode !== brand) brand.appendChild(theme); }
+      else if (theme.parentNode === brand) document.body.prepend(theme);
     };
     put();
     mq.addEventListener ? mq.addEventListener('change', put) : mq.addListener(put);
@@ -216,7 +209,7 @@
     });
     autoAdvance();
     placeStaff();
-    placeTools();
+    placeTheme();
     ['categorySelect', 'levelSelect', 'minitestSelect'].forEach((id) => $(id)?.addEventListener('change', () => setTimeout(renderNext, 0)));
     const more = $('lobbyMoreBtn');
     more?.addEventListener('click', () => {

@@ -1146,7 +1146,7 @@ function initLobby() {
       testBtn.disabled = lock; testBtn.title = lock ? 'Bài học chỉ làm ở chế độ Ôn luyện' : '';
       // Lý do nằm ngay trong nút (không thêm dòng chữ bên dưới)
       const sm = testBtn.querySelector('small');
-      if (sm) sm.textContent = lock ? 'Có ở Ôn tập, Kiểm tra' : `${State.testDurationMinutes} phút/bài`;
+      if (sm) sm.textContent = lock ? 'Không có ở Bài học' : `${State.testDurationMinutes} phút/bài`;
     }
   };
 

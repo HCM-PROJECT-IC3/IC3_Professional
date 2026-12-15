@@ -232,10 +232,11 @@ export default async function (ctx) {
     const mon = await p.evaluate(() => { document.getElementById('lobbyMoreBtn').click(); const x = document.getElementById('lobbyExtras'), cs = (e) => getComputedStyle(e);
       const o = ['#dailyChallengeBtn', '#learningHubBtn', '#arenaBtn', '#lobbyMoreBtn'].map((s) => document.querySelector(s));
       const lefts = new Set(o.map((e) => Math.round(e.getBoundingClientRect().left)));
-      return { trai: !!x.closest('#lobbyTools'), doc: lefts.size === 1 && o.every((e, i) => !i || e.getBoundingClientRect().top > o[i - 1].getBoundingClientRect().top),
+      const tops = new Set(o.map((e) => Math.round(e.getBoundingClientRect().top)));
+      return { duoi: !!x.closest('.lobby-col-more') && !x.closest('.lobby-side'), ngang: tops.size === 1 && lefts.size === 4,
         ao: ['#lobbySan', '#arenaBtn', '#learningHubBtn', '#dailyChallengeBtn'].map((s) => cs(document.querySelector(s)).backgroundColor),
         but: !!document.querySelector('#examCountdown .xc-edit i')?.offsetWidth, bai: document.querySelector('#arenaBtn small').textContent }; });
-    check('trang chủ màn rộng: 4 lối đi tiếp nằm dọc ở thanh trái (mục Học thêm), phẳng, dòng nhỏ nói bài đang chọn', mon.trai && mon.doc && mon.ao.every((c) => c === 'rgba(0, 0, 0, 0)') && /^Luyện (Bài|Đề|Chủ đề|Ôn tập)|^Luyện bài đang chọn$/.test(mon.bai), mon);
+    check('trang chủ màn rộng: 4 lối đi tiếp thành 1 hàng ô dưới dải Sân trường (không ở thanh trái), nền phẳng, dòng nhỏ nói bài đang chọn', mon.duoi && mon.ngang && mon.ao.every((c) => c === 'rgba(0, 0, 0, 0)') && /^Luyện (Bài|Đề|Chủ đề|Ôn tập)|^Luyện bài đang chọn$/.test(mon.bai), mon);
     check('trang chủ: ngăn Thêm mở ra có nút sửa ngày thi hiện hình', mon.but, mon);
     const mua = await p.evaluate(() => ({ co: !document.getElementById('lobbyMua') && !!document.querySelector('#lobbySan .ls-canh svg'), hero: getComputedStyle(document.querySelector('.lobby-hero')).display, huy: !document.getElementById('lobbyBadges'), theme: !!document.querySelector('.lobby-side-brand #themeToggle') }));
     check('trang chủ màn rộng: cảnh theo mùa ở tranh Sân trường; bỏ thanh tiêu đề + huy hiệu; nút sáng/tối ở hàng tên trang', mua.co && mua.hero === 'none' && mua.huy && mua.theme, mua);
