@@ -70,11 +70,18 @@
       }
     }
   }
-  function toast(msg) {
+  /** act = { label, fn }: thêm 1 nút ngay trên thông báo (vd. "Ghi sổ đầu bài" sau khi ghi điểm danh), giữ lâu hơn để kịp bấm. */
+  function toast(msg, act) {
     const t = $('ddToast');
     t.textContent = msg; t.hidden = false;
+    if (act) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'dd-tbtn is-main'; b.style.marginLeft = '10px'; b.textContent = act.label;
+      b.addEventListener('click', () => { t.hidden = true; act.fn(); });
+      t.appendChild(b);
+    }
     clearTimeout(toast.t);
-    toast.t = setTimeout(() => { t.hidden = true; }, 3600);
+    toast.t = setTimeout(() => { t.hidden = true; }, act ? 12000 : 3600);
   }
   const status = (msg) => { $('ddStatus').textContent = msg; };
   async function copyText(text, okMsg) {
@@ -572,7 +579,8 @@
       Object.keys(S.attAt).forEach((k2) => { if (Date.now() - S.attAt[k2] > 14 * 864e5) delete S.attAt[k2]; });
       const edited = JSON.stringify(Object.assign({}, (S.drafts[dk] || {}).marks)) !== sent;
       dropDraft();
-      toast(`Đã ghi vào Sheet: ${r.written} ô điểm danh${r.ngay ? ' · ngày dạy' : ''}${r.done ? ' · Đã hoàn thành' : ''}.${edited ? ' Phần vừa sửa trong lúc ghi vẫn là nháp — bấm Ghi lần nữa.' : ' Tiếp theo: Ghi sổ đầu bài.'}`);
+      toast(`Đã ghi vào Sheet: ${r.written} ô điểm danh${r.ngay ? ' · ngày dạy' : ''}${r.done ? ' · Đã hoàn thành' : ''}.${edited ? ' Phần vừa sửa trong lúc ghi vẫn là nháp — bấm Ghi lần nữa.' : ''}`,
+        edited || !cls || clsKey !== key ? null : { label: 'Ghi sổ đầu bài', fn: () => toBook(cls, clsKey, attendCol, lessonText(L.summary(cls, lessons).nextLesson, names)) });
       // Đọc lại để thấy đúng như trên Sheet, giữ buổi đang xem (có thể đã đổi buổi trong lúc ghi)
       try { const n = await tabCSV(f.id, t.gid, null); save(); if (S.sel === key) await show(n, key, clsKey === key ? attendCol : col); } catch (e2) { /* lần đọc sau sẽ cập nhật */ }
     } catch (e) {
