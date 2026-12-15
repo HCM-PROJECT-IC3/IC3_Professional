@@ -985,7 +985,7 @@
     const tietOf = (ss) => ss.length ? `Tiết ${ss.map((x) => x.tiet).join(', ')}` : '';
     // main = đã điểm danh xong: 1 chạm ghi luôn (vắng + bài + nhận xét tự điền, chỉ cần xem lại), không qua khung nhập
     const bookBtn = (key, col, main) => `<button type="button" class="dd-tbtn${main ? ' is-main' : ''}" data-book="${key}" data-col="${col}"${main ? ' data-auto="1" title="Ghi luôn vào Sổ đầu bài: vắng, bài, nhận xét tự điền — chỉ cần xem lại"' : ''}>${main ? 'Ghi sổ tự động' : 'Ghi sổ'}</button>`;
-    const item = (key, col, title, sub, btn, more, tag) => `<li><div><b>${esc(title)}</b>${tag || ''}<small>${esc(sub)}</small></div>
+    const item = (key, col, title, sub, btn, more, tag, st) => `<li${st === 'now' || st === 'next' ? ` class="is-${st}"` : st === 'past' ? ' class="is-past"' : ''}><div><b>${esc(title)}</b>${tag || ''}<small>${esc(sub)}</small></div>
       <span class="dd-task-acts">${more || ''}${btn ? `<button type="button" class="dd-tbtn${more && more.includes('is-main') ? '' : ' is-main'}" data-open="${key}"${col >= 0 ? ` data-col="${col}"` : ''}>${btn}</button>` : ''}</span></li>`;
     // Trạng thái điểm danh buổi đó: nháp trên máy · đã có trên Sheet · chưa (đọc từ bản đã lưu, không mạng)
     const attTag = (key, ss) => {
@@ -1003,9 +1003,12 @@
     $('ddTodayDate').textContent = `${L.THU[now.getDay()]} ${fmtDate(now)}`;
     const today = planWeek(input, who, L.mondayOf(now), now).filter((e) => e.date.toDateString() === now.toDateString() && e.kind !== 'missing')
       .map((e, i) => ({ e, i, s: slotOf(e, who) })).sort((x, y) => slotOrder(x.s) - slotOrder(y.s) || x.i - y.i).map((x) => x.e);
-    $('ddTodayList').innerHTML = today.length ? today.map((e) => item(e.key, e.sessions[0] ? e.sessions[0].col : -1, name(e.key, e.cls),
+    // Theo giờ TKB: tiết đang dạy / sắp tới gần nhất (dưới 3 giờ nữa) — nhìn là biết lớp cần lo trước
+    const stt = L.dayStatus(today.map((e) => slotText(slotOf(e, who))), now);
+    const nowTag = (i) => { const x = stt[i]; return x.st === 'now' ? '<em class="dd-tag is-now">Đang dạy</em>' : x.st === 'next' && x.mins <= 180 ? `<em class="dd-tag is-next">${x.mins < 60 ? x.mins + ' phút nữa' : `${Math.floor(x.mins / 60)} giờ${x.mins % 60 ? ' ' + (x.mins % 60) + ' phút' : ''} nữa`}</em>` : ''; };
+    $('ddTodayList').innerHTML = today.length ? today.map((e, i) => item(e.key, e.sessions[0] ? e.sessions[0].col : -1, name(e.key, e.cls),
       [slotText(slotOf(e, who)), e.school, weekText(e, (rows.find((r) => r.key === e.key) || {}).nm), e.kind === 'done' ? 'đã tick hoàn thành' : '', usesBook && e.sessions.length && !unwritten(e) ? 'đã ghi sổ đầu bài' : ''].filter(Boolean).join(' · '),
-      e.key ? 'Điểm danh' : '', e.sessions[0] && (!usesBook || unwritten(e)) ? bookBtn(e.key, e.sessions[0].col, attDone(e)) : '', attTag(e.key, e.sessions))).join('')
+      e.key ? 'Điểm danh' : '', e.sessions[0] && (!usesBook || unwritten(e)) ? bookBtn(e.key, e.sessions[0].col, attDone(e)) : '', nowTag(i) + attTag(e.key, e.sessions), stt[i].st)).join('')
       : nextDayHtml(input, who, now, name, item);
     const unt = L.untickedSessions(input, who, now, 30);
     const miss = planWeek(input, who, L.mondayOf(now), now).filter((e) => e.kind === 'missing');

@@ -144,6 +144,9 @@ assertEq('có TKB: dự kiến theo thứ của TKB (Thứ 4), không đoán the
 var planO = L.weekPlan([{ key: 'd', school: 'PP2', cls: D, sm: L.summary(D, null, new Date(2026, 9, 28)) }], 'Bảo', L.mondayOf(new Date(2026, 9, 28)), new Date(2026, 9, 28), { daysOf: function () { return []; }, onlyTkb: true });
 assertEq('Lịch giảng dạy là nguồn chính: lớp không có trong TKB tuần này → không đoán "Dự kiến"', planO.length, 0);
 assertEq('thứ dạy theo TKB', [L.tkbDaysText(L.tkbCells({ '3': { morning: ['', '3/3'] } }), '3A3', ''), L.tkbDaysText(L.tkbCells({ '3': { morning: ['4/4'], afternoon: ['4/4'] }, '5': { afternoon: ['', '4/4'] } }), ['4A4'], ''), L.tkbDaysText([], '9A9', '')], ['Thứ 3 sáng', 'Thứ 3 sáng, chiều, Thứ 5 chiều', '']);
+var st9 = L.dayStatus(['Sáng 07:30–08:45', 'Sáng 09:55–10:30', 'Chiều 13:30–14:05', 'Chiều'], new Date(2026, 11, 15, 8, 0));
+var st10 = L.dayStatus(['Sáng 07:30–08:45', 'Sáng 09:55–10:30', 'Chiều 13:30–14:05'], new Date(2026, 11, 15, 9, 15));
+assertEq('Hôm nay theo giờ: đang dạy / sắp tới', [st9.map(function (x) { return x.st; }), st10.map(function (x) { return x.st + x.mins; })], [['now', 'next', '', ''], ['past0', 'next40', '255']]);
 assertEq('cùng 1 GV dù Sheet ghi khác tên', [L.sameName('Hoài Bảo', 'Nguyễn Hoài Bảo'), L.sameName('Thầy Bảo', 'nguyễn hoài bảo'), L.sameName('Văn Bảo', 'Hoài Bảo'), L.sameName('', 'Bảo')], [true, true, false, false]);
 var E = { cls: '4A4', teacher: 'Hoài Bảo', students: [], sessions: [ses(5, '13.10', true)] };
 assertEq('lớp ghi "Hoài Bảo" vẫn vào lịch của "Nguyễn Hoài Bảo"', L.taughtBy(E, 'Nguyễn Hoài Bảo').length, 1);
