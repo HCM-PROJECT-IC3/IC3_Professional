@@ -25,6 +25,24 @@ export default async function (ctx) {
   const r = await p.evaluate(() => { const a = document.querySelector('.lesson.todo .att-go'); return { the: document.querySelectorAll('.lesson.todo').length, tag: a ? a.innerText : '', href: a ? a.getAttribute('href') : '' }; });
   const cuoiTuan = dow > 6;
   check('thẻ tiết chưa ghi: nhãn "Chưa điểm danh" dẫn tới trang Điểm danh khi sổ lớp chưa có buổi', cuoiTuan || (r.the >= 1 && /Chưa điểm danh/.test(r.tag) && r.href === 'diem-danh.html'), r);
+  // 1 trang: bấm "Chưa điểm danh" → mục Lịch dạy & điểm danh mở ngay trong Sổ đầu bài (khung nhúng, không tab mới)
+  if (!cuoiTuan) {
+    await p.evaluate(() => document.querySelector('.lesson.todo .att-go').click());
+    await sleep(3500);
+    const g = await p.evaluate(() => {
+      const f = document.querySelector('#ddHost iframe'), d = f && f.contentDocument;
+      return { url: location.pathname, view: !document.querySelector('#ddHost').hidden, main: document.querySelector('#view').hidden, src: f ? f.getAttribute('src') : '',
+        topbar: d ? getComputedStyle(d.querySelector('.topbar')).display : '', tabs: d ? !!d.querySelector('#ddTabs') : false, nav: document.querySelector('#nav [data-v="dd"]')?.classList.contains('on') };
+    });
+    await ctx.shot(p, 'mot-trang.png', { fullPage: false });
+    check('1 trang: "Chưa điểm danh" mở mục Lịch dạy & điểm danh ngay trong Sổ đầu bài (khung nhúng, ẩn thanh trên)', /so-dau-bai/.test(g.url) && g.view && g.main && g.src === 'diem-danh.html?embed=1' && g.topbar === 'none' && g.tabs && g.nav, g);
+    // Từ khung điểm danh nhờ mở Sổ đầu bài → chuyển ngay sang mục Hôm nay của sổ, vẫn 1 trang
+    await p.evaluate(() => document.querySelector('#ddHost iframe').contentWindow.parent.postMessage({ type: 'sdb-open', url: 'so-dau-bai.html' }, location.origin));
+    await sleep(600);
+    const b = await p.evaluate(() => ({ view: !document.querySelector('#view').hidden, dd: document.querySelector('#ddHost').hidden, frame: !!document.querySelector('#ddHost iframe') }));
+    check('1 trang: khung điểm danh nhờ mở Sổ đầu bài → về mục sổ, khung giữ lại (không tải lại)', b.view && b.dd && b.frame, b);
+    await p.evaluate(() => localStorage.setItem('sodaubai_ui', JSON.stringify({ view: 'home' })));
+  }
   // Điều phối đã điểm danh hôm nay: 1 bạn vắng → nhãn đổi thành "Đã điểm danh · vắng 1"
   await p.evaluate(() => {
     const d = new Date(), ngay = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0');
@@ -94,7 +112,7 @@ export async function diemDanh({ base, page, check, sleep, shot }) {
   p.on('pageerror', (e) => errs.push(String(e)));
   p.on('request', (r) => { if (/firestore\.googleapis|firebaseio|identitytoolkit/.test(r.url())) fb.push(r.url().slice(0, 80)); });
   await stubAuth(p, base, { ...TEACHER, name: 'Nguyễn Hoài Bảo' });
-  await gotoSettled(p, base + 'diem-danh.html');
+  await gotoSettled(p, base + 'diem-danh.html?solo=1');
   const dow = await p.evaluate(() => { const d = new Date().getDay(); return d === 0 ? 8 : d + 1; });
   await p.evaluate((dw) => {
     const d = new Date(), ngay = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0');
