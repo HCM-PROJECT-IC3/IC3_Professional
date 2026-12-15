@@ -908,7 +908,7 @@
     const tietOf = (ss) => ss.length ? `Tiết ${ss.map((x) => x.tiet).join(', ')}` : '';
     const bookBtn = (key, col, main) => `<button type="button" class="dd-tbtn${main ? ' is-main' : ''}" data-book="${key}" data-col="${col}">Ghi sổ</button>`;
     const item = (key, col, title, sub, btn, more, tag) => `<li><div><b>${esc(title)}</b>${tag || ''}<small>${esc(sub)}</small></div>
-      <span class="dd-task-acts">${more || ''}${btn ? `<button type="button" class="dd-tbtn is-main" data-open="${key}"${col >= 0 ? ` data-col="${col}"` : ''}>${btn}</button>` : ''}</span></li>`;
+      <span class="dd-task-acts">${more || ''}${btn ? `<button type="button" class="dd-tbtn${more && more.includes('is-main') ? '' : ' is-main'}" data-open="${key}"${col >= 0 ? ` data-col="${col}"` : ''}>${btn}</button>` : ''}</span></li>`;
     // Trạng thái điểm danh buổi đó: nháp trên máy · đã có trên Sheet · chưa (đọc từ bản đã lưu, không mạng)
     const attTag = (key, ss) => {
       const r = rows.find((x) => x.key === key);
@@ -927,7 +927,7 @@
       .map((e, i) => ({ e, i, s: slotOf(e, who) })).sort((x, y) => slotOrder(x.s) - slotOrder(y.s) || x.i - y.i).map((x) => x.e);
     $('ddTodayList').innerHTML = today.length ? today.map((e) => item(e.key, e.sessions[0] ? e.sessions[0].col : -1, name(e.key, e.cls),
       [slotText(slotOf(e, who)), e.school, weekText(e, (rows.find((r) => r.key === e.key) || {}).nm), e.kind === 'done' ? 'đã tick hoàn thành' : '', usesBook && e.sessions.length && !unwritten(e) ? 'đã ghi sổ đầu bài' : ''].filter(Boolean).join(' · '),
-      attDone(e) && usesBook && unwritten(e) ? '' : 'Điểm danh', e.sessions[0] && (!usesBook || unwritten(e)) ? bookBtn(e.key, e.sessions[0].col, attDone(e)) : '', attTag(e.key, e.sessions))).join('')
+      'Điểm danh', e.sessions[0] && (!usesBook || unwritten(e)) ? bookBtn(e.key, e.sessions[0].col, attDone(e)) : '', attTag(e.key, e.sessions))).join('')
       : nextDayHtml(input, who, now, name, item);
     const unt = L.untickedSessions(input, who, now, 30);
     const miss = L.weekPlan(input, who, L.mondayOf(now), now).filter((e) => e.kind === 'missing');
