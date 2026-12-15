@@ -4,8 +4,9 @@
      • thẻ nổi nhẹ (bóng mềm 2 phía), ô chọn lõm xuống, nút đang chọn "ấn xuống"
      • màn rộng: bỏ thanh tiêu đề (tên trang + nút sáng/tối đã ở thanh trái), các thẻ cao theo nội dung
      • từ 1200px: Sân trường lấp chỗ dưới bước 2–3 (cạnh bước 1), hàng 4 ô Thử thách / Góc học tập / Đấu trường / Thêm ở đáy;
-     cả khối giữa màn theo chiều dọc; chữ 1 dòng
-   • thanh trái: "Kết quả của em" luôn có khung số liệu; menu thầy cô mở lên trên thành danh sách nổi, không đẩy thanh
+     chữ 1 dòng
+   • khối bài + thanh trái phủ đủ chiều cao màn, đầu/đáy thẳng hàng; phần dư chia vào khung và tranh Sân trường
+   • thanh trái: "Kết quả của em" luôn có khung số liệu; menu thầy cô mở trong thanh, không đè khung bước
    ============================================================ */
 :root {
   --soft-hi: rgba(255, 255, 255, .95);
@@ -57,6 +58,8 @@
 #lobby .lobby-card .btn-start:not(:disabled):active { box-shadow: var(--soft-press); }
 #lobby .lobby-card .btn-start:disabled { border-color: transparent; box-shadow: inset 2px 2px 5px var(--soft-in-lo), inset -2px -2px 5px var(--soft-in-hi); }
 
+/* Chữ phụ trong nút chế độ (Không tính giờ / 35 phút/bài / Không có ở Bài học): 1 dòng */
+#lobby .lobby-card #examModeToggle .mt-mode-btn small { white-space: nowrap; font-size: .8rem; }
 /* Dòng lý do dưới nút Ôn luyện/Kiểm tra đã bỏ (lý do nằm trong nút Kiểm tra) */
 .lobby-mode-note { display: none; }
 
@@ -71,9 +74,9 @@
   #lobby .lobby-card #minitestGroup, #lobby .lobby-card .lobby-col > .form-group:last-child { margin-bottom: 0; }
   #lobby .lobby-card #startHint { margin-bottom: 0; }
 
-  /* Cả khối ở giữa màn theo chiều dọc (nội dung cao hơn màn thì bắt đầu từ trên, không bị cắt) */
-  #lobby .lobby-right { display: flex; flex-direction: column; justify-content: safe center; min-height: 100vh; box-sizing: border-box; padding-bottom: 1rem; }
-  #lobby .lobby-card { margin: 0; }
+  /* Khối bài phủ đủ chiều cao màn (không dải trống trên/dưới); phần dư chia vào các khung + Sân trường (từ 1200px) */
+  #lobby .lobby-right { display: flex; flex-direction: column; min-height: 100vh; box-sizing: border-box; padding-top: 1rem; padding-bottom: 1rem; }
+  #lobby .lobby-card { margin: 0; flex: 1 1 auto; }
 
   /* Dải dưới: hàng Sân trường, kẻ mảnh, rồi 4 ô lối đi tiếp nổi nhẹ */
   #lobby .lobby-card .lobby-col-more { padding: 1rem 1.1rem 1.1rem; }
@@ -91,14 +94,15 @@
   /* Tên ô luôn 1 dòng (đủ chỗ: 4 ô từ 1280px, 2×2 hẹp hơn) */
   #lobby .lobby-col-more :is(.ls-t b, .dc-open-text b) { white-space: nowrap; }
 
-  /* Thanh trái: thẻ nổi cao vừa nội dung, giữa màn cùng khối bài (trước: cột cao hết màn, giữa thanh trống) */
+  /* Thanh trái: thẻ nổi cao bằng khối bài (đầu, đáy thẳng hàng), dính khi cuộn; nội dung dài thì tự cuộn trong thẻ */
+  body #lobby { grid-template-columns: 236px minmax(0, 1fr); }
   #lobby .lobby-side {
-    /* dính giữa màn đang xem (trang dài thì vẫn ở giữa khi cuộn) */
-    align-self: start; position: sticky; top: 50%; transform: translateY(-50%); height: auto; margin: 0 0 0 .9rem; padding: 1rem .75rem .75rem; overflow: visible;
+    align-self: start; position: sticky; top: 1rem; transform: none; height: calc(100vh - 2rem); margin: 1rem 0 1rem .9rem; padding: 1rem .75rem .75rem;
+    overflow-x: hidden; overflow-y: auto; scrollbar-width: thin;
     border: 1px solid color-mix(in srgb, var(--glass-line) 55%, transparent); border-radius: 14px;
     box-shadow: 6px 8px 20px var(--soft-lo), -5px -5px 14px var(--soft-hi);
   }
-  #lobby .lobby-side-foot { margin-top: .5rem; }
+  #lobby .lobby-side-foot { margin-top: auto; }
   .lobby-side-brand { align-items: center; }
   .lobby-side-brand > .theme-toggle {
     position: relative; inset: auto; top: auto; right: auto; flex: none; margin-left: auto; width: 34px; height: 34px; border-radius: 10px;
@@ -109,23 +113,31 @@
   /* "Kết quả của em" luôn hiện (khung số liệu "—" khi chưa chọn tên) — lấp phần giữa thanh */
   #lobby .lobby-me, #lobby .lobby-me:not(:has(dl, ul)) { display: block; }
   #lobby .lobby-me p { margin-top: .5rem; }
-  /* Menu thầy cô: mở LÊN TRÊN thành danh sách nổi (không đẩy thanh, không khung lồng khung), chữ 1 dòng */
-  #lobby .lobby-side-foot { position: relative; }
-  #lobby .lobby-side-foot .lobby-staff { display: block; background: none; }
+  /* Menu thầy cô: mở ngay trong thanh, phía trên nút (chỗ trống của thanh) — không đè sang khung bước 1; danh sách phẳng, chữ 1 dòng */
+  #lobby .lobby-side-foot .lobby-staff { display: flex; flex-direction: column-reverse; background: none; }
   #lobby .lobby-side-foot .lobby-staff[open] { background: none; }
   #lobby .lobby-side-foot .lobby-staff[open] > .lobby-staff-label { box-shadow: var(--soft-press); }
   #lobby .lobby-side-foot .lobby-staff-links {
-    position: absolute; left: 0; bottom: calc(100% + .5rem); top: auto; right: auto; z-index: 40; width: max-content; min-width: 100%; max-width: 280px;
-    display: grid; gap: .1rem; padding: .4rem; border: 1px solid color-mix(in srgb, var(--glass-line) 70%, transparent); border-radius: 12px;
-    background: var(--card, var(--glass)); box-shadow: 0 12px 28px rgba(16, 24, 40, .22), -3px -3px 10px var(--soft-hi);
+    position: static; width: auto; max-width: none; display: grid; gap: .05rem; margin: 0 0 .45rem; padding: 0 0 .45rem;
+    border: 0; border-bottom: 1px solid color-mix(in srgb, var(--glass-line) 60%, transparent); border-radius: 0; background: none; box-shadow: none;
   }
-  #lobby .lobby-side-foot .lobby-staff-btn { min-height: 2.5rem; padding: .35rem .75rem; border-radius: 9px; font-size: .88rem; font-weight: 600; white-space: nowrap; }
-
+  #lobby .lobby-side-foot .lobby-staff-btn { min-height: 2.3rem; padding: .3rem .5rem; border-radius: 9px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
 }
 /* Từ 1200px (3 cột): Sân trường lên chỗ trống dưới bước 2–3, ngay cạnh bước 1 — nhìn thấy ngay, bấm gần;
    4 lối đi tiếp thành hàng ô riêng ở đáy. .lobby-col-more chỉ còn là vỏ (display: contents), không thêm ô lồng ô. */
 @media (min-width: 1200px) {
-  #lobby .lobby-card { grid-template-areas: "c1 c2 c3" "c1 san san" "t t t"; grid-template-rows: auto 1fr auto; }
+  /* Mặc định (chưa chọn trường / đã chọn xong lớp — bước 1 ngắn): Sân trường trải ngang dưới 3 khung.
+     Đang mở lưới Khối/lớp (bước 1 cao): Sân trường lấp chỗ dưới bước 2–3, cạnh bước 1. */
+  #lobby .lobby-card { grid-template-areas: "c1 c2 c3" "san san san" "t t t"; grid-template-rows: auto minmax(0, 1fr) auto; align-items: stretch; }
+  #lobby .lobby-card:has(.lobby-col-1 .cp-classes) { grid-template-areas: "c1 c2 c3" "c1 san san" "t t t"; }
+  /* 3 khung cao bằng nhau theo hàng; khoảng dư chia đều lên trên từng nhóm (nhóm cuối sát đáy) — không hố trống dưới nút Bắt đầu */
+  #lobby .lobby-card > :is(.lobby-col-1, .lobby-col-2, .lobby-col-3) { align-self: stretch; display: flex; flex-direction: column; }
+  #lobby .lobby-card > :is(.lobby-col-1, .lobby-col-2, .lobby-col-3) > :is(.form-group:not([hidden]), .form-row, .btn-start) { margin-top: auto; }
+  /* nhóm đầu tiên luôn sát tiêu đề khung (khoảng dư chỉ nằm GIỮA các nhóm) */
+  #lobby .lobby-card > :is(.lobby-col-1, .lobby-col-2, .lobby-col-3) > :is(.form-group:not([hidden]), .form-row):not(:is(.form-group:not([hidden]), .form-row) ~ *) { margin-top: 0; }
+  /* Bước 3 ít nội dung hơn bước 1–2: 2 nút Ôn luyện / Kiểm tra cao lên lấp chỗ (tối đa 9.5rem) — nút to dễ bấm, không hố giữa khung */
+  #lobby .lobby-card > .lobby-col-3 > .form-group:has(> #examModeToggle) { flex: 1 1 auto; display: flex; flex-direction: column; max-height: 9.5rem; }
+  #lobby .lobby-card > .lobby-col-3 #examModeToggle { flex: 1 1 auto; align-items: stretch; }
   #lobby .lobby-card > .lobby-col-more { display: contents; }
   #lobby .lobby-card > .lobby-col-more > .lobby-more-label { display: none; }
   #lobby .lobby-card > .lobby-col-more > .ls-san {
@@ -134,16 +146,22 @@
     box-shadow: 6px 8px 20px var(--soft-lo), -5px -5px 14px var(--soft-hi);
   }
   #lobby .lobby-card > .lobby-col-more > .ls-san:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+  /* Hàng 3 khung cao theo nội dung; phần cao dư của màn dồn cho thẻ Sân trường: tranh lớn theo chiều cao thẻ (giữ tỉ lệ), tối đa 260px */
+  #lobby .lobby-card > .lobby-col-more > .ls-san .ls-canh { align-self: stretch; width: auto; height: auto; min-height: 70px; max-height: 260px; aspect-ratio: 200 / 76; }
   #lobby .lobby-card > .lobby-col-more > .ls-san .ls-di { padding: .45rem .9rem; border-radius: 10px; box-shadow: 3px 3px 8px var(--soft-lo), -3px -3px 8px var(--soft-hi); text-decoration: none; }
   #lobby .lobby-card > .lobby-col-more > .ls-san:hover .ls-di { box-shadow: var(--soft-press); }
   #lobby .lobby-card > .lobby-col-more > .lobby-extras { grid-area: t; min-width: 0; margin: 0; }
-  /* Bước 1 cao bằng bước 2 + Sân trường: chia đều khoảng dư giữa Trường / Lớp + Họ tên (không để trống dưới khung) */
-  #lobby .lobby-card > .lobby-col-1 { align-self: stretch; display: flex; flex-direction: column; }
-  #lobby .lobby-card > .lobby-col-1 > :is(.form-group:not([hidden]), .form-row) { margin-top: auto; margin-bottom: auto; }
 }
 
+/* Màn rộng và cao: chữ, ô chọn, nút lớn dần theo chiều cao màn (mọi cỡ trong trang tính theo rem) — nội dung tự phủ màn,
+   không phải chia khoảng trống thành hố trong khung. Chỉ khi đang ở sảnh (vào bài thì #lobby bị ẩn → cỡ chữ về mặc định). */
+@media (min-width: 1200px) and (min-height: 800px) {
+  html:not(:has(#lobby[style*="none"])) { font-size: clamp(16px, min(calc(1.85vh + 1.5px), 1.25vw), 19px); }
+}
 /* Màn rộng nhưng chưa đủ chỗ cho 4 ô một hàng: 2×2, chữ không xuống dòng, không bị cắt */
+@media (min-width: 1280px) and (max-width: 1439px) { body #lobby { grid-template-columns: 222px minmax(0, 1fr); } }
 @media (min-width: 1100px) and (max-width: 1279px) {
+  body #lobby { grid-template-columns: 214px minmax(0, 1fr); }
   #lobby .lobby-col-more > .lobby-extras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Màn rộng và cao (máy chiếu, màn 24"): ô to hơn cho dễ bấm/dễ nhìn từ xa */
