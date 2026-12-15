@@ -122,9 +122,10 @@
     // Em đứng trước cửa phòng cần đến (hết việc thì đứng giữa sân); vị trí theo % chiều ngang khung tranh
     const xEm = dich ? PH[dich][0] + 17 : 92; // đứng cạnh cửa, không che biển phòng và mũi tên
     a.innerHTML = `<span class="ls-canh" aria-hidden="true">${canhNho(c, dich)}<span class="ls-em" style="left:${(xEm / 2).toFixed(1)}%">${B.svg(BC.lookOf(p, ten || 'Em'))}</span></span>`
-      + `<span class="ls-chu"><b>Sân trường</b><span></span></span><span class="ls-di">Vào sân</span>`;
-    a.querySelector('.ls-chu span').textContent = (nv.phong ? 'Việc của em: ' : '') + nv.viec;
-    a.title = 'Mở Đấu trường ở Sân trường: Lớp học, Phòng Tin học, Thư viện, Phòng Truyền thống';
+      + `<span class="ls-chu"><b>Sân trường</b></span><span class="ls-di">Vào sân</span>`;
+    // Việc cần làm chỉ còn ở tên nút (đọc màn hình / rê chuột) — trên trang chỉ có tranh: em đứng trước phòng cần đến
+    a.title = nv.phong ? `Vào Sân trường · Việc của em: ${nv.viec}` : 'Vào Sân trường: Lớp học, Phòng Tin học, Thư viện, Phòng Truyền thống';
+    a.setAttribute('aria-label', a.title);
     col.prepend(a);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

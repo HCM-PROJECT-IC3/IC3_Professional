@@ -456,7 +456,7 @@
   }
 
   function mount() {
-    const box = document.querySelector('.lobby-card .lobby-extras');
+    const box = document.getElementById('lobbyExtras') || document.querySelector('.lobby-card .lobby-extras'); // khối có thể nằm ở thanh trái (màn rộng)
     if (!box || $('dailyChallengeBtn')) return;
     const btn = document.createElement('button');
     btn.type = 'button';

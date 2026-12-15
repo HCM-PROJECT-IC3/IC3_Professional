@@ -78,7 +78,6 @@
     const buoc = !done1 ? 1 : !done2 ? 2 : !done3 ? 3 : 0;
     [1, 2, 3].forEach((n) => document.querySelector('#lobby .lobby-col-' + n)?.classList.toggle('is-buoc', n === buoc));
     renderMe();
-    renderModeNote();
     document.querySelectorAll('.lobby-card .is-next-field').forEach((el) => el.classList.remove('is-next-field'));
     if (btn.disabled && need) $(need.id)?.classList.add('is-next-field');
     const hint = $('startHint');
@@ -87,17 +86,6 @@
     const ready = !btn.disabled;
     hint.textContent = btn.disabled && need ? need.text : ready ? 'Đã đủ thông tin. Bấm Bắt đầu để làm bài.' : '';
     hint.classList.toggle('is-ready', ready);
-  }
-
-  /** Bài học chỉ làm ở chế độ Ôn luyện (quiz-engine.js khoá nút Kiểm tra): ghi rõ lý do, máy cảm ứng không có tooltip. */
-  function renderModeNote() {
-    const b = $('examModeTestBtn'), wrap = $('examModeToggle');
-    if (!b || !wrap) return;
-    let note = $('lobbyModeNote');
-    if (!note) { note = document.createElement('p'); note.id = 'lobbyModeNote'; note.className = 'lobby-mode-note'; wrap.after(note); }
-    note.hidden = !(b.disabled && b.title);
-    // Nói lý do nút Kiểm tra bị khoá (trước: "Bài học không tính giờ." lặp lại chữ trong nút Ôn luyện)
-    note.textContent = note.hidden ? '' : 'Bài học chỉ làm Ôn luyện. Muốn tính giờ, chọn Ôn tập hoặc Kiểm tra ở bước 2.';
   }
 
   // "Kết quả của em": chỉ tính lại khi đổi học sinh hoặc vừa nộp bài. Trước đây mỗi cú bấm/gõ trong form lại đọc + parse
@@ -131,49 +119,8 @@
     try { m = window.EduLearningHub?.studentSummary?.() || null; } catch (e) { console.warn('[lobby] Kết quả của em:', e); }
     const html = meMarkup(m);
     if (html !== meHtml) { box.innerHTML = html; meHtml = html; }
-    renderHello(m);
-    renderBadges(m);
     lastDone = m && m.recent && m.recent[0] ? m.recent[0] : null;
     renderNext();
-  }
-
-  /** Huy hiệu: mục tiêu nhỏ, rõ ràng (bài đã làm, chuỗi ngày, điểm cao, ôn câu sai). Chưa chọn tên → hiện mờ để em biết có gì. */
-  const BADGES = [
-    { id: 'first', fa: 'fa-flag', c: 'var(--ic-blue)', name: 'Bài đầu tiên', goal: 1, val: (m) => m.done },
-    { id: 'five', fa: 'fa-book-open', c: 'var(--ic-blue)', name: 'Chăm chỉ', goal: 5, unit: 'bài', val: (m) => m.done },
-    // Tính trên toàn bộ lịch sử (learning-hub studentSummary) — trước đây chỉ 4 bài gần nhất / chuỗi hiện tại nên huy hiệu đã đạt bị mất.
-    { id: 'streak', fa: 'fa-fire', c: 'var(--ic-orange)', name: 'Học 3 ngày liền', goal: 3, unit: 'ngày', val: (m) => Math.max(m.streak || 0, m.bestStreak || 0) },
-    { id: 'good', fa: 'fa-star', c: 'var(--ic-green)', name: 'Đạt từ 80%', goal: 1, val: (m) => (m.good != null ? m.good : (m.recent || []).filter((r) => r.score >= 80).length) },
-    { id: 'full', fa: 'fa-medal', c: 'var(--ic-orange)', name: 'Điểm tuyệt đối', goal: 1, val: (m) => (m.perfect != null ? m.perfect : (m.recent || []).filter((r) => r.score >= 100).length) },
-    { id: 'twenty', fa: 'fa-trophy', c: 'var(--ic-green)', name: 'Siêng năng', goal: 20, unit: 'bài', val: (m) => m.done },
-  ];
-  let badgeKey = '';
-  function renderBadges(m) {
-    const ul = $('lobbyBadges');
-    if (!ul) return;
-    const got = BADGES.map((b) => { const v = m ? Math.max(0, Number(b.val(m)) || 0) : 0; return { b, v, ok: v >= b.goal }; });
-    const key = got.map((x) => x.v).join(',') + (m ? '1' : '0');
-    if (key === badgeKey) return;
-    // Vừa mở khoá huy hiệu mới (cùng học sinh) → nảy nhẹ để em để ý
-    const before = new Set(badgeKey ? badgeKey.split(',').map((v, i) => (+v >= BADGES[i].goal ? BADGES[i].id : '')).filter(Boolean) : []);
-    const fresh = badgeKey && m ? got.filter((x) => x.ok && !before.has(x.b.id)).map((x) => x.b.id) : [];
-    badgeKey = key;
-    $('lobbyBadgeN').textContent = m ? `${got.filter((x) => x.ok).length}/${BADGES.length}` : '';
-    // 1 hàng icon gọn (tên ở chú thích khi rê chuột / trình đọc màn hình) + 1 dòng "Mục tiêu tiếp theo" có thanh tiến độ
-    ul.innerHTML = got.map(({ b, v, ok }) => {
-      const label = `${b.name}${b.goal > 1 ? ` — ${Math.min(v, b.goal)}/${b.goal} ${b.unit || ''}` : ''}${ok ? ' (đã đạt)' : ' (chưa đạt)'}`;
-      return `<li class="${ok ? 'is-on' : ''}${fresh.includes(b.id) ? ' is-new' : ''}" style="--bc:${b.c}" title="${esc(label)}" aria-label="${esc(label)}">
-        <i class="fa-solid ${b.fa}" aria-hidden="true"></i></li>`;
-    }).join('');
-    const goal = $('lobbyGoal');
-    if (!goal) return;
-    const next = got.find((x) => !x.ok);
-    if (!m) { goal.innerHTML = '<span class="lg-t">Chọn tên để mở khoá</span>'; return; }
-    if (!next) { goal.innerHTML = '<span class="lg-t is-done"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Em đã có đủ huy hiệu!</span>'; return; }
-    const pct = Math.round(Math.min(next.v, next.b.goal) / next.b.goal * 100);
-    goal.innerHTML = `<span class="lg-t">Tiếp theo: <b>${esc(next.b.name)}</b></span>
-      <span class="lg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${next.b.goal}" aria-valuenow="${Math.min(next.v, next.b.goal)}"><i style="width:${pct}%;background:${next.b.c}"></i></span>
-      <span class="lg-n">${Math.min(next.v, next.b.goal)}/${next.b.goal}</span>`;
   }
 
   /** Màn rộng (có thanh trái): chuyển menu thầy cô xuống đáy thanh trái — mở trong thanh, không đè lên bước 3. Màn hẹp: về lại đầu trang. */
@@ -184,6 +131,27 @@
     const put = () => {
       if (mq.matches && staff.parentNode !== foot) foot.appendChild(staff);
       else if (!mq.matches && staff.parentNode === foot) domains.after(staff);
+    };
+    put();
+    mq.addEventListener ? mq.addEventListener('change', put) : mq.addListener(put);
+  }
+
+  /** Màn rộng: Thử thách hôm nay / Góc học tập / Đấu trường / Thêm lên thanh trái (thay hàng nút dưới đáy, lấp chỗ trống
+      của thanh), nút sáng/tối vào hàng tên trang (thanh tiêu đề đã bỏ). Màn hẹp (không có thanh trái): về chỗ cũ.
+      Các module chèn nút tìm khối theo id #lobbyExtras / nút #lobbyMoreBtn nên chuyển chỗ không ảnh hưởng. */
+  function placeTools() {
+    const extras = $('lobbyExtras'), tools = $('lobbyTools'), col = document.querySelector('.lobby-col-more');
+    const theme = $('themeToggle'), brand = document.querySelector('.lobby-side-brand');
+    if (!extras || !tools || !col) return;
+    const mq = window.matchMedia('(min-width: 1100px)');
+    const put = () => {
+      if (mq.matches) {
+        if (extras.parentNode !== tools) tools.appendChild(extras);
+        if (theme && brand && theme.parentNode !== brand) brand.appendChild(theme);
+      } else {
+        if (extras.parentNode !== col) col.appendChild(extras);
+        if (theme && theme.parentNode === brand) document.body.prepend(theme);
+      }
     };
     put();
     mq.addEventListener ? mq.addEventListener('change', put) : mq.addListener(put);
@@ -233,21 +201,6 @@
     });
   }
 
-  /** Lời chào ở thanh tiêu đề: học sinh thấy ngay máy đang ghi bài cho AI (máy dùng chung: tránh làm bài dưới tên bạn khác). */
-  function renderHello(m) {
-    const h = $('lobbyHello'), sub = $('lobbyHelloSub');
-    if (!h) return;
-    const name = $('studentName')?.value || '';
-    const canh = window.EduSeason ? window.EduSeason.tuUrl(location.search) : null;
-    // Chưa chọn tên: dòng phụ là lời chào theo buổi + thời tiết (js/season-core.js, không gọi mạng)
-    if (!name) { h.textContent = 'Luyện tập và kiểm tra'; if (sub) sub.textContent = canh ? window.EduSeason.loiChao(canh) : ''; return; }
-    h.textContent = name.trim();
-    if (sub) {
-      const cls = $('studentClass')?.value, sch = $('studentSchool')?.value;
-      sub.textContent = [cls ? 'Lớp ' + cls : '', sch].filter(Boolean).join(' · ') ;
-    }
-  }
-
   function init() {
     window.addEventListener('edu:record-saved', () => renderMe(true));
     window.addEventListener('edu:hub-closed', () => renderMe(true));
@@ -263,7 +216,7 @@
     });
     autoAdvance();
     placeStaff();
-    renderBadges(null);
+    placeTools();
     ['categorySelect', 'levelSelect', 'minitestSelect'].forEach((id) => $(id)?.addEventListener('change', () => setTimeout(renderNext, 0)));
     const more = $('lobbyMoreBtn');
     more?.addEventListener('click', () => {
