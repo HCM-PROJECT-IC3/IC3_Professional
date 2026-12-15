@@ -38,6 +38,14 @@ export default async function (ctx) {
   await sleep(2400);
   const r2 = await p.evaluate(() => ({ tag: document.querySelector('.lesson.todo .tag.ok')?.innerText || '', chua: !!document.querySelector('.lesson.todo .att-go') }));
   check('sổ lớp có điểm danh hôm nay: thẻ tiết hiện "Đã điểm danh · vắng 1", hết nhãn "Chưa điểm danh"', cuoiTuan || (/Đã điểm danh · vắng 1/.test(r2.tag) && !r2.chua), r2);
+  // Đường ?auto=1 (nút "Ghi sổ tự động" bên Điểm danh): mở trang là tự ghi, không cần bấm gì thêm
+  await p.goto(base + 'so-dau-bai.html?auto=1', { waitUntil: 'networkidle0' });
+  await sleep(3000);
+  const viaUrl = await p.evaluate(() => { const b = JSON.parse(localStorage.getItem('sodaubai_v1')), e = (b.entries || []).filter((x) => x.auto); return { n: e.length, cmt: e.every((x) => x.uu && x.hc), uu: e.map((x) => x.uu) }; });
+  check('Mở ?auto=1: tiết đã điểm danh được ghi luôn (vắng, bài, nhận xét ngắn)', cuoiTuan || (viaUrl.n === 1 && viaUrl.cmt && viaUrl.uu.every((t) => t.length < 160)), viaUrl);
+  await p.evaluate(() => { const b = JSON.parse(localStorage.getItem('sodaubai_v1')); b.entries = b.entries.filter((x) => !x.auto); localStorage.setItem('sodaubai_v1', JSON.stringify(b)); });
+  await p.reload({ waitUntil: 'networkidle0' });
+  await sleep(2000);
   // Ghi tự động: 1 lần bấm → tiết đã có điểm danh thành tiết đã ghi (vắng từ sổ lớp, bài, nhận xét), đánh dấu để xem lại
   const au = await p.evaluate(async () => {
     const btn = document.querySelector('#hAuto'); if (!btn) return { loi: 'không có nút Ghi tự động', html: document.querySelector('#view')?.innerText.slice(0, 300) };
@@ -118,4 +126,9 @@ export async function diemDanh({ base, page, check, sleep, shot }) {
   const bd = await p.evaluate(() => ({ dbg: [document.querySelector('#ddClass')?.value, document.querySelectorAll('#ddClass option').length, document.querySelector('#ddStats')?.hidden, (document.querySelector('#ddStatus')||{}).innerText, document.querySelector('[data-panel=class]')?.hidden], sum: document.querySelector('#ddMap summary')?.innerText || '', v: document.querySelectorAll('#ddMap td.is-v').length, hang: document.querySelectorAll('#ddMap tbody tr').length }));
   check('Điểm danh: bản đồ vắng liệt kê bạn có vắng × tiết đã điểm danh', /2 bạn × 2 tiết/.test(bd.sum) && bd.hang === 2 && bd.v === 3, bd);
   check('Điểm danh: không lỗi JS', !errs.length, errs);
+  // Bấm "Ghi sổ tự động" ở Hôm nay → mở đúng ?auto=1 (phần ghi tự động từ ?auto=1 đã có test riêng ở bộ Sổ đầu bài bên dưới)
+  if (dow > 1 && hn.n) {
+    const url = await p.evaluate(() => { let u = ''; window.open = (x) => { u = x; return null; }; document.querySelector('#ddTodayList [data-auto]').click(); return u; });
+    check('Bấm "Ghi sổ tự động" ở Hôm nay: mở Sổ đầu bài với ?auto=1 (ghi luôn, không qua khung nhập)', url === 'so-dau-bai.html?auto=1', url);
+  }
 }
