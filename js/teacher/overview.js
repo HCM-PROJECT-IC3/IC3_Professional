@@ -9,7 +9,7 @@
 
   const SOLOP = 'eduquiz_solop_v1';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const KIND = { done: 'Đã dạy', planned: 'Chưa tick hoàn thành', expected: 'Dự kiến' };
+  const KIND = { done: 'Đã dạy', planned: 'Chưa tick hoàn thành', expected: 'Dự kiến', tkb: 'Chưa có sổ lớp' };
   const dm = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
   let me = { uid: '', name: '' };
 
@@ -17,9 +17,15 @@
     let store = {};
     try { store = JSON.parse(localStorage.getItem(SOLOP)) || {}; } catch (e) { store = {}; }
     if (store.owner && store.owner !== me.uid) store = {};
+    const teacher = store.me || me.name, now = new Date(), L = global.EduSoLop;
+    // Lịch giảng dạy đã lưu trên máy (Điểm danh / Lịch giảng dạy đọc trước đó): 0 lượt đọc thêm
+    let tkb = null;
+    try {
+      const w = global.EduSoLopTkb && global.EduSoLopTkb.peek(teacher, me, L.mondayOf(now));
+      if (w) tkb = { cells: L.tkbCells(w.days, w.times), strict: true };
+    } catch (e) { tkb = null; }
     return global.EduOverviewCore.build({
-      store, books: global.EduSdbSources.listBooks(localStorage, me.uid), teacher: store.me || me.name, now: new Date(),
-      L: global.EduSoLop, SRC: global.EduSdbSources,
+      store, books: global.EduSdbSources.listBooks(localStorage, me.uid), teacher, now, L, SRC: global.EduSdbSources, tkb,
     });
   }
 
@@ -32,8 +38,8 @@
     return days.map((t) => {
       const d = new Date(t), items = week.filter((e) => e.date.getTime() === t);
       return `<div class="ov-day${items[0].today ? ' is-today' : ''}"><div class="ov-date"><span>${global.EduSoLop.THU[d.getDay()]}</span><b>${dm(d)}</b></div>
-        <ul>${items.map((e) => `<li class="k-${e.kind}"><b>${esc(e.name)}</b> <small>${esc(e.school)}</small>
-          <span>${e.tiet.length ? `Tiết ${e.tiet.join(', ')}` : 'Tiết kế tiếp'}${e.bai.length ? ' · ' + esc(e.bai.join(' · ')) : ''}</span>${e.kind === 'done' ? '' : `<em>${KIND[e.kind]}</em>`}</li>`).join('')}</ul></div>`;
+        <ul>${items.map((e) => `<li class="k-${e.kind}"><b>${esc(e.name)}</b>${e.time ? ` <time>${esc(e.time)}</time>` : ''} <small>${esc(e.school)}</small>
+          <span>${e.kind === 'tkb' ? 'Theo Lịch giảng dạy' : e.tiet.length ? `Tiết ${e.tiet.join(', ')}` : 'Tiết kế tiếp'}${e.bai.length ? ' · ' + esc(e.bai.join(' · ')) : ''}</span>${e.kind === 'done' ? '' : `<em>${KIND[e.kind]}</em>`}</li>`).join('')}</ul></div>`;
     }).join('');
   }
 
@@ -42,8 +48,8 @@
     if (!root) return;
     const r = read(), k = r.kpi;
     const actions = `<section class="ov-card"><h3>Thao tác nhanh</h3><div class="ov-actions">
-      <a href="diem-danh.html" target="_blank" rel="noopener"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i> Điểm danh</a>
-      <a href="so-dau-bai.html" target="_blank" rel="noopener"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i> Sổ đầu bài</a>
+      <a href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i> Lịch dạy & điểm danh</a>
+      <a href="so-dau-bai.html" target="eduquiz-sodaubai"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i> Sổ đầu bài</a>
       <button type="button" data-nav="navBuilder"><i class="fa-solid fa-file-pen" aria-hidden="true"></i> Soạn đề</button>
       <a href="goi-ten.html" target="_blank" rel="noopener"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Gọi tên</a>
       <a href="teaching-schedule.html"><i class="fa-solid fa-calendar" aria-hidden="true"></i> Lịch giảng dạy</a>
@@ -54,8 +60,8 @@
     const hello = `<h2 class="ov-hello">Xin chào${me.name ? ', ' + esc(me.name) : ''}</h2>`;
     if (!r.hasData) {
       root.innerHTML = `${hello}<div class="ov-grid"><section class="ov-card ov-start"><h3>${r.unmatched ? 'Chưa thấy lớp mang tên của bạn' : 'Chưa có sổ lớp trên máy này'}</h3>
-        <p>${r.unmatched ? 'Máy này đã đọc sổ lớp nhưng tên trên Sheet khác tên tài khoản. Mở Điểm danh, thẻ Cài đặt, sửa "Tên của tôi" cho đúng ô TÊN GV.' : 'Mở Điểm danh và bấm "Cập nhật tất cả" để đọc sổ lớp. Lịch dạy, chuyên cần và tiến độ sẽ hiện ở đây.'}</p>
-        <a class="ov-go" href="diem-danh.html" target="_blank" rel="noopener">Mở Điểm danh</a></section>${actions}</div>`;
+        <p>${r.unmatched ? 'Máy này đã đọc sổ lớp nhưng tên trên Sheet khác tên tài khoản. Mở Lịch dạy & điểm danh, thẻ Cài đặt, sửa "Tên của tôi".' : 'Mở Lịch dạy & điểm danh, bấm "Cập nhật tất cả" để đọc sổ lớp.'}</p>
+        <a class="ov-go" href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai">Mở Lịch dạy & điểm danh</a></section>${actions}</div>`;
       return;
     }
     const show = r.progress.slice(0, 8);
@@ -88,7 +94,7 @@
     const root = document.getElementById('overviewRoot');
     root.addEventListener('click', (e) => { const b = e.target.closest('[data-nav]'); if (b) document.getElementById(b.dataset.nav)?.click(); });
     document.getElementById('navOverview')?.addEventListener('click', render);
-    global.addEventListener('storage', (e) => { if (e.key === SOLOP || String(e.key).startsWith('sodaubai_v1')) render(); });
+    global.addEventListener('storage', (e) => { if (e.key === SOLOP || e.key === 'eduquiz_tkb_v2' || String(e.key).startsWith('sodaubai_v1')) render(); });
     render();
     return read().hasData;
   }

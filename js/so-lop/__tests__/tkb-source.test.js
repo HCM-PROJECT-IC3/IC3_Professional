@@ -123,6 +123,13 @@ var classesOf = function (days, d, s) { return days[d][s].map(function (c) { ret
   await T10.week('HCM0328', mon);
   assertEq('remember không kèm lịch (vừa lưu 1 phần) → tuần đó đọc lại', R10.n.sched, 1);
 
+  // 11. peek: chỉ đọc bản trên máy (Tổng quan) — 0 lượt đọc, không có thì null
+  T10.remember('HCM0328', undefined, T10.weekKeyOf(mon), { days: { '3': { morning: { type: 'Dạy chính', periods: ['4.4'] } } } }, null);
+  var n11 = R10.n.sched + R10.n.periods;
+  var pk = T10.peek('Nguyễn Hoài Bảo', { name: 'Nguyễn Hoài Bảo', teacherCode: 'HCM0328' }, mon);
+  assertEq('peek: lớp + giờ từ bản trên máy, 0 lượt đọc', [pk && pk.days['3'].morning[0].maLop, pk && pk.times['3'].morning[0].start, R10.n.sched + R10.n.periods - n11], ['4.4', '07:35', 0]);
+  assertEq('peek: máy chưa có Lịch giảng dạy của GV → null', T10.peek('Người Lạ', null, mon), null);
+
   console.log(failures ? failures + ' FAIL' : 'Tất cả PASS');
   process.exit(failures ? 1 : 0);
 })();
