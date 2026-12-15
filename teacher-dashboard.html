@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="lib/fontawesome/css/fa.min.css">
 <link rel="stylesheet" href="css/ai-assist.css">
+<link rel="stylesheet" href="css/select-picker.css">
 </head>
 <body>
 
@@ -59,15 +60,15 @@
   <div class="filters-card">
     <div class="filter-item" id="f-school-wrap" hidden>
       <label for="f-school">Trường</label>
-      <select id="f-school"><option value="">Tất cả trường của tôi</option></select>
+      <select data-picker id="f-school"><option value="">Tất cả trường của tôi</option></select>
     </div>
     <div class="filter-item">
       <label for="f-class">Lớp</label>
-      <select id="f-class"><option value="">Tất cả</option></select>
+      <select data-picker id="f-class"><option value="">Tất cả</option></select>
     </div>
     <div class="filter-item">
       <label for="f-exam">Bài thi</label>
-      <select id="f-exam"><option value="">Tất cả</option></select>
+      <select data-picker id="f-exam"><option value="">Tất cả</option></select>
     </div>
     <div class="filter-item">
       <label for="f-range">Khoảng thời gian</label>
@@ -386,5 +387,6 @@
 <script>
   initGameModal({ openBtnId: 'openShelfBtn', overlayId: 'shelfModalOverlay', closeBtnId: 'closeShelfModalBtn', frameId: 'shelfModalFrame', persist: true });
 </script>
+<script src="js/ui/select-picker.js"></script>
 </body>
 </html>
