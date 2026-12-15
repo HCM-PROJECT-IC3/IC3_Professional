@@ -43,17 +43,18 @@
       <span class="nav-icon"><i class="fa-solid fa-book-open"></i></span>
       <span>Bộ đề của tôi</span>
     </div>
+    <!-- Soạn đề: mở từ nút "Soạn đề mới" của Bộ đề (không còn mục riêng trên menu, phần tử giữ lại cho các nút gọi tới) -->
     <div class="nav-item" data-section="builder" id="navBuilder" title="Soạn đề">
       <span class="nav-icon"><i class="fa-solid fa-file-pen"></i></span>
       <span>Soạn đề</span>
     </div>
-    <div class="nav-item" data-section="reports" id="navReports" title="Báo cáo kết quả">
+    <div class="nav-item" data-section="reports" id="navReports" title="Kết quả bài làm: báo cáo, lớp của tôi, gom kết quả mã/file">
       <span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span>
-      <span>Báo cáo kết quả</span>
+      <span>Kết quả</span>
     </div>
     <a class="nav-item link-plain" href="teacher-dashboard.html" id="teacherDashboardLink" style="display:none;" title="Kết quả bài làm các lớp của tôi: điểm, câu hay sai, so sánh đợt kiểm tra">
       <span class="nav-icon"><i class="fa-solid fa-school"></i></span>
-      <span>Kết quả lớp của tôi</span>
+      <span>Kết quả</span>
     </a>
     <a class="nav-item link-plain" href="coordinator-dashboard.html" id="coordinatorDashboardLink" style="display:none;" title="Tổng quan điều phối">
       <span class="nav-icon"><i class="fa-solid fa-compass"></i></span>
@@ -66,13 +67,10 @@
       <span class="nav-icon"><i class="fa-solid fa-calendar-days"></i></span>
       <span>Lịch giảng dạy</span>
     </a>
-    <a class="nav-item link-plain" href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai" id="attendanceLink" style="display:none;" title="Lịch dạy theo Lịch giảng dạy, điểm danh và tiến độ lớp (trong Sổ đầu bài)">
-      <span class="nav-icon"><i class="fa-solid fa-clipboard-user"></i></span>
-      <span>Lịch dạy &amp; điểm danh</span>
-    </a>
-    <a class="nav-item link-plain" href="so-dau-bai.html" target="_blank" rel="noopener" id="lessonBookLink" style="display:none;" title="Sổ đầu bài: ghi tiết dạy, vắng, nhận xét — lớp và học sinh lấy từ dữ liệu có sẵn">
+    <!-- 1 mục cho 1 trang: Sổ đầu bài gồm cả Lịch dạy & điểm danh (diem-danh.html cũ tự chuyển về) -->
+    <a class="nav-item link-plain" href="so-dau-bai.html" target="eduquiz-sodaubai" id="lessonBookLink" style="display:none;" title="Lịch dạy, điểm danh, ghi tiết dạy, nhận xét — 1 trang">
       <span class="nav-icon"><i class="fa-solid fa-book-bookmark"></i></span>
-      <span>Sổ đầu bài</span>
+      <span>Sổ đầu bài &amp; điểm danh</span>
     </a>
     <a class="nav-item link-plain" href="gom-ket-qua.html" target="_blank" rel="noopener" id="gatherResultsNavLink" style="display:none;" title="Gom kết quả học sinh gửi bằng mã/file">
       <span class="nav-icon"><i class="fa-solid fa-inbox"></i></span>
@@ -328,7 +326,10 @@
          ======================================== -->
     <section class="section" id="section-reports">
       <div class="reports-header">
-        <h2><i class="fa-solid fa-chart-column"></i> Báo cáo kết quả</h2>
+        <h2><i class="fa-solid fa-chart-column"></i> Kết quả</h2>
+        <!-- Các trang kết quả khác gom về đây (trước là 3 mục menu riêng) -->
+        <a class="btn-create btn-create-ghost" href="teacher-dashboard.html" id="repMyClasses" style="display:none;"><i class="fa-solid fa-school"></i> Lớp của tôi</a>
+        <a class="btn-create btn-create-ghost" href="gom-ket-qua.html" target="_blank" rel="noopener" id="repGather" style="display:none;" title="Gom kết quả học sinh gửi bằng mã/file"><i class="fa-solid fa-inbox"></i> Gom kết quả</a>
         <button type="button" class="btn-create" onclick="exportReport()"><i class="fa-solid fa-download"></i> Xuất báo cáo (CSV)</button>
       </div>
 

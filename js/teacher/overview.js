@@ -51,14 +51,12 @@
     if (!root) return;
     const r = read(), k = r.kpi;
     const actions = `<section class="ov-card"><h3>Thao tác nhanh</h3><div class="ov-actions">
-      <a href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i> Lịch dạy & điểm danh</a>
-      <a href="so-dau-bai.html" target="eduquiz-sodaubai"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i> Sổ đầu bài</a>
+      <a href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i> Sổ đầu bài & điểm danh</a>
       <button type="button" data-nav="navBuilder"><i class="fa-solid fa-file-pen" aria-hidden="true"></i> Soạn đề</button>
       <a href="goi-ten.html" target="_blank" rel="noopener"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Gọi tên</a>
       <a href="teaching-schedule.html"><i class="fa-solid fa-calendar" aria-hidden="true"></i> Lịch giảng dạy</a>
-      <a href="teaching-schedule.html#nghi-phep" target="_blank" rel="noopener"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> Đơn nghỉ phép</a>
+      <a href="kpi-hub.html#forms" target="_blank" rel="noopener" title="Mọi mẫu đơn ở 1 chỗ: đơn nghỉ phép, phiếu công tác, mẫu của tôi"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> Tạo đơn</a>
       <a href="kpi-hub.html" target="_blank" rel="noopener"><i class="fa-solid fa-gauge" aria-hidden="true"></i> KPI Hub</a>
-      <a href="kpi-hub.html#forms" target="_blank" rel="noopener"><i class="fa-solid fa-file-pen" aria-hidden="true"></i> Tạo đơn nhanh</a>
     </div></section>`;
     const hello = `<h2 class="ov-hello">Xin chào${me.name ? ', ' + esc(me.name) : ''}</h2>`;
     if (!r.hasData) {

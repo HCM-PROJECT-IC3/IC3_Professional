@@ -1149,7 +1149,7 @@ const SECTION_TITLES = {
   'overview': '<i class="fa-solid fa-chart-line"></i> Tổng quan',
   'my-sets': '<i class="fa-solid fa-book-open"></i> Bộ đề của tôi',
   'builder': '<i class="fa-solid fa-file-pen"></i> Soạn đề',
-  'reports': '<i class="fa-solid fa-chart-column"></i> Báo cáo kết quả',
+  'reports': '<i class="fa-solid fa-chart-column"></i> Kết quả',
   'settings': '<i class="fa-solid fa-gear"></i> Cài đặt hệ thống'
 };
 
@@ -1191,6 +1191,7 @@ document.querySelectorAll('.nav-item[data-section]').forEach(item => {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 
     item.classList.add('active');
+    if (section === 'builder') document.getElementById('navMySets')?.classList.add('active'); // Soạn đề thuộc Bộ đề
     document.getElementById('section-' + section).classList.add('active');
     document.getElementById('topbar-title').innerHTML = SECTION_TITLES[section];
 
