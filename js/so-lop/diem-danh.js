@@ -71,6 +71,24 @@
     }
   }
   /** act = { label, fn }: thêm 1 nút ngay trên thông báo (vd. "Ghi sổ đầu bài" sau khi ghi điểm danh), giữ lâu hơn để kịp bấm. */
+  /** Mở 1 việc của Sổ đầu bài: đang nằm trong Sổ đầu bài thì nhờ trang đó mở ngay tại chỗ, mở riêng thì mở tab sổ. */
+  const EMBED = global.parent !== global && document.documentElement.classList.contains('dd-embed');
+  function openSdb(url) {
+    if (EMBED) { try { global.parent.postMessage({ type: 'sdb-open', url }, global.location.origin); return; } catch (e) { /* mở tab như cũ */ } }
+    global.open(url, 'eduquiz-sodaubai');
+  }
+  if (EMBED) {
+    // Link tới Sổ đầu bài trong trang (Ghi tự động, Lấy TKB của trường…) → mở trong trang Sổ đầu bài chứa khung này
+    document.addEventListener('click', (ev) => {
+      const a = ev.target.closest && ev.target.closest('a[href^="so-dau-bai.html"]');
+      if (!a || ev.ctrlKey || ev.metaKey) return;
+      ev.preventDefault(); openSdb(a.getAttribute('href'));
+    });
+    // Quay lại mục Lịch dạy & điểm danh: vẽ lại từ bộ nhớ trên máy (sổ vừa ghi), không đọc mạng
+    global.addEventListener('message', (ev) => {
+      if (ev.origin === global.location.origin && ev.data && ev.data.type === 'dd-refresh') { try { paintWeek(); } catch (e) { /* chưa nạp xong */ } }
+    });
+  }
   function toast(msg, act) {
     const t = $('ddToast');
     t.textContent = msg; t.hidden = false;
@@ -580,7 +598,7 @@
       const edited = JSON.stringify(Object.assign({}, (S.drafts[dk] || {}).marks)) !== sent;
       dropDraft();
       toast(`Đã ghi vào Sheet: ${r.written} ô điểm danh${r.ngay ? ' · ngày dạy' : ''}${r.done ? ' · Đã hoàn thành' : ''}.${edited ? ' Phần vừa sửa trong lúc ghi vẫn là nháp — bấm Ghi lần nữa.' : ''}`,
-        edited || !cls || clsKey !== key ? null : { label: 'Ghi sổ tự động', fn: () => global.open('so-dau-bai.html?auto=1', 'eduquiz-sodaubai') });
+        edited || !cls || clsKey !== key ? null : { label: 'Ghi sổ tự động', fn: () => openSdb('so-dau-bai.html?auto=1') });
       // Đọc lại để thấy đúng như trên Sheet, giữ buổi đang xem (có thể đã đổi buổi trong lúc ghi)
       try { const n = await tabCSV(f.id, t.gid, null); save(); if (S.sel === key) await show(n, key, clsKey === key ? attendCol : col); } catch (e2) { /* lần đọc sau sẽ cập nhật */ }
     } catch (e) {
@@ -1120,7 +1138,7 @@
       attAt: g.map((x) => (S.drafts[`${key}|${x.col}`] || {}).t0 || (S.attAt || {})[`${key}|${x.col}`]).find(Boolean) || 0,
     };
     try { localStorage.setItem(HANDOFF, JSON.stringify(ho)); } catch (e) { toast('Bộ nhớ trình duyệt đầy — mở Sổ đầu bài và ghi tay.'); return; }
-    global.open('so-dau-bai.html?ghi=1', 'eduquiz-sodaubai');
+    openSdb('so-dau-bai.html?ghi=1');
   }
 
   // ── Sheet → web: lớp đang mở tự đọc lại khi đang xem (điều phối/thầy cô khác sửa trên Sheet) ──
@@ -1329,7 +1347,7 @@
     });
     $('ddToday').addEventListener('click', (e) => {
       const k = e.target.closest('[data-book]'), b = e.target.closest('[data-open]');
-      if (k && k.dataset.auto) global.open('so-dau-bai.html?auto=1', 'eduquiz-sodaubai');
+      if (k && k.dataset.auto) openSdb('so-dau-bai.html?auto=1');
       else if (k) { const r = lastRows.find((x) => x.key === k.dataset.book); if (r && r.p) toBook(r.p, r.key, k.dataset.col); }
       else if (b) selectClass(b.dataset.open, b.dataset.col);
     });

@@ -322,3 +322,7 @@ html .btn { border-radius: 8px; }
 .dd-map th:first-child, .dd-map td:first-child { text-align: left; position: sticky; left: 0; background: var(--dd-card, inherit); }
 .dd-map td.is-v { background: rgba(220, 80, 60, .22); font-weight: 700; }
 .dd-map tr.is-warn td:first-child { font-weight: 700; }
+
+/* Nằm trong Sổ đầu bài (?embed=1): bỏ thanh trên cùng (Sổ đầu bài đã có), sát lề hơn */
+.dd-embed .topbar{display:none}
+.dd-embed .dd-wrap{padding-top:12px}

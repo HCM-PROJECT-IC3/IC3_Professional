@@ -385,6 +385,7 @@ function progressRows() {
    ========================================================= */
 const NAV = [
   { head: 'Hằng ngày' },
+  { v: 'dd', label: 'Lịch dạy & điểm danh', short: 'Điểm danh', icon: 'check' },
   { v: 'home', label: 'Hôm nay', short: 'Hôm nay', icon: 'home' },
   { v: 'week', label: 'Sổ đầu bài', short: 'Sổ tuần', icon: 'book' },
   { v: 'fill', label: 'Điền bảng tuần', short: 'Bảng tuần', icon: 'clip' },
@@ -395,7 +396,7 @@ const NAV = [
   { v: 'ppct', label: 'Chương trình', short: 'PPCT', icon: 'list' },
   { v: 'settings', label: 'Cài đặt', short: 'Cài đặt', icon: 'sliders' },
 ];
-const VIEWS = { home: viewHome, week: viewWeek, fill: viewFill, tkb: viewTKB, classes: viewClasses, ppct: viewPPCT, report: viewReport, settings: viewSettings };
+const VIEWS = { dd: viewDD, home: viewHome, week: viewWeek, fill: viewFill, tkb: viewTKB, classes: viewClasses, ppct: viewPPCT, report: viewReport, settings: viewSettings };
 let CARDS = [];
 
 function go(v) { UI.view = v; saveUI(); render(); window.scrollTo(0, 0); }
@@ -415,8 +416,37 @@ function render() {
   $('#quickBackup').innerHTML = `${ic('save')}Sao lưu`;
   CARDS = [];
   const root = $('#view'); root.innerHTML = '';
+  if (!VIEWS[UI.view]) UI.view = 'home';
+  root.hidden = UI.view === 'dd'; $('#ddHost').hidden = UI.view !== 'dd';
   VIEWS[UI.view](root);
 }
+/* ---------- Lịch dạy & điểm danh: trang Điểm danh nhúng trong Sổ đầu bài (1 trang cho cả 2 việc) ---------- */
+let ddFrame = null;
+function viewDD() {
+  const host = $('#ddHost');
+  if (!ddFrame) { // tải lần đầu khi mở mục này (không mở thì không tốn lượt đọc nào)
+    ddFrame = document.createElement('iframe');
+    ddFrame.src = 'diem-danh.html?embed=1'; ddFrame.title = 'Lịch dạy & điểm danh'; ddFrame.className = 'dd-frame';
+    host.appendChild(ddFrame);
+  } else {
+    try { ddFrame.contentWindow.postMessage({ type: 'dd-refresh' }, location.origin); } catch { /* khung chưa sẵn sàng */ }
+  }
+}
+// Điểm danh (trong khung) nhờ mở 1 việc của Sổ đầu bài: ?auto=1 ghi tự động · ?ghi=1 khung ghi tiết · ?tkb=1 lấy TKB trường
+window.addEventListener('message', ev => {
+  if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sdb-open') return;
+  const url = String(ev.data.url || '');
+  if (!/^so-dau-bai\.html(\?(auto|ghi|tkb)=1)?$/.test(url)) return;
+  history.replaceState(null, '', url);
+  UI.view = 'home'; saveUI(); render(); window.scrollTo(0, 0);
+  takeHandoff();
+});
+// Link cũ tới diem-danh.html trong sổ → mở mục Lịch dạy & điểm danh ngay trong trang
+document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('a[href^="diem-danh.html"]');
+  if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+  ev.preventDefault(); go('dd');
+});
 
 $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); });
 $('#bottomnav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); });
@@ -2077,6 +2107,10 @@ async function sendToPicker(e) {
 
 /** Nút "Ghi sổ đầu bài" ở Điểm danh: mở đúng sổ của trường rồi mở khung ghi của buổi đó. */
 function takeHandoff() {
+  if (new URLSearchParams(location.search).get('view') === 'dd') { // diem-danh.html cũ chuyển về đây
+    history.replaceState(null, '', location.pathname);
+    go('dd'); return;
+  }
   if (new URLSearchParams(location.search).get('auto') === '1') { // từ Điểm danh: ghi tự động mọi tiết đã điểm danh trong tuần
     history.replaceState(null, '', location.pathname);
     UI.view = 'home'; saveUI(); render();
@@ -2124,8 +2158,9 @@ const dialogOpen = () => $('#drawer').open || $('#modal').open;
 window.addEventListener('storage', ev => {
   if (ev.key === SOLOP_KEY) { solopMemo = sheetMemo = null; staleView = true; }
   if (ev.key === KEY && ev.newValue && !dialogOpen()) { S = load() || S; fixBook(); staleView = true; }
-  if (staleView && !document.hidden && !dialogOpen()) { staleView = false; render(); }
+  // Đang ở mục Lịch dạy & điểm danh: khung đó tự ghi bộ nhớ liên tục → không vẽ lại ở đây (vẽ khi chuyển sang mục khác)
+  if (staleView && UI.view !== 'dd' && !document.hidden && !dialogOpen()) { staleView = false; render(); }
 });
-document.addEventListener('visibilitychange', () => { if (staleView && !document.hidden && !dialogOpen()) { staleView = false; render(); } });
+document.addEventListener('visibilitychange', () => { if (staleView && UI.view !== 'dd' && !document.hidden && !dialogOpen()) { staleView = false; render(); } });
 
 render();

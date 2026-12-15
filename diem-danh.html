@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <script src="js/page-transition-guard.js"></script>
+<script>
+  // 1 trang cho Sổ đầu bài + Điểm danh: mở thẳng diem-danh.html → về Sổ đầu bài, mục Lịch dạy & điểm danh.
+  // ?embed=1: đang nằm trong Sổ đầu bài · ?solo=1: mở riêng (kiểm thử, máy chiếu)
+  (function () {
+    var q = location.search;
+    if (/[?&]embed=1/.test(q)) document.documentElement.classList.add('dd-embed');
+    else if (!/[?&]solo=1/.test(q)) location.replace('so-dau-bai.html?view=dd');
+  })();
+</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2f40b2">
