@@ -101,11 +101,14 @@
   };
   const shortTitle = (t) => String(t).replace(/\s*\(\d+ câu\)\s*$/, '').replace(/^Bài\s+(\d+)\.\s*/, 'Bài $1 · ');
   function meMarkup(m) {
-    if (!m) return '<p>Chọn họ tên để xem kết quả.</p>';
-    if (!m.done) return '<p>Em chưa làm bài nào trên máy này. Làm xong bài đầu tiên, kết quả sẽ hiện ở đây.</p>';
+    // Luôn có khung số liệu (chưa chọn tên: "—") — thanh trái không còn khoảng trống, chọn tên xong số hiện đúng chỗ
+    const v = (x) => (m ? x || 0 : '—');
+    const dl = `<dl><div><dt>Bài đã làm</dt><dd>${v(m && m.done)}</dd></div><div><dt>Chuỗi ngày học</dt><dd>${v(m && m.streak)}</dd></div><div><dt>Câu đến hạn ôn</dt><dd>${v(m && m.due)}</dd></div></dl>`;
+    if (!m) return dl + '<p>Chọn họ tên để xem kết quả của em.</p>';
+    if (!m.done) return dl + '<p>Làm xong bài đầu tiên, kết quả sẽ hiện ở đây.</p>';
     const recent = m.recent.map((r) => `<li title="${esc(r.title)}"><span class="lm-t">${esc(shortTitle(r.title))}</span>
         <span class="lm-s ${r.score >= 70 ? 'is-ok' : 'is-low'}">${r.score}%</span><small>${r.test ? 'Kiểm tra' : 'Ôn luyện'} · ${esc(fmtAgo(r.t))}</small></li>`).join('');
-    return `<dl><div><dt>Bài đã làm</dt><dd>${m.done}</dd></div><div><dt>Chuỗi ngày học</dt><dd>${m.streak}</dd></div><div><dt>Câu đến hạn ôn</dt><dd>${m.due}</dd></div></dl>
+    return `${dl}
       ${m.due ? `<button type="button" class="lm-due" data-me="hub"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Ôn ${m.due} câu đến hạn</button>` : ''}
       <h3>Gần đây</h3><ul class="lm-recent">${recent}</ul>`;
   }

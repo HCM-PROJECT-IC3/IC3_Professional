@@ -33,11 +33,32 @@ export default async function ({ base, page, check, shot }) {
       shadow: getComputedStyle(col(1)).boxShadow,
       sanTxt: document.querySelector('#lobbySan .ls-chu')?.innerText.trim(),
       overX: document.documentElement.scrollWidth > innerWidth,
+      // Sân trường ở chỗ trống dưới bước 2–3, cạnh bước 1; hàng 4 ô ở dưới cùng
+      sanPos: (() => { const sr = san.getBoundingClientRect(), c1 = col(1).getBoundingClientRect(), c2 = col(2).getBoundingClientRect(), c3 = col(3).getBoundingClientRect(),
+        t = document.getElementById('dailyChallengeBtn').getBoundingClientRect();
+        return { canhB1: Math.abs(sr.left - c2.left) <= 2 && Math.abs(sr.right - c3.right) <= 2 && sr.top > Math.max(c2.bottom, c3.bottom) && sr.top < c1.bottom,
+          o4: t.top >= Math.max(sr.bottom, c1.bottom), cachB23: Math.round(sr.top - Math.max(c2.bottom, c3.bottom)) }; })(),
+      vang: { bg: [getComputedStyle(col(1)).backgroundColor, getComputedStyle(col(2)).backgroundColor], nhan: getComputedStyle(document.getElementById('lobbyStep1'), '::after').content, chu: /Làm bước này/.test(document.body.innerText) },
+      me: (() => { const m = document.querySelector('.lobby-me'); return vis(m) && !!m.querySelector('dl') && /—/.test(m.innerText); })(),
     };
   });
   check('Màn rộng: bỏ thanh tiêu đề (lời chào/thời tiết), huy hiệu, dòng "Bài học chỉ làm Ôn luyện", "Việc của em"',
     !r.hero && !r.badges && !/Chào buổi|Huy hiệu|Bài học chỉ làm Ôn luyện|Việc của em/.test(r.text), { hero: r.hero, badges: r.badges });
   check('Màn rộng: bỏ mục "Học thêm" ở thanh trái; 4 lối đi tiếp thành 1 hàng ô dưới dải Sân trường; nút sáng/tối ở hàng tên trang', r.noSide && r.below && r.row === 1 && r.theme, { noSide: r.noSide, below: r.below, row: r.row, theme: r.theme });
+  check('Sân trường ở chỗ trống dưới bước 2–3, ngay cạnh bước 1 (cách ≤ 24px); hàng 4 ô ở dưới cùng', r.sanPos.canhB1 && r.sanPos.o4 && r.sanPos.cachB23 <= 24, r.sanPos);
+  check('Bỏ hẳn màu vàng: khung bước 1 cùng nền với khung khác, không nhãn "Làm bước này"', r.vang.bg[0] === r.vang.bg[1] && (r.vang.nhan === 'none' || r.vang.nhan === 'normal') && !r.vang.chu, r.vang);
+  check('Thanh trái: "Kết quả của em" luôn hiện khung số liệu (— khi chưa chọn tên)', r.me);
+  // Menu thầy cô: mở lên trên, nổi, không đẩy thanh trái; chữ 1 dòng
+  const st = await p.evaluate(async () => {
+    const lab = document.querySelector('.lobby-side-foot .lobby-staff-label'), nav = document.querySelectorAll('.lobby-side .lobby-nav')[1];
+    const before = [Math.round(lab.getBoundingClientRect().top), Math.round(nav.getBoundingClientRect().top)];
+    lab.click(); await new Promise((x) => setTimeout(x, 200));
+    const links = document.querySelector('.lobby-side-foot .lobby-staff-links').getBoundingClientRect(), a = [...document.querySelectorAll('.lobby-side-foot .lobby-staff-btn')];
+    const r = { before, after: [Math.round(lab.getBoundingClientRect().top), Math.round(nav.getBoundingClientRect().top)], tren: links.bottom <= lab.getBoundingClientRect().top + 1,
+      motDong: a.every((e) => e.getBoundingClientRect().height < 48 && e.scrollWidth <= e.clientWidth + 1), trongMan: links.top >= 0 && links.right <= innerWidth };
+    lab.click(); return r;
+  });
+  check('Menu "Dành cho thầy cô": mở lên trên thành danh sách nổi, thanh trái không xê dịch, mỗi dòng 1 dòng chữ', st.tren && st.before.join() === st.after.join() && st.motDong && st.trongMan, st);
   check('Màn rộng cao: khối ở giữa màn — khoảng trống trên/dưới lệch ≤ 40px, không dồn trống xuống đáy', Math.abs(r.space[0] - r.space[1]) <= 40, r.space);
   check('Thẻ cao theo nội dung: không vùng trống dưới nội dung bước 2, 3 (≤ 24px)', r.gap.every((g) => g <= 24), { gap: r.gap, cols: r.cols });
   check('Nổi khối nhẹ: thẻ có bóng mềm 2 phía', (r.shadow.match(/rgba?\(/g) || []).length >= 2, r.shadow);
