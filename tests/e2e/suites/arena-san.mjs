@@ -216,28 +216,29 @@ export default async function (ctx) {
     const ar = await p.evaluate(() => ({ nv: document.querySelector('.sn-nv span').textContent, dau: EduArenaBan.svg(EduArenaBan.em()) }));
     await p.goto(base + 'index.html', { waitUntil: 'networkidle0' });
     await p.waitForSelector('#lobbySan', { timeout: 8000 }).catch(() => {});
-    const ix = await p.evaluate((ad) => { const a = document.getElementById('lobbySan'), t = document.createElement('div'); t.innerHTML = ad; return a && { nv: a.querySelector('.ls-chu span').textContent, dau: a.querySelector('.ls-em').innerHTML, dung: a.querySelector('.ls-em').innerHTML === t.innerHTML, href: a.getAttribute('href'),
+    const ix = await p.evaluate((ad) => { const a = document.getElementById('lobbySan'), t = document.createElement('div'); t.innerHTML = ad; return a && { nv: a.title, chu: a.querySelector('.ls-chu').textContent.trim(), dau: a.querySelector('.ls-em').innerHTML, dung: a.querySelector('.ls-em').innerHTML === t.innerHTML, href: a.getAttribute('href'),
       bien: ['arenaBtn', 'learningHubBtn', 'dailyChallengeBtn'].map((id) => { const b = document.getElementById(id); return b && getComputedStyle(b, '::before').backgroundColor; }) }; }, ar.dau);
     // Khung tranh nhỏ: việc đang là Thư viện → em đứng ngay bên phải cửa Thư viện (x 134+17 trên khung 200), có mũi tên vàng
     const tranh = await p.evaluate(() => { const c = document.querySelector('#lobbySan .ls-canh'), em = c && c.querySelector('.ls-em'), r = c && c.getBoundingClientRect(), e = em && em.getBoundingClientRect();
       return c && { x: +(((e.left + e.width / 2 - r.left) / r.width) * 200).toFixed(0), trong: e.bottom <= r.bottom + 1 && e.top >= r.top, muiTen: !!c.querySelector('svg path[fill="#ffd23f"]') }; });
     check('trang chủ: khung tranh sân có em đứng cạnh phòng cần đến, mũi tên vàng', tranh && Math.abs(tranh.x - 151) <= 3 && tranh.trong && tranh.muiTen, tranh);
-    check('trang chủ: dải Sân trường cùng nhân vật, cùng việc với Đấu trường', ix && ix.dung && ix.nv === 'Việc của em: ' + ar.nv && ix.href === 'arena.html', { ix: ix && { nv: ix.nv, href: ix.href, dung: ix.dung }, ar: ar.nv });
+    check('trang chủ: dải Sân trường cùng nhân vật; việc của em nằm ở tên nút (trên trang chỉ còn chữ "Sân trường")', ix && ix.dung && ix.nv === 'Vào Sân trường · Việc của em: ' + ar.nv && ix.chu === 'Sân trường' && ix.href === 'arena.html', { ix: ix && { nv: ix.nv, chu: ix.chu, href: ix.href, dung: ix.dung }, ar: ar.nv });
     check('trang chủ: nút đi tiếp mang màu biển phòng (Tin học xanh dương, Thư viện xanh lá)', ix && ix.bien[0] === 'rgb(47, 127, 196)' && ix.bien[1] === 'rgb(63, 154, 98)' && ix.bien[2] && ix.bien[2] !== 'rgba(0, 0, 0, 0)', ix && ix.bien);
     const buoc = await p.evaluate(() => ({ mau: [1, 2, 3].map((n) => getComputedStyle(document.getElementById('lobbyStep' + n), '::before').backgroundColor),
       sang: [1, 2, 3].filter((n) => document.querySelector('#lobby .lobby-col-' + n).classList.contains('is-buoc')),
       the: getComputedStyle(document.getElementById('lobbyStep1'), '::after').content }));
     check('trang chủ: ba khung mang màu biển phòng (Lớp học đỏ, Thư viện xanh lá, Tin học xanh dương)', buoc.mau.join() === 'rgb(200, 64, 47),rgb(63, 154, 98),rgb(47, 127, 196)', buoc.mau);
     check('trang chủ: chỉ khung cần làm tiếp sáng lên, có dấu "Làm bước này"', buoc.sang.join() === '1' && buoc.the === '"Làm bước này"', buoc);
-    const mon = await p.evaluate(() => { document.getElementById('lobbyMoreBtn').click(); const x = document.querySelector('.lobby-col-more > .lobby-extras'), cs = (e) => getComputedStyle(e);
-      const o = [...x.children].filter((e) => e.offsetParent && !e.classList.contains('lobby-more-panel'));
-      return { cot: cs(x).gridTemplateColumns.split(' ').length, mot: new Set(o.map((e) => Math.round(e.getBoundingClientRect().top))).size,
+    const mon = await p.evaluate(() => { document.getElementById('lobbyMoreBtn').click(); const x = document.getElementById('lobbyExtras'), cs = (e) => getComputedStyle(e);
+      const o = ['#dailyChallengeBtn', '#learningHubBtn', '#arenaBtn', '#lobbyMoreBtn'].map((s) => document.querySelector(s));
+      const lefts = new Set(o.map((e) => Math.round(e.getBoundingClientRect().left)));
+      return { trai: !!x.closest('#lobbyTools'), doc: lefts.size === 1 && o.every((e, i) => !i || e.getBoundingClientRect().top > o[i - 1].getBoundingClientRect().top),
         ao: ['#lobbySan', '#arenaBtn', '#learningHubBtn', '#dailyChallengeBtn'].map((s) => cs(document.querySelector(s)).backgroundColor),
         but: !!document.querySelector('#examCountdown .xc-edit i')?.offsetWidth, bai: document.querySelector('#arenaBtn small').textContent }; });
-    check('trang chủ: 4 lối đi tiếp nằm một hàng, phẳng (không nền ô), dòng nhỏ nói bài đang chọn', mon.cot === 4 && mon.mot === 1 && mon.ao.every((c) => c === 'rgba(0, 0, 0, 0)') && /^Luyện (Bài|Đề|Chủ đề|Ôn tập)|^Luyện bài đang chọn$/.test(mon.bai), mon);
+    check('trang chủ màn rộng: 4 lối đi tiếp nằm dọc ở thanh trái (mục Học thêm), phẳng, dòng nhỏ nói bài đang chọn', mon.trai && mon.doc && mon.ao.every((c) => c === 'rgba(0, 0, 0, 0)') && /^Luyện (Bài|Đề|Chủ đề|Ôn tập)|^Luyện bài đang chọn$/.test(mon.bai), mon);
     check('trang chủ: ngăn Thêm mở ra có nút sửa ngày thi hiện hình', mon.but, mon);
-    const mua = await p.evaluate(() => ({ co: !document.getElementById('lobbyMua') && !!document.querySelector('#lobbySan .ls-canh svg'), chao: document.getElementById('lobbyHelloSub').textContent }));
-    check('trang chủ: cảnh theo mùa nằm ở khung tranh Sân trường (không còn cành cây ở tiêu đề), lời chào theo buổi khi chưa chọn tên', mua.co && /^Chào buổi (sáng|trưa|chiều|tối)\. /.test(mua.chao), mua);
+    const mua = await p.evaluate(() => ({ co: !document.getElementById('lobbyMua') && !!document.querySelector('#lobbySan .ls-canh svg'), hero: getComputedStyle(document.querySelector('.lobby-hero')).display, huy: !document.getElementById('lobbyBadges'), theme: !!document.querySelector('.lobby-side-brand #themeToggle') }));
+    check('trang chủ màn rộng: cảnh theo mùa ở tranh Sân trường; bỏ thanh tiêu đề + huy hiệu; nút sáng/tối ở hàng tên trang', mua.co && mua.hero === 'none' && mua.huy && mua.theme, mua);
     await p.evaluate(() => document.getElementById('lobbyMoreBtn').click());
     await shot(p, 'san-index.png');
     await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.evaluate(() => document.getElementById('lobbySan').click())]);

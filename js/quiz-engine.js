@@ -1142,7 +1142,12 @@ function initLobby() {
     if (!examModeWrap || State.customExam) return;
     const testBtn = examModeWrap.querySelector('[data-exam-mode="test"]');
     if (lock && State.examMode === 'test') examModeWrap.querySelector('[data-exam-mode="practice"]')?.click();
-    if (testBtn) { testBtn.disabled = lock; testBtn.title = lock ? 'Bài học chỉ làm ở chế độ Ôn luyện' : ''; }
+    if (testBtn) {
+      testBtn.disabled = lock; testBtn.title = lock ? 'Bài học chỉ làm ở chế độ Ôn luyện' : '';
+      // Lý do nằm ngay trong nút (không thêm dòng chữ bên dưới)
+      const sm = testBtn.querySelector('small');
+      if (sm) sm.textContent = lock ? 'Có ở Ôn tập, Kiểm tra' : `${State.testDurationMinutes} phút/bài`;
+    }
   };
 
   // "Chế độ" đang chọn ở khối chọn Minitest — nhớ giữa các lần đổi Level
