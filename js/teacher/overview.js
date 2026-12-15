@@ -37,8 +37,11 @@
     const days = [...new Set(week.map((e) => e.date.getTime()))];
     return days.map((t) => {
       const d = new Date(t), items = week.filter((e) => e.date.getTime() === t);
+      // Hôm nay: tiết đang dạy / sắp tới theo giờ của Lịch giảng dạy
+      const st = items[0].today ? global.EduSoLop.dayStatus(items.map((e) => e.time), new Date()) : [];
+      const tag = (i) => (st[i] && st[i].st === 'now' ? ' <em class="ov-now">Đang dạy</em>' : st[i] && st[i].st === 'next' && st[i].mins <= 180 ? ` <em class="ov-next">${st[i].mins < 60 ? st[i].mins + ' phút nữa' : 'sắp tới'}</em>` : '');
       return `<div class="ov-day${items[0].today ? ' is-today' : ''}"><div class="ov-date"><span>${global.EduSoLop.THU[d.getDay()]}</span><b>${dm(d)}</b></div>
-        <ul>${items.map((e) => `<li class="k-${e.kind}"><b>${esc(e.name)}</b>${e.time ? ` <time>${esc(e.time)}</time>` : ''} <small>${esc(e.school)}</small>
+        <ul>${items.map((e, i) => `<li class="k-${e.kind}"><b>${esc(e.name)}</b>${e.time ? ` <time>${esc(e.time)}</time>` : ''}${tag(i)} <small>${esc(e.school)}</small>
           <span>${e.kind === 'tkb' ? 'Theo Lịch giảng dạy' : e.tiet.length ? `Tiết ${e.tiet.join(', ')}` : 'Tiết kế tiếp'}${e.bai.length ? ' · ' + esc(e.bai.join(' · ')) : ''}</span>${e.kind === 'done' ? '' : `<em>${KIND[e.kind]}</em>`}</li>`).join('')}</ul></div>`;
     }).join('');
   }

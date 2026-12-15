@@ -515,6 +515,23 @@
     });
     return plan.concat([...seen.values()]).sort((a, b) => a.date - b.date);
   }
+  /** Trạng thái các tiết hôm nay theo giờ TKB ("07:30–08:45", "07:30–08:05 · 13:30–14:05"): times = mảng chuỗi giờ theo thứ tự
+      tiết trong ngày, now = Date → mảng { st: 'now' | 'next' | 'past' | '', mins } cùng thứ tự. 'next' = tiết sắp tới gần nhất
+      (mins = số phút nữa). Không có giờ → ''. */
+  function dayStatus(times, now) {
+    const t = now.getHours() * 60 + now.getMinutes();
+    const span = (x) => { const m = [...String(x || '').matchAll(/(\d{1,2}):(\d{2})/g)].map((g) => +g[1] * 60 + +g[2]); return m.length >= 2 ? { a: m[0], b: m[m.length - 1] } : null; };
+    let nextDone = false;
+    return (times || []).map((x) => {
+      const sp = span(x);
+      if (!sp) return { st: '', mins: 0 };
+      if (t >= sp.a && t < sp.b) return { st: 'now', mins: 0 };
+      if (t >= sp.b) return { st: 'past', mins: 0 };
+      if (nextDone) return { st: '', mins: sp.a - t };
+      nextDone = true;
+      return { st: 'next', mins: sp.a - t };
+    });
+  }
   /** Thứ dạy của lớp trong TKB: "Thứ 3 sáng, Thứ 5 chiều" | '' (không có trong TKB). */
   function tkbDaysText(cells, cls, school, same) {
     const eq = same || ((a, b) => norm(a).toLowerCase() === norm(b).toLowerCase());
@@ -560,6 +577,6 @@
     buoiOf, buoiGrid, classKey, tkbCells, tkbFor, tkbTime, absenceMap,
     parseLinks, parsePaste, parseTabs, isClassTab, parseCSV, mark, parseClass,
     lessonOf, matchName, lessonsOf, dateOf, todaySession, nextSession, perDay, sessionGroup, summary,
-    stats, pasteText, tkbPlan, tkbDaysText, colName, cellRef, isMine, teacherKey, sameName, teachersOf, taughtBy, mondayOf, weekPlan, monthCount, monthLog, watchList, untickedSessions, draftChanges, draftMark, compactCSV, SHEET_MARK, THU,
+    stats, pasteText, tkbPlan, tkbDaysText, dayStatus, colName, cellRef, isMine, teacherKey, sameName, teachersOf, taughtBy, mondayOf, weekPlan, monthCount, monthLog, watchList, untickedSessions, draftChanges, draftMark, compactCSV, SHEET_MARK, THU,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
