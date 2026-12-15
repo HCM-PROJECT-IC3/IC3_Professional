@@ -161,3 +161,8 @@ body.mo-page-exit {
    duyệt → phần tử "đã ẩn" vẫn hiện (vd đồng hồ 50:00 ở chế độ Ôn luyện, bảng KPI rỗng
    trước khi tải xong). Có ở theme.css + motion.css để phủ mọi trang. */
 [hidden] { display: none !important; }
+
+/* Tắt hiệu ứng: không bao giờ hiện vòng gợn sóng (trước đây nó đứng yên ở kích thước đầy đủ → vết ố tròn trên nút) */
+@media (prefers-reduced-motion: reduce) { .mo-ripple { display: none !important; } }
+/* Ô số câu trong bài làm: không bao giờ có vòng gợn sóng */
+#exam .q-grid .mo-ripple { display: none !important; }

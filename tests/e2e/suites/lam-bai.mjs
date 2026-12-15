@@ -1,5 +1,33 @@
 // Trang chủ + trang làm bài: chữ đáp án đang chọn luôn đọc được (thường / Chữ to, nền sáng / tối), không tràn, không thanh cuộn ngang.
 export default async function ({ base, page, check, shot, sleep }) {
+  // Máy phòng tin trường thường tắt hiệu ứng (prefers-reduced-motion): bấm ô số câu / đáp án nhiều lần không để lại vòng tròn ố
+  for (const motion of ['reduce', 'no-preference']) {
+    const p = await page({ width: 1366, height: 650 });
+    await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: motion }]);
+    await p.setRequestInterception(true);
+    p.on('request', (r) => (r.url().startsWith(base) || r.url().startsWith('data:') || r.url().startsWith('blob:') ? r.continue() : r.abort()));
+    await p.goto(base + 'index.html', { waitUntil: 'load' });
+    await sleep(1800);
+    await p.evaluate(() => {
+      const raw = [1, 2, 3, 4].map((i) => ({ type: 'single', question: 'Câu ' + i, options: ['A', 'B', 'C'], correct: ['A'] }));
+      State.questions = prepareQuestions(raw, { keepOrder: true });
+      State.examMode = 'practice'; State.session = { qTimes: {}, qStart: {}, clicks: 0, gameBreakPoints: [], gameBreaksDone: new Set() };
+      document.getElementById('lobby').style.display = 'none'; document.getElementById('exam').style.display = 'flex';
+      buildSidebar(); renderQuestion(0);
+    });
+    await sleep(400);
+    for (let i = 0; i < 4; i++) {
+      for (const sel of ['#exam .option-btn', `#qGrid .q-btn:nth-child(${(i % 4) + 1})`]) {
+        const el = await p.$(sel); if (!el) continue;
+        const b = await el.boundingBox(); if (b) await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+        await sleep(150);
+      }
+    }
+    await sleep(1200);
+    const left = await p.evaluate(() => document.querySelectorAll('.mo-ripple').length);
+    check(`bấm nhiều lần (hiệu ứng: ${motion}): không còn vòng gợn sóng đọng lại thành vết ố`, left === 0, left);
+    await p.close();
+  }
   for (const theme of ['light', 'dark']) {
     const p = await page({ width: 1366, height: 650 });
     await p.setRequestInterception(true);
