@@ -171,4 +171,40 @@ export default async function ({ base, page, check, shot, sleep }) {
     check(`${theme}: không lỗi JS`, !p.errors.length, p.errors);
     await p.closeAll();
   }
+
+  // Cột số câu dọc khi thu/phóng (ảnh thầy gửi, màn 1920×1080 phóng 125% = 1528×697): ô vừa khít chiều cao cột —
+  // không cuộn với đề ≤ 40 câu, chữ số ≥ 14px không rớt dòng/không bị cắt, ít câu thì ô to, thu gọn không còn ô 27px.
+  for (const n of [12, 40]) {
+    const p = await page({ width: 1528, height: 697 });
+    await p.setRequestInterception(true);
+    p.on('request', (r) => (r.url().startsWith(base) || r.url().startsWith('data:') || r.url().startsWith('blob:') ? r.continue() : r.abort()));
+    await p.goto(base + 'index.html', { waitUntil: 'load' });
+    await sleep(1800);
+    await p.evaluate((n) => {
+      try { localStorage.removeItem('ic3_sidebar_collapsed'); } catch (e) { /* */ }
+      const raw = Array.from({ length: n }, (_, i) => ({ type: 'single', question: 'Câu ' + (i + 1), options: ['A', 'B', 'C'], correct: ['A'] }));
+      State.questions = prepareQuestions(raw, { keepOrder: true });
+      State.examMode = 'practice'; State.session = { qTimes: {}, qStart: {}, clicks: 0, gameBreakPoints: [], gameBreaksDone: new Set() };
+      document.getElementById('lobby').style.display = 'none'; document.getElementById('exam').style.display = 'flex';
+      buildSidebar(); renderQuestion(0);
+    }, n);
+    for (const st of ['mở', 'thu gọn']) {
+      await sleep(400);
+      const r = await p.evaluate(() => {
+        const g = document.getElementById('qGrid'), sb = document.getElementById('examSidebar'), body = sb.parentElement.getBoundingClientRect();
+        const b = [...g.querySelectorAll('.q-btn')], last = b[b.length - 1].getBoundingClientRect(), gr = g.getBoundingClientRect();
+        const lines = (e) => { const rg = document.createRange(); rg.selectNodeContents(e); return new Set([...rg.getClientRects()].map((x) => Math.round(x.top))).size; };
+        return { size: Math.round(b[0].getBoundingClientRect().height), font: parseFloat(getComputedStyle(b[0]).fontSize),
+          cuon: g.scrollHeight > g.clientHeight + 1, hetSo: last.bottom <= gr.bottom + 1, motDong: b.every((x) => lines(x) === 1 && x.scrollWidth <= x.clientWidth + 1),
+          cao: Math.round(sb.getBoundingClientRect().bottom - body.bottom) };
+      });
+      const to = st === 'mở' ? (n <= 12 ? 56 : 34) : 30;
+      check(`cột số câu ${n} câu, ${st}: không cuộn, đủ số, ô ≥ ${to}px, chữ ≥ 14px 1 dòng, cột cao hết khung`,
+        !r.cuon && r.hetSo && r.size >= to && r.font >= 14 && r.motDong && Math.abs(r.cao) <= 16, r);
+      await shot(p, `cot-cau-${n}-${st === 'mở' ? 'mo' : 'thu'}.png`, { fullPage: false });
+      await p.click('#sidebarToggle');
+    }
+    check(`cột số câu ${n} câu: không lỗi JS`, !p.errors.length, p.errors);
+    await p.close();
+  }
 }

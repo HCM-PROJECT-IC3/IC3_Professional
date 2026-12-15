@@ -123,18 +123,17 @@
   }
   #lobby .lobby-side-foot .lobby-staff-btn { min-height: 2.3rem; padding: .3rem .5rem; border-radius: 9px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
 }
-/* Từ 1200px (3 cột): Sân trường lên chỗ trống dưới bước 2–3, ngay cạnh bước 1 — nhìn thấy ngay, bấm gần;
-   4 lối đi tiếp thành hàng ô riêng ở đáy. .lobby-col-more chỉ còn là vỏ (display: contents), không thêm ô lồng ô. */
+/* Từ 1200px (3 cột): 3 bước một hàng, thẻ Sân trường trải ngang bên dưới, 4 lối đi tiếp thành hàng ô ở đáy.
+   .lobby-col-more chỉ còn là vỏ (display: contents), không thêm ô lồng ô. */
 @media (min-width: 1200px) {
-  /* Mặc định (chưa chọn trường / đã chọn xong lớp — bước 1 ngắn): Sân trường trải ngang dưới 3 khung.
-     Đang mở lưới Khối/lớp (bước 1 cao): Sân trường lấp chỗ dưới bước 2–3, cạnh bước 1. */
-  #lobby .lobby-card { grid-template-areas: "c1 c2 c3" "san san san" "t t t"; grid-template-rows: auto minmax(0, 1fr) auto; align-items: stretch; }
-  #lobby .lobby-card:has(.lobby-col-1 .cp-classes) { grid-template-areas: "c1 c2 c3" "c1 san san" "t t t"; }
-  /* 3 khung cao bằng nhau theo hàng; khoảng dư chia đều lên trên từng nhóm (nhóm cuối sát đáy) — không hố trống dưới nút Bắt đầu */
+  /* Hàng 3 bước cao theo bước dài nhất (lưới Khối/lớp đang mở thì bước 1 dài nhất); phần cao còn lại của màn dồn cho thẻ Sân trường.
+     (Trước: lưới lớp mở thì bước 1 kéo dài xuống cạnh Sân trường → khung bước 1 cao hơn nội dung, khoảng dư thành hố giữa Trường và Lớp.) */
+  #lobby .lobby-card { grid-template-areas: "c1 c2 c3" "san san san" "t t t"; grid-template-rows: auto minmax(4.5rem, 1fr) auto; align-items: stretch; }
+  /* Nhóm trong khung xếp liền từ trên xuống (không chia khoảng dư thành lỗ giữa các nhóm); riêng nút Bắt đầu sát đáy khung 3 */
   #lobby .lobby-card > :is(.lobby-col-1, .lobby-col-2, .lobby-col-3) { align-self: stretch; display: flex; flex-direction: column; }
-  #lobby .lobby-card > :is(.lobby-col-1, .lobby-col-2, .lobby-col-3) > :is(.form-group:not([hidden]), .form-row, .btn-start) { margin-top: auto; }
-  /* nhóm đầu tiên luôn sát tiêu đề khung (khoảng dư chỉ nằm GIỮA các nhóm) */
-  #lobby .lobby-card > :is(.lobby-col-1, .lobby-col-2, .lobby-col-3) > :is(.form-group:not([hidden]), .form-row):not(:is(.form-group:not([hidden]), .form-row) ~ *) { margin-top: 0; }
+  #lobby .lobby-card > .lobby-col-3 > .btn-start { margin-top: auto; }
+  /* Bước 2: nhóm Bài luyện tập sát đáy — ô chọn bài thẳng hàng ô Họ tên (bước 1) và nút Bắt đầu (bước 3), không vùng trống dưới đáy khung */
+  #lobby .lobby-card > .lobby-col-2 > #minitestGroup { margin-top: auto; }
   /* Bước 3 ít nội dung hơn bước 1–2: 2 nút Ôn luyện / Kiểm tra cao lên lấp chỗ (tối đa 9.5rem) — nút to dễ bấm, không hố giữa khung */
   #lobby .lobby-card > .lobby-col-3 > .form-group:has(> #examModeToggle) { flex: 1 1 auto; display: flex; flex-direction: column; max-height: 9.5rem; }
   #lobby .lobby-card > .lobby-col-3 #examModeToggle { flex: 1 1 auto; align-items: stretch; }
@@ -146,8 +145,13 @@
     box-shadow: 6px 8px 20px var(--soft-lo), -5px -5px 14px var(--soft-hi);
   }
   #lobby .lobby-card > .lobby-col-more > .ls-san:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
-  /* Hàng 3 khung cao theo nội dung; phần cao dư của màn dồn cho thẻ Sân trường: tranh lớn theo chiều cao thẻ (giữ tỉ lệ), tối đa 260px */
-  #lobby .lobby-card > .lobby-col-more > .ls-san .ls-canh { align-self: stretch; width: auto; height: auto; min-height: 70px; max-height: 260px; aspect-ratio: 200 / 76; }
+  /* Tranh sân lớn theo chiều cao thẻ (giữ tỉ lệ, tối đa 260px) nhưng luôn chừa ~15rem bên phải cho chữ "Sân trường" + nút "Vào sân"
+     — chữ không rớt dòng, không bị nút đè (đo theo khung thẻ: container query). */
+  #lobby .lobby-card > .lobby-col-more > .ls-san { container-type: size; }
+  #lobby .lobby-card > .lobby-col-more > .ls-san .ls-canh { align-self: center; width: auto; min-height: 0; max-height: none; aspect-ratio: 200 / 76;
+    height: max(3rem, min(100cqh, 260px, (100cqw - 15rem) * 76 / 200)); }
+  #lobby .lobby-card > .lobby-col-more > .ls-san .ls-chu { flex: 1 0 auto; }
+  #lobby .lobby-card > .lobby-col-more > .ls-san .ls-chu b, #lobby .lobby-card > .lobby-col-more > .ls-san .ls-di { white-space: nowrap; }
   #lobby .lobby-card > .lobby-col-more > .ls-san .ls-di { padding: .45rem .9rem; border-radius: 10px; box-shadow: 3px 3px 8px var(--soft-lo), -3px -3px 8px var(--soft-hi); text-decoration: none; }
   #lobby .lobby-card > .lobby-col-more > .ls-san:hover .ls-di { box-shadow: var(--soft-press); }
   #lobby .lobby-card > .lobby-col-more > .lobby-extras { grid-area: t; min-width: 0; margin: 0; }
@@ -179,7 +183,6 @@
 }
 /* Màn rộng nhưng thấp (phòng máy 1366×768): tranh Sân trường + ô nhỏ lại, vẫn vừa 1 màn */
 @media (min-width: 1100px) and (max-height: 720px) {
-  #lobby .lobby-right { padding-top: .6rem; }
   #lobby .lobby-col-more .ls-canh { width: 150px; height: 57px; }
   #lobby .lobby-col-more .ls-san { padding-bottom: .6rem; }
   #lobby .lobby-col-more > .lobby-extras { gap: .6rem; margin-top: .6rem; }
