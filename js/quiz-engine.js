@@ -1856,6 +1856,61 @@ function buildSidebar() {
     b.onclick     = () => jumpTo(i);
     grid.appendChild(b);
   });
+  _watchQGridFit();
+  fitQGrid();
+}
+
+/**
+ * Cột số câu dọc (máy tính, máy tính bảng ngang): ô số câu tự chọn số cột + cỡ ô cho VỪA chiều cao cột
+ * — ít câu thì ô to (tới 60px, chữ to), nhiều câu thì ô nhỏ dần (không dưới 34px) rồi mới cho cuộn.
+ * Thu gọn: 1 cột ô to; đề dài thì 2–3 cột (cột rộng theo ô) thay vì ô bé 27px phải cuộn.
+ * Dải ngang (điện thoại, tablet dọc) giữ luật CSS cũ. Chỉ đo DOM, không đọc/ghi gì khác.
+ */
+const _Q_FIT_MQ = '(min-width: 1025px) and (min-height: 481px), (min-width: 721px) and (orientation: landscape) and (min-height: 481px)';
+function fitQGrid() {
+  const sb = document.getElementById('examSidebar'), grid = document.getElementById('qGrid');
+  if (!sb || !grid) return;
+  const body = sb.parentElement;
+  const n = grid.children.length;
+  if (!n || !window.matchMedia(_Q_FIT_MQ).matches || !body || getComputedStyle(body).flexDirection === 'column') {
+    sb.classList.remove('is-fit'); return;
+  }
+  sb.classList.add('is-fit');
+  const gcs = getComputedStyle(grid);
+  const H = grid.clientHeight - parseFloat(gcs.paddingTop) - parseFloat(gcs.paddingBottom) - 1;
+  if (H <= 0) return; // đang ẩn (chưa vào bài) — ResizeObserver gọi lại khi hiện
+  const collapsed = sb.classList.contains('collapsed');
+  const gap = collapsed ? 6 : 8, MAX = collapsed ? 48 : 60, MIN = 34;
+  const fitRows = (rows) => (H - (rows - 1) * gap) / rows;
+  let cols, size;
+  if (collapsed) {
+    // ít cột nhất mà ô vẫn ≥ 38px
+    for (cols = 1; cols <= 3; cols++) { size = Math.min(MAX, fitRows(Math.ceil(n / cols))); if (size >= 38) break; }
+    if (cols > 3) { cols = 3; size = Math.max(30, Math.min(MAX, fitRows(Math.ceil(n / 3)))); } // đề dài: 3 cột, ô ≥ 30px (chữ 14px vẫn đủ 2 chữ số)
+  } else {
+    const W = grid.clientWidth - parseFloat(gcs.paddingLeft) - parseFloat(gcs.paddingRight);
+    let best = null;
+    for (let c = 3; c <= 6; c++) {
+      const sz = Math.min(MAX, (W - (c - 1) * gap) / c, fitRows(Math.ceil(n / c)));
+      if (!best || sz > best.size + 0.5) best = { cols: c, size: sz };
+    }
+    ({ cols, size } = best);
+    if (size < MIN) { size = MIN; cols = Math.max(3, Math.floor((W + gap) / (MIN + gap))); } // quá nhiều câu: ô 34px, cuộn
+  }
+  size = Math.floor(size);
+  grid.style.setProperty('--q-cols', cols);
+  grid.style.setProperty('--q-size', size + 'px');
+  grid.style.setProperty('--q-gap', gap + 'px');
+  grid.style.setProperty('--q-font', Math.max(14, Math.min(20, Math.round(size * 0.38))) + 'px');
+}
+let _qFitRO = null;
+function _watchQGridFit() {
+  if (_qFitRO || typeof ResizeObserver !== 'function') return;
+  const body = document.querySelector('#exam .exam-body');
+  if (!body) return;
+  let raf = 0;
+  _qFitRO = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitQGrid); });
+  _qFitRO.observe(body);
 }
 
 /**
@@ -1867,6 +1922,7 @@ function toggleSidebar() {
   const sb = document.getElementById('examSidebar');
   if (!sb) return;
   sb.classList.toggle('collapsed');
+  fitQGrid();
   try { localStorage.setItem('ic3_sidebar_collapsed', sb.classList.contains('collapsed') ? '1' : '0'); }
   catch (e) { /* localStorage có thể bị chặn — bỏ qua, không ảnh hưởng chức năng */ }
   // ResizeObserver đã tự bắt được thay đổi kích thước .hsq-stage trong
@@ -1881,6 +1937,7 @@ function _restoreSidebarState() {
   try {
     if (localStorage.getItem('ic3_sidebar_collapsed') === '1') sb.classList.add('collapsed');
   } catch (e) { /* ignore */ }
+  fitQGrid();
 }
 
 function updateSidebar() {

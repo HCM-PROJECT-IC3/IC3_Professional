@@ -1439,3 +1439,23 @@ html body.kid-mode #exam #q-body .options-list--2col .option-btn:is(.kid-correct
 #exam .q-card.q-side:not(.has-check) > .q-header { grid-column: 1; grid-row: 1; }
 #exam .q-card.q-side:not(.has-check) > :is(.img-illus-custom, .img-illus) { grid-column: 1; grid-row: 2; margin: 0; align-self: start; }
 #exam .q-card.q-side:not(.has-check) .options-list.options-list--2col { grid-template-columns: 1fr; }
+
+/* Cột số câu dọc "vừa khít" (js/quiz-engine.js fitQGrid): cột cao hết khung bài, ô số câu tự to/nhỏ cho vừa chiều cao
+   (ít câu → ô to, chữ to; nhiều câu → ô nhỏ dần, tối thiểu 34px rồi mới cuộn). Thu gọn: cột rộng theo ô (1–3 cột ô ≥ 38px),
+   không còn 2 cột ô 27px chữ 11px và khoảng trống lớn bên dưới. Chữ số không rớt dòng, không bị cắt. */
+@media (min-width: 1025px) and (min-height: 481px), (min-width: 721px) and (orientation: landscape) and (min-height: 481px) {
+  #exam .sidebar.is-fit { align-self: stretch; max-height: none; margin-bottom: .75rem; overflow: hidden; }
+  #exam .sidebar.is-fit .q-grid {
+    flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
+    grid-template-columns: repeat(var(--q-cols, 4), var(--q-size, 48px)); grid-auto-rows: var(--q-size, 48px);
+    gap: var(--q-gap, 8px); justify-content: center; align-content: start; padding: 3px;
+  }
+  html body #exam .sidebar.is-fit .q-grid .q-btn {
+    width: var(--q-size, 48px); height: var(--q-size, 48px); min-height: 0; aspect-ratio: auto; padding: 0;
+    font-size: var(--q-font, 16px); line-height: 1; white-space: nowrap; overflow: visible;
+  }
+  #exam .sidebar.is-fit .sb-tools { margin-top: auto; }
+  #exam .sidebar.is-fit.collapsed { width: auto; min-width: 0; padding: .6rem .45rem; }
+  html body #exam .sidebar.is-fit.collapsed .q-grid .q-btn { border-width: 2px; border-radius: 6px; }
+  #exam .sidebar.is-fit.collapsed .q-btn.flagged::after { top: -4px; right: -4px; width: 10px; height: 10px; }
+}

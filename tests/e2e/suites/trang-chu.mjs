@@ -59,6 +59,8 @@ export default async function ({ base, page, check, shot }) {
       motDong: a.every((e) => e.getBoundingClientRect().height < 48 && e.scrollWidth <= e.clientWidth + 1), trongMan: links.top >= 0 && links.right <= innerWidth };
     lab.click(); return r;
   });
+  const staffItems = await p.evaluate(() => [...document.querySelectorAll('#lobbyStaff .lobby-staff-btn')].map((a) => a.textContent.trim() + '|' + a.getAttribute('href')));
+  check('Menu "Dành cho thầy cô" chỉ còn Điểm danh + Gọi tên học sinh', staffItems.join() === 'Điểm danh|so-dau-bai.html?view=dd,Gọi tên học sinh|goi-ten.html', staffItems);
   check('Menu "Dành cho thầy cô": mở phía trên nút, nằm trong thanh trái (không đè khung bước 1), thanh không xê dịch, mỗi dòng 1 dòng chữ', st.tren && st.before.join() === st.after.join() && st.motDong && st.trongMan, st);
   check('Màn rộng: khối bài phủ đủ chiều cao màn — không dải trống trên/dưới (≤ 24px)', r.space[0] <= 24 && r.space[1] <= 24, r.space);
   check('Thẻ cao theo nội dung: không vùng trống dưới nội dung bước 2, 3 (ngoài lề trong của thẻ, ≤ 24px)', r.gap.every((g) => g <= 24), { gap: r.gap, cols: r.cols });
@@ -71,7 +73,7 @@ export default async function ({ base, page, check, shot }) {
   const lock = await p.evaluate(() => { const b = document.getElementById('examModeTestBtn'); return { dis: b.disabled, sm: b.querySelector('small').textContent, note: !!document.getElementById('lobbyModeNote') }; });
   check('Bài học: nút Kiểm tra khoá, ghi "Không có ở Bài học" ngay trong nút, không thêm dòng chữ', !lock.dis || (lock.sm === 'Không có ở Bài học' && !lock.note), lock);
   // Chữ không rớt dòng, không bị cắt ("…") ở các cỡ màn rộng
-  for (const [w, h] of [[1100, 760], [1366, 768], [1600, 900], [1915, 990]]) {
+  for (const [w, h] of [[1100, 760], [1366, 768], [1528, 697], [1600, 900], [1915, 990]]) {
     await p.setViewport({ width: w, height: h });
     await new Promise((x) => setTimeout(x, 300));
     const bad = await p.evaluate(() => {
@@ -89,17 +91,21 @@ export default async function ({ base, page, check, shot }) {
   await p.setViewport({ width: 1915, height: 990 });
 
   // Đã chọn trường → lớp → tên (như ảnh thầy gửi): vẫn cân — thanh trái thẳng hàng khối bài, 3 khung cùng đáy, không hố dưới nút Bắt đầu
-  for (const [w, h] of [[1915, 880], [1366, 768]]) {
+  // 1528×697 = màn 1920×1080 phóng 125% của Windows (ảnh thầy gửi)
+  for (const [w, h] of [[1915, 880], [1528, 697], [1366, 768]]) {
     await p.setViewport({ width: w, height: h });
+    await open(p, base, 'dark');
     await p.evaluate(async () => {
       const wait = (ms) => new Promise((x) => setTimeout(x, ms));
       const sc = document.getElementById('studentSchool'); if (!sc.value) { sc.value = [...sc.options].find((o) => o.value).value; sc.dispatchEvent(new Event('change', { bubbles: true })); await wait(500); }
       const cls = document.getElementById('studentClass');
       if (!cls.value) {
         const b = document.querySelector('.cp-classes button') || document.querySelector('.cp button'); b && b.click(); await wait(400);
-        // lưới lớp đang mở (bước 1 cao) → Sân trường cạnh bước 1
-        const q = (s) => document.querySelector(s).getBoundingClientRect(), sr = q('#lobbySan'), c1 = q('.lobby-col-1'), c2 = q('.lobby-col-2');
-        window.__canhB1 = !!document.querySelector('.lobby-col-1 .cp-classes') && Math.abs(sr.left - c2.left) <= 2 && sr.top < c1.bottom && Math.abs(sr.bottom - c1.bottom) <= 2;
+        // lưới lớp đang mở (bước 1 cao): các nhóm trong bước 1 xếp liền (không hố giữa Trường và Lớp), Sân trường nằm dưới
+        const q = (s) => document.querySelector(s).getBoundingClientRect(), sr = q('#lobbySan'), c1 = q('.lobby-col-1');
+        const k = [...document.querySelector('.lobby-col-1').children].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+        let ho = 0; for (let i = 1; i < k.length; i++) ho = Math.max(ho, k[i].top - k[i - 1].bottom);
+        window.__canhB1 = !!document.querySelector('.lobby-col-1 .cp-classes') && ho <= 24 && sr.top >= c1.bottom;
         const b2 = document.querySelector('.cp-classes button'); b2 && b2.click(); await wait(400);
       }
       const nm = document.getElementById('studentName'); if (!nm.value) { nm.value = [...nm.options].find((o) => o.value).value; nm.dispatchEvent(new Event('change', { bubbles: true })); await wait(400); }
@@ -114,8 +120,8 @@ export default async function ({ base, page, check, shot }) {
         lo: [1, 2, 3].map((n) => { const col = document.querySelector('.lobby-col-' + n), k = [...col.children].filter((e) => e.offsetParent && getComputedStyle(e).display !== 'none'), r = k.map((e) => e.getBoundingClientRect());
           let m = 0; for (let i = 1; i < r.length; i++) m = Math.max(m, r[i].top - r[i - 1].bottom); return Math.round(m); }), duoi: Math.round(innerHeight - card.bottom), tren: Math.round(card.top), logo: Math.round(q('.lobby-side-brand').top - side.top) };
     });
-    check(`${w}×${h} đang chọn lớp: Sân trường cạnh bước 1; đã chọn tên: Sân trường trải ngang, khoảng giữa các nhóm trong khung ≤ 120px, thanh trái thẳng hàng khối bài (±4px), logo không bị cắt, 3 khung cùng đáy, Sân trường ngay dưới (≤ 24px), nút Bắt đầu sát đáy khung, không dải trống`,
-      !!g.name && (w < 1900 || g.canhB1 !== false) && g.sanNgang && g.lo.every((x) => x <= 120) && Math.abs(g.side[0]) <= 4 && Math.abs(g.side[1]) <= 4 && g.logo >= 0 && g.day23 <= 2 && g.day1 <= 2 && g.sanSat >= 0 && g.sanSat <= 24 && g.hoStart <= 70 && g.duoi <= 24 && g.tren <= 24, g);
+    check(`${w}×${h} đang chọn lớp: bước 1 không hố giữa các nhóm, Sân trường nằm dưới; đã chọn tên: Sân trường trải ngang, khoảng giữa các nhóm trong khung ≤ 120px, thanh trái thẳng hàng khối bài (±4px), logo không bị cắt, 3 khung cùng đáy, Sân trường ngay dưới (≤ 24px), nút Bắt đầu sát đáy khung, không dải trống`,
+      !!g.name && g.canhB1 !== false && g.sanNgang && g.lo.every((x) => x <= 120) && Math.abs(g.side[0]) <= 4 && Math.abs(g.side[1]) <= 4 && g.logo >= 0 && g.day23 <= 2 && g.day1 <= 2 && g.sanSat >= 0 && g.sanSat <= 24 && g.hoStart <= 70 && g.duoi <= 24 && g.tren <= 24, g);
     await shot(p, `trang-chu-chon-ten-${w}.png`);
   }
   check('Trang chủ: không lỗi JS', !p.errors.length, p.errors);

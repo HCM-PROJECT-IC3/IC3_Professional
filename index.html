@@ -115,29 +115,18 @@
           <li style="--d: var(--ic-green)">Ứng dụng chính</li>
           <li style="--d: var(--ic-orange)">Cuộc sống số</li>
         </ul>
-        <!-- Dành cho thầy cô: thu gọn để học sinh không bấm nhầm. Giữ id="adminEntryLink" (quiz-engine.js ẩn khi làm bài, hiện lại ở sảnh) -->
+        <!-- Dành cho thầy cô: chỉ 2 việc dùng trên lớp — Điểm danh và Gọi tên học sinh. Cả 2 trang đều bắt đăng nhập
+             giáo viên/admin (auth-guard); học sinh bấm vào chỉ thấy màn đăng nhập. Trang quản lý: vào thẳng login.html. -->
         <details class="lobby-staff" id="lobbyStaff">
           <summary class="lobby-staff-label"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Dành cho thầy cô <i class="fa-solid fa-chevron-down lobby-staff-chev" aria-hidden="true"></i></summary>
           <div class="lobby-staff-links">
-            <a href="ic3-dashboard.html" target="_blank" rel="noopener" id="adminEntryLink" class="lobby-staff-btn"
-              title="Đăng nhập trang quản lý: soạn đề, báo cáo kết quả, danh sách học sinh">
-              <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> <span>Trang quản lý</span>
-            </a>
-            <a href="gom-ket-qua.html" target="_blank" rel="noopener" id="gatherResultsLink" class="lobby-staff-btn"
-              title="Gom kết quả học sinh gửi bằng mã/file — không cần đăng nhập, chạy cả khi mất mạng">
-              <i class="fa-solid fa-inbox" aria-hidden="true"></i> <span>Gom kết quả gửi về</span>
+            <a href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai" class="lobby-staff-btn"
+              title="Điểm danh lớp — cần đăng nhập giáo viên">
+              <i class="fa-solid fa-clipboard-user" aria-hidden="true"></i> <span>Điểm danh</span>
             </a>
             <a href="goi-ten.html" target="_blank" rel="noopener" class="lobby-staff-btn"
-              title="Gọi tên học sinh ngẫu nhiên trên máy chiếu — dùng danh sách lớp có sẵn hoặc dán danh sách">
+              title="Gọi tên học sinh ngẫu nhiên trên máy chiếu — cần đăng nhập giáo viên">
               <i class="fa-solid fa-bullhorn" aria-hidden="true"></i> <span>Gọi tên học sinh</span>
-            </a>
-            <a href="thi-dua.html" target="_blank" rel="noopener" class="lobby-staff-btn"
-              title="Cộng/trừ điểm thi đua, thi đua tổ, đổi quà, đo tiếng ồn, đồng hồ đếm ngược — chạy trên máy, không cần đăng nhập">
-              <i class="fa-solid fa-trophy" aria-hidden="true"></i> <span>Thi đua lớp học</span>
-            </a>
-            <a href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai" class="lobby-staff-btn"
-              title="Lịch dạy theo Lịch giảng dạy, điểm danh và tiến độ lớp">
-              <i class="fa-solid fa-clipboard-user" aria-hidden="true"></i> <span>Lịch dạy & điểm danh</span>
             </a>
           </div>
         </details>

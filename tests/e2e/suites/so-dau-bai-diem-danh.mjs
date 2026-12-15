@@ -6,6 +6,16 @@ const TEACHER = { uid: 'u1', role: 'teacher', approved: true, name: 'Cô Thử N
 export default async function (ctx) {
   const { base, page, check, sleep } = ctx;
   await diemDanh(ctx);
+  // Gọi tên học sinh: chỉ giáo viên/admin (auth-guard) — chưa đăng nhập / học sinh thì trang bị khoá, giáo viên mở được
+  for (const [ai, prof] of [['chưa đăng nhập', null], ['học sinh', { uid: 's1', role: 'student', approved: true, name: 'HS' }], ['giáo viên', TEACHER]]) {
+    const q = await page({ width: 1366, height: 800 });
+    await stubAuth(q, base, prof);
+    await gotoSettled(q, base + 'goi-ten.html');
+    await sleep(2200);
+    const r = await q.evaluate(() => ({ khoa: document.documentElement.classList.contains('edu-guard-locked') || !!document.getElementById('edu-guard-overlay') || /login\.html/.test(location.href) }));
+    check(`Gọi tên học sinh — ${ai}: ${prof && prof.role === 'teacher' ? 'vào được' : 'bị chặn'}`, prof && prof.role === 'teacher' ? !r.khoa : r.khoa, r);
+    await q.close();
+  }
   const p = await page({ width: 1366, height: 800 });
   const errs = [];
   p.on('pageerror', (e) => errs.push(String(e)));
