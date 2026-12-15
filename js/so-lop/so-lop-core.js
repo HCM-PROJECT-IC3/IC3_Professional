@@ -336,7 +336,7 @@
         'planned'  đã ghi ngày nhưng chưa tick Hoàn thành
         'expected' ngày GV thường dạy lớp đó (theo các buổi gần nhất), từ hôm nay trở đi — kèm tiết/bài tiếp theo
         'missing'  ngày thường dạy đã qua trong tuần mà Sheet chưa có buổi nào — nhắc cập nhật Sheet / điểm danh */
-  function weekPlan(classes, teacher, monday, today) {
+  function weekPlan(classes, teacher, monday, today, opts) {
     const mon = day0(monday), now = day0(today || new Date()), end = new Date(mon); end.setDate(end.getDate() + 7);
     const out = [];
     (classes || []).forEach((c) => {
@@ -353,8 +353,10 @@
         out.push({ date: d, key: c.key, school: c.school, cls: c.cls, sessions: [s], kind: s.done ? 'done' : 'planned' });
       });
       // Ngày thường dạy: thứ của 6 buổi gần nhất GV này đã dạy (đã qua)
-      const days = new Set();
-      mine.filter((s) => s.ngay && s.done).slice(-6).forEach((s) => { const d = dateOf(s.ngay, now); if (d && d <= now) days.add(d.getDay()); });
+      // Có TKB (opts.daysOf → các thứ getDay của lớp trong TKB tuần này) thì theo TKB; không thì đoán theo lịch sử
+      const tkbDays = opts && opts.daysOf ? opts.daysOf(c) : null;
+      const days = new Set(tkbDays && tkbDays.length ? tkbDays : []);
+      if (!days.size) mine.filter((s) => s.ngay && s.done).slice(-6).forEach((s) => { const d = dateOf(s.ngay, now); if (d && d <= now) days.add(d.getDay()); });
       // Ngày lớp đã có buổi (bất kỳ GV nào — lớp dạy luân phiên thì hôm đó có thể GV khác dạy)
       const classDays = new Set(c.cls.sessions.map((s) => dateOf(s.ngay, now)).filter(Boolean).map((d) => d.getTime()));
       const lastDated = c.cls.sessions.map((s) => dateOf(s.ngay, now)).filter(Boolean).sort((a, b) => b - a)[0] || null;
