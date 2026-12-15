@@ -113,6 +113,16 @@ var classesOf = function (days, d, s) { return days[d][s].map(function (c) { ret
   var s9 = mem(); s9.setItem('eduquiz_tkb_v1', '{"w":{}}'); create({ repos: null, storage: s9, now: clock, log: quiet });
   assertEq('xoá eduquiz_tkb_v1', s9.getItem('eduquiz_tkb_v1'), null);
 
+  // 10. Trang Lịch giảng dạy cùng máy vừa đọc / lưu → bản trên máy cập nhật ngay, 0 lượt đọc
+  var R10 = fakeRepos({ periods: { HCM0328: { byDay: { '3': { morning: [{ start: '07:30', end: '08:05' }], afternoon: [] } } } } }), T10 = create({ repos: R10, storage: mem(), now: clock, log: quiet });
+  await T10.periods('HCM0328');
+  T10.remember('HCM0328', { byDay: { '3': { morning: [{ start: '07:35', end: '08:10' }], afternoon: [] } } }, T10.weekKeyOf(mon), { days: { '3': { morning: { type: 'Dạy chính', periods: ['4.4'] } } } }, null);
+  var p10 = await T10.periods('HCM0328'), w10 = await T10.week('HCM0328', mon);
+  assertEq('remember: giờ tiết + lớp tuần mới dùng ngay, không đọc lại', [p10.byDay['3'].morning[0].start, w10.days['3'].morning[0].maLop, R10.n.periods, R10.n.sched], ['07:35', '4.4', 1, 0]);
+  T10.remember('HCM0328', undefined, T10.weekKeyOf(mon));
+  await T10.week('HCM0328', mon);
+  assertEq('remember không kèm lịch (vừa lưu 1 phần) → tuần đó đọc lại', R10.n.sched, 1);
+
   console.log(failures ? failures + ' FAIL' : 'Tất cả PASS');
   process.exit(failures ? 1 : 0);
 })();

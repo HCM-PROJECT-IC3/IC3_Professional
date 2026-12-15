@@ -190,6 +190,9 @@ kbd { display: inline-block; padding: 0 .35rem; border-radius: 6px; background: 
 .dd-ev.k-expected em { color: #2f7be0; }
 .k-missing { border-left: 4px solid var(--dd-red); }
 .dd-ev.k-missing em { color: var(--dd-red); }
+.k-tkb { border-left: 4px dotted var(--dd-muted); }
+.dd-ev.k-tkb em { color: var(--dd-muted); }
+.dd-ev.k-tkb .dd-ev-main { cursor: default; }
 .dd-legend { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .78rem; color: var(--dd-muted); }
 .dd-legend span { padding-left: 6px; }
 .dd-legend .k-done, .dd-legend .k-planned, .dd-legend .k-expected, .dd-legend .k-missing { border-left-width: 3px; }

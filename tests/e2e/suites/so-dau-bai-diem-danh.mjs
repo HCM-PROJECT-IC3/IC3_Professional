@@ -146,14 +146,17 @@ export async function diemDanh({ base, page, check, sleep, shot }) {
     const day = String(d.getDay() + 1), days = {};
     ['2', '3', '4', '5', '6', '7'].forEach((k) => { days[k] = { morning: Array.from({ length: 5 }, () => ({ maLop: '', truong: '' })), afternoon: Array.from({ length: 4 }, () => ({ maLop: '', truong: '' })) }; });
     if (days[day]) days[day].morning[0] = { maLop: '3.1', truong: 'TH Thử Nghiệm' };
+    if (days[day]) days[day].afternoon[1] = { maLop: '6A4', truong: 'THCS Mạch Kiếm Hùng' }; // lớp trường khác, không có sổ lớp
+    const pt = { morning: [{ start: '07:35', end: '08:10' }], afternoon: [{ start: '13:30', end: '14:05' }, { start: '14:20', end: '15:05' }] }; // giờ tiết riêng từng thứ
     localStorage.setItem('eduquiz_tkb_v2', JSON.stringify({ t: { at: Date.now(), map: { 'nguyen hoai bao': 'GV01', 'nguyễn hoài bảo': 'GV01' } },
-      w: { ['GV01__' + wk]: { at: Date.now(), days } }, l: {}, p: { GV01: { at: Date.now(), raw: null } }, e: {} }));
+      w: { ['GV01__' + wk]: { at: Date.now(), days } }, l: {}, p: { GV01: { at: Date.now(), raw: { byDay: { [day]: pt } } } }, e: {} }));
   });
   fb.length = 0;
   await p.reload({ waitUntil: 'load' });
   await sleep(3000);
-  const lg = await p.evaluate(() => ({ note: document.querySelector('.dd-tkb-note')?.innerText || '', sang: [...document.querySelectorAll('#ddWeekGrid *')].some((e) => /^Sáng$/.test(e.innerText) ) && /3A1/.test(document.querySelector('#ddWeekGrid')?.innerText || '') }));
+  const lg = await p.evaluate(() => ({ note: document.querySelector('.dd-tkb-note')?.innerText || '', grid: document.querySelector('#ddWeekGrid')?.innerText || '', only: [...document.querySelectorAll('#ddWeekGrid .dd-ev.k-tkb')].map((e) => e.innerText.replace(/\s+/g, ' ')), sang: [...document.querySelectorAll('#ddWeekGrid *')].some((e) => /^Sáng$/.test(e.innerText) ) && /3A1/.test(document.querySelector('#ddWeekGrid')?.innerText || '') }));
   check('Điểm danh: lịch theo Lịch giảng dạy (nguồn chính, đè TKB trong sổ) — mở lại 0 request Firestore', dow > 6 || (/theo Lịch giảng dạy/.test(lg.note) && !fb.length), { lg, fb });
+  check('Điểm danh: giờ theo Giờ tiết từng thứ của Lịch giảng dạy; lớp trường khác chưa có sổ vẫn hiện đúng buổi, giờ', dow > 6 || (/07:35–08:10/.test(lg.grid) && lg.only.length === 1 && /6A4/.test(lg.only[0]) && /14:20–15:05/.test(lg.only[0])), lg);
   // Thẻ Điểm danh: bản đồ vắng (bạn có vắng × tiết gần nhất) từ sổ lớp đã đọc
   await p.evaluate(() => document.querySelector('#ddTabs [data-tab="class"]').click());
   await sleep(1500);

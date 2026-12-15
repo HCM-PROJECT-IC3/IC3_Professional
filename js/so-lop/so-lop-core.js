@@ -367,7 +367,8 @@
       // Có TKB (opts.daysOf → các thứ getDay của lớp trong TKB tuần này) thì theo TKB; không thì đoán theo lịch sử
       const tkbDays = opts && opts.daysOf ? opts.daysOf(c) : null;
       const days = new Set(tkbDays && tkbDays.length ? tkbDays : []);
-      if (!days.size) mine.filter((s) => s.ngay && s.done).slice(-6).forEach((s) => { const d = dateOf(s.ngay, now); if (d && d <= now) days.add(d.getDay()); });
+      // opts.onlyTkb: TKB là nguồn chính (Lịch giảng dạy) → lớp không có trong TKB tuần này thì không đoán ngày "Dự kiến"
+      if (!days.size && !(opts && opts.onlyTkb)) mine.filter((s) => s.ngay && s.done).slice(-6).forEach((s) => { const d = dateOf(s.ngay, now); if (d && d <= now) days.add(d.getDay()); });
       // Ngày lớp đã có buổi (bất kỳ GV nào — lớp dạy luân phiên thì hôm đó có thể GV khác dạy)
       const classDays = new Set(c.cls.sessions.map((s) => dateOf(s.ngay, now)).filter(Boolean).map((d) => d.getTime()));
       const lastDated = c.cls.sessions.map((s) => dateOf(s.ngay, now)).filter(Boolean).sort((a, b) => b - a)[0] || null;
@@ -462,7 +463,7 @@
       const add = (raw, b, i) => {
         const c = raw && typeof raw === 'object' ? raw : { maLop: raw };
         const cls = norm(c.maLop), p = ((b === 'm' ? tk.morning : tk.afternoon) || [])[i] || {};
-        if (cls) out.push({ dow, b, tiet: i + 1, cls: classKey(cls), school: norm(c.truong), start: norm(p.start), end: norm(p.end) });
+        if (cls) out.push({ dow, b, tiet: i + 1, cls: classKey(cls), name: cls, school: norm(c.truong), start: norm(p.start), end: norm(p.end) });
       };
       mo.forEach((c, i) => add(c, 'm', i));
       af.forEach((c, i) => add(c, 'a', i));
