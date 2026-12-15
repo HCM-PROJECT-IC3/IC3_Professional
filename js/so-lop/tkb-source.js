@@ -13,7 +13,8 @@
      • Mỗi tuần đang xem: 2 lượt get song song (Lịch tuần + TKB lớp). Giữ 6 giờ (tuần đã qua 30 ngày), kể cả tuần trống.
      • Tuần chưa có lớp nào: dùng tuần gần nhất đã có trên máy (TKB bàn giao áp dụng nhiều tuần). Máy chưa có tuần nào
        → 1 lần đọc các tuần Lịch tuần của GV (where teacherCode, số tuần GV đã nhập), tối đa 1 lần/3 ngày.
-     • Giờ tiết: 1 get, giữ 3 ngày. Mã GV: hồ sơ có teacherCode → 0 lượt; Admin / xem GV khác → 1 lần danh sách giáo
+     • Giờ tiết: 1 get, giữ 1 ngày. Trang Lịch giảng dạy cùng máy đọc / lưu Giờ tiết, Lịch tuần, TKB lớp thì ghi luôn vào
+       bản trên máy (remember, 0 lượt đọc) — sửa giờ xong mở Điểm danh thấy ngay. Mã GV: hồ sơ có teacherCode → 0 lượt; Admin / xem GV khác → 1 lần danh sách giáo
        viên (cùng truy vấn với trang Lịch giảng dạy, không cần index ghép), giữ 3 ngày.
      • Lỗi (mất mạng, chưa có quyền): không thử lại trong 30 phút, dùng bản cũ trên máy nếu có; lỗi in ra console.
        Cùng 1 tuần đang đọc dở thì các lần gọi sau dùng chung 1 lượt.
@@ -25,7 +26,7 @@
   const KEY = 'eduquiz_tkb_v2';
   const OLD_KEYS = ['eduquiz_tkb_v1']; // bản 10/11 đọc nhầm teaching_timetable (thường trống) → bỏ
   const HOUR = 3600e3, DAY = 24 * HOUR;
-  const CUR_TTL = 6 * HOUR, PAST_TTL = 30 * DAY, LIST_TTL = 3 * DAY, ERR_TTL = 30 * 60e3;
+  const CUR_TTL = 6 * HOUR, PAST_TTL = 30 * DAY, LIST_TTL = 3 * DAY, PT_TTL = DAY, ERR_TTL = 30 * 60e3;
   const MAX_WEEKS = 16;
   const OWN_PERIODS = 5; // = TeachingSchedule.PERIODS_PER_SESSION
   // = TeachingSchedule.NON_TEACHING_TYPES (file này chạy được cả khi trang không nạp model, nên chép lại)
@@ -143,7 +144,7 @@
     async function periods(code) {
       if (!code) return null;
       const st = load(), e = st.p[code];
-      if ((!e || now() - e.at >= LIST_TTL) && !failedRecently('periods:' + code)) {
+      if ((!e || now() - e.at >= PT_TTL) && !failedRecently('periods:' + code)) {
         const R = repos(), P = R && R.teachingPeriodTimes;
         if (P && P.getById) {
           try {
@@ -204,7 +205,21 @@
       return before || have.filter((x) => x.wk > wk).sort((a, b) => (a.wk < b.wk ? -1 : 1))[0] || null;
     }
 
-    return { codeOf, week, periods, weekKeyOf };
+    /** Trang Lịch giảng dạy (cùng máy) vừa đọc / lưu → cập nhật luôn bản trên máy, 0 lượt đọc thêm: đổi Giờ tiết hay lớp
+        từng tiết xong mở Lịch dạy & điểm danh thấy ngay, không chờ hết hạn. periodsDoc = undefined: không đụng Giờ tiết;
+        wk + (sched | tt): ghi tuần đó; wk mà không có sched/tt (vừa lưu 1 phần): bỏ bản tuần đó để lần sau đọc lại. */
+    function remember(code, periodsDoc, wk, sched, tt) {
+      if (!code || !storage) return;
+      const st = load();
+      if (periodsDoc !== undefined) st.p[code] = { at: now(), raw: periodsDoc ? { byDay: periodsDoc.byDay || null, morning: periodsDoc.morning || null, afternoon: periodsDoc.afternoon || null } : null };
+      if (wk) {
+        const id = `${code}__${wk}`;
+        if (sched || tt) st.w[id] = { at: now(), days: mergeWeek(sched, tt) }; else delete st.w[id];
+      }
+      save(st);
+    }
+
+    return { codeOf, week, periods, weekKeyOf, remember };
   }
 
   global.EduSoLopTkb = create({ repos: () => global.EduRepositories, storage: (() => { try { return global.localStorage; } catch (e) { return null; } })() });

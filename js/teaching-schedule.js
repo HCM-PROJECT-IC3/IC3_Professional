@@ -1657,6 +1657,8 @@
       };
       await window.EduRepositories.teachingSchedule.upsert(docId, Object.assign({}, row, { updatedAt: window.EduModels.SERVER_TIME }));
       toast('Đã lưu lịch tuần');
+      // Lịch dạy & điểm danh cùng máy: bỏ bản tuần này để lần mở sau đọc lại (lớp từng tiết còn cần TKB lớp)
+      if (window.EduSoLopTkb && window.EduSoLopTkb.remember) window.EduSoLopTkb.remember(code, undefined, weekKey);
       if (schedModalTeacherCode === code) closeSchedModal();
       // Đã biết chắc nội dung vừa ghi → sửa thẳng bảng + bản đệm tuần, không đọc lại (trước: 1 lượt đọc + cả tuần
       // đó đọc thẳng máy chủ tới khi đóng tab). Người dùng đã đổi sang tuần khác lúc đang lưu: không đụng bảng tuần mới.

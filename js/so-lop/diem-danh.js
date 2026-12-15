@@ -844,7 +844,7 @@
       .map(([k, v]) => `<option value="${esc(k)}">${esc(v.name)} — ${v.classes} lớp${v.tiet ? ` · ${v.tiet} tiết đã dạy` : ''}</option>`).join('');
     $('ddFTeacher').value = S.fTeacher || '';
   }
-  const KIND = { done: 'Đã dạy', planned: 'Chưa tick hoàn thành', expected: 'Dự kiến', missing: 'Sheet chưa cập nhật' };
+  const KIND = { done: 'Đã dạy', planned: 'Chưa tick hoàn thành', expected: 'Dự kiến', missing: 'Sheet chưa cập nhật', tkb: 'Chưa có sổ lớp' };
   const BUOI = { m: 'Sáng', a: 'Chiều', '': '' }, BUOI_ORD = { m: 0, a: 1, '': 2 };
   // ── Buổi, tiết, giờ dạy tự động theo Lịch giảng dạy (js/so-lop/tkb-source.js: Lịch tuần + TKB lớp + Giờ tiết,
   //    2 lượt đọc/tuần đang xem, lưu trên máy) ──
@@ -906,7 +906,24 @@
       const r = lastRows.find((x) => x.key === c.key), names = [r && r.t ? r.t.name : '', c.cls && c.cls.cls].filter(Boolean).map(L.classKey);
       return m.own.some((x) => names.includes(x.cls) && (!x.school || !c.school || SRC.sameSchool(x.school, c.school) || lower(x.school) === lower(c.school)));
     } : null;
-    return L.weekPlan(input, who, mon, now, daysOf ? { daysOf, owns } : undefined);
+    const plan = L.weekPlan(input, who, mon, now, daysOf ? { daysOf, owns, onlyTkb: !!m.lgd } : undefined);
+    return m && m.lgd ? plan.concat(lgdOnly(m.cells, input, mon)) : plan;
+  }
+  /** Lớp có trong Lịch giảng dạy mà không có sổ lớp nào đã đọc (vd trường khác, chưa dán link) → vẫn hiện đúng thứ, buổi,
+      giờ trên lịch (thẻ "Theo Lịch giảng dạy", không mở được điểm danh). 0 lượt đọc thêm. */
+  function lgdOnly(cells, input, mon) {
+    const has = (c) => input.some((x) => {
+      const r = lastRows.find((y) => y.key === x.key), names = [r && r.t ? r.t.name : '', x.cls && x.cls.cls].filter(Boolean).map(L.classKey);
+      return names.includes(c.cls) && (!c.school || !x.school || SRC.sameSchool(c.school, x.school) || lower(c.school) === lower(x.school));
+    });
+    const seen = new Map();
+    cells.filter((c) => !has(c)).forEach((c) => {
+      const k = `${c.cls}|${lower(c.school)}|${c.dow}`;
+      if (seen.has(k)) return;
+      const d = new Date(mon); d.setDate(d.getDate() + ((c.dow + 6) % 7));
+      seen.set(k, { date: d, key: '', school: c.school || '', cls: { cls: c.name || c.cls, sessions: [] }, sessions: [], kind: 'tkb' });
+    });
+    return [...seen.values()];
   }
   const slotOrder = (x) => BUOI_ORD[x.b] * 100 + (x.tiet[0] || 99);
   /** TKB cho lớp dạy cả sáng lẫn chiều cùng ngày (vd 4/1 tiết 3 + tiết 7) và Sheet có đủ tiết hôm đó → 2 thẻ:
@@ -938,6 +955,7 @@
   }
   function weekText(e, nm) {
     if (e.kind === 'missing') return 'Ngày thường dạy — chưa có buổi trên Sheet';
+    if (e.kind === 'tkb') return 'Theo Lịch giảng dạy';
     if (!e.sessions.length) return 'Tiết kế tiếp';
     const ss = e.sessions, tiet = ss.map((x) => x.tiet).join(', ');
     let bai = ss.map((x) => x.bai).filter(Boolean).join(' · ');
@@ -977,7 +995,7 @@
       .map((e, i) => ({ e, i, s: slotOf(e, who) })).sort((x, y) => slotOrder(x.s) - slotOrder(y.s) || x.i - y.i).map((x) => x.e);
     $('ddTodayList').innerHTML = today.length ? today.map((e) => item(e.key, e.sessions[0] ? e.sessions[0].col : -1, name(e.key, e.cls),
       [slotText(slotOf(e, who)), e.school, weekText(e, (rows.find((r) => r.key === e.key) || {}).nm), e.kind === 'done' ? 'đã tick hoàn thành' : '', usesBook && e.sessions.length && !unwritten(e) ? 'đã ghi sổ đầu bài' : ''].filter(Boolean).join(' · '),
-      'Điểm danh', e.sessions[0] && (!usesBook || unwritten(e)) ? bookBtn(e.key, e.sessions[0].col, attDone(e)) : '', attTag(e.key, e.sessions))).join('')
+      e.key ? 'Điểm danh' : '', e.sessions[0] && (!usesBook || unwritten(e)) ? bookBtn(e.key, e.sessions[0].col, attDone(e)) : '', attTag(e.key, e.sessions))).join('')
       : nextDayHtml(input, who, now, name, item);
     const unt = L.untickedSessions(input, who, now, 30);
     const miss = planWeek(input, who, L.mondayOf(now), now).filter((e) => e.kind === 'missing');
@@ -1007,7 +1025,7 @@
       const day = es[0].date.toDateString(), list = es.filter((e) => e.date.toDateString() === day);
       const d = list[0].date;
       return `<li class="dd-muted">Hôm nay không có lớp. Buổi dạy tới: <b>${L.THU[d.getDay()]} ${fmtDate(d)}</b> · ${list.length} lớp</li>`
-        + list.map((e) => item(e.key, e.sessions[0] ? e.sessions[0].col : -1, name(e.key, e.cls), [e.school, weekText(e, null)].join(' · '), 'Mở')).join('');
+        + list.map((e) => item(e.key, e.sessions[0] ? e.sessions[0].col : -1, name(e.key, e.cls), [e.school, weekText(e, null)].join(' · '), e.key ? 'Mở' : '')).join('');
     }
     return '<li class="dd-muted">Hôm nay và 2 tuần tới chưa có lớp nào theo lịch trên Sheet.</li>';
   }
@@ -1067,6 +1085,7 @@
       const ctl = sl.tkb ? `<i class="dd-ev-tkb" title="${esc(BUOI[sl.b])} · tiết TKB ${sl.tiet.join(', ')} theo Lịch giảng dạy (khác tiết PPCT trên Sheet)">${esc(sl.time || 'TKB tiết ' + sl.tiet.join(', '))}</i>`
         : b ? `<button type="button" class="dd-ev-mv" data-buoi="${esc(sk)}" data-to="${b === 'm' ? 'a' : 'm'}" title="Chuyển ${esc(nameOf(e))} (${L.THU[e.date.getDay()]}) sang buổi ${to}" aria-label="Chuyển sang buổi ${to}">⇅</button>`
         : `<span class="dd-ev-set"><button type="button" data-buoi="${esc(sk)}" data-to="m">Sáng</button><button type="button" data-buoi="${esc(sk)}" data-to="a">Chiều</button></span>`;
+      if (!e.key) return `<div class="dd-ev k-tkb"><div class="dd-ev-main" title="Lớp có trong Lịch giảng dạy, chưa dán link sổ lớp"><b>${esc(nameOf(e))}</b>${S.fSchool ? '' : `<small>${esc(e.school)}</small>`}<span>${esc(weekText(e))}</span><em>${esc(KIND.tkb)}</em></div>${ctl}</div>`;
       return `<div class="dd-ev k-${e.kind}"><button type="button" class="dd-ev-main" data-open="${e.key}"${e.sessions[0] ? ` data-col="${e.sessions[0].col}"` : ''} title="${esc(KIND[e.kind])} — bấm để mở đúng buổi này">
         <b>${esc(nameOf(e))}</b>${S.fSchool ? '' : `<small>${esc(e.school)}</small>`}<span>${esc(weekText(e, rowOf(e.key).nm))}</span>${e.kind === 'done' ? '' : `<em>${esc(KIND[e.kind])}</em>`}</button>${ctl}</div>`;
     };

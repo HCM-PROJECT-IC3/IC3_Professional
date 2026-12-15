@@ -252,6 +252,8 @@
       ]);
       state.periodTimesByDay = M.normalizePeriodTimesDoc(ptDoc);
       state.days = M.normalizeDays(ttDoc && ttDoc.days, state.periodTimesByDay);
+      // Lịch dạy & điểm danh (cùng máy) dùng luôn bản vừa đọc — 0 lượt đọc thêm
+      if (window.EduSoLopTkb && window.EduSoLopTkb.remember) window.EduSoLopTkb.remember(state.teacherCode, ptDoc, state.weekKey, scheduleDoc, ttDoc);
       state.scheduleDoc = scheduleDoc;
       applyScheduleAutoFill(scheduleDoc);
       emptyEl.classList.add('force-hide');
@@ -707,6 +709,7 @@
         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
       });
       const syncNote = await syncScheduleLocationsFromTimetable();
+      if (window.EduSoLopTkb && window.EduSoLopTkb.remember) window.EduSoLopTkb.remember(state.teacherCode, undefined, state.weekKey, state.scheduleDoc, { days: state.days });
       toast(syncNote ? `Đã lưu thời khoá biểu — ${syncNote}` : 'Đã lưu thời khoá biểu');
     } catch (err) {
       toast(friendlyError(err));
@@ -942,6 +945,7 @@
     btn.disabled = true;
     try {
       await window.EduRepositories.teachingPeriodTimes.upsert(state.teacherCode, { byDay: ptDraft });
+      if (window.EduSoLopTkb && window.EduSoLopTkb.remember) window.EduSoLopTkb.remember(state.teacherCode, { byDay: ptDraft });
       toast('Đã lưu giờ tiết');
       closePeriodTimesModal();
       await loadAndRenderGrid(); // chuẩn hoá lại "days" theo số tiết mới (nếu vừa thêm/bớt)

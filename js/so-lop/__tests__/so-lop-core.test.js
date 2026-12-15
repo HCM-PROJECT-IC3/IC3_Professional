@@ -141,6 +141,8 @@ var planD = L.weekPlan([{ key: 'd', school: 'PP2', cls: D, sm: L.summary(D, null
 assertEq('2 buổi dự kiến trong tuần nhận lần lượt tiết tiếp theo', planD.map(function (e) { return L.THU[e.date.getDay()] + ':' + e.sessions.map(function (s) { return s.tiet; }).join(','); }), ['Thứ 5:5', 'Thứ 6:6']);
 var planT = L.weekPlan([{ key: 'd', school: 'PP2', cls: D, sm: L.summary(D, null, new Date(2026, 9, 28)) }], 'Bảo', L.mondayOf(new Date(2026, 9, 28)), new Date(2026, 9, 28), { daysOf: function () { return [3]; } });
 assertEq('có TKB: dự kiến theo thứ của TKB (Thứ 4), không đoán theo các buổi đã dạy (Thứ 5, 6)', planT.map(function (e) { return L.THU[e.date.getDay()] + ':' + e.kind; }), ['Thứ 4:expected']);
+var planO = L.weekPlan([{ key: 'd', school: 'PP2', cls: D, sm: L.summary(D, null, new Date(2026, 9, 28)) }], 'Bảo', L.mondayOf(new Date(2026, 9, 28)), new Date(2026, 9, 28), { daysOf: function () { return []; }, onlyTkb: true });
+assertEq('Lịch giảng dạy là nguồn chính: lớp không có trong TKB tuần này → không đoán "Dự kiến"', planO.length, 0);
 assertEq('cùng 1 GV dù Sheet ghi khác tên', [L.sameName('Hoài Bảo', 'Nguyễn Hoài Bảo'), L.sameName('Thầy Bảo', 'nguyễn hoài bảo'), L.sameName('Văn Bảo', 'Hoài Bảo'), L.sameName('', 'Bảo')], [true, true, false, false]);
 var E = { cls: '4A4', teacher: 'Hoài Bảo', students: [], sessions: [ses(5, '13.10', true)] };
 assertEq('lớp ghi "Hoài Bảo" vẫn vào lịch của "Nguyễn Hoài Bảo"', L.taughtBy(E, 'Nguyễn Hoài Bảo').length, 1);

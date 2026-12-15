@@ -283,11 +283,11 @@
     const out = Object.assign({}, old);
     for (const k of Object.keys(add || {})) {
       const o = out[k] || { uu: [], hc: [] };
-      const join = (a, b) => [...new Set((b || []).concat(a || []))].slice(0, 12);
+      const join = (a, b) => [...new Set((b || []).concat(a || []))].slice(0, 8); // 8 câu/loại/bài: đủ đổi câu giữa các lớp, bản lưu nhỏ (~200 bài ≈ 100 KB)
       out[k] = { uu: join(o.uu, add[k].uu), hc: join(o.hc, add[k].hc), at: Date.now() };
     }
     const keys = Object.keys(out);
-    if (keys.length > 400) keys.sort((a, b) => (out[a].at || 0) - (out[b].at || 0)).slice(0, keys.length - 400).forEach((k) => delete out[k]);
+    if (keys.length > 200) keys.sort((a, b) => (out[a].at || 0) - (out[b].at || 0)).slice(0, keys.length - 200).forEach((k) => delete out[k]);
     return out;
   }
   const learnedFor = (all, lesson) => (all && lesson && all[lessonKey(lesson)]) || null;
