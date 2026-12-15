@@ -50,6 +50,17 @@ export default async function ({ base, page, check, shot }) {
   }));
   const today = new Date(); const pad = (n) => String(n).padStart(2, '0');
   check('Chọn nhanh: 30 phút, hạn "Hết hôm nay" 23:59, cấp THCS', pick.dur === '30' && pick.durOn && pick.dl === `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}T23:59` && pick.typeOn === 'true', pick);
+  const sum = await p.evaluate(() => {
+    const t = document.getElementById('ebSetTitle'); t.value = 'Ôn tập chủ đề 2'; t.dispatchEvent(new Event('input'));
+    return { dl: document.getElementById('ebSetDlText').textContent, pt: document.getElementById('ebSetPTitle').textContent };
+  });
+  check('Hạn nộp đọc nhanh ("Hạn: Thứ … 23:59 · còn …"), bìa hiện thử tên đề', /^Hạn: .+, 23:59 · còn /.test(sum.dl) && sum.pt === 'Ôn tập chủ đề 2', sum);
+  const past = await p.evaluate(() => {
+    const i = document.getElementById('ebSetDeadline'); i.value = '2020-01-01T08:00'; i.dispatchEvent(new Event('input'));
+    const el = document.getElementById('ebSetDlText'); const r = { text: el.textContent, warn: el.classList.contains('is-warn') };
+    document.querySelectorAll('[data-dl]')[1].click(); return r;
+  });
+  check('Hạn đã qua: cảnh báo ngay', past.warn && /đã qua/.test(past.text), past);
   await shot(p, 'soan-de-cai-dat.png');
 
   await p.evaluate(() => { document.getElementById('ebSetTitle').value = 'Kiểm tra thử'; document.getElementById('ebSetOk').click(); });
