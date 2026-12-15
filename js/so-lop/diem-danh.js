@@ -86,7 +86,11 @@
     });
     // Quay lại mục Lịch dạy & điểm danh: vẽ lại từ bộ nhớ trên máy (sổ vừa ghi), không đọc mạng
     global.addEventListener('message', (ev) => {
-      if (ev.origin !== global.location.origin || !ev.data || ev.data.type !== 'dd-refresh') return;
+      if (ev.origin !== global.location.origin || !ev.data) return;
+      // Sổ đầu bài nhờ: mở thẻ (Cài đặt nằm ở Cài đặt của sổ) · mở đúng lớp cần điểm danh (nhãn "Chưa điểm danh")
+      if (ev.data.type === 'dd-tab') { showTab(String(ev.data.tab || 'week')); return; }
+      if (ev.data.type === 'dd-open') { openWant = { cls: String(ev.data.cls || ''), school: String(ev.data.school || ''), date: String(ev.data.date || '') }; openFromBook(); return; }
+      if (ev.data.type !== 'dd-refresh') return;
       bookWant = (ev.data.school || ev.data.teacher) ? { school: String(ev.data.school || ''), teacher: String(ev.data.teacher || '') } : null;
       try { if (!(bookWant && followBook())) paintWeek(); } catch (e) { /* chưa nạp xong: áp ở lần vẽ đầu */ }
     });
@@ -740,7 +744,21 @@
     if (keys.size) loadAll(keys);
   }
   /** Trong Sổ đầu bài: lọc theo trường + giáo viên của sổ đang mở (chỉ khi đổi sổ — chọn tay sau đó vẫn giữ). */
-  let bookWant = null, bookSeen = '', bookTeacher = '';
+  let bookWant = null, bookSeen = '', bookTeacher = '', openWant = null;
+  /** Mở lớp Sổ đầu bài nhờ (tên lớp + trường + ngày 'YYYY-MM-DD'): đúng buổi hôm đó nếu Sheet đã có ngày. */
+  function openFromBook() {
+    const w = openWant;
+    if (!w || !lastRows.some((r) => r.p)) return false;
+    openWant = null;
+    const k = L.classKey(w.cls);
+    const r = lastRows.find((x) => x.p && [x.t && x.t.name, x.p.cls].some((n) => n && L.classKey(n) === k) && (!w.school || SRC.sameSchool(schoolOf(x.f), w.school)))
+      || lastRows.find((x) => x.p && [x.t && x.t.name, x.p.cls].some((n) => n && L.classKey(n) === k));
+    if (!r) { showTab('classes'); toast(`Chưa thấy sổ lớp ${w.cls} — kiểm tra link sổ lớp ở Cài đặt.`); return true; }
+    const [y, m, d] = w.date.split('-').map(Number), day = y ? new Date(y, m - 1, d).toDateString() : '';
+    const s = day && r.p.sessions.find((x) => { const dt = L.dateOf(x.ngay, new Date()); return dt && dt.toDateString() === day; });
+    selectClass(r.key, s ? s.col : undefined);
+    return true;
+  }
   function followBook() {
     const d = bookWant;
     if (!d || !lastRows.some((r) => r.p)) return false;
@@ -767,6 +785,7 @@
     if (seq !== ovSeq) return;
     lastRows = rows;
     if (bookWant && followBook()) return; // sổ vừa đổi: vẽ lại theo trường + GV của sổ
+    if (openWant) setTimeout(openFromBook, 0); // Sổ đầu bài nhờ mở 1 lớp lúc khung mới tải
     // Nhớ lớp có tên mình trên Sheet (vài chục byte) — bản đọc bị dọn vẫn biết lớp nào là của tôi để đọc lại đúng lớp đó
     const auto = {};
     // Lịch giảng dạy (đã có trên máy) là nguồn chính của "Lớp của tôi": lớp có trong lịch tuần này. Chưa có lịch → theo tên trên Sheet
