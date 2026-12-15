@@ -103,9 +103,9 @@ export async function diemDanh({ base, page, check, sleep, shot }) {
   await sleep(2600);
   const au = await p.evaluate(() => { const a = document.getElementById('ddAutoLink'); return { hidden: !a || a.hidden, href: a ? a.getAttribute('href') : '' }; });
   check('Điểm danh: tiết hôm qua chưa ghi sổ → hiện liên kết "Ghi tự động vào Sổ đầu bài" (?auto=1)', dow <= 2 || (!au.hidden && /so-dau-bai\.html\?auto=1/.test(au.href)), au);
-  // Thẻ Hôm nay: lớp đã điểm danh mà chưa ghi sổ → nút chính là "Ghi sổ" (không còn "Điểm danh" ngang hàng)
+  // Thẻ Hôm nay: lớp đã điểm danh mà chưa ghi sổ → nút chính là "Ghi sổ tự động" (1 chạm) (không còn "Điểm danh" ngang hàng)
   const hn = await p.evaluate(() => ({ main: [...document.querySelectorAll('#ddTodayList .dd-tbtn.is-main')].map((b) => b.textContent.trim()), n: document.querySelectorAll('#ddTodayList li').length }));
-  check('Hôm nay: đã điểm danh, chưa ghi sổ → nút chính là "Ghi sổ"', dow <= 1 || hn.n === 0 || (hn.main.length === 1 && hn.main[0] === 'Ghi sổ'), hn);
+  check('Hôm nay: đã điểm danh, chưa ghi sổ → nút chính là "Ghi sổ tự động" (1 chạm)', dow <= 1 || hn.n === 0 || (hn.main.length === 1 && hn.main[0] === 'Ghi sổ tự động'), hn);
   await shot(p, 'diem-danh-hom-nay.png', { fullPage: false });
   const r = await p.evaluate(() => ({ note: document.querySelector('.dd-tkb-note')?.innerText || '', chua: /Chưa xếp buổi/.test(document.body.innerText), truong: document.querySelector('#ddFSchool')?.selectedOptions[0]?.textContent || '', gio: /14:40–15:15/.test(document.body.innerText) }));
   // Chọn nguồn buổi/tiết (TKB trong Sổ đầu bài) đã có test đơn vị (sdb-sources.test.js); ở đây chỉ giữ: mở Điểm danh khi máy có sổ + TKB thì không request Firestore, không lỗi

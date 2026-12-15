@@ -580,7 +580,7 @@
       const edited = JSON.stringify(Object.assign({}, (S.drafts[dk] || {}).marks)) !== sent;
       dropDraft();
       toast(`Đã ghi vào Sheet: ${r.written} ô điểm danh${r.ngay ? ' · ngày dạy' : ''}${r.done ? ' · Đã hoàn thành' : ''}.${edited ? ' Phần vừa sửa trong lúc ghi vẫn là nháp — bấm Ghi lần nữa.' : ''}`,
-        edited || !cls || clsKey !== key ? null : { label: 'Ghi sổ đầu bài', fn: () => toBook(cls, clsKey, attendCol, lessonText(L.summary(cls, lessons).nextLesson, names)) });
+        edited || !cls || clsKey !== key ? null : { label: 'Ghi sổ tự động', fn: () => global.open('so-dau-bai.html?auto=1', 'eduquiz-sodaubai') });
       // Đọc lại để thấy đúng như trên Sheet, giữ buổi đang xem (có thể đã đổi buổi trong lúc ghi)
       try { const n = await tabCSV(f.id, t.gid, null); save(); if (S.sel === key) await show(n, key, clsKey === key ? attendCol : col); } catch (e2) { /* lần đọc sau sẽ cập nhật */ }
     } catch (e) {
@@ -906,7 +906,8 @@
     if ($('ddToday').hidden) return;
     const input = planInput(rows), name = (key, c) => { const r = rows.find((x) => x.key === key); return r && r.t ? r.t.name : c.cls; };
     const tietOf = (ss) => ss.length ? `Tiết ${ss.map((x) => x.tiet).join(', ')}` : '';
-    const bookBtn = (key, col, main) => `<button type="button" class="dd-tbtn${main ? ' is-main' : ''}" data-book="${key}" data-col="${col}">Ghi sổ</button>`;
+    // main = đã điểm danh xong: 1 chạm ghi luôn (vắng + bài + nhận xét tự điền, chỉ cần xem lại), không qua khung nhập
+    const bookBtn = (key, col, main) => `<button type="button" class="dd-tbtn${main ? ' is-main' : ''}" data-book="${key}" data-col="${col}"${main ? ' data-auto="1" title="Ghi luôn vào Sổ đầu bài: vắng, bài, nhận xét tự điền — chỉ cần xem lại"' : ''}>${main ? 'Ghi sổ tự động' : 'Ghi sổ'}</button>`;
     const item = (key, col, title, sub, btn, more, tag) => `<li><div><b>${esc(title)}</b>${tag || ''}<small>${esc(sub)}</small></div>
       <span class="dd-task-acts">${more || ''}${btn ? `<button type="button" class="dd-tbtn${more && more.includes('is-main') ? '' : ' is-main'}" data-open="${key}"${col >= 0 ? ` data-col="${col}"` : ''}>${btn}</button>` : ''}</span></li>`;
     // Trạng thái điểm danh buổi đó: nháp trên máy · đã có trên Sheet · chưa (đọc từ bản đã lưu, không mạng)
@@ -1309,7 +1310,8 @@
     });
     $('ddToday').addEventListener('click', (e) => {
       const k = e.target.closest('[data-book]'), b = e.target.closest('[data-open]');
-      if (k) { const r = lastRows.find((x) => x.key === k.dataset.book); if (r && r.p) toBook(r.p, r.key, k.dataset.col); }
+      if (k && k.dataset.auto) global.open('so-dau-bai.html?auto=1', 'eduquiz-sodaubai');
+      else if (k) { const r = lastRows.find((x) => x.key === k.dataset.book); if (r && r.p) toBook(r.p, r.key, k.dataset.col); }
       else if (b) selectClass(b.dataset.open, b.dataset.col);
     });
     $('ddFind').addEventListener('input', applyFind);
