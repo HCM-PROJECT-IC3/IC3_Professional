@@ -102,6 +102,23 @@ export default async function (ctx) {
   await p.reload({ waitUntil: 'networkidle0' }); await sleep(2400);
   const rv2 = await p.evaluate(() => ({ chu: document.querySelector('#reviewBox')?.innerText || '', nut: !!document.querySelector('#reviewBox [data-ci]') }));
   check('nhận xét thiếu Hạn chế → khung "Nhận xét cần xem lại" có nút Sửa', cuoiTuan || (/thiếu Hạn chế/.test(rv2.chu) && rv2.nut), rv2);
+  // Lịch giảng dạy (bản trên máy) khác TKB của sổ → 1 chạm cập nhật TKB sổ theo lịch, tuần trước giữ nguyên; 0 lượt Firestore
+  await p.evaluate(() => {
+    const d = new Date(), mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+    const wk = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
+    const days = { '3': { morning: [], afternoon: [{ maLop: '' }, { maLop: '' }, { maLop: '3.4', truong: 'TH Thử Nghiệm' }] }, '5': { morning: [{ maLop: '3/1', truong: '' }], afternoon: [] } };
+    localStorage.setItem('eduquiz_tkb_v2', JSON.stringify({ t: { at: Date.now(), map: { 'co thu nghiem': 'GV09' } }, w: { ['GV09__' + wk]: { at: Date.now(), days } }, l: {}, p: {}, e: {} }));
+    localStorage.setItem('sodaubai_ui', JSON.stringify({ view: 'home' }));
+  });
+  await p.reload({ waitUntil: 'networkidle0' }); await sleep(2400);
+  const dong = await p.evaluate(async () => {
+    const strip = document.querySelector('#lgdUse')?.closest('section')?.innerText || '';
+    document.querySelector('#lgdUse')?.click();
+    await new Promise((r) => setTimeout(r, 400));
+    const b = JSON.parse(localStorage.getItem('sodaubai_v1'));
+    return { strip, tkb: b.tkb.filter((t) => t.cls).map((t) => `${t.dow}${t.buoi}${t.tiet}:${t.cls}`).sort().join(), old: (b.tkbOld || []).length, con: !!document.querySelector('#lgdUse') };
+  });
+  check('TKB của sổ khác Lịch giảng dạy → nút cập nhật 1 chạm (đúng thứ, buổi, tiết; tuần trước giữ TKB cũ)', /khác Lịch giảng dạy/.test(dong.strip) && dong.tkb === '3Chiều3:3.4,5Sáng1:3.1' && dong.old >= 1 && !dong.con, dong);
   check('Sổ đầu bài: không lỗi JS', !errs.length, errs);
 }
 

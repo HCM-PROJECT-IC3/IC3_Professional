@@ -562,6 +562,43 @@ function lessonCard(it, { comment = false } = {}) {
    HÔM NAY
    ========================================================= */
 /** Bảng 3 bước cho sổ mới, ẩn khi đã xong hoặc đã có tiết đã ghi. */
+/* ---------- TKB của sổ ↔ Lịch giảng dạy (bản đã lưu trên máy khi mở Lịch dạy & điểm danh / Lịch giảng dạy: 0 lượt đọc) ---------- */
+function lgdSlots() {
+  const T = window.EduSoLopTkb, L = window.EduSoLop;
+  if (!T || !T.peek || !L) return null;
+  let w = null;
+  try { w = T.peek(S.settings.teacher || soLop().me || '', window.EduCurrentProfile || null, L.mondayOf(new Date())); } catch { w = null; }
+  if (!w) return null;
+  return L.tkbCells(w.days, null).filter(c => !c.school || !S.settings.school || SRC.sameSchool(c.school, S.settings.school))
+    .map(c => ({ dow: c.dow + 1, buoi: c.b === 'm' ? 'Sáng' : 'Chiều', tiet: c.tiet, cls: normClass(c.cls) }));
+}
+const slotSig = list => list.filter(t => t.cls).map(t => `${t.dow}|${t.buoi}|${+t.tiet}|${normClass(t.cls)}`).sort().join(',');
+/** Lịch giảng dạy tuần này khác TKB của sổ (và chưa "Để sau") → { list, sig } | null. */
+function lgdDiff() {
+  const l = lgdSlots();
+  if (!l || !l.length) return null;
+  const sig = slotSig(l);
+  return sig === slotSig(tkbFor(curWeek())) || sig === UI.lgdSkip ? null : { list: l, sig };
+}
+function lgdStrip() {
+  const d = lgdDiff();
+  if (!d) return '';
+  const cls = [...new Set(d.list.map(t => t.cls))].sort(cmpClass);
+  return `<section class="setup-strip" aria-label="Đồng bộ TKB"><span class="ss-t">TKB của sổ khác Lịch giảng dạy tuần này (${d.list.length} tiết: ${esc(cls.join(', '))}).</span>
+    <button type="button" class="btn sm primary" id="lgdUse">Cập nhật theo Lịch giảng dạy</button><button type="button" class="btn sm ghost" id="lgdSkip">Để sau</button></section>`;
+}
+function wireLgd(root) {
+  const use = root.querySelector('#lgdUse'), skip = root.querySelector('#lgdSkip');
+  if (use) use.onclick = () => {
+    const d = lgdDiff(); if (!d) return;
+    const def = S.programs[0]?.id;
+    d.list.forEach(t => { if (!S.classes.includes(t.cls)) S.classes.push(t.cls); });
+    S.classes.sort(cmpClass);
+    setTkb(d.list.map(t => ({ ...t, prog: (S.tkb.find(x => x.cls === t.cls) || {}).prog || def })), curWeek()); // tuần trước giữ TKB cũ
+    save(); render(); toast(`Đã cập nhật TKB theo Lịch giảng dạy (${d.list.length} tiết, từ tuần ${curWeek()})`);
+  };
+  if (skip) skip.onclick = () => { const d = lgdDiff(); if (d) { UI.lgdSkip = d.sig; saveUI(); render(); } };
+}
 function setupCard() {
   if (S.entries.length) return '';
   const hasStu = Object.values(S.students).some(l => l.length), mine = sheetRows().some(r => r.mine);
@@ -644,6 +681,7 @@ function viewHome(root) {
 
   root.innerHTML = `${phead(longDate(UI.day), `Tuần ${pad(wk)} · ${vnDate(dates[0])} – ${vnDate(dates[5])}`)}
   ${setupCard()}
+  ${lgdStrip()}
   <p class="faint sm-t" id="syncLine" style="margin:0 0 12px"></p>
   <div class="layout-home">
     <div>
@@ -704,6 +742,7 @@ function viewHome(root) {
   if (!attSync.auto) { attSync.auto = true; setTimeout(() => syncAttendance(false), 300); } // mở sổ lần đầu: tự cập nhật nếu bản đọc đã cũ
   if ($('#hHideSetup', root)) $('#hHideSetup', root).onclick = () => { UI.hideSetup = true; saveUI(); render(); toast('Đã ẩn — các bước vẫn ở Cài đặt, Học sinh, Thời khóa biểu'); };
   $$('[data-go]', root).forEach(b => b.onclick = () => go(b.dataset.go));
+  wireLgd(root);
   const od = $('#hOffDay', root); if (od) od.onclick = () => offDay(UI.day, dayTodo);
   const bk = $('#hBackup', root); if (bk) bk.onclick = () => { downloadBackup(); render(); };
 }
@@ -975,6 +1014,7 @@ function viewTKB(root) {
   }
   const count = S.tkb.filter(s => s.cls).length;
   root.innerHTML = `${phead('Thời khóa biểu', `${esc(S.settings.teacher)} · ${count} tiết mỗi tuần`, `<span class="tag warn hide" id="tDirty">Chưa lưu</span><button type="button" class="btn" id="tSchool">${ic('link')}Lấy TKB của trường</button><button type="button" class="btn primary" id="tSave">${ic('check')}Lưu thời khóa biểu</button>`)}
+  ${lgdStrip()}
   <div class="panel"><div class="panel-b tw"><table class="tkb"><thead><tr><th></th>${days.map(d => `<th>${DOW[d - 1]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>
   <div class="panel" style="margin-top:16px"><div class="panel-b sm-t" style="line-height:1.8">
     <label class="row gap-s" for="tFrom" style="flex-wrap:wrap"><b>TKB này áp dụng từ tuần</b><input class="inp" id="tFrom" type="number" min="1" max="60" value="${tkbFrom()}" style="width:5.5em"><span class="muted">Đổi sang TKB mới giữa năm thì nhập tuần bắt đầu dùng: các tuần trước đó vẫn theo TKB cũ nên tiết đã dạy không bị tính thiếu.</span></label>
@@ -986,6 +1026,7 @@ function viewTKB(root) {
   </div></div>`;
   root.oninput = ev => { if (ev.target.matches('.tkb input, #tFrom')) { if (ev.target.matches('.tkb input')) ev.target.className = cellCls(ev.target.value); $('#tDirty').classList.remove('hide'); } };
   $('#tSchool').onclick = () => openSchoolTkb();
+  wireLgd(root);
   $('#tSave').onclick = async () => {
     const out = [], bad = [];
     for (const inp of $$('.tkb input')) {
