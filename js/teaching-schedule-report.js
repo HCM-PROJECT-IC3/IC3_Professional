@@ -92,15 +92,13 @@
       toSel.innerHTML = fromSel.innerHTML;
       return;
     }
-    const opts = state.weeks.map((w) => `<option value="${esc(w.id)}">${esc(w.label || w.id)}</option>`).join('');
-    fromSel.innerHTML = opts;
-    toSel.innerHTML = opts;
     // Mặc định CẢ 2 đầu = tuần gần nhất (đúng use case thường gặp nhất:
     // "báo cáo tuần này") — người dùng tự nới rộng "Từ tuần" nếu cần gộp
     // nhiều tuần để xem xu hướng.
+    const M = window.EduModels.TeachingSchedule;
     const latest = state.weeks[state.weeks.length - 1].id;
-    fromSel.value = latest;
-    toSel.value = latest;
+    M.fillWeekSelect(fromSel, state.weeks, latest);
+    M.fillWeekSelect(toSel, state.weeks, latest);
   }
 
   document.getElementById('reportLoadBtn')?.addEventListener('click', loadReport);

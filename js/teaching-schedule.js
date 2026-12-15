@@ -486,13 +486,11 @@
       sel.innerHTML = '<option value="">-- Chưa có tuần nào --</option>';
       return;
     }
-    const cur = pickDefaultWeekKey(state.weeks);
-    sel.innerHTML = state.weeks.map((w) => `<option value="${esc(w.id)}">${esc(w.label || w.id)}${w.id === cur ? ' · tuần này' : ''}</option>`).join('');
     // Giữ nguyên lựa chọn cũ nếu vẫn còn (vd sau khi thêm GV/nhập Excel khi
     // đang xem 1 tuần khác) — CHỈ khi CHƯA có lựa chọn nào (mới mở trang)
     // mới tự chọn mặc định, và mặc định giờ là ĐÚNG TUẦN HIỆN TẠI theo giờ
     // thực (không còn luôn dừng ở tuần cuối danh sách).
-    sel.value = state.weeks.some((w) => w.id === prev) ? prev : pickDefaultWeekKey(state.weeks);
+    M.fillWeekSelect(sel, state.weeks, state.weeks.some((w) => w.id === prev) ? prev : pickDefaultWeekKey(state.weeks));
     updateWeekNav();
     if (sel.value !== state.currentWeekKey) {
       state.currentWeekKey = sel.value;
@@ -522,7 +520,7 @@
     const i = ids.indexOf(sel.value);
     const to = delta === 0 ? pickDefaultWeekKey(state.weeks) : ids[i + delta];
     if (!to || to === sel.value) return;
-    sel.value = to;
+    M.fillWeekSelect(sel, state.weeks, to); // tuần ngoài khoảng 1 tháng vẫn tới được
     sel.dispatchEvent(new Event('change'));
   }
   function updateWeekNav() {
@@ -644,7 +642,7 @@
     const cardsContainer = document.getElementById('weeklyCards');
     const progressBar = document.getElementById('weekProgressBar');
     if (!state.currentWeekKey) {
-      const msg = '<div class="empty-cell">Chưa có tuần nào — bấm "Tuần mới" hoặc "Nhập từ Excel" để bắt đầu.</div>';
+      const msg = '<div class="empty-cell">Chưa có tuần nào. Bấm "Tuần mới" hoặc "Nhập lịch".</div>';
       cardsContainer.innerHTML = msg;
       document.getElementById('dashMatrixBody').innerHTML = `<tr><td colspan="8" class="empty-cell">${msg.replace(/<[^>]+>/g, '')}</td></tr>`;
       if (progressBar) progressBar.classList.add('force-hide');
@@ -1678,6 +1676,9 @@
       toast('Đã lưu lịch tuần');
       // Lịch dạy & điểm danh cùng máy: bỏ bản tuần này để lần mở sau đọc lại (lớp từng tiết còn cần TKB lớp)
       if (window.EduSoLopTkb && window.EduSoLopTkb.remember) window.EduSoLopTkb.remember(code, undefined, weekKey);
+      // TKB lớp đọc lịch tuần qua bản đệm 'doc:schedule:<id>' → ghi đè bằng bản vừa lưu (0 lượt đọc), lưới đang mở nạp lại khi quay về tab
+      if (window.EduScheduleReadCache) window.EduScheduleReadCache.put('doc:schedule:' + docId, { v: Object.assign({ id: docId }, row) });
+      if (window.EduTeachingTimetableView && window.EduTeachingTimetableView.markStale) window.EduTeachingTimetableView.markStale(code, weekKey);
       if (schedModalTeacherCode === code) closeSchedModal();
       // Đã biết chắc nội dung vừa ghi → sửa thẳng bảng + bản đệm tuần, không đọc lại (trước: 1 lượt đọc + cả tuần
       // đó đọc thẳng máy chủ tới khi đóng tab). Người dùng đã đổi sang tuần khác lúc đang lưu: không đụng bảng tuần mới.
@@ -1711,11 +1712,9 @@
     const cloneSel = document.getElementById('f-week-clone');
     dateInput.value = '';
     labelInput.value = '';
-    cloneSel.innerHTML = '<option value="">-- Để trống, không sao chép --</option>'
-      + state.weeks.map((w) => `<option value="${esc(w.id)}">${esc(w.label || w.id)}</option>`).join('');
     // Mặc định chọn tuần đang xem — trường hợp phổ biến nhất là "nhân bản
     // tuần vừa xong sang tuần kế tiếp".
-    if (state.currentWeekKey) cloneSel.value = state.currentWeekKey;
+    M.fillWeekSelect(cloneSel, state.weeks, state.currentWeekKey || '', { head: '<option value="">-- Để trống, không sao chép --</option>' });
     document.getElementById('newWeekModalOverlay').classList.add('show');
   }
   function closeNewWeekModal() {

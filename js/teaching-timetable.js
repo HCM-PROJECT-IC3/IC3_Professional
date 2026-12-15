@@ -93,7 +93,15 @@
     /** Nạp lại lưới đang xem (gọi sau khi nhập Excel xong, vì dữ liệu vừa
      * ghi vào Firestore có thể trùng đúng giáo viên/tuần đang mở). */
     reload() { loadAndRenderGrid(); },
+    /** Lịch tuần vừa lưu: lưới đang mở đúng GV/tuần đó thì nạp lại khi quay
+     * về tab TKB lớp (không đọc gì nếu không mở lại tab). */
+    markStale(code, weekKey) { if (code === state.teacherCode && weekKey === state.weekKey) state.stale = true; },
   };
+  document.addEventListener('click', (e) => {
+    if (!state.stale || !e.target.closest('[data-tab="timetable"]')) return;
+    state.stale = false;
+    loadAndRenderGrid();
+  });
 
   function toast(msg) {
     const el = document.getElementById('toast');
@@ -202,10 +210,9 @@
       state.weekKey = '';
       return;
     }
-    sel.innerHTML = state.weeks.map((w) => `<option value="${esc(w.id)}">${esc(w.label || w.id)}</option>`).join('');
     const todayKey = TS ? TS.todayWeekKey() : '';
     const defaultKey = state.weeks.some((w) => w.id === todayKey) ? todayKey : state.weeks[state.weeks.length - 1].id;
-    sel.value = state.weeks.some((w) => w.id === state.weekKey) ? state.weekKey : defaultKey;
+    TS.fillWeekSelect(sel, state.weeks, state.weeks.some((w) => w.id === state.weekKey) ? state.weekKey : defaultKey);
     state.weekKey = sel.value;
   }
 
@@ -216,11 +223,12 @@
       state.teacherCode = '';
       return;
     }
-    sel.innerHTML = '<option value="">-- Chọn giáo viên --</option>'
+    sel.innerHTML = '<option value="">Chọn giáo viên…</option>'
       + state.teachers.map((t) => `<option value="${esc(t.code)}">${esc(t.name)} (${esc(t.code)})</option>`).join('');
     // Giáo viên: tự động chọn đúng chính mình (danh sách chỉ có 1 lựa
     // chọn) — không bắt gõ/chọn tay như admin.
-    if (state.role === 'teacher' && state.myTeacherCode) state.teacherCode = state.myTeacherCode;
+    // Admin/Điều phối có Mã NV: mở sẵn TKB của chính mình, đổi GV khi cần.
+    if (state.myTeacherCode && (state.role === 'teacher' || !state.teacherCode)) state.teacherCode = state.myTeacherCode;
     if (state.teacherCode && state.teachers.some((t) => t.code === state.teacherCode)) sel.value = state.teacherCode;
     else state.teacherCode = '';
   }
@@ -239,7 +247,7 @@
       // "chọn 1 tuần và 1 giáo viên" (họ không có gì để chọn).
       emptyEl.textContent = (state.role === 'teacher' && !state.myTeacherCode)
         ? 'Tài khoản của bạn chưa được liên kết với hồ sơ giáo viên trong "Lịch giảng dạy" — vui lòng liên hệ Admin để được gán Mã NV (admin-users.html).'
-        : 'Chọn 1 tuần và 1 giáo viên ở trên để xem/sửa thời khoá biểu.';
+        : (state.weekKey ? 'Chọn giáo viên để xem thời khoá biểu.' : 'Chưa có tuần nào. Tạo tuần ở tab Lịch tuần.');
       return;
     }
     try {
