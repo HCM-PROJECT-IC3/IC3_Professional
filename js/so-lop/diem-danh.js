@@ -810,11 +810,17 @@
     const tc = new Map();
     rows.forEach((r) => {
       if (!r.p || (S.fSchool && lower(schoolOf(r.f)) !== S.fSchool)) return;
+      // Gộp tên cùng một người ("Hoài Bảo" + "Nguyễn Hoài Bảo"): mỗi lớp tính 1 lần cho người đó, hiện tên đầy đủ nhất
+      const seen = new Set();
       Object.entries(L.teachersOf(r.p)).forEach(([k, v]) => {
-        const e = tc.get(k) || { name: v.name, classes: 0, tiet: 0 };
-        e.classes++; e.tiet += v.tiet; tc.set(k, e);
+        let key = [...tc.keys()].find((x) => L.sameName(x, k)) || k;
+        const e = tc.get(key) || { name: v.name, classes: 0, tiet: 0 };
+        if (v.name.length > e.name.length) { tc.delete(key); key = lower(v.name); e.name = v.name; }
+        if (![...seen].some((x) => L.sameName(x, key))) { e.classes++; seen.add(key); }
+        e.tiet += v.tiet; tc.set(key, e);
       });
     });
+    if (S.fTeacher && !tc.has(S.fTeacher)) { const k2 = [...tc.keys()].find((x) => L.sameName(x, S.fTeacher)); if (k2) { S.fTeacher = k2; S.fTeacherName = tc.get(k2).name; save(); } }
     if (S.fTeacher && !tc.has(S.fTeacher)) { S.fTeacher = ''; S.fTeacherName = ''; }
     $('ddFTeacher').innerHTML = `<option value="">Tất cả giáo viên${tc.size ? ` (${tc.size})` : ''}</option>` + [...tc.entries()].sort((a, b) => byText(a[1].name, b[1].name))
       .map(([k, v]) => `<option value="${esc(k)}">${esc(v.name)} — ${v.classes} lớp${v.tiet ? ` · ${v.tiet} tiết đã dạy` : ''}</option>`).join('');

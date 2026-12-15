@@ -309,6 +309,14 @@
   // ── Giáo viên & lịch giảng dạy ──
   /** Khoá so tên GV: không phân biệt hoa thường, dấu cách thừa ("Huỳnh Thị  Kim Hằng" = "Huỳnh Thị Kim Hằng"). */
   const teacherKey = (s) => low(s);
+  /** Một người dù Sheet ghi khác nhau: "Nguyễn Hoài Bảo" · "Hoài Bảo" · "Thầy Bảo" (tên ngắn là phần cuối của tên dài). */
+  function sameName(a, b) {
+    const tk = (x) => low(x).replace(/^(thầy|cô|gv|giáo viên)\s+/, '').split(/\s+/).filter(Boolean);
+    const x = tk(a), y = tk(b);
+    if (!x.length || !y.length) return false;
+    const [sh, lg] = x.length <= y.length ? [x, y] : [y, x];
+    return sh.every((w, i) => w === lg[lg.length - sh.length + i]);
+  }
   /** GV của 1 lớp: { key: { name, tiet } } — tiết ghi GV riêng thì tính cho người đó; tiết để trống tính cho GV chung của lớp. */
   function teachersOf(cls) {
     const out = {};
@@ -321,7 +329,7 @@
   function taughtBy(cls, teacher) {
     const k = teacherKey(teacher);
     if (!k) return cls.sessions.slice();
-    return cls.sessions.filter((s) => teacherKey(s.gv || cls.teacher) === k);
+    return cls.sessions.filter((s) => sameName(s.gv || cls.teacher, teacher));
   }
   const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
   /** Thứ 2 của tuần chứa ngày d (+ offset tuần). */
@@ -510,6 +518,6 @@
     buoiOf, buoiGrid, classKey, tkbCells, tkbFor, tkbTime, absenceMap,
     parseLinks, parsePaste, parseTabs, isClassTab, parseCSV, mark, parseClass,
     lessonOf, matchName, lessonsOf, dateOf, todaySession, nextSession, perDay, sessionGroup, summary,
-    stats, pasteText, colName, cellRef, isMine, teacherKey, teachersOf, taughtBy, mondayOf, weekPlan, monthCount, monthLog, watchList, untickedSessions, draftChanges, draftMark, compactCSV, SHEET_MARK, THU,
+    stats, pasteText, colName, cellRef, isMine, teacherKey, sameName, teachersOf, taughtBy, mondayOf, weekPlan, monthCount, monthLog, watchList, untickedSessions, draftChanges, draftMark, compactCSV, SHEET_MARK, THU,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
