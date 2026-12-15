@@ -807,6 +807,21 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 
 .sidebar-actions { display: flex; flex-direction: row; gap: .6rem; flex-wrap: wrap }
 .sidebar-actions .btn { width: auto; white-space: nowrap }
+/* Nhãn "Tuần"/"Tìm kiếm" chỉ cho trình đọc màn hình (ô tự nói lên việc của nó) — hết cảnh nhãn bị che nửa */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.weekly-topbar-row > .chk-missing { align-self: center; margin-bottom: 0 }
+/* "Tuần này" chỉ hiện khi đang xem tuần khác */
+.week-nav-today:disabled { display: none }
+/* Menu hành động (Nhập lịch, Xuất PDF) */
+.act-menu { position: relative }
+.act-menu > summary { list-style: none; cursor: pointer }
+.act-menu > summary::-webkit-details-marker { display: none }
+.act-menu .act-caret { font-size: .7em; opacity: .7; transition: transform .15s }
+.act-menu[open] .act-caret { transform: rotate(180deg) }
+.act-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 40; min-width: 230px; display: flex; flex-direction: column; gap: 2px;
+  padding: 4px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow) }
+.act-list .btn { justify-content: flex-start; width: 100%; border: 0 }
+.act-list .force-hide { display: none !important }
 
 .weekly-main { min-width: 0 }
 
@@ -1435,3 +1450,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   border: 1.5px dashed var(--border); border-radius: 8px; background: var(--card2); color: var(--text); text-align: center }
 .tt-cell-inner.tt-cell-off b { font-size: .86rem }
 .tt-cell-inner.tt-cell-off span { font-size: .68rem; color: var(--muted); font-weight: 600 }
+
+/* Chú thích 1 dòng dưới ma trận Tổng quan */
+.dash-note { margin: .5rem .2rem 0; font-size: .78rem; color: var(--muted); display: flex; align-items: center; gap: .4rem; flex-wrap: wrap }
+.dash-note .dash-chip { display: inline-block; width: auto; padding: 1px 10px }
