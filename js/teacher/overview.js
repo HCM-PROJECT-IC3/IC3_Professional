@@ -1,7 +1,8 @@
 /* ============================================================
    js/teacher/overview.js — màn "Tổng quan" của trang quản lý (ic3-dashboard.html).
    Việc của giáo viên trong tuần ở 1 chỗ: số liệu chính, lịch dạy, học sinh cần chú ý, tiến độ từng lớp.
-   Chỉ đọc localStorage (sổ lớp của Điểm danh, sổ đầu bài): 0 lượt Firebase, 0 lượt Apps Script.
+   Chỉ đọc localStorage (sổ lớp của Điểm danh, sổ đầu bài): 0 lượt Firebase. Apps Script: classBooks (khi máy chưa có sổ,
+   nhớ 30 phút) + mySchoolCodes (nhớ 12 giờ) — cả 2 chỉ trả dữ liệu trường được gán.
    Sổ lớp của tài khoản khác trên máy dùng chung thì bỏ qua. Số liệu tính ở js/teacher/overview-core.js.
    ============================================================ */
 (function (global) {
@@ -32,6 +33,48 @@
     booksBusy = false;
     render();
   }
+  // Mã trường của tôi (Apps Script mySchoolCodes — chỉ trường được gán, máy chủ đệm 6 giờ, 0 Firestore).
+  // Mã chỉ đổi khi Admin cấp lại → nhớ 12 giờ theo tài khoản; mở Tổng quan nhiều lần không hỏi lại.
+  const CODES = 'edu_my_school_codes_v1';
+  const CODES_MS = 12 * 3600e3;
+  let codes = null, codesBusy = false;
+  async function loadCodes() {
+    if (!canBooks() || codesBusy || (codes && codes.error)) return;
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem(CODES)); } catch (e) { c = null; }
+    if (c && c.uid === me.uid) { codes = c.data; if (Date.now() - c.at < CODES_MS) return; }
+    codesBusy = true;
+    try {
+      const r = await global.EduAppsScript.call('mySchoolCodes', {}, { timeoutMs: 45e3 });
+      codes = { all: !!r.all, schools: r.schools || [], codes: r.codes || [] };
+      try { localStorage.setItem(CODES, JSON.stringify({ uid: me.uid, at: Date.now(), data: codes })); } catch (e) { /* đầy: lần sau hỏi lại */ }
+    } catch (e) { if (!codes) codes = { error: true }; }
+    codesBusy = false;
+    render();
+  }
+  const studentLink = (code) => new URL('index.html?ma-truong=' + encodeURIComponent(code), location.href).href;
+  function codeCard() {
+    if (!canBooks()) return '';
+    const c = codes;
+    const body = !c ? '<p class="ov-empty">Đang tải…</p>'
+      : c.error ? '<p class="ov-empty">Chưa tải được mã trường — mở lại trang sau ít phút.</p>'
+      : c.codes.length ? `<ul class="ov-codes">${c.codes.map((x) => `<li><div><b>${esc(x.school)}</b><small>${x.classes} lớp · ${x.count} học sinh</small></div>
+          <span class="ov-code">${esc(x.code)}</span>
+          <span class="ov-code-btns"><button type="button" data-copy="${esc(x.code)}" title="Chép mã ${esc(x.code)}">Chép mã</button><button type="button" data-copy="${esc(studentLink(x.code))}" title="Chép link mở sẵn trường cho học sinh">Chép link</button></span></li>`).join('')}</ul>
+          <p class="ov-note">Học sinh mở trang chủ, nhập mã này để hiện lớp và tên của trường. Mã do Admin cấp, giữ nguyên qua các lần cập nhật.</p>`
+      : `<p class="ov-empty">${c.all ? 'Chưa cấp mã cho trường nào — vào Quản lý lớp, bấm "Cập nhật cho học sinh".'
+        : c.schools.length ? `Trường ${esc(c.schools.join(', '))} chưa có mã — nhờ Admin bấm "Cập nhật cho học sinh" ở Quản lý lớp.`
+        : 'Tài khoản chưa được gán trường — nhờ Admin gán để thấy mã trường.'}</p>`;
+    return `<section class="ov-card" id="ovSchoolCodes"><h3>Mã trường của tôi</h3>${body}</section>`;
+  }
+  async function copyText(btn) {
+    const text = btn.dataset.copy, old = btn.textContent;
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) { /* bỏ qua */ } t.remove(); }
+    btn.textContent = 'Đã chép';
+    setTimeout(() => { btn.textContent = old; }, 1500);
+  }
+
   /** 2 thẻ khi máy chưa đọc sổ lớp: sổ lớp của trường (máy chủ) + sổ đầu bài trên máy (của tài khoản này). */
   function schoolCards(books) {
     const sb = schoolBooks;
@@ -100,8 +143,9 @@
       root.innerHTML = `${hello}<div class="ov-grid"><section class="ov-card ov-start"><h3>${r.unmatched ? 'Chưa thấy lớp mang tên của bạn' : 'Chưa có sổ lớp trên máy này'}</h3>
         <p>${r.unmatched ? 'Máy này đã đọc sổ lớp nhưng tên trên Sheet khác tên tài khoản. Mở Lịch dạy & điểm danh, thẻ Cài đặt, sửa "Tên của tôi".' : 'Mở Lịch dạy & điểm danh, bấm "Cập nhật tất cả" để đọc sổ lớp.'}</p>
         <a class="ov-go" href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai">Mở Lịch dạy & điểm danh</a></section>${actions}
-        ${schoolCards(global.EduSdbSources.listBooks(localStorage, me.uid))}</div>`;
+        ${codeCard()}${schoolCards(global.EduSdbSources.listBooks(localStorage, me.uid))}</div>`;
       loadBooks();
+      loadCodes();
       return;
     }
     const show = r.progress.slice(0, 8);
@@ -116,6 +160,7 @@
         <section class="ov-card ov-week"><h3>Lịch tuần này</h3>${weekList(r.week)}</section>
         <div class="ov-side">
           ${actions}
+          ${codeCard()}
           <section class="ov-card"><h3>Học sinh cần chú ý${r.watch.length ? ` <small>${r.watch.length}</small>` : ''}</h3>
             ${r.watch.length ? `<ul class="ov-watch">${r.watch.slice(0, 6).map((w) => `<li><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div><b>${esc(w.name)}</b><small>${esc(w.cls)} · ${esc(w.school)} · vắng ${w.vang} tiết${w.lien >= 2 ? `, ${w.lien} tiết liền` : ''}</small></div></li>`).join('')}</ul>`
               : '<p class="ov-empty">Chưa có bạn nào vắng nhiều.</p>'}
@@ -126,13 +171,18 @@
         </section>
         </div>
       </div>`;
+    loadCodes();
   }
 
   /** Gọi sau edu:ready. → true nếu máy có số liệu (khi đó mở Tổng quan làm màn đầu). */
   function init(user) {
     me = user;
     const root = document.getElementById('overviewRoot');
-    root.addEventListener('click', (e) => { const b = e.target.closest('[data-nav]'); if (b) document.getElementById(b.dataset.nav)?.click(); });
+    root.addEventListener('click', (e) => {
+      const cp = e.target.closest('[data-copy]');
+      if (cp) { copyText(cp); return; }
+      const b = e.target.closest('[data-nav]'); if (b) document.getElementById(b.dataset.nav)?.click();
+    });
     document.getElementById('navOverview')?.addEventListener('click', render);
     global.addEventListener('storage', (e) => { if (e.key === SOLOP || e.key === 'eduquiz_tkb_v2' || String(e.key).startsWith('sodaubai_v1')) render(); });
     render();

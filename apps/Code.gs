@@ -1409,7 +1409,7 @@
  */
 
 // ====== CẤU HÌNH - THAY BẰNG ID THẬT CỦA BẠN ======
-const BACKEND_VERSION = '2026-12-16b';
+const BACKEND_VERSION = '2026-12-16c';
 const SPREADSHEET_ID_DATA = '16ty8LB6pnk5Xai1VauUAKfMbIaT88ewfNUAhWM0z5ck';      // Sheet chứa HocSinh + KetQua
 const SPREADSHEET_ID_REPORT = '16ty8LB6pnk5Xai1VauUAKfMbIaT88ewfNUAhWM0z5ck';    // Sheet chứa báo cáo tổng hợp (có thể trùng với ID trên nếu để chung 1 file, khác tab)
 
@@ -1512,6 +1512,7 @@ function routes_() {
     classBookSave:    { roles: ROLES_TEACH, handler: classBookSave_ },
     classBookRemove:  { roles: ROLES_TEACH, handler: classBookRemove_ },
     examSets:         { roles: ROLES_TEACH, handler: examSets_ },        // 51-exam-sets.gs — đề riêng / đề chung của trường
+    mySchoolCodes:    { roles: ROLES_TEACH, handler: mySchoolCodes_ },   // 75-roster-codes.gs — mã trường (chỉ trường được gán)
     examSetGet:       { roles: ROLES_TEACH, handler: function (p, who) { return examSetGet_(p, who); } },
     examSetSave:      { roles: ROLES_TEACH, handler: examSetSave_ },
     examSetRemove:    { roles: ROLES_TEACH, handler: examSetRemove_ },
@@ -3291,7 +3292,9 @@ function publishSchoolCodes_(groups) {
     return [x.code, x.id, noFormula_(x.school), x.classes, x.count, now];
   }));
   const cache = CacheService.getScriptCache();
-  cache.removeAll([].concat.apply([], Array.from(taken).map(function (c) { return ['rs:' + c, 'rsx:' + c]; })));
+  const stale = [SCHOOL_CODE_LIST_KEY];
+  taken.forEach(function (c) { stale.push('rs:' + c, 'rsx:' + c); });
+  cache.removeAll(stale);
   out.forEach(function (x) { putSchoolCache_(x.code, x.data); });
   return out.map(function (x) { return { code: x.code, school: x.school, classes: x.classes, count: x.count }; });
 }
@@ -3325,6 +3328,37 @@ function rosterBySchoolCode_(p) {
   });
   putSchoolCache_(code, data);
   return data;
+}
+
+// ── "Mã trường của tôi" (Trang giáo viên): giáo viên xem mã của trường được gán, Admin xem mọi trường ──
+// Chỉ ĐỌC — cấp/đổi mã vẫn là việc của Admin (publishRosterCodes). Danh sách mã đệm 6 giờ cho mọi tài khoản:
+// cả hệ thống mở Trang giáo viên cũng chỉ mở Sheet ~1 lần/6 giờ. Không đọc Firestore (ngoài authenticate_ đã đệm).
+const SCHOOL_CODE_LIST_KEY = 'rslist1';
+
+function schoolCodeList_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get(SCHOOL_CODE_LIST_KEY);
+  if (hit) return JSON.parse(hit);
+  const tab = SpreadsheetApp.openById(SPREADSHEET_ID_DATA).getSheetByName(SHEET_SCHOOL_CODES);
+  const n = tab ? tab.getLastRow() : 0;
+  const list = (n < 2 ? [] : tab.getRange(2, 1, n - 1, SCHOOL_CODE_HEADERS.length).getDisplayValues()).map(function (r) {
+    return { code: normalizeRosterCode_(r[0]), id: r[1], school: r[2], classes: Number(r[3]) || 0, count: Number(r[4]) || 0, at: r[5] };
+  }).filter(function (x) { return x.code.length === ROSTER_CODE_LEN; });
+  const text = JSON.stringify(list);
+  if (text.length < 95000) cache.put(SCHOOL_CODE_LIST_KEY, text, ROSTER_CODE_CACHE_SEC);
+  return list;
+}
+
+/** → { all, schools, codes:[{code, school, classes, count, at}] } — chỉ trường trong phạm vi người gọi. */
+function mySchoolCodes_(p, who) {
+  const scope = whoSchoolIdSet_(who);
+  return {
+    all: !scope,
+    schools: who.schools || [],
+    codes: schoolCodeList_().filter(function (x) { return !scope || scope.has(x.id); }).map(function (x) {
+      return { code: x.code, school: x.school, classes: x.classes, count: x.count, at: x.at };
+    }),
+  };
 }
 
 // ──────────────── 77-grading.gs ────────────────

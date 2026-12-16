@@ -729,6 +729,25 @@ eq('listResults đọc được cả file mới', call('listResults', as('admin1
     eq('mã trường: bản đệm hết hạn → đọc Sheet 1 lần rồi lại dùng đệm', [opens, again[0], again[1]], [1, { '4A6': ['An', 'Em'] }, { '4A6': ['An', 'Em'] }]);
     ctx.SpreadsheetApp.openById = realOpen;
   }
+  // Mã trường của tôi (Trang giáo viên): chỉ trường được gán
+  const my = (uid) => call('mySchoolCodes', as(uid));
+  const codeZ = s2.data.schools.find((s) => s.school === 'TH Z').code;
+  eq('mã trường của tôi: giáo viên TH X chỉ thấy mã TH X',
+    [my('teachX').data.all, my('teachX').data.codes.map((c) => [c.school, c.code, c.classes, c.count])], [false, [['TH X', sX.code, 1, 2]]]);
+  eq('mã trường của tôi: Admin thấy mọi trường; GV chưa gán trường thấy rỗng; GV trường khác không thấy TH X',
+    [my('admin1').data.codes.map((c) => c.code).sort(), my('teachNone').data.codes, my('teachY').data.codes.map((c) => c.school)], [[sX.code, codeZ].sort(), [], []]);
+  eq('mã trường của tôi: học sinh / chưa đăng nhập bị chặn', [my('student').code, call('mySchoolCodes', {}).code], ['permission-denied', 'unauthenticated']);
+  {
+    const realOpen = ctx.SpreadsheetApp.openById;
+    let opens = 0;
+    ctx.SpreadsheetApp.openById = (id) => { opens++; return realOpen(id); };
+    const fs0 = firestoreCalls;
+    for (let k = 0; k < 20; k++) { my('teachX'); my('admin1'); }
+    eq('mã trường của tôi: 40 lượt mở Trang giáo viên → 0 lần mở Sheet, 0 lượt đọc Firestore', [opens, firestoreCalls - fs0], [0, 0]);
+    ctx.SpreadsheetApp.openById = realOpen;
+  }
+  pub('admin1', [st('TH X', '4A6', 'An'), st('TH Q', '2B', 'G')]);
+  eq('mã trường của tôi: Admin cấp lại → danh sách mới ngay (TH Z hết mã)', my('admin1').data.codes.map((c) => c.school).sort(), ['TH Q', 'TH X']);
 }
 
 

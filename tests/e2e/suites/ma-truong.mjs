@@ -58,6 +58,18 @@ export default async function ({ base, page, check, shot, sleep }) {
   const d = await st();
   check('Mã trường: mở lại trang → nhớ trường trên máy, không gọi máy chủ lại', d.school === 'TH Phong Phú 2' && d.classes.length === 2 && !d.calls.length && !json.length, d);
 
+  // Link giáo viên chép ở Trang giáo viên: index.html?ma-truong=K7P2QX → máy mới mở là thấy trường, không phải gõ mã
+  const p2 = await page({ width: 1528, height: 697 });
+  await seed(p2, base, { eduquiz_theme: 'dark' });
+  await p2.evaluateOnNewDocument(`(${FAKE})(); const f = window.EduAppsScript;
+    Object.defineProperty(window, 'EduAppsScript', { configurable: true, get: () => f, set: (v) => { Object.keys(v || {}).forEach((k) => { if (k !== 'call') f[k] = v[k]; }); } });`);
+  await p2.goto(base + 'index.html?ma-truong=k7p2qx', { waitUntil: 'networkidle0' });
+  await sleep(300);
+  const l = await p2.evaluate(() => ({ code: document.getElementById('classCode').value, school: document.getElementById('studentSchool').value,
+    status: document.getElementById('classCodeStatus').textContent, calls: window.__calls }));
+  check('Link có sẵn mã: tự điền mã, mở đúng trường (1 lượt hỏi máy chủ)', l.code === 'K7P2QX' && l.school === 'TH Phong Phú 2' && /2 lớp, 3 học sinh/.test(l.status) && l.calls.length === 1, l);
+  await shot(p2, 'ma-truong-link.png');
+
   // Không có ?ma-truong: vẫn như cũ (danh sách công khai, ô mã ẩn)
   await p.goto(base + 'index.html', { waitUntil: 'networkidle0' });
   const e = await p.evaluate(() => document.getElementById('classCodeGroup').hidden);

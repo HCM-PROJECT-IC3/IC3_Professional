@@ -278,6 +278,10 @@
       applyStudentsToForm(kind.first);
     }
     let last = saved && saved.code;
+    // Link giáo viên gửi: index.html?ma-truong=K7P2QX → điền sẵn và mở luôn
+    let fromLink = '';
+    try { fromLink = String(new URLSearchParams(location.search).get(kind === CODE_KINDS.truong ? 'ma-truong' : 'ma-lop') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); } catch (e) { fromLink = ''; }
+    if (fromLink.length === 6 && fromLink !== last) { input.value = fromLink; last = fromLink; openCode(kind, fromLink); }
     const tryOpen = () => {
       const code = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (code.length !== 6 || code === last) return;

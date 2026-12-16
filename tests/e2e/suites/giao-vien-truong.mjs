@@ -10,6 +10,7 @@ const FAKE = `window.__calls = [];
     if (a === 'examSets') return { mine: [], school: [shared], schools: ['THCS X'] };
     if (a === 'examSetGet') return Object.assign({}, shared, { link: 'index.html?de=2jabc' });
     if (a === 'examSetSave') return { id: 'de_2', mine: [], school: [shared], schools: ['THCS X'] };
+    if (a === 'mySchoolCodes') return { all: false, schools: ['THCS X'], codes: [{ code: 'K7P2QX', school: 'THCS X', classes: 12, count: 410, at: '16/12/2026' }] };
     if (a === 'classBooks') return { all: false, schools: ['THCS X'], books: [{ id: 'f1', school: 'THCS X', title: 'FORM X', tabs: [{ gid: '1', name: '6A1' }, { gid: '2', name: '6A2' }], own: false }] };
     throw Object.assign(new Error('không có'), { code: 'not-found' });
   } });`;
@@ -72,7 +73,18 @@ export default async function ({ base, page, check, shot, sleep }) {
   const ov = await p.evaluate(() => document.getElementById('overviewRoot').innerText);
   check('Tổng quan: thấy "Sổ lớp của trường" (THCS X · 2 lớp) và "Sổ đầu bài"', /Sổ lớp của trường/.test(ov) && /THCS X/.test(ov) && /2 lớp/.test(ov) && /Sổ đầu bài/.test(ov), ov.slice(0, 400));
   await shot(p, 'giao-vien-tong-quan.png');
+  const mc = await p.evaluate(() => {
+    const c = document.getElementById('ovSchoolCodes');
+    return { text: c ? c.innerText : '', code: c?.querySelector('.ov-code')?.textContent, links: [...(c?.querySelectorAll('[data-copy]') || [])].map((b) => b.dataset.copy) };
+  });
+  check('Mã trường của tôi: mã của trường được gán (THCS X · 12 lớp · 410 học sinh), nút chép mã + chép link mở sẵn trường',
+    mc.code === 'K7P2QX' && /THCS X/.test(mc.text) && /12 lớp · 410 học sinh/.test(mc.text) && mc.links[0] === 'K7P2QX' && /index\.html\?ma-truong=K7P2QX$/.test(mc.links[1]), mc);
+  await p.evaluate(() => document.querySelector('#ovSchoolCodes [data-copy]').click());
+  await sleep(200);
+  check('Mã trường của tôi: bấm Chép mã → nút báo "Đã chép"', await p.evaluate(() => document.querySelector('#ovSchoolCodes [data-copy]').textContent) === 'Đã chép');
+  // Mở lại Tổng quan nhiều lần: dùng mã đã nhớ, không hỏi máy chủ lại
+  for (let k = 0; k < 3; k++) { await p.evaluate(() => document.getElementById('navOverview').click()); await sleep(100); }
   const calls = await p.evaluate(() => window.__calls);
-  check('Apps Script: danh sách đề 1 lượt, sổ lớp 1 lượt (không hỏi lặp)', calls.filter((a) => a === 'examSets').length === 1 && calls.filter((a) => a === 'classBooks').length === 1, calls);
+  check('Apps Script: danh sách đề 1 lượt, sổ lớp 1 lượt, mã trường 1 lượt (không hỏi lặp)', calls.filter((a) => a === 'examSets').length === 1 && calls.filter((a) => a === 'classBooks').length === 1 && calls.filter((a) => a === 'mySchoolCodes').length === 1, calls);
   check('Trang giáo viên: không lỗi JS', !p.errors.length, p.errors);
 }
