@@ -79,3 +79,34 @@
 .ov-side .ov-progress li { grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr) 2.8rem; }
 .ov-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 1100px) { .ov-grid { grid-template-columns: minmax(0, 1fr); } .ov-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Đề chung của trường / đề của tôi ở máy khác (js/teacher/exam-sets.js) — mục Bộ đề của tôi */
+.xs-panel { margin: 0 0 1rem; padding: .8rem 1rem; background: var(--card); border-radius: 14px; box-shadow: 0 0 0 1px var(--border); }
+.xs-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.xs-tabs { display: flex; gap: .35rem; flex-wrap: wrap; }
+.xs-tabs button { min-height: 38px; padding: .35rem .85rem; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.xs-tabs button[aria-selected="true"] { background: var(--purple-lt); border-color: transparent; color: var(--purple-ink); }
+[data-theme="dark"] .xs-tabs button[aria-selected="true"] { color: #c7d0ff; }
+.xs-tabs span { margin-left: .25rem; font-variant-numeric: tabular-nums; opacity: .8; }
+.xs-btn { display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; padding: .3rem .8rem; border: 0; border-radius: 9px; background: var(--purple); color: #fff; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.xs-btn.xs-ghost { background: transparent; color: var(--text); box-shadow: 0 0 0 1px var(--border); }
+.xs-btn:disabled { opacity: .6; cursor: default; }
+.xs-list { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; gap: .45rem; max-height: 260px; overflow-y: auto; }
+.xs-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem .65rem; border-radius: 10px; box-shadow: 0 0 0 1px var(--border); }
+.xs-t { min-width: 0; display: flex; flex-direction: column; }
+.xs-t b { font-size: .95rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xs-t small { font-size: .8rem; color: var(--muted); }
+.xs-a { display: flex; align-items: center; gap: .4rem; flex: none; }
+.xs-have { font-size: .84rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.xs-empty, .xs-err { margin: .65rem 0 0; font-size: .9rem; color: var(--muted); }
+.xs-err { color: #c2362c; }
+
+/* Tổng quan khi máy chưa đọc sổ lớp: sổ lớp của trường + sổ đầu bài của tài khoản (js/teacher/overview.js schoolCards) */
+.ov-books { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; gap: .5rem; }
+.ov-books li { display: flex; align-items: center; gap: .65rem; }
+.ov-books li > i { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 10px; display: grid; place-items: center; background: var(--purple-lt); color: var(--purple-ink); }
+[data-theme="dark"] .ov-books li > i { color: #aab6ff; }
+.ov-books div { min-width: 0; display: flex; flex-direction: column; }
+.ov-books b { font-size: .95rem; color: var(--text); }
+.ov-books small { font-size: .82rem; color: var(--muted); }
+.ov-go.ov-go-ghost { background: transparent; color: var(--text); box-shadow: 0 0 0 1px var(--border); }

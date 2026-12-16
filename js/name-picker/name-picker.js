@@ -86,14 +86,24 @@
   const numeric = () => S.src === 'number';
   const label = (n) => (numeric() ? `Số ${n}` : n);
 
+  /** Trường được gán cho tài khoản đang đăng nhập (auth-guard). null = Admin / chưa có hồ sơ → không lọc. */
+  const slug = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  function myScope() {
+    const p = global.EduCurrentProfile;
+    if (!p || p.role === 'admin') return null;
+    return new Set((Array.isArray(p.schoolIds) ? p.schoolIds : []).concat((Array.isArray(p.schools) ? p.schools : []).map(slug)).filter(Boolean));
+  }
   async function loadRoster() {
     if (roster) return;
     try {
       const res = await fetch(ROSTER_URL, { cache: 'no-cache' });
       const data = await res.json();
       roster = {};
+      const mine = myScope();
       (data.students || []).forEach((s) => {
         if (!s.school || !s.className || !s.name) return;
+        if (mine && !mine.has(slug(s.school))) return; // chỉ lớp của trường được gán cho tài khoản (Admin: mọi trường)
         const sch = roster[s.school] || (roster[s.school] = {});
         (sch[s.className] || (sch[s.className] = [])).push(String(s.name).trim());
       });
@@ -101,11 +111,12 @@
       roster = {};
       $('npRosterNote').textContent = 'Không tải được danh sách lớp — thầy cô dùng mục "Dán danh sách" nhé.';
     }
+    if (roster && !Object.keys(roster).length && myScope()) $('npRosterNote').textContent = 'Tài khoản chưa được gán trường (hoặc trường chưa có danh sách) — nhờ Admin gán, hoặc dùng mục "Dán danh sách".';
   }
   const byText = (a, b) => a.localeCompare(b, 'vi', { numeric: true });
   function paintRosterSelects() {
     const schools = Object.keys(roster || {}).sort(byText);
-    if (!schools.length) return;
+    if (!schools.length) { $('npSchool').innerHTML = ''; $('npClass').innerHTML = ''; return; }
     if (!roster[S.school]) S.school = schools[0];
     $('npSchool').innerHTML = schools.map((s) => `<option${s === S.school ? ' selected' : ''}>${esc(s)}</option>`).join('');
     const classes = Object.keys(roster[S.school]).sort(byText);
@@ -549,7 +560,9 @@
       go();
     }
   }
-  init();
+  // Trang có auth-guard: chờ xác nhận tài khoản (để biết trường được gán) rồi mới dựng
+  if (document.documentElement.classList.contains('edu-guard-locked') && !global.EduCurrentProfile) global.addEventListener('edu:ready', init, { once: true });
+  else init();
 
   global.EduNamePickerUI = { _state: () => S, go };
 })(window);

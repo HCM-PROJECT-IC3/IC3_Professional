@@ -601,6 +601,38 @@ eq('listResults đọc được cả file mới', call('listResults', as('admin1
     ctx.SpreadsheetApp.openById = realOpen;
   }
 
+  // Đề riêng / đề chung của trường (51-exam-sets.gs): tab DeGiaoVien giả
+  {
+    const exRows = [['Id', 'PhamVi', 'SchoolId', 'Truong', 'TieuDe', 'SoCau', 'Loai', 'Link', 'NguoiTao', 'TenNguoiTao', 'CapNhat']];
+    tabs.DeGiaoVien = {
+      getName: () => 'DeGiaoVien', getParent: () => mainFile, getMaxColumns: () => 11, deleteColumns() {},
+      getLastRow: () => exRows.length, appendRow: (v) => { exRows.push(v.slice()); }, deleteRow: (r) => { exRows.splice(r - 1, 1); },
+      getRange: (r, c, n, m) => ({
+        getDisplayValues: () => exRows.slice(r - 1, r - 1 + n).map((x) => x.slice(c - 1, c - 1 + m).map(bookDisp)),
+        setValues: (v) => { exRows[r - 1] = v[0].slice(); },
+      }),
+    };
+    const LINK = 'index.html?de=2zABCdef-_123';
+    const put = (who, o) => call('examSetSave', Object.assign(as(who), { scope: 'rieng', title: 'Đề A', count: 10, type: 'middle', link: LINK, byName: 'Cô A' }, o));
+    const list = (who) => { const d = call('examSets', as(who)).data; return [d.mine.map((x) => x.title), d.school.map((x) => x.title)]; };
+    eq('đề GV: học sinh/điều phối/chưa đăng nhập không gọi được', [call('examSets', as('student')).code, call('examSets', as('coordY')).code, call('examSets', {}).code], ['permission-denied', 'permission-denied', 'unauthenticated']);
+    eq('đề GV: link lạ / phạm vi lạ / chưa tên bị từ chối', [put('teachX', { link: 'javascript:alert(1)' }).code, put('teachX', { scope: 'cong-khai' }).code, put('teachX', { title: ' ' }).code, exRows.length], ['invalid-argument', 'invalid-argument', 'invalid-argument', 1]);
+    eq('đề GV: đề quá lớn (ảnh tải lên) bị từ chối, không ghi', [put('teachX', { link: 'index.html?de=' + 'a'.repeat(46000) }).code, exRows.length], ['invalid-argument', 1]);
+    eq('đề GV: không chia sẻ được cho trường chưa gán', [put('teachX', { scope: 'truong', school: 'TH Y' }).code, put('teachNone', { scope: 'truong', school: 'TH X' }).code], ['permission-denied', 'permission-denied']);
+    const rieng = put('teachX').data.id;
+    const chung = put('teachX', { title: 'Đề chung X', scope: 'truong', school: 'TH X' }).data.id;
+    put('teachY', { title: 'Đề chung Y', scope: 'truong', school: 'TH Y' });
+    eq('đề GV: đề riêng chỉ chủ thấy; đề chung chỉ cùng trường thấy; trường khác không thấy tên', [list('teachX'), list('teachX2'), list('teachY'), list('teachNone')],
+      [[['Đề A', 'Đề chung X'], []], [[], ['Đề chung X']], [['Đề chung Y'], []], [[], []]]);
+    eq('đề GV: Admin thấy mọi đề chung, không thấy đề riêng của người khác', list('admin1'), [[], ['Đề chung X', 'Đề chung Y']]);
+    const get = (who, id) => call('examSetGet', Object.assign(as(who), { id }));
+    eq('đề GV: lấy nội dung — cùng trường được, đề riêng / trường khác không được', [get('teachX2', chung).data.link, get('teachX2', rieng).code, get('teachY', chung).code, get('teachX', rieng).data.link], [LINK, 'not-found', 'not-found', LINK]);
+    eq('đề GV: đồng nghiệp không sửa/gỡ được đề người khác', [put('teachX2', { id: chung, title: 'Sửa trộm' }).code, call('examSetRemove', Object.assign(as('teachX2'), { id: chung })).code, list('teachX2')[1]], ['permission-denied', 'permission-denied', ['Đề chung X']]);
+    eq('đề GV: chủ sửa đề (không tạo dòng mới) — đổi chung → riêng thì đồng nghiệp hết thấy', [put('teachX', { id: chung, title: 'Đề X sửa', scope: 'rieng' }).data.mine.length, exRows.length, list('teachX2')], [2, 4, [[], []]]);
+    eq('đề GV: chủ gỡ đề → hết', [call('examSetRemove', Object.assign(as('teachX'), { id: rieng })).data.mine.map((x) => x.title), exRows.length], [['Đề X sửa'], 3]);
+    eq('đề GV: lấy đề sau khi đề khác bị gỡ (dòng xê dịch) vẫn đúng nội dung', get('teachX', chung).data.title, 'Đề X sửa');
+  }
+
   eq('sổ lớp: tên trên Sheet đã đổi → từ chối, không ghi lệch', [w('teachX', { marks: [{ row: 10, name: 'Lê Chi', m: 'v' }] }).code, rows[10][7].v], ['conflict', '']);
   eq('sổ lớp: cột không còn là tiết đó → từ chối', w('teachX', { cols: [{ col: 6, tiet: 3 }] }).code, 'conflict');
   eq('sổ lớp: ký hiệu lạ / cột ngoài vùng', [w('teachX', { marks: [{ row: 10, name: 'Nguyễn An', m: '=HACK()' }] }).code, w('teachX', { cols: [{ col: 3, tiet: 3 }] }).code], ['invalid-argument', 'invalid-argument']);

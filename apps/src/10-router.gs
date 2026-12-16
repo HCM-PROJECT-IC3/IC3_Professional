@@ -38,6 +38,10 @@ function routes_() {
     classBooks:       { roles: ROLES_TEACH, handler: classBooks_ },      // 49-class-books.gs — sổ lớp theo trường được gán
     classBookSave:    { roles: ROLES_TEACH, handler: classBookSave_ },
     classBookRemove:  { roles: ROLES_TEACH, handler: classBookRemove_ },
+    examSets:         { roles: ROLES_TEACH, handler: examSets_ },        // 51-exam-sets.gs — đề riêng / đề chung của trường
+    examSetGet:       { roles: ROLES_TEACH, handler: function (p, who) { return examSetGet_(p, who); } },
+    examSetSave:      { roles: ROLES_TEACH, handler: examSetSave_ },
+    examSetRemove:    { roles: ROLES_TEACH, handler: examSetRemove_ },
     classSheetRead:   { roles: ROLES_TEACH, handler: classSheetRead_ },  // sổ đã tắt link công khai
     classSheetInfo:   { roles: ROLES_TEACH, handler: classSheetInfo_ },
     aiAsk:         { roles: null,          handler: aiAsk_ },        // 78-ai.gs — công khai: giải thích câu sai, câu hỏi nhanh (có trần lượt)

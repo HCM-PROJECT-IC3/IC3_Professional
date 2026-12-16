@@ -12,6 +12,43 @@
   const KIND = { done: 'Đã dạy', planned: 'Chưa tick hoàn thành', expected: 'Dự kiến', tkb: 'Chưa có sổ lớp' };
   const dm = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
   let me = { uid: '', name: '' };
+  // Sổ lớp dùng chung của trường (Apps Script classBooks — máy chủ chỉ trả sổ của trường được gán, 0 Firestore).
+  // Chỉ hỏi khi máy chưa có sổ lớp nào; nhớ 30 phút theo tài khoản → mở Tổng quan nhiều lần không tốn thêm lượt.
+  const BOOKS = 'edu_school_books_v1';
+  const BOOKS_MS = 30 * 60e3;
+  let schoolBooks = null, booksBusy = false;
+  const canBooks = () => ['teacher', 'admin'].includes((global.EduCurrentProfile || {}).role) && !!global.EduAppsScript;
+  function cachedBooks() { try { const c = JSON.parse(localStorage.getItem(BOOKS)); return c && c.uid === me.uid ? c : null; } catch (e) { return null; } }
+  async function loadBooks() {
+    if (!canBooks() || booksBusy || (schoolBooks && schoolBooks.error)) return; // lỗi: không hỏi lại liên tục (mở lại trang mới thử)
+    const c = cachedBooks();
+    if (c) { schoolBooks = c.data; if (Date.now() - c.at < BOOKS_MS) return; }
+    booksBusy = true;
+    try {
+      const r = await global.EduAppsScript.call('classBooks', {}, { timeoutMs: 45e3 });
+      schoolBooks = { schools: r.schools || [], books: (r.books || []).map((b) => ({ school: b.school, title: b.title, n: (b.tabs || []).length })) };
+      try { localStorage.setItem(BOOKS, JSON.stringify({ uid: me.uid, at: Date.now(), data: schoolBooks })); } catch (e) { /* đầy: lần sau hỏi lại */ }
+    } catch (e) { if (!schoolBooks) schoolBooks = { error: true }; }
+    booksBusy = false;
+    render();
+  }
+  /** 2 thẻ khi máy chưa đọc sổ lớp: sổ lớp của trường (máy chủ) + sổ đầu bài trên máy (của tài khoản này). */
+  function schoolCards(books) {
+    const sb = schoolBooks;
+    const bySchool = new Map();
+    ((sb && sb.books) || []).forEach((b) => { const g = bySchool.get(b.school) || { n: 0, books: 0 }; g.n += b.n; g.books++; bySchool.set(b.school, g); });
+    const so = !canBooks() ? '' : `<section class="ov-card"><h3>Sổ lớp của trường</h3>${
+      !sb ? '<p class="ov-empty">Đang tải…</p>'
+      : sb.error ? '<p class="ov-empty">Chưa tải được danh sách sổ — mở Lịch dạy & điểm danh để xem.</p>'
+      : bySchool.size ? `<ul class="ov-books">${[...bySchool].map(([n, g]) => `<li><i class="fa-solid fa-school" aria-hidden="true"></i><div><b>${esc(n)}</b><small>${g.n} lớp · ${g.books} sổ</small></div></li>`).join('')}</ul>`
+      : `<p class="ov-empty">${(sb.schools || []).length ? `Trường ${esc(sb.schools.join(', '))} chưa có sổ lớp chung — thêm ở Lịch dạy & điểm danh, thẻ Cài đặt.` : 'Tài khoản chưa được gán trường — nhờ Admin gán để thấy sổ của trường.'}</p>`
+    }</section>`;
+    const sdb = `<section class="ov-card"><h3>Sổ đầu bài</h3>${books.length
+      ? `<ul class="ov-books">${books.map((b) => `<li><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i><div><b>${esc(b.school || 'Sổ chưa đặt trường')}</b><small>${b.entries.length} tiết đã ghi</small></div></li>`).join('')}</ul>`
+      : '<p class="ov-empty">Chưa có sổ đầu bài của bạn trên máy này.</p>'}
+      <a class="ov-go ov-go-ghost" href="so-dau-bai.html" target="eduquiz-sodaubai">Mở Sổ đầu bài</a></section>`;
+    return so + sdb;
+  }
 
   function read() {
     let store = {};
@@ -62,7 +99,9 @@
     if (!r.hasData) {
       root.innerHTML = `${hello}<div class="ov-grid"><section class="ov-card ov-start"><h3>${r.unmatched ? 'Chưa thấy lớp mang tên của bạn' : 'Chưa có sổ lớp trên máy này'}</h3>
         <p>${r.unmatched ? 'Máy này đã đọc sổ lớp nhưng tên trên Sheet khác tên tài khoản. Mở Lịch dạy & điểm danh, thẻ Cài đặt, sửa "Tên của tôi".' : 'Mở Lịch dạy & điểm danh, bấm "Cập nhật tất cả" để đọc sổ lớp.'}</p>
-        <a class="ov-go" href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai">Mở Lịch dạy & điểm danh</a></section>${actions}</div>`;
+        <a class="ov-go" href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai">Mở Lịch dạy & điểm danh</a></section>${actions}
+        ${schoolCards(global.EduSdbSources.listBooks(localStorage, me.uid))}</div>`;
+      loadBooks();
       return;
     }
     const show = r.progress.slice(0, 8);
