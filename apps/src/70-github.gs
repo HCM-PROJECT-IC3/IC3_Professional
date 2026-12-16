@@ -66,6 +66,14 @@ function githubPublish_(p, who) {
  * p: { content: chuỗi JSON { version, generatedAt, count, students:[{school, className, name}] } }
  */
 function publishRoster_(p, who) {
+  // 17/12/2026: trang học sinh dùng MÃ TRƯỜNG (75-roster-codes.gs) — tên học sinh KHÔNG còn ghi ra file công khai
+  // (ai có URL cũng tải được). Chặn ở máy chủ để trang quản lý bản cũ còn lưu trong trình duyệt cũng không ghi lại được.
+  // Muốn quay lại cách cũ: Script Properties → ROSTER_PUBLIC_JSON = on (và roster.mode 'public-json' ở js/backend-config.js).
+  if (PropertiesService.getScriptProperties().getProperty('ROSTER_PUBLIC_JSON') !== 'on') {
+    auditServer_('publish_roster_blocked', who, {});
+    throw appError_('failed-precondition', 'Danh sách học sinh không còn ghi ra file công khai (đang dùng mã trường). '
+      + 'Tải lại trang (Ctrl+F5) rồi bấm "Cập nhật cho học sinh" để cấp mã trường.');
+  }
   const content = String(p.content || '');
   if (!content || content.length > 5 * 1024 * 1024) throw appError_('invalid-argument', 'Roster rỗng hoặc quá lớn (tối đa 5 MB).');
   let data;
