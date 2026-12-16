@@ -93,6 +93,7 @@
   const B = {
     ready: false, meta: null, manifest: null,
     editingId: null, title: '', desc: '', theme: { color: 0, icon: '📝' }, type: '', duration: 0, shuffle: true, deadline: 0,
+    share: { scope: 'rieng', school: '' }, // Ai dùng được đề (js/teacher/exam-sets.js): rieng = chỉ mình tôi · truong = giáo viên cùng trường
     slides: [], // [{ id, custom }] | [{ id, mt, uid, q }]
     cur: 0,
     dirty: false,
@@ -297,7 +298,7 @@
   /** Dữ liệu lưu (localStorage): như exam nhưng giữ nguyên bản nháp câu tự soạn. */
   function snapshot() {
     return {
-      editingId: B.editingId, title: B.title, desc: B.desc, theme: B.theme, type: B.type, duration: B.duration, shuffle: B.shuffle, deadline: B.deadline || 0,
+      editingId: B.editingId, title: B.title, desc: B.desc, theme: B.theme, type: B.type, duration: B.duration, shuffle: B.shuffle, deadline: B.deadline || 0, share: B.share,
       dirty: B.dirty, cur: B.cur,
       slides: B.slides.map((s) => (s.custom ? { custom: s.custom } : { cat: s.cat, level: s.level, mt: s.mt, uid: s.uid })),
     };
@@ -313,6 +314,7 @@
     B.duration = data.duration || 0;
     B.shuffle = data.shuffle !== false;
     B.deadline = Number(data.deadline) || 0;
+    B.share = data.share && data.share.scope === 'truong' ? { scope: 'truong', school: String(data.share.school || '') } : { scope: 'rieng', school: '' };
     // Hỗ trợ 3 dạng: slides[] (bản nháp mới), items[] (exam/đề lưu mới), builder v1 (items chỉ có ref).
     const raw = data.slides || data.items || [];
     const slides = raw.map((it) => (it.custom
@@ -1175,6 +1177,21 @@
     saveDraft(); renderTop();
     global.refreshSetsFromStorage?.();
     toast(old ? `Đã cập nhật: ${set.title}` : `Đã lưu "${set.title}" vào Bộ đề của tôi`, 'fa-circle-check');
+    pushToAccount(set.id);
+  }
+  /** Đưa đề lên tài khoản (1 lượt Apps Script, 0 Firestore). Lỗi mạng / máy chủ chưa cập nhật: đề vẫn nằm trên máy này. */
+  async function pushToAccount(setId) {
+    if (!myTeachSchools()) return;
+    const sets = lsGet(SETS_KEY, []), set = sets.find((s) => s.id === setId);
+    if (!set) return;
+    try {
+      const r = await global.EduExamSets.push(set, B.share);
+      const fresh = lsGet(SETS_KEY, []), mine = fresh.find((s) => s.id === setId);
+      if (mine) { mine.remote = { id: r.id, scope: B.share.scope, school: B.share.school }; lsSet(SETS_KEY, fresh); }
+      toast(B.share.scope === 'truong' ? `Đã chia sẻ "${set.title}" cho giáo viên ${B.share.school}` : `Đã lưu "${set.title}" lên tài khoản (chỉ mình bạn thấy)`, 'fa-cloud-arrow-up');
+    } catch (err) {
+      toast('Đề đã lưu trên máy này, chưa lên tài khoản: ' + (global.eduErrorText ? global.eduErrorText(err) : err.message), 'fa-triangle-exclamation');
+    }
   }
 
   async function absLink(page) { return new URL(await global.EduCustomExam.buildLink(buildExam(), page), location.href).href; }
@@ -1248,6 +1265,43 @@
     return `Hạn: ${THU[d.getDay()]} ${p(d.getDate())}/${p(d.getMonth() + 1)}, ${p(d.getHours())}:${p(d.getMinutes())} · ${rel}`;
   }
 
+  // ── Ai dùng được đề: chỉ mình tôi (lưu lên tài khoản, mở được ở máy khác) / giáo viên cùng trường ──
+  const myTeachSchools = () => {
+    const p = global.EduCurrentProfile || {};
+    return (p.role === 'teacher' || p.role === 'admin') && global.EduExamSets ? (Array.isArray(p.schools) ? p.schools.filter(Boolean) : []) : null;
+  };
+  function shareField() {
+    const schools = myTeachSchools();
+    if (!schools) return '';
+    const sh = B.share || { scope: 'rieng', school: '' };
+    const pick = schools.length > 1
+      ? `<select id="ebSetShareSchool" aria-label="Trường được dùng đề">${schools.map((n) => `<option${n === sh.school ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`
+      : schools.length ? `<span class="eb-set-hint">${esc(schools[0])}</span>` : '<span class="eb-set-hint is-warn">Tài khoản chưa được gán trường — nhờ Admin gán để chia sẻ.</span>';
+    return `<div class="eb-field"><span>Ai dùng được đề</span>
+      <div class="eb-seg" role="radiogroup" aria-label="Ai dùng được đề">
+        <button type="button" role="radio" data-share="rieng">Chỉ mình tôi</button><button type="button" role="radio" data-share="truong"${schools.length ? '' : ' disabled'}>Giáo viên cùng trường</button>
+      </div>
+      <div class="eb-share-school" id="ebSetShareWrap"${sh.scope === 'truong' ? '' : ' hidden'}>${pick}</div>
+      <small class="eb-set-hint">Lưu lên tài khoản: mở được ở máy khác. Đề chung chỉ giáo viên được gán cùng trường thấy.</small></div>`;
+  }
+  function wireShare(body) {
+    let scope = (B.share && B.share.scope) || 'rieng';
+    const paintShare = () => {
+      body.querySelectorAll('[data-share]').forEach((b) => { const on = b.dataset.share === scope; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', on); });
+      const w = body.querySelector('#ebSetShareWrap'); if (w) w.hidden = scope !== 'truong';
+      body.dataset.shareScope = scope;
+    };
+    body.querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', () => { scope = b.dataset.share; paintShare(); }));
+    paintShare();
+  }
+  function readShare(body) {
+    const schools = myTeachSchools();
+    if (!schools) return B.share;
+    const scope = body.dataset.shareScope === 'truong' && schools.length ? 'truong' : 'rieng';
+    const sel = body.querySelector('#ebSetShareSchool');
+    return { scope, school: scope === 'truong' ? (sel ? sel.value : schools[0]) : '' };
+  }
+
   function openSettings(focusTitle) {
     const picks = deadlinePicks();
     const body = modal('<i class="fa-solid fa-sliders"></i> Cài đặt đề', `
@@ -1280,7 +1334,8 @@
           <input type="datetime-local" id="ebSetDeadline" value="${toLocalInput(B.deadline)}" aria-label="Hạn nộp"></div>
         <small class="eb-set-hint" id="ebSetDlText">Nộp sau hạn vẫn nhận, bài ghi “nộp muộn”.</small>
       </div>
-      <label class="eb-switch"><input type="checkbox" id="ebSetShuffle" ${B.shuffle ? 'checked' : ''}><span>Trộn thứ tự câu khi học sinh làm bài</span></label>`,
+      <label class="eb-switch"><input type="checkbox" id="ebSetShuffle" ${B.shuffle ? 'checked' : ''}><span>Trộn thứ tự câu khi học sinh làm bài</span></label>
+      ${shareField()}`,
     `<button class="btn-cancel" onclick="closeModal()">Huỷ</button><button class="btn-save" id="ebSetOk"><i class="fa-solid fa-check"></i> Xong</button>`, 'eb-set-modal');
     let color = B.theme.color, icon = B.theme.icon, type = B.type || defaultType();
     const paint = () => {
@@ -1300,6 +1355,7 @@
     body.querySelectorAll('[data-color]').forEach((b) => b.addEventListener('click', () => { color = +b.dataset.color; paint(); }));
     body.querySelectorAll('[data-icon]').forEach((b) => b.addEventListener('click', () => { icon = b.dataset.icon; paint(); }));
     body.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => { type = b.dataset.type; paint(); }));
+    wireShare(body);
     body.querySelectorAll('[data-dur]').forEach((b) => b.addEventListener('click', () => { $('ebSetDur').value = +b.dataset.dur || ''; paint(); }));
     body.querySelectorAll('[data-dl]').forEach((b) => b.addEventListener('click', () => { $('ebSetDeadline').value = toLocalInput(+b.dataset.dl); paint(); }));
     $('ebSetDur').addEventListener('input', paint);
@@ -1322,6 +1378,7 @@
       B.shuffle = $('ebSetShuffle').checked;
       const dl = $('ebSetDeadline').value ? new Date($('ebSetDeadline').value).getTime() : 0;
       B.deadline = Number.isFinite(dl) ? dl : 0;
+      B.share = readShare(body);
       global.closeModal?.();
       changed({ rail: false });
       renderInspector();

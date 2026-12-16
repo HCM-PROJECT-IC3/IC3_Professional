@@ -179,6 +179,9 @@
         </div>
       </div>
 
+      <!-- Đề chung của trường + đề của tôi ở máy khác (js/teacher/exam-sets.js) — chỉ giáo viên/Admin, giáo viên trường khác không thấy -->
+      <section class="xs-panel" id="examSetsPanel" aria-label="Đề chung của trường" hidden></section>
+
       <!-- Bộ đề dạng dải trượt (scroll-snap) hoặc kệ sách 3D; toggleShelfView() trong js/dashboard.js ẩn/hiện #cardsGrid. -->
       <div class="cards-viewport" id="cardsViewport">
         <div class="carousel-wrap" id="cardsGrid">
@@ -583,6 +586,8 @@
 <script src="js/services/sheet-results-api.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/auth-guard.js"></script>
+<!-- Máy dùng chung: bộ đề, bản nháp, key AI tách theo tài khoản (đổi ngăn khi tài khoản khác đăng nhập). Nạp ngay sau auth-guard. -->
+<script src="js/services/account-local.js"></script>
 <script src="js/idle-logout.js"></script>
 <!-- Hàm thống kê dùng chung với dashboard điều phối/giáo viên (renderReportStats/renderReportCharts). -->
 <script src="js/services/analytics-service.js"></script>
@@ -607,6 +612,8 @@
 <script src="js/services/question-similarity.js"></script>
 <script src="js/services/exam-gen-core.js"></script>
 <script src="js/exam-builder.js"></script>
+<!-- Đề riêng / đề chung của trường (Apps Script 51-exam-sets.gs, 0 Firestore) -->
+<script src="js/teacher/exam-sets.js"></script>
 <script src="js/sw-register.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/ui/select-picker.js"></script>
