@@ -89,9 +89,11 @@ function publishRosterCodes_(p, who) {
     }));
 
     const total = rows.reduce(function (n, r) { return n + r[3]; }, 0);
-    auditServer_('publish_roster', who, { mode: 'class-code', classes: rows.length, students: total });
+    const schoolCodes = publishSchoolCodes_(groups);
+    auditServer_('publish_roster', who, { mode: 'class-code', classes: rows.length, schools: schoolCodes.length, students: total });
     return {
       students: total,
+      schools: schoolCodes,
       classes: rows.map(function (r) { return { code: r[0], school: String(r[1]).replace(/^'/, ''), className: String(r[2]).replace(/^'/, ''), count: r[3] }; }),
     };
   });
@@ -140,4 +142,74 @@ function rosterByCode_(p) {
   if (all[code]) return all[code];
   cache.put('rcx:' + code, '1', ROSTER_CODE_MISS_SEC);
   throw appError_('not-found', 'Không tìm thấy lớp với mã này.');
+}
+
+// ====== MÃ TRƯỜNG (chế độ EduBackend.roster.mode = 'school-code') ======
+// Mỗi trường 1 mã 6 ký tự (cùng bảng chữ với mã lớp). Học sinh nhập mã trường → thấy lớp + tên của ĐÚNG trường đó;
+// không nhập (hoặc sai mã) thì không thấy gì. Tab MaTruong: 1 dòng/trường, đẩy lại roster giữ nguyên mã cũ.
+// Dữ liệu từng trường dựng từ tab MaLop (cùng lượt "Cập nhật cho học sinh") → không đọc thêm nguồn nào.
+const SHEET_SCHOOL_CODES = 'MaTruong';
+const SCHOOL_CODE_HEADERS = ['MaTruong', 'SchoolId', 'Truong', 'SoLop', 'SoHocSinh', 'CapNhat'];
+
+/** Gọi trong khoá của publishRosterCodes_. groups: { key: {school, className, names:{tên:true}} } → [{code, school, classes, count}] */
+function publishSchoolCodes_(groups) {
+  const sheet = ensureTab_(SPREADSHEET_ID_DATA, SHEET_SCHOOL_CODES, SCHOOL_CODE_HEADERS);
+  const last = sheet.getLastRow();
+  const old = last > 1 ? sheet.getRange(2, 1, last - 1, 2).getDisplayValues() : [];
+  const codeById = {};
+  const taken = new Set();
+  old.forEach(function (r) { const c = normalizeRosterCode_(r[0]); if (c) { taken.add(c); codeById[r[1]] = c; } });
+  const bySchool = {};
+  Object.keys(groups).forEach(function (key) {
+    const g = groups[key], id = schoolIdOf_(g.school);
+    const sc = bySchool[id] = bySchool[id] || { school: g.school, classes: {} };
+    sc.classes[g.className] = Object.keys(g.names).sort(function (a, b) { return a.localeCompare(b, 'vi'); });
+  });
+  const now = new Date();
+  const out = Object.keys(bySchool).sort().map(function (id) {
+    const sc = bySchool[id];
+    const code = codeById[id] || newRosterCode_(taken);
+    taken.add(code);
+    const count = Object.keys(sc.classes).reduce(function (n, c) { return n + sc.classes[c].length; }, 0);
+    return { code: code, id: id, school: sc.school, classes: Object.keys(sc.classes).length, count: count, data: sc };
+  });
+  if (last > 1) sheet.getRange(2, 1, last - 1, SCHOOL_CODE_HEADERS.length).clearContent();
+  if (out.length) sheet.getRange(2, 1, out.length, SCHOOL_CODE_HEADERS.length).setValues(out.map(function (x) {
+    return [x.code, x.id, noFormula_(x.school), x.classes, x.count, now];
+  }));
+  const cache = CacheService.getScriptCache();
+  cache.removeAll([].concat.apply([], Array.from(taken).map(function (c) { return ['rs:' + c, 'rsx:' + c]; })));
+  out.forEach(function (x) { putSchoolCache_(x.code, x.data); });
+  return out.map(function (x) { return { code: x.code, school: x.school, classes: x.classes, count: x.count }; });
+}
+
+function putSchoolCache_(code, data) {
+  const text = JSON.stringify(data);
+  if (text.length < 95000) CacheService.getScriptCache().put('rs:' + code, text, ROSTER_CODE_CACHE_SEC); // trường rất đông: dựng lại mỗi lượt
+}
+
+/** Công khai: mã trường → { school, classes: { lớp: [tên] } }. Mã sai → not-found (không lộ mã nào tồn tại). */
+function rosterBySchoolCode_(p) {
+  const code = normalizeRosterCode_(p.code);
+  if (code.length !== ROSTER_CODE_LEN || /[^A-Z2-9]|[IO]/.test(code)) throw appError_('invalid-argument', 'Mã trường gồm 6 chữ/số, ví dụ K7P2QX.');
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('rs:' + code);
+  if (hit) return JSON.parse(hit);
+  if (cache.get('rsx:' + code)) throw appError_('not-found', 'Không tìm thấy trường với mã này.');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID_DATA);
+  const tab = ss.getSheetByName(SHEET_SCHOOL_CODES);
+  const n = tab ? tab.getLastRow() : 0;
+  const row = (n < 2 ? [] : tab.getRange(2, 1, n - 1, 3).getDisplayValues()).filter(function (r) { return normalizeRosterCode_(r[0]) === code; })[0];
+  if (!row) { cache.put('rsx:' + code, '1', ROSTER_CODE_MISS_SEC); throw appError_('not-found', 'Không tìm thấy trường với mã này.'); }
+  const data = { school: row[2], classes: {} };
+  const cls = ss.getSheetByName(SHEET_ROSTER_CODES);
+  const m = cls ? cls.getLastRow() : 0;
+  (m < 2 ? [] : cls.getRange(2, 1, m - 1, 5).getDisplayValues()).forEach(function (r) {
+    if (schoolIdOf_(r[1]) !== row[1]) return;
+    let names = [];
+    try { names = JSON.parse(r[4]); } catch (e) { names = []; }
+    data.classes[r[2]] = Array.isArray(names) ? names : [];
+  });
+  putSchoolCache_(code, data);
+  return data;
 }

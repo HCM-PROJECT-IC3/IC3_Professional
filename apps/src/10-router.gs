@@ -31,6 +31,7 @@ function routes_() {
     publishRoster: { roles: ROLES_ADMIN,   handler: publishRoster_ },
     publishRosterCodes: { roles: ROLES_ADMIN, handler: publishRosterCodes_ }, // 75-roster-codes.gs
     rosterByCode:  { roles: null,          handler: rosterByCode_ },          // công khai: mã lớp → tên 1 lớp
+    rosterBySchoolCode: { roles: null,     handler: rosterBySchoolCode_ },    // công khai: mã trường → lớp + tên của 1 trường
     logActivity:   { roles: ROLES_STAFF,   handler: logActivity_ },
     arenaRoomLog:  { roles: ROLES_STAFF,   handler: arenaRoomLog_ },
     arenaRelayTicket: { roles: ROLES_STAFF, handler: arenaRelayTicket_ },

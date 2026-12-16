@@ -975,7 +975,21 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
         toast(`Đã cập nhật ${res.students} học sinh / ${res.classes.length} lớp — đã tải file mã lớp để phát cho giáo viên.`);
         return;
       }
+      if (rosterMode() === 'school-code') {
+        // Không đẩy tên lên file công khai — mỗi trường 1 mã (giữ mã cũ) + tải CSV mã trường để phát
+        const res = await window.EduAppsScript.call('publishRosterCodes', { content }, { timeoutMs: 2 * 60 * 1000 });
+        downloadSchoolCodesCsv(res.schools || []);
+        toast(`Đã cập nhật ${res.students} học sinh / ${(res.schools || []).length} trường — đã tải file mã trường để phát cho giáo viên.`);
+        return;
+      }
       await window.EduAppsScript.call('publishRoster', { content }, { timeoutMs: 2 * 60 * 1000 });
+      if (trialSchoolCode()) {
+        // Chạy thử: vẫn giữ file công khai như cũ, cấp thêm mã trường để thử index.html?ma-truong
+        const res = await window.EduAppsScript.call('publishRosterCodes', { content }, { timeoutMs: 2 * 60 * 1000 });
+        downloadSchoolCodesCsv(res.schools || []);
+        toast(`Đã cập nhật ${payload.count} học sinh và cấp mã cho ${(res.schools || []).length} trường (chạy thử) — đã tải file mã trường.`);
+        return;
+      }
       toast(`Đã cập nhật ${payload.count} học sinh — trang làm bài thấy sau khoảng 1–2 phút.`);
     } catch (err) {
       console.error('[roster-manager] Cập nhật roster thất bại:', err);
@@ -991,16 +1005,29 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
     return (window.EduBackend && window.EduBackend.roster && window.EduBackend.roster.mode) || 'public-json';
   }
 
+  /** Chạy thử mã trường trên trang này: thêm ?ma-truong vào địa chỉ (không cần đổi cấu hình). */
+  function trialSchoolCode() {
+    try { return new URLSearchParams(location.search).has('ma-truong'); } catch (e) { return false; }
+  }
+
   /** File mã lớp (Trường, Lớp, Mã, Số HS) — BOM để Excel đọc đúng tiếng Việt. */
   function downloadClassCodesCsv(classes) {
+    downloadCodesCsv('ma-lop', [['Trường', 'Lớp', 'Mã lớp', 'Số học sinh']].concat(
+      classes.map((c) => [c.school, c.className, c.code, c.count])));
+  }
+  /** File mã trường (Trường, Mã trường, Số lớp, Số HS). */
+  function downloadSchoolCodesCsv(schools) {
+    downloadCodesCsv('ma-truong', [['Trường', 'Mã trường', 'Số lớp', 'Số học sinh']].concat(
+      schools.map((x) => [x.school, x.code, x.classes, x.count])));
+  }
+  function downloadCodesCsv(prefix, rows) {
     const cell = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-    const lines = [['Trường', 'Lớp', 'Mã lớp', 'Số học sinh']].concat(
-      classes.map((c) => [c.school, c.className, c.code, c.count])).map((r) => r.map(cell).join(','));
+    const lines = rows.map((r) => r.map(cell).join(','));
     const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ma-lop-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${prefix}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();

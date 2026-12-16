@@ -22,7 +22,7 @@
     // Bản Apps Script web này cần = BACKEND_VERSION trong apps/src/00-config.gs (đổi CẢ 2 chỗ —
     // test backend-consistency báo đỏ nếu lệch). Admin thấy thanh cảnh báo khi bản đang chạy thật
     // cũ hơn (js/services/backend-version-check.js).
-    expectedBackendVersion: '2026-12-16a',
+    expectedBackendVersion: '2026-12-16b',
 
     // ── Danh sách học sinh (students_roster) ở trang quản trị: chỉ đọc phần THAY ĐỔI (29/10/2026) ──
     //   true  : bản đệm quá hạn chỉ hỏi học sinh có updatedAt mới hơn (~1 lượt thay vì ~2.800);
@@ -47,6 +47,10 @@
     //                   (apps/src/75-roster-codes.gs). "Cập nhật cho học sinh" ở Quản lý lớp cấp mã +
     //                   tải file CSV mã lớp. Bật xong, phát mã cho lớp, RỒI mới gỡ file JSON công khai
     //                   (và dọn lịch sử git) — "Gọi tên" khi đó dùng "Dán danh sách".
+    //   'school-code' : học sinh nhập MÃ TRƯỜNG (6 ký tự, 1 mã/trường) → hiện lớp + tên của ĐÚNG trường đó
+    //                   (rosterBySchoolCode, cùng file 75-roster-codes.gs, tab MaTruong). Cập nhật cho học
+    //                   sinh → tải CSV mã trường. Chạy thử không cần đổi mục này: mở roster-manager.html?ma-truong
+    //                   bấm "Cập nhật cho học sinh" (vẫn giữ file công khai), rồi mở index.html?ma-truong.
     roster: { mode: 'public-json' },
 
     // ── Chấm lại bài Kiểm tra trên máy chủ (docs/architecture/SERVER-GRADING.md, bước 1) ──
