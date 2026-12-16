@@ -2,7 +2,7 @@
 window.MosConfig = {
   // Apps Script đang chạy cho EduQuiz (route công khai mosSubmit → tab NhatKyMOS).
   // Để trống '' nếu không muốn gửi kết quả đi đâu — lịch sử vẫn lưu trên máy.
-  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbyxiqIjwDotYLobFSf11RvosrW9FksEHCQEz8lNm2uU8_8QQJtw9eDM5gBsW_Ga4JLa/exec',
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbzW1_gSARXrGZlVmPRo7jeaFbVgcmaLFsOOsWaYat3Cu3dOcjqi45E1HBxdDr2uhgPM/exec',
   // Luyện tập chỉ lưu trên máy (không tốn lượt Apps Script); thi thử luôn gửi để giáo viên xem.
   sendPractice: false,
   examMinutes: 50,
