@@ -61,6 +61,9 @@
   async function collectUrls(catId, lvlId, onStep) {
     const step = onStep || function () {};
     const urls = new Set(EXTRA);
+    // Chế độ mã trường: file danh sách công khai không còn tên — khỏi tải về máy
+    const rm = global.EduBackend && global.EduBackend.roster && global.EduBackend.roster.mode;
+    if (rm && rm !== 'public-json') urls.delete('data/roster/students-active.json');
 
     step('Đang đọc khung trang…');
     for (const page of SHELL_PAGES) {

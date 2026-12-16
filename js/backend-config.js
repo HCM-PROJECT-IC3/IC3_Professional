@@ -51,7 +51,9 @@
     //                   (rosterBySchoolCode, cùng file 75-roster-codes.gs, tab MaTruong). Cập nhật cho học
     //                   sinh → tải CSV mã trường. Chạy thử không cần đổi mục này: mở roster-manager.html?ma-truong
     //                   bấm "Cập nhật cho học sinh" (vẫn giữ file công khai), rồi mở index.html?ma-truong.
-    roster: { mode: 'public-json' },
+    // 16/12/2026: BẬT mã trường — học sinh phải nhập mã mới thấy trường/lớp/tên và chọn được bài; file công khai
+    // data/roster/students-active.json không còn tên. Gọi tên / Sổ đầu bài lấy danh sách qua tài khoản (js/services/school-roster.js).
+    roster: { mode: 'school-code' },
 
     // ── Chấm lại bài Kiểm tra trên máy chủ (docs/architecture/SERVER-GRADING.md, bước 1) ──
     //   'off'    : như trước — chỉ gửi điểm máy học sinh tự chấm.

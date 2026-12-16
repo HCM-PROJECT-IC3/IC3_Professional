@@ -136,17 +136,36 @@
         </details>
       </header>
       <div class="lobby-card">
+        <!-- Xác minh trường (roster.mode = 'school-code' | 'class-code'): chưa có mã thì chỉ hiện khung này, ẩn 3 bước bên dưới.
+             Đúng mã → hiện Trường / Lớp / Tên và chọn bài (js/lobby-roster.js lockLobby). -->
+        <section class="lobby-gate" id="codeGate" hidden aria-labelledby="codeGateTitle">
+          <div class="gate-box">
+            <div class="gate-intro">
+            <div class="gate-head">
+              <span class="gate-ico" aria-hidden="true"><i class="fa-solid fa-key"></i></span>
+              <h2 class="gate-title" id="codeGateTitle">Xác minh trường</h2>
+            </div>
+            </div>
+            <div class="gate-form">
+            <label class="sr-only" for="classCode" id="classCodeLabel">Mã trường</label>
+            <!-- 6 ô hiện từng ký tự; ô nhập thật phủ lên trên (trong suốt) → gõ, dán, đọc màn hình vẫn như 1 ô bình thường -->
+            <div class="gate-code" id="codeGateCode">
+              <input id="classCode" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Gõ 6 chữ/số" aria-describedby="classCodeStatus">
+              <div class="gate-slots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
+            <button type="button" class="gate-go" id="codeGateGo">Xác nhận <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            <div class="roster-status" id="classCodeStatus" aria-live="polite"></div>
+            <button type="button" class="code-change" id="codeGateBack" hidden>Quay lại trường đang dùng</button>
+            </div>
+          </div>
+        </section>
         <!-- Mỗi bước 1 cột: ≥1400px 3 cột · 1100–1399px 2 cột (1+2 | 3) · hẹp hơn 1 cột (style.css § FORM KHÔNG LÃNG PHÍ) -->
         <div class="lobby-col lobby-col-1">
         <!-- Nhóm 1: Thông tin học sinh -->
         <div class="form-section-label lobby-step" id="lobbyStep1"><span class="step-num" aria-hidden="true">1</span> Thông tin học sinh <span class="step-done" aria-label="đã xong">✓</span></div>
 
-        <!-- Mã lớp — chỉ hiện khi EduBackend.roster.mode = 'class-code' (js/lobby-roster.js) -->
-        <div class="form-group" id="classCodeGroup" hidden>
-          <label for="classCode"><i class="fa-solid fa-key"></i> <span id="classCodeLabel">Mã lớp</span> <small>(thầy cô phát)</small></label>
-          <input id="classCode" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VD: K7P2QX" aria-describedby="classCodeStatus">
-          <div class="roster-status" id="classCodeStatus" aria-live="polite"></div>
-        </div>
+        <!-- Mã đã xác minh: 1 dòng "Tên trường · Mã trường  [Đổi mã]" (js/lobby-roster.js compactCode). Ô nhập mã ở khung Xác minh phía trên. -->
+        <div class="form-group" id="classCodeGroup" hidden></div>
 
         <!-- Trường (full width) — chọn trước để lọc Lớp/Tên bên dưới -->
         <div class="form-group">

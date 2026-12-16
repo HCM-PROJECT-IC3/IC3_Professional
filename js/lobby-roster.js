@@ -33,6 +33,7 @@
   const ROSTER_JSON_URL = 'data/roster/students-active.json';
 
   let allStudents = []; // [{ school, className, name }]
+  let codeMode = false;  // đang ở chế độ mã lớp / mã trường (initCodeMode)
 
   // ── Tiện ích ──────────────────────────────────────────────
   function byVietnamese(a, b) {
@@ -126,7 +127,25 @@
     fillSelect(nameSel, names, school && className ? '-- Chọn họ và tên --' : '-- Chọn lớp trước --');
   }
 
+  /** Chế độ mã: chưa xác minh được trường/lớp → chỉ hiện khung "Xác minh trường", ẩn cả 3 bước (trường/lớp/tên, chọn bài,
+   *  bắt đầu). Xác minh xong mới hiện 3 bước. back = đang đổi mã khi đã có trường → cho nút quay lại. */
+  function lockLobby(locked, back) {
+    if (document.body) document.body.classList.toggle('needs-school-code', locked);
+    const gate = document.getElementById('codeGate');
+    if (!gate) return;
+    gate.hidden = !locked;
+    const backBtn = document.getElementById('codeGateBack');
+    if (backBtn) backBtn.hidden = !(locked && back);
+    if (document.querySelectorAll) {
+      document.querySelectorAll('.lobby-col-1, .lobby-col-2, .lobby-col-3').forEach((col) => {
+        if (locked) col.setAttribute('inert', ''); else col.removeAttribute('inert');
+      });
+    }
+    if (locked) renderSlots();
+  }
+
   function applyStudentsToForm(errorMsg) {
+    if (codeMode) lockLobby(!allStudents.length);
     const schoolSel = document.getElementById('studentSchool');
     const classSel  = document.getElementById('studentClass');
     const nameSel   = document.getElementById('studentName');
@@ -174,17 +193,42 @@
   // Không tải danh sách cả hệ thống: học sinh nhập mã lớp → Apps Script trả tên ĐÚNG 1 lớp.
   // Lớp vừa mở được nhớ trên máy (mở lại trang / mất mạng vẫn chọn được tên).
   const CLASS_CODE_STORE = 'eduquiz_class_code_v1';
-  let codeMode = false;
 
   function rosterMode() {
     return (window.EduBackend && window.EduBackend.roster && window.EduBackend.roster.mode) || 'public-json';
   }
 
+  let codeErr = false;
   function setCodeStatus(msg, isError) {
+    codeErr = !!isError;
     const el = document.getElementById('classCodeStatus');
     if (!el) return;
     el.textContent = msg || '';
     el.classList.toggle('is-error', !!isError);
+    if (isError) codeBoxState('is-bad');
+  }
+
+  /** 6 ô mã ở khung Xác minh: hiện từng ký tự đã gõ, tô ô đang chờ gõ. state: '' | 'is-bad' (rung nhẹ) | 'is-busy'. */
+  const normCode = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  function renderSlots() {
+    const box = document.getElementById('codeGateCode');
+    const input = document.getElementById('classCode');
+    if (!box || !input || !box.querySelectorAll) return;
+    const code = normCode(input.value);
+    const focused = document.activeElement === input;
+    box.querySelectorAll('.gate-slots span').forEach((s, i) => {
+      s.textContent = code[i] || '';
+      s.classList.toggle('is-filled', i < code.length);
+      s.classList.toggle('is-cur', focused && i === Math.min(code.length, 5));
+    });
+  }
+  function codeBoxState(state) {
+    const box = document.getElementById('codeGateCode');
+    if (!box || !box.classList) return;
+    box.classList.remove('is-bad', 'is-busy');
+    if (!state) return;
+    void box.offsetWidth; // gõ sai lần nữa vẫn rung lại
+    box.classList.add(state);
   }
 
   function applyClass(data) {
@@ -229,7 +273,7 @@
   const CODE_KINDS = {
     lop: {
       store: CLASS_CODE_STORE, action: 'rosterByCode', label: 'Mã lớp', loading: 'Đang mở lớp...',
-      first: 'Nhập mã lớp thầy cô phát để chọn tên.',
+      first: 'Nhập mã lớp để hiện tên của em.', title: 'Xác minh lớp',
       notFound: 'Không tìm thấy lớp với mã này — kiểm tra lại với thầy cô.',
       apply: applyClass,
       done: (d) => `${d.className} · ${d.school} — ${d.names.length} học sinh`,
@@ -237,7 +281,7 @@
     },
     truong: {
       store: SCHOOL_CODE_STORE, action: 'rosterBySchoolCode', label: 'Mã trường', loading: 'Đang mở danh sách trường...',
-      first: 'Nhập mã trường thầy cô phát để chọn lớp và tên.',
+      first: 'Nhập mã trường để hiện lớp và tên của em.', title: 'Xác minh trường',
       notFound: 'Không tìm thấy trường với mã này — kiểm tra lại với thầy cô.',
       apply: applySchool,
       done: schoolSummary,
@@ -245,12 +289,54 @@
     },
   };
 
+  /** Đã mở được trường/lớp: ô mã thu thành 1 dòng "Mã trường K7P2QX · Tên trường  [Đổi mã]"; chế độ mã trường ẩn luôn
+   *  ô Trường (chỉ có 1 trường) → bước 1 không cao hơn cách cũ. Bấm Đổi mã thì mở lại ô nhập. */
+  function compactCode(kind, code, data) {
+    const group = document.getElementById('classCodeGroup');
+    const input = document.getElementById('classCode');
+    if (!group || !input || !document.createElement) return;
+    let box = document.getElementById('classCodeSummary');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'classCodeSummary';
+      box.className = 'code-summary';
+      box.innerHTML = '<span class="code-summary-text"></span><button type="button" class="code-change">Đổi mã</button>';
+      group.appendChild(box);
+      box.querySelector('button').addEventListener('click', () => {
+        input.value = '';
+        setCodeStatus('');
+        lockLobby(true, true);
+        input.focus();
+      });
+    }
+    const where = kind === CODE_KINDS.truong ? data.school : `${data.className} · ${data.school}`;
+    // Không in mã ra màn hình (máy phòng tin dùng chung, chiếu lên bảng): chỉ báo đã xác minh. Mã vẫn nằm trong ô nhập ẩn.
+    box.querySelector('.code-summary-text').innerHTML = `<b>${escHtml(where)}</b><small>Đã xác minh ${escHtml(kind.label.toLowerCase())}</small>`;
+    group.hidden = false;
+    const schoolGroup = document.getElementById('studentSchool')?.closest('.form-group');
+    if (schoolGroup && kind === CODE_KINDS.truong) schoolGroup.classList.add('is-code-hidden');
+  }
+
+  /** Vừa xác minh xong: dòng trường ở bước 1 sáng xanh lá kèm dấu ✓ vài giây — em thấy ngay mình đã "vào cổng" được. */
+  let welcomeTimer = 0;
+  function welcome() {
+    const box = document.getElementById('classCodeSummary');
+    if (!box || !box.classList) return;
+    box.classList.add('is-welcome');
+    clearTimeout(welcomeTimer);
+    welcomeTimer = setTimeout(() => box.classList.remove('is-welcome'), 4000);
+  }
+
   async function openCode(kind, code) {
     setCodeStatus(kind.loading);
+    codeBoxState('is-busy');
     try {
       const data = await window.EduAppsScript.call(kind.action, { code }, { auth: false, timeoutMs: 20 * 1000 });
+      codeBoxState('');
       kind.apply(data);
       setCodeStatus(kind.done(data));
+      compactCode(kind, code, data);
+      welcome(data);
       try { localStorage.setItem(kind.store, JSON.stringify({ code, data })); } catch (e) { /* chế độ riêng tư */ }
     } catch (err) {
       const msg = err.code === 'not-found' ? kind.notFound
@@ -266,7 +352,10 @@
     if (!group || !input) return;
     const label = document.getElementById('classCodeLabel');
     if (label) label.textContent = kind.label;
-    group.hidden = false;
+    const title = document.getElementById('codeGateTitle');
+    if (title) title.textContent = kind.title;
+    const sub = document.getElementById('codeGateSub');
+    if (sub) sub.textContent = kind.first;
     codeMode = true;
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(kind.store)); } catch (e) { saved = null; }
@@ -274,29 +363,42 @@
       input.value = saved.code;
       kind.apply(saved.data);
       setCodeStatus(kind.again(saved.data));
+      compactCode(kind, saved.code, saved.data);
     } else {
       applyStudentsToForm(kind.first);
     }
     let last = saved && saved.code;
+    const go = document.getElementById('codeGateGo');
+    if (go) go.addEventListener('click', () => { last = null; tryOpen(true); input.focus(); });
+    const back = document.getElementById('codeGateBack');
+    if (back) back.addEventListener('click', () => { lockLobby(false); setCodeStatus(''); });
     // Link giáo viên gửi: index.html?ma-truong=K7P2QX → điền sẵn và mở luôn
     let fromLink = '';
     try { fromLink = String(new URLSearchParams(location.search).get(kind === CODE_KINDS.truong ? 'ma-truong' : 'ma-lop') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); } catch (e) { fromLink = ''; }
     if (fromLink.length === 6 && fromLink !== last) { input.value = fromLink; last = fromLink; openCode(kind, fromLink); }
-    const tryOpen = () => {
+    const tryOpen = (explicit) => {
       const code = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (code.length !== 6 || code === last) return;
+      if (code.length !== 6) { if (explicit) setCodeStatus('Mã gồm 6 chữ/số — em gõ lại nhé.', true); return; }
+      if (code === last) return;
       last = code;
       openCode(kind, code);
     };
+    const step1 = document.getElementById('gateStep1');
+    if (step1) step1.textContent = kind.label;
     input.addEventListener('input', () => {
       input.value = input.value.toUpperCase();
-      tryOpen();
+      if (codeErr) setCodeStatus(''); // gõ lại thì bỏ dòng báo lỗi cũ
+      codeBoxState('');
+      renderSlots();
+      tryOpen(false);
     });
+    ['focus', 'blur', 'keyup', 'select'].forEach((ev) => input.addEventListener(ev, renderSlots));
+    renderSlots();
     input.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return;
       e.preventDefault();
       last = null; // Enter = thử lại cả khi mã không đổi (vd vừa có mạng)
-      tryOpen();
+      tryOpen(true);
     });
   }
 

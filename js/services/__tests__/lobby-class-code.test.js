@@ -12,7 +12,7 @@ function assertEq(label, actual, expected) {
 // DOM giả: <select> giữ danh sách option từ innerHTML để .value chỉ nhận giá trị có thật
 function el(id) {
   var e = {
-    id: id, hidden: id === 'classCodeGroup', disabled: false, textContent: '', _v: '', _opts: [''], listeners: {},
+    id: id, hidden: id === 'classCodeGroup' || id === 'codeGate', disabled: false, textContent: '', _v: '', _opts: [''], listeners: {},
     classList: { toggle: function () {} },
     addEventListener: function (t, fn) { (this.listeners[t] = this.listeners[t] || []).push(fn); },
     fire: function (t, ev) { (this.listeners[t] || []).forEach(function (fn) { fn(ev || { key: '', preventDefault: function () {} }); }); },
@@ -32,7 +32,7 @@ function el(id) {
   return e;
 }
 var els = {};
-['classCodeGroup', 'classCode', 'classCodeStatus', 'studentSchool', 'studentClass', 'studentName'].forEach(function (id) { els[id] = el(id); });
+['classCodeGroup', 'codeGate', 'classCode', 'classCodeStatus', 'studentSchool', 'studentClass', 'studentName'].forEach(function (id) { els[id] = el(id); });
 var ready = [];
 globalThis.window = globalThis;
 globalThis.document = {
@@ -60,7 +60,7 @@ require(path.join(__dirname, '..', '..', 'lobby-roster.js'));
 (async function () {
   ready.forEach(function (fn) { fn(); });
   await tick();
-  assertEq('hiện ô Mã lớp', els.classCodeGroup.hidden, false);
+  assertEq('chưa có mã: hiện khung Xác minh', els.codeGate.hidden, false);
   assertEq('không tải file danh sách công khai', fetched, []);
   assertEq('chưa có mã: chưa chọn được trường', els.studentSchool.disabled, true);
 
@@ -73,6 +73,7 @@ require(path.join(__dirname, '..', '..', 'lobby-roster.js'));
   assertEq('đủ 6 ký tự: hỏi rosterByCode không cần đăng nhập', calls.map(function (c) { return [c.action, c.body.code, c.auth]; }), [['rosterByCode', 'K7P2QX', false]]);
   assertEq('điền sẵn trường + lớp', [els.studentSchool.value, els.studentClass.value], ['THCS Lê Lợi', '6A']);
   assertEq('chỉ có tên của lớp đó', els.studentName._opts.filter(Boolean), ['An', 'Bình']);
+  assertEq('mã đúng: đóng khung Xác minh', els.codeGate.hidden, true);
   assertEq('nhớ lớp trên máy', JSON.parse(store.eduquiz_class_code_v1).code, 'K7P2QX');
 
   els.classCode.fire('input');

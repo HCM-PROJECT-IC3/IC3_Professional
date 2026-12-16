@@ -1515,7 +1515,9 @@ async function importOldBook(file) {
    0 lượt Firebase, 0 lượt Apps Script
    ========================================================= */
 let rosterData = null; // students-active.json — đọc 1 lần mỗi lần mở trang, chỉ khi cần
-const rosterJson = async () => rosterData || (rosterData = await (await fetch(ROSTER_URL, { cache: 'no-cache' })).json());
+// Chế độ mã trường: danh sách lấy qua tài khoản (chỉ trường được gán) — js/services/school-roster.js
+const rosterJson = async () => rosterData || (rosterData = window.EduSchoolRoster ? await window.EduSchoolRoster.load()
+  : await (await fetch(ROSTER_URL, { cache: 'no-cache' })).json());
 async function loadSources() {
   let solop = [], roster = [];
   try { if (window.EduSoLop) solop = SRC.fromSoLop(soLop(), window.EduSoLop); } catch { }
