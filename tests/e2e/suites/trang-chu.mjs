@@ -60,7 +60,7 @@ export default async function ({ base, page, check, shot }) {
     lab.click(); return r;
   });
   const staffItems = await p.evaluate(() => [...document.querySelectorAll('#lobbyStaff .lobby-staff-btn')].map((a) => a.textContent.trim() + '|' + a.getAttribute('href')));
-  check('Menu "Dành cho thầy cô" chỉ còn Điểm danh + Gọi tên học sinh', staffItems.join() === 'Điểm danh|so-dau-bai.html?view=dd,Gọi tên học sinh|goi-ten.html', staffItems);
+  check('Menu "Dành cho thầy cô": Trang giáo viên + Điểm danh + Gọi tên học sinh', staffItems.join() === 'Trang giáo viên|ic3-dashboard.html,Điểm danh|so-dau-bai.html?view=dd,Gọi tên học sinh|goi-ten.html', staffItems);
   check('Menu "Dành cho thầy cô": mở phía trên nút, nằm trong thanh trái (không đè khung bước 1), thanh không xê dịch, mỗi dòng 1 dòng chữ', st.tren && st.before.join() === st.after.join() && st.motDong && st.trongMan, st);
   check('Màn rộng: khối bài phủ đủ chiều cao màn — không dải trống trên/dưới (≤ 24px)', r.space[0] <= 24 && r.space[1] <= 24, r.space);
   check('Thẻ cao theo nội dung: không vùng trống dưới nội dung bước 2, 3 (ngoài lề trong của thẻ, ≤ 24px)', r.gap.every((g) => g <= 24), { gap: r.gap, cols: r.cols });

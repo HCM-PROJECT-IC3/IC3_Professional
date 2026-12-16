@@ -115,11 +115,15 @@
           <li style="--d: var(--ic-green)">Ứng dụng chính</li>
           <li style="--d: var(--ic-orange)">Cuộc sống số</li>
         </ul>
-        <!-- Dành cho thầy cô: chỉ 2 việc dùng trên lớp — Điểm danh và Gọi tên học sinh. Cả 2 trang đều bắt đăng nhập
-             giáo viên/admin (auth-guard); học sinh bấm vào chỉ thấy màn đăng nhập. Trang quản lý: vào thẳng login.html. -->
+        <!-- Dành cho thầy cô: Trang giáo viên + 2 việc dùng trên lớp (Điểm danh, Gọi tên học sinh). Cả 3 trang đều bắt
+             đăng nhập (auth-guard); học sinh bấm vào chỉ thấy màn đăng nhập. Giữ id="adminEntryLink" (quiz-engine.js ẩn khi làm bài). -->
         <details class="lobby-staff" id="lobbyStaff">
           <summary class="lobby-staff-label"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Dành cho thầy cô <i class="fa-solid fa-chevron-down lobby-staff-chev" aria-hidden="true"></i></summary>
           <div class="lobby-staff-links">
+            <a href="ic3-dashboard.html" target="_blank" rel="noopener" id="adminEntryLink" class="lobby-staff-btn"
+              title="Trang giáo viên: soạn đề, kết quả bài làm, danh sách lớp — cần đăng nhập giáo viên">
+              <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> <span>Trang giáo viên</span>
+            </a>
             <a href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai" class="lobby-staff-btn"
               title="Điểm danh lớp — cần đăng nhập giáo viên">
               <i class="fa-solid fa-clipboard-user" aria-hidden="true"></i> <span>Điểm danh</span>
