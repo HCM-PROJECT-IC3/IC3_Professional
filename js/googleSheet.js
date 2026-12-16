@@ -13,7 +13,7 @@
 // ──────────────────────────────────────────────────────────────
 
 // URL Google Apps Script Web App (apps/Code.gs — bản mới, thay Apps Script cũ)
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyxiqIjwDotYLobFSf11RvosrW9FksEHCQEz8lNm2uU8_8QQJtw9eDM5gBsW_Ga4JLa/exec';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzW1_gSARXrGZlVmPRo7jeaFbVgcmaLFsOOsWaYat3Cu3dOcjqi45E1HBxdDr2uhgPM/exec';
 
 /**
  * URL Apps Script cho 1 trường: js/backend-config.js → quizResults.sheetEndpoints

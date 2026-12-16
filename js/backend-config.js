@@ -18,7 +18,7 @@
 
   global.EduBackend = {
     // URL Apps Script mặc định (apps/Code.gs): nhận bài nộp + trả kết quả cho dashboard.
-    appsScriptUrl: 'https://script.google.com/macros/s/AKfycbyxiqIjwDotYLobFSf11RvosrW9FksEHCQEz8lNm2uU8_8QQJtw9eDM5gBsW_Ga4JLa/exec',
+    appsScriptUrl: 'https://script.google.com/macros/s/AKfycbzW1_gSARXrGZlVmPRo7jeaFbVgcmaLFsOOsWaYat3Cu3dOcjqi45E1HBxdDr2uhgPM/exec',
     // Bản Apps Script web này cần = BACKEND_VERSION trong apps/src/00-config.gs (đổi CẢ 2 chỗ —
     // test backend-consistency báo đỏ nếu lệch). Admin thấy thanh cảnh báo khi bản đang chạy thật
     // cũ hơn (js/services/backend-version-check.js).
