@@ -137,7 +137,8 @@
     if (errorMsg || !allStudents.length || !schools.length) {
       schoolSel.disabled = true;
       // <option> chỉ render TEXT THUẦN — bỏ hẳn emoji thay vì để lọt icon "vỡ".
-      schoolSel.innerHTML = errorMsg ? '<option value="">Chưa tải được danh sách</option>'
+      schoolSel.innerHTML = codeMode && !allStudents.length ? '<option value="">Nhập mã ở trên trước</option>'
+        : errorMsg ? '<option value="">Chưa tải được danh sách</option>'
         : '<option value="">Chưa có danh sách — liên hệ Điều phối đào tạo</option>';
       classSel.disabled = true;
       classSel.innerHTML = '<option value="">—</option>';
@@ -173,6 +174,7 @@
   // Không tải danh sách cả hệ thống: học sinh nhập mã lớp → Apps Script trả tên ĐÚNG 1 lớp.
   // Lớp vừa mở được nhớ trên máy (mở lại trang / mất mạng vẫn chọn được tên).
   const CLASS_CODE_STORE = 'eduquiz_class_code_v1';
+  let codeMode = false;
 
   function rosterMode() {
     return (window.EduBackend && window.EduBackend.roster && window.EduBackend.roster.mode) || 'public-json';
@@ -198,41 +200,89 @@
     refreshNameOptions(schoolSel, classSel, nameSel);
   }
 
-  async function openClassCode(code) {
-    setCodeStatus('Đang mở lớp...');
+  // Chế độ mã TRƯỜNG ('school-code', hoặc thử bằng index.html?ma-truong): 1 mã → mọi lớp + tên của
+  // đúng trường đó (rosterBySchoolCode, Apps Script đệm sẵn → không đọc Firebase, gần như không mở Sheet).
+  const SCHOOL_CODE_STORE = 'eduquiz_school_code_v1';
+  function schoolCodeOn() {
+    if (rosterMode() === 'school-code') return true;
+    try { return new URLSearchParams(location.search).has('ma-truong'); } catch (e) { return false; }
+  }
+
+  function applySchool(data) {
+    const classes = data.classes || {};
+    allStudents = [];
+    Object.keys(classes).forEach((className) => {
+      (classes[className] || []).forEach((name) => allStudents.push({ school: data.school, className, name }));
+    });
+    applyStudentsToForm(allStudents.length ? null : 'Trường này chưa có học sinh nào — báo thầy cô.');
+    if (!allStudents.length) return;
+    const schoolSel = document.getElementById('studentSchool');
+    schoolSel.value = data.school;
+    refreshClassOptions(schoolSel, document.getElementById('studentClass'), document.getElementById('studentName'));
+  }
+  function schoolSummary(data) {
+    const cls = Object.keys(data.classes || {});
+    const n = cls.reduce((k, c) => k + (data.classes[c] || []).length, 0);
+    return `${data.school} — ${cls.length} lớp, ${n} học sinh`;
+  }
+
+  const CODE_KINDS = {
+    lop: {
+      store: CLASS_CODE_STORE, action: 'rosterByCode', label: 'Mã lớp', loading: 'Đang mở lớp...',
+      first: 'Nhập mã lớp thầy cô phát để chọn tên.',
+      notFound: 'Không tìm thấy lớp với mã này — kiểm tra lại với thầy cô.',
+      apply: applyClass,
+      done: (d) => `${d.className} · ${d.school} — ${d.names.length} học sinh`,
+      again: (d) => `${d.className} · ${d.school} — nhập mã khác để đổi lớp`,
+    },
+    truong: {
+      store: SCHOOL_CODE_STORE, action: 'rosterBySchoolCode', label: 'Mã trường', loading: 'Đang mở danh sách trường...',
+      first: 'Nhập mã trường thầy cô phát để chọn lớp và tên.',
+      notFound: 'Không tìm thấy trường với mã này — kiểm tra lại với thầy cô.',
+      apply: applySchool,
+      done: schoolSummary,
+      again: (d) => `${schoolSummary(d)} · nhập mã khác để đổi trường`,
+    },
+  };
+
+  async function openCode(kind, code) {
+    setCodeStatus(kind.loading);
     try {
-      const data = await window.EduAppsScript.call('rosterByCode', { code }, { auth: false, timeoutMs: 20 * 1000 });
-      applyClass(data);
-      setCodeStatus(`${data.className} · ${data.school} — ${data.names.length} học sinh`);
-      try { localStorage.setItem(CLASS_CODE_STORE, JSON.stringify({ code, data })); } catch (e) { /* chế độ riêng tư */ }
+      const data = await window.EduAppsScript.call(kind.action, { code }, { auth: false, timeoutMs: 20 * 1000 });
+      kind.apply(data);
+      setCodeStatus(kind.done(data));
+      try { localStorage.setItem(kind.store, JSON.stringify({ code, data })); } catch (e) { /* chế độ riêng tư */ }
     } catch (err) {
-      const msg = err.code === 'not-found' ? 'Không tìm thấy lớp với mã này — kiểm tra lại với thầy cô.'
+      const msg = err.code === 'not-found' ? kind.notFound
         : err.code === 'invalid-argument' ? err.message
         : 'Không kết nối được máy chủ — kiểm tra mạng rồi nhập lại mã.';
       setCodeStatus(msg, true);
     }
   }
 
-  function initClassCodeMode() {
+  function initCodeMode(kind) {
     const group = document.getElementById('classCodeGroup');
     const input = document.getElementById('classCode');
     if (!group || !input) return;
+    const label = document.getElementById('classCodeLabel');
+    if (label) label.textContent = kind.label;
     group.hidden = false;
+    codeMode = true;
     let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(CLASS_CODE_STORE)); } catch (e) { saved = null; }
+    try { saved = JSON.parse(localStorage.getItem(kind.store)); } catch (e) { saved = null; }
     if (saved && saved.code && saved.data) {
       input.value = saved.code;
-      applyClass(saved.data);
-      setCodeStatus(`${saved.data.className} · ${saved.data.school} — nhập mã khác để đổi lớp`);
+      kind.apply(saved.data);
+      setCodeStatus(kind.again(saved.data));
     } else {
-      applyStudentsToForm('Nhập mã lớp thầy cô phát để chọn tên.');
+      applyStudentsToForm(kind.first);
     }
     let last = saved && saved.code;
     const tryOpen = () => {
       const code = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (code.length !== 6 || code === last) return;
       last = code;
-      openClassCode(code);
+      openCode(kind, code);
     };
     input.addEventListener('input', () => {
       input.value = input.value.toUpperCase();
@@ -304,7 +354,8 @@
   async function init() {
     if (!document.getElementById('studentSchool')) return; // trang khác không có form này
     initCascadeListeners();
-    if (rosterMode() === 'class-code') { initClassCodeMode(); return; }
+    if (schoolCodeOn()) { initCodeMode(CODE_KINDS.truong); return; }
+    if (rosterMode() === 'class-code') { initCodeMode(CODE_KINDS.lop); return; }
     await loadStatic();
   }
 

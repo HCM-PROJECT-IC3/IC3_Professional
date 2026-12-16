@@ -696,6 +696,39 @@ eq('listResults đọc được cả file mới', call('listResults', as('admin1
     ctx.SpreadsheetApp.openById = realOpen;
   }
   eq('mã lớp: tên lớp dạng công thức bị vô hiệu khi ghi Sheet', pub('admin1', [st('TH X', '=HACK()', 'A')]).ok && cells.slice(1).every((r) => !/^=/.test(String(r[2]))), true);
+
+  // ── Mã trường: nhập 1 mã → hiện các lớp + tên của đúng trường đó ──
+  const sc = [['MaTruong', 'SchoolId', 'Truong', 'SoLop', 'SoHocSinh', 'CapNhat']];
+  tabs.MaTruong = {
+    getName: () => 'MaTruong', getParent: () => mainFile, getMaxColumns: () => 6, deleteColumns() {},
+    getLastRow: () => sc.length,
+    getRange: (r, c, n, m) => ({
+      getDisplayValues: () => sc.slice(r - 1, r - 1 + n).map((row) => row.slice(c - 1, c - 1 + m).map(disp)),
+      clearContent: () => { sc.splice(r - 1, n); },
+      setValues: (v) => { v.forEach((row, i) => { sc[r - 1 + i] = row.slice(); }); return { setFontWeight() {} }; },
+    }),
+  };
+  const s1 = pub('admin1', [st('TH X', '4A6', 'An'), st('TH X', '4A6', 'Bình'), st('TH X', '5A1', 'Chi'), st('TH Y', '5A1', 'Dũng')]);
+  const sX = (s1.data.schools || []).find((s) => s.school === 'TH X');
+  const sY = (s1.data.schools || []).find((s) => s.school === 'TH Y');
+  eq('mã trường: mỗi trường 1 mã, đếm lớp + học sinh', [s1.data.schools.length, sX && sX.classes, sX && sX.count, sY && sY.count, /^[A-HJ-NP-Z2-9]{6}$/.test(sX.code), sX.code !== sY.code], [2, 2, 3, 1, true, true]);
+  const gs = (code) => call('rosterBySchoolCode', { code });
+  eq('mã trường: không cần đăng nhập, chỉ trả lớp + tên của trường đó', gs(sX.code).data, { school: 'TH X', classes: { '4A6': ['An', 'Bình'], '5A1': ['Chi'] } });
+  eq('mã trường: trường khác không lẫn vào', gs(sY.code.toLowerCase()).data, { school: 'TH Y', classes: { '5A1': ['Dũng'] } });
+  const s2 = pub('admin1', [st('TH X', '4A6', 'An'), st('TH X', '4A6', 'Em'), st('TH Z', '1A', 'G')]);
+  eq('mã trường: đẩy lại giữ mã cũ, danh sách mới', [s2.data.schools.find((s) => s.school === 'TH X').code, gs(sX.code).data.classes], [sX.code, { '4A6': ['An', 'Em'] }]);
+  eq('mã trường: trường bị bỏ → mã hết hiệu lực; mã sai định dạng', [gs(sY.code).code, gs('AB').code], ['not-found', 'invalid-argument']);
+  {
+    const realOpen = ctx.SpreadsheetApp.openById;
+    let opens = 0;
+    ctx.SpreadsheetApp.openById = (id) => { opens++; return realOpen(id); };
+    for (let k = 0; k < 30; k++) gs(sX.code);
+    eq('mã trường: 30 lượt nhập ngay sau khi đẩy → 0 lần mở Sheet', opens, 0);
+    [...cacheStore.keys()].filter((k) => k.startsWith('rs:')).forEach((k) => cacheStore.delete(k));
+    const again = [gs(sX.code).data.classes, gs(sX.code).data.classes];
+    eq('mã trường: bản đệm hết hạn → đọc Sheet 1 lần rồi lại dùng đệm', [opens, again[0], again[1]], [1, { '4A6': ['An', 'Em'] }, { '4A6': ['An', 'Em'] }]);
+    ctx.SpreadsheetApp.openById = realOpen;
+  }
 }
 
 
