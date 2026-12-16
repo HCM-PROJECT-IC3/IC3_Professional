@@ -40,6 +40,7 @@ function routes_() {
     classBookSave:    { roles: ROLES_TEACH, handler: classBookSave_ },
     classBookRemove:  { roles: ROLES_TEACH, handler: classBookRemove_ },
     examSets:         { roles: ROLES_TEACH, handler: examSets_ },        // 51-exam-sets.gs — đề riêng / đề chung của trường
+    mySchoolCodes:    { roles: ROLES_TEACH, handler: mySchoolCodes_ },   // 75-roster-codes.gs — mã trường (chỉ trường được gán)
     examSetGet:       { roles: ROLES_TEACH, handler: function (p, who) { return examSetGet_(p, who); } },
     examSetSave:      { roles: ROLES_TEACH, handler: examSetSave_ },
     examSetRemove:    { roles: ROLES_TEACH, handler: examSetRemove_ },

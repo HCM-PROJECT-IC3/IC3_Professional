@@ -110,3 +110,16 @@
 .ov-books b { font-size: .95rem; color: var(--text); }
 .ov-books small { font-size: .82rem; color: var(--muted); }
 .ov-go.ov-go-ghost { background: transparent; color: var(--text); box-shadow: 0 0 0 1px var(--border); }
+
+/* Mã trường của tôi (js/teacher/overview.js codeCard) — mã to, dễ đọc cho học sinh; nút chép */
+.ov-codes { list-style: none; margin: 0 0 .6rem; padding: 0; display: grid; gap: .5rem; max-height: 320px; overflow-y: auto; }
+.ov-codes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .35rem .75rem; padding: .55rem .7rem; border-radius: 10px; box-shadow: 0 0 0 1px var(--border); }
+.ov-codes div { min-width: 0; display: flex; flex-direction: column; }
+.ov-codes b { font-size: .95rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-codes small { font-size: .82rem; color: var(--muted); }
+.ov-code { font: 800 1.35rem/1.1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .12em; color: var(--text); user-select: all; }
+.ov-code-btns { grid-column: 1 / -1; display: flex; gap: .4rem; }
+.ov-code-btns button { min-height: 36px; padding: .3rem .8rem; border: 0; border-radius: 9px; background: var(--purple-lt); color: var(--purple-ink); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+[data-theme="dark"] .ov-code-btns button { color: #c7d0ff; }
+.ov-code-btns button:hover { box-shadow: 0 0 0 1px var(--purple); }
+.ov-note { margin: 0; font-size: .84rem; color: var(--muted); }
