@@ -2,8 +2,12 @@
 // bỏ mục Học thêm ở thanh trái — 4 lối đi tiếp thành ô dưới dải Sân trường; cả khối giữa màn; chữ không rớt dòng/không bị cắt; thẻ cao theo nội dung (không vùng trống); nổi khối nhẹ; điện thoại không tràn ngang.
 import { seed } from './_helpers.mjs';
 
-async function open(p, base, theme) {
-  await seed(p, base, { eduquiz_theme: theme });
+// Trường giả đã mở bằng mã trường (roster.mode = 'school-code') — không dùng tên học sinh thật
+const LOP = ['3A1', '3A2', '4A1', '4A2', '4A3', '5A1', '5A2', '5A3'];
+export const SCHOOL_CODE_SEED = { code: 'TESTAA', data: { school: 'TH Thử Nghiệm', classes: Object.fromEntries(LOP.map((c) => [c, ['Học sinh A', 'Học sinh B', 'Học sinh C']])) } };
+
+async function open(p, base, theme, extra) {
+  await seed(p, base, Object.assign({ eduquiz_theme: theme }, extra));
   await p.goto(base + 'index.html', { waitUntil: 'networkidle0' });
   await p.waitForSelector('#dailyChallengeBtn', { timeout: 8000 }).catch(() => {});
   await new Promise((r) => setTimeout(r, 500));
@@ -94,7 +98,7 @@ export default async function ({ base, page, check, shot }) {
   // 1528×697 = màn 1920×1080 phóng 125% của Windows (ảnh thầy gửi)
   for (const [w, h] of [[1915, 880], [1528, 697], [1366, 768]]) {
     await p.setViewport({ width: w, height: h });
-    await open(p, base, 'dark');
+    await open(p, base, 'dark', { eduquiz_school_code_v1: SCHOOL_CODE_SEED });
     await p.evaluate(async () => {
       const wait = (ms) => new Promise((x) => setTimeout(x, ms));
       const sc = document.getElementById('studentSchool'); if (!sc.value) { sc.value = [...sc.options].find((o) => o.value).value; sc.dispatchEvent(new Event('change', { bubbles: true })); await wait(500); }

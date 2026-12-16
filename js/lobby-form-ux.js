@@ -17,6 +17,8 @@
 
   /** Ô còn thiếu đầu tiên: { text, id } — id dùng để tô viền ô đó cho học sinh thấy phải chọn ở đâu. */
   function missing() {
+    const gate = $('codeGate');
+    if (gate && !gate.hidden) return { text: 'Nhập mã trường để bắt đầu', id: 'classCode' };
     if (!$('studentSchool')?.value) return { text: 'Bước 1: chọn Trường của em', id: 'studentSchool' };
     if (!$('studentClass')?.value) return { text: 'Bước 1: chọn Lớp của em', id: 'studentClass' };
     if (!$('studentName')?.value) return { text: 'Bước 1: chọn Họ và tên của em', id: 'studentName' };
@@ -104,7 +106,7 @@
     // Luôn có khung số liệu (chưa chọn tên: "—") — thanh trái không còn khoảng trống, chọn tên xong số hiện đúng chỗ
     const v = (x) => (m ? x || 0 : '—');
     const dl = `<dl><div><dt>Bài đã làm</dt><dd>${v(m && m.done)}</dd></div><div><dt>Chuỗi ngày học</dt><dd>${v(m && m.streak)}</dd></div><div><dt>Câu đến hạn ôn</dt><dd>${v(m && m.due)}</dd></div></dl>`;
-    if (!m) return dl + '<p>Chọn họ tên để xem kết quả của em.</p>';
+    if (!m) return dl; // chưa chọn tên: chỉ khung số "—", không thêm dòng nhắc (đỡ rối)
     if (!m.done) return dl + '<p>Làm xong bài đầu tiên, kết quả sẽ hiện ở đây.</p>';
     const recent = m.recent.map((r) => `<li title="${esc(r.title)}"><span class="lm-t">${esc(shortTitle(r.title))}</span>
         <span class="lm-s ${r.score >= 70 ? 'is-ok' : 'is-low'}">${r.score}%</span><small>${r.test ? 'Kiểm tra' : 'Ôn luyện'} · ${esc(fmtAgo(r.t))}</small></li>`).join('');

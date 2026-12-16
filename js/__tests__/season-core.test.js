@@ -64,4 +64,30 @@ t('tranh Sân trường: mọi cảnh vẽ được, không gradient, không NaN
   assert(A.bg('san', null, { mua: 'he', buoi: 'toi', troi: 'nang', dip: '' }).includes('opacity=".42"'));
   assert.notStrictEqual(A.bg('san', null, { mua: 'thu', buoi: 'sang', troi: 'nang', dip: '' }), A.bg('san', null, { mua: 'he', buoi: 'sang', troi: 'nang', dip: '' }), 'lá cây đổi theo mùa');
 });
+t('lịch sự kiện cả năm: đang vào dịp + sự kiện kế tiếp, đếm ngược đúng ngày', () => {
+  const L = (y, m, dd) => S.lich(d(y, m, dd));
+  const a = L(2026, 12, 16);
+  assert.deepStrictEqual([a.nay.id, a.nay.con, a.toi.id, a.toi.con], ['giangsinh', 9, 'giangsinh', 9]);
+  const b = L(2026, 12, 28); // Năm mới 2027: còn 4 ngày, ngày lễ thuộc năm sau
+  assert.deepStrictEqual([b.nay.id, b.nay.con, b.nay.ngay.getFullYear()], ['tetduong', 4, 2027]);
+  assert.strictEqual(L(2026, 12, 25).nay.con, 0, 'đúng ngày lễ: còn 0 (Hôm nay)');
+  assert.strictEqual(L(2026, 12, 26).nay.id, 'tetduong', 'qua Giáng sinh: ưu tiên dịp sắp tới (Năm mới) hơn dịp vừa qua');
+  assert.strictEqual(L(2026, 11, 21).nay, null, 'qua 20/11 (sau: 0) → hết trang trí');
+  assert.deepStrictEqual([L(2027, 1, 20).nay.id, L(2027, 1, 20).nay.con], ['tet', 17]); // Tết 6/2/2027
+  const c = L(2026, 10, 1); // ngoài dịp → chỉ có sự kiện kế tiếp
+  assert.deepStrictEqual([c.nay, c.toi.id, c.toi.con], [null, 'phunuvn', 19]);
+  assert.deepStrictEqual([L(2026, 9, 1).nay.id, L(2026, 9, 3).nay.id, L(2026, 9, 20).nay.id], ['quockhanh', 'khaigiang', 'trungthu']);
+  const h = L(2027, 7, 10);
+  assert.deepStrictEqual([h.nay.id, h.nay.con, h.toi.id], ['he', null, 'quockhanh']);
+  // mỗi ngày trong 3 năm đều có sự kiện kế tiếp (không bao giờ trống), số ngày đếm ngược ≥ 0
+  for (let k = 0; k < 365 * 3; k++) {
+    const x = S.lich(new Date(2026, 0, 1 + k, 9));
+    assert(x.toi && x.toi.con >= 0 && x.toi.con < 100 && (x.toi.con < 60 || x.nay) && x.toi.ten && x.toi.loi, `ngày ${k}`);
+    if (x.nay && x.nay.con !== null) assert(x.nay.con >= -6 && x.nay.con <= 21);
+  }
+  assert.strictEqual(S.ngayTuUrl('?ngay=2027-02-01').getDate(), 1);
+  assert.strictEqual(S.ngayTuUrl('?ngay=2027-02-31'), null);
+  assert.strictEqual(S.ngayTuUrl('?ma-truong'), null);
+  assert.strictEqual(S.tuUrl('?canh=giangsinh,toi').sk, 'giangsinh');
+});
 console.log(`✓ season-core: ${n} nhóm kiểm tra`);

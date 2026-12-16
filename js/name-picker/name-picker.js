@@ -97,8 +97,8 @@
   async function loadRoster() {
     if (roster) return;
     try {
-      const res = await fetch(ROSTER_URL, { cache: 'no-cache' });
-      const data = await res.json();
+      // Chế độ mã trường: lấy qua tài khoản (chỉ trường được gán) — js/services/school-roster.js
+      const data = global.EduSchoolRoster ? await global.EduSchoolRoster.load() : await (await fetch(ROSTER_URL, { cache: 'no-cache' })).json();
       roster = {};
       const mine = myScope();
       (data.students || []).forEach((s) => {

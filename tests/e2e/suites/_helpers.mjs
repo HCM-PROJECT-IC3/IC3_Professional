@@ -1,12 +1,19 @@
 // Tiện ích chung cho các bộ E2E.
 
 /** Ghi localStorage cho origin của app (mở /app/ trước để có đúng origin). */
+// Trang chủ bắt xác minh mã trường (roster.mode = 'school-code'): mặc định mọi bộ coi như học sinh ĐÃ nhập mã của 1 trường
+// giả (tên giả, không dùng danh sách thật). Bộ nào cần "chưa có mã" thì truyền eduquiz_school_code_v1: null.
+export const TEST_SCHOOL = { code: 'TESTAA', data: { school: 'TH Thử Nghiệm', classes: {
+  '3A1': ['An', 'Bảo', 'Chi'], '4A1': ['Nguyễn Minh An', 'Lê Hà', 'Phạm Khoa'], '4A2': ['Đỗ Lan', 'Vũ Nam'],
+  '5A1': ['Hồ Phúc', 'Trịnh Quân'], '5A2': ['Trần Bảo Bình', 'Mai Sơn'], '6A1': ['Lê Minh An', 'Ngô Tâm'] } } };
+
 export async function seed(p, base, data, { clear = true } = {}) {
   await p.goto(base + 'app/', { waitUntil: 'networkidle0' });
+  const d = clear ? Object.assign({ eduquiz_school_code_v1: TEST_SCHOOL }, data) : data;
   await p.evaluate((d, c) => {
     if (c) localStorage.clear();
-    for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-  }, data, clear);
+    for (const [k, v] of Object.entries(d)) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }
+  }, d, clear);
 }
 
 /** Mở 1 trang và chờ "ổn định": DOM xong, rồi mạng rảnh 500 ms (tối đa 15 s, KHÔNG bắt buộc).
