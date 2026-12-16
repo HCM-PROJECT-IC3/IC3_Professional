@@ -445,8 +445,16 @@ eq('đấu trường: chế độ Sinh tồn/Kéo co/Đấu phép/Giải mã lư
 // ── Cập nhật roster cho trang học sinh ──
 const roster = JSON.stringify({ count: 1, students: [{ school: 'TH X', className: '4A6', name: 'A' }] });
 eq('roster: điều phối không đẩy được', call('publishRoster', Object.assign(as('coordY'), { content: roster })).code, 'permission-denied');
+// 17/12/2026: mặc định chặn ghi tên ra file công khai (đang dùng mã trường) — kể cả admin, kể cả trang quản lý bản cũ
+const shaTruoc = github.lastTree;
+const chan = call('publishRoster', Object.assign(as('admin1'), { content: roster }));
+eq('roster: mặc định bị chặn (mã trường) — không commit gì, có nhật ký, lời báo bảo tải lại trang',
+  [chan.code, github.lastTree === shaTruoc, /Ctrl\+F5/.test(chan.error || ''), tabs.NhatKyHoatDong.rows.some((r) => r[3] === 'publish_roster_blocked')],
+  ['failed-precondition', true, true, true]);
+props.set('ROSTER_PUBLIC_JSON', 'on'); // công tắc quay lại cách cũ
 eq('roster: sai cấu trúc bị từ chối', call('publishRoster', Object.assign(as('admin1'), { content: '{"students":[{"name":1}]}' })).code, 'invalid-argument');
 const rp = call('publishRoster', Object.assign(as('admin1'), { content: roster }));
+props.delete('ROSTER_PUBLIC_JSON');
 eq('roster: admin đẩy đúng 1 file data/roster/students-active.json', [rp.ok, github.lastTree.tree.map((t) => t.path)], [true, ['data/roster/students-active.json']]);
 eq('nhật ký server: đẩy roster/câu hỏi + xoá bài đều được ghi', ['publish_roster', 'publish_questions', 'delete_results'].every((a) => tabs.NhatKyHoatDong.rows.some((r) => r[3] === a)), true);
 
