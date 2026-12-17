@@ -86,19 +86,31 @@
       + `<g class="np-mouth np-mouth-smile">${vui ? p('M27.500 38q4.500 1.500 9 0-.5 6-4.500 6t-4.500-6z', '#a63a30', 1.2) : l('M28.500 39.500q3.500 2.600 7 0', 1.5)}</g>`
       + `<g class="np-mouth np-mouth-o">${p('M29 38.500q3-2 6 0 .5 5-3 5t-3-5z', '#9b2d24', 1.2)}</g><g class="np-tears">${f('M20 35q-2.500 5 0 6.500 2.500-1.500 0-6.500zM44 35q-2.500 5 0 6.500 2.500-1.500 0-6.500z', '#6ec3ff')}</g>`;
   };
-  function dau(L, vui) {
+  // ── Khối (tuỳ chọn, chỉ Sân trường và Tủ đồ bật): ánh sáng từ trên-trái → mặt phải của đầu, thân, tay, chân phải tối hơn,
+  //    bóng cằm hắt xuống cổ áo, vệt sáng mép trái thân và trán. Mảng phẳng trong suốt, không gradient. ──
+  const BONG = '#3a2a1e', TOI = (a) => BONG + a;
+  const KHOI = {
+    dau: f('M44 12q9 5 8.300 16 0 13-12.300 18 9-7 9.300-18 0-9-5.300-16z', TOI('1c')),
+    tran: e(21.500, 20.500, 4.600, 2.200, '#ffffff40', 0),
+    than: f('M37.500 50.500q4.500 1 5.500 1.800l1.300 20.700q-3 .6-6.300.9z', TOI('22')) + f('M24.500 49.500q7.500 4.500 15 0l.8 2.200q-8.300 4.600-16.600 0z', TOI('2a')) + l('M22.600 53q-.8 9 .2 18', 1.6, '#ffffff59'),
+    tayR: f('M44.500 51.500q4.500 2 6 9.500l-2.600 1.300q-1.200-4.300-3.700-6.800z', TOI('24')),
+    chanR: f('M36.500 73h5.200l-1.300 19.500h-3.900z', TOI('20')),
+  };
+  function dau(L, vui, khoi) {
     const d = DA[L.da], t = TOC[L.toc], hop = DAU[L.dau] || ['', ''], trum = ['luoi', 'tai', 'non', 'bh'].includes(L.dau);
     // Đội mũ: cắt phần tóc chĩa lên khỏi mũ
     const mai = trum ? (['bob', 'bim', 'dai', 'duoi'].includes(L.toc) ? p('M11 34q-3-12 2-18h38q5 6 2 18l-4-9q-7 2-17-2-10 4-17 2z', t[0]) : p('M12 30q-2-8 1-13h38q3 5 1 13l-4-6q-16 3-32 0z', t[0])) : MAI[L.toc](t);
-    return `<g class="np-head">${e(11.500, 31, 3.2, 4.2, d[0], 1.3)}${e(52.500, 31, 3.2, 4.2, d[0], 1.3)}${p('M12 27q0-18 20-18t20 18q1 20-20 20T12 27z', d[0])}${f('M50 32q0 13-17 14.200 19 0 18.200-18.200z', d[1])}${mat(vui)}${mai}${MAT[L.mat] || ''}${hop[1]}</g>`;
+    return `<g class="np-head">${e(11.500, 31, 3.2, 4.2, d[0], 1.3)}${e(52.500, 31, 3.2, 4.2, d[0], 1.3)}${khoi ? e(52.500, 31, 3.2, 4.2, TOI('22'), 0) : ''}${p('M12 27q0-18 20-18t20 18q1 20-20 20T12 27z', d[0])}${f('M50 32q0 13-17 14.200 19 0 18.200-18.200z', d[1])}${khoi ? KHOI.tran : ''}${mat(vui)}${mai}${khoi ? KHOI.dau : ''}${MAT[L.mat] || ''}${hop[1]}</g>`;
   }
-  function than(L) {
+  function than(L, khoi) {
     const A = AO[L.ao], d = DA[L.da][0], g = ['aodai', 'aodaido', 'baba'].includes(L.ao) ? '#7a4a35' : L.ao === 'theduc' || L.ao === 'daban' ? '#f4f4f1' : L.ao === 'vay' ? '#2c2725' : '#8a5a3a';
-    return `<g class="leg leg-l">${A.ch(20, d)}${giay(20, g)}</g><g class="leg leg-r">${A.ch(40, d)}${giay(40, g)}</g><g class="arm arm-l">${A.ty(20, d)}</g>${f('M28 44h8v6h-8z', DA[L.da][1])}${A.th}<g class="arm arm-r">${A.ty(40, d)}${TAY[L.tay] || ''}</g>`;
+    const k = khoi ? KHOI : {};
+    return `<g class="leg leg-l">${A.ch(20, d)}${giay(20, g)}</g><g class="leg leg-r">${A.ch(40, d)}${k.chanR || ''}${giay(40, g)}</g><g class="arm arm-l">${A.ty(20, d)}</g>${f('M28 44h8v6h-8z', DA[L.da][1])}${A.th}${k.than || ''}<g class="arm arm-r">${A.ty(40, d)}${k.tayR || ''}${TAY[L.tay] || ''}</g>`;
   }
   function svg(look, opt) {
     const L = C.norm(look), s = SAU[L.toc];
-    return `<svg class="np-kid bn" viewBox="0 0 64 104" aria-hidden="true" focusable="false"><g class="np-kid-body"><g class="np-pose np-pose-stand">${s ? s(TOC[L.toc]) : ''}${than(L)}${dau(L, opt && opt.vui)}</g></g></svg>`;
+    const khoi = !!(opt && opt.khoi);
+    return `<svg class="np-kid bn" viewBox="0 0 64 104" aria-hidden="true" focusable="false"><g class="np-kid-body"><g class="np-pose np-pose-stand">${s ? s(TOC[L.toc]) : ''}${than(L, khoi)}${dau(L, opt && opt.vui, khoi)}</g></g></svg>`;
   }
   function head(look) {
     const L = C.norm(look), s = SAU[L.toc];
@@ -115,7 +127,7 @@
     banhmi: { toc: 'dai', da: 'c', dau: 'non', ao: '#7a4a35', bong: '#633a29', duoi: 'quan', q: '#2c2725' },
     cantin: { toc: 'bob', da: 'b', ao: '#e9a3a8', bong: '#d58990', duoi: 'quan', q: '#3a4756', tapde: 1 },
   };
-  function lon(kieu) {
+  function lon(kieu, khoi) {
     const k = LON[kieu] || LON.tin, d = DA[k.da], t = TOC[k.toc], s = SAU[k.toc];
     const L = C.norm({ toc: k.toc, da: k.da, mat: k.mat || 'khong', dau: k.dau || 'khong' });
     const nguoi = k.duoi === 'vay'
@@ -132,9 +144,13 @@
       + (k.tui ? p('M22 52h8v7h-8zM34 52h8v7h-8z', k.bong, 1.1) + f('M36 47h5v2h-5z', '#e8c98f') : '')
       + (k.duoi === 'quan' && !k.tapde ? l('M32 50v26', 1, '#0003') : '');
     const cam = { may: p('M44 70l14-3 3 13-14 3z', '#5a6b7c', 1.4) + f('M46.500 71.500l10-2.200 2 9-10 2.200z', '#9fd6f0'), sach: p('M44 71l13-3 3 14-13 3z', '#c8402f', 1.4) + l('M47.500 71l3 13', 1, '#8f1f18') + f('M51 73l5-1.200.6 2.800-5 1.200z', '#fff'), co: l('M50 86L54 50', 2.2) + l('M50 86L54 50', 1, '#e8c98f') + p('M54 50q5-3 9 0t8-1l-1 12q-4 2-8 0t-9 1z', '#da251d', 1.2) + SAO(62, 56, 3.800) }[k.cam] || '';
+    // khối: chân phải, nửa phải thân, tay phải tối hơn; bóng cằm hắt xuống cổ áo; vệt sáng mép trái
+    const kc = !khoi ? '' : k.duoi === 'vay' ? f('M36 78h10l3.500 27q-6 1-12 1.200z', TOI('1c')) + f('M34 104h6v20h-6z', TOI('1c')) : k.duoi === 'aodai' ? f('M33 100h9l-1 24h-8z', TOI('1c')) : f('M33 78h11.500l-2.500 46h-8z', TOI('1c'));
+    const kt = !khoi ? '' : f('M38.500 45q4.500.5 6.500 1.500l1.800 31.500q-4 .8-7.600 1z', TOI('1e')) + f('M25 44q7 5 14 0l.8 2.400q-7.800 4.600-15.600 0z', TOI('2a')) + l('M20.500 48q-1 14 .3 28', 1.6, '#ffffff4d');
+    const ka = !khoi ? '' : f('M46 47q5 3 6 12l1 17-3 .5-1.200-15-2.800-8z', TOI('20'));
     return `<svg class="np-kid bn bn-lon" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><g class="np-kid-body">${s ? `<g transform="translate(5.400 -1) scale(.83)">${s(t)}</g>` : ''}`
-      + `<g class="leg">${nguoi}${giayL}</g><g class="arm arm-l">${tayAo(20)}</g>${f('M28.500 38h7v7h-7z', d[1])}${ao}${them}<g class="arm arm-r">${tayAo(44)}${cam}</g>`
-      + `<g transform="translate(5.400 -1) scale(.83)">${dau(L)}</g></g></svg>`;
+      + `<g class="leg">${nguoi}${kc}${giayL}</g><g class="arm arm-l">${tayAo(20)}</g>${f('M28.500 38h7v7h-7z', d[1])}${ao}${kt}${them}<g class="arm arm-r">${tayAo(44)}${ka}${cam}</g>`
+      + `<g transform="translate(5.400 -1) scale(.83)">${dau(L, false, khoi)}</g></g></svg>`;
   }
   global.EduArenaBan = { svg, head, lon, LON: Object.keys(LON), KIT: { K, o, p, f, l, e, SAO } };
 })(typeof window !== 'undefined' ? window : globalThis);

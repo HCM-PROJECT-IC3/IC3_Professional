@@ -23,6 +23,41 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 17/12/2026 (4) — Sân trường: các bạn tương tác với nhau, người vẽ có khối
+
+- **Các bạn tự sống trong sân:** cứ 7–11 giây có một cảnh nhỏ. Nam và Bống chuyền bóng qua lại (người sút co chân, bóng nảy và lăn, người kia bắt và nói một câu). Minh sang rủ Lan đi đá bóng, Bống sang hỏi thầy về Hành trình IC3. Ở cổng trường, Tí mua bánh mì, Hoa hỏi căn-tin có gì. Người đi sang thì bước chân, quay mặt về phía nhau, nói xong thì quay về chỗ cũ. Cảnh chỉ chạy khi không có hộp thoại, không mở Bản đồ và tab đang hiện; bật "giảm chuyển động" thì tắt hết.
+- **Chào em:** em đi ngang qua ai thì người đó quay sang và vẫy tay ("Chào bạn." / "Chào em." / "Chào cháu."), mỗi người một lần mỗi lần em vào khu. Em hỏi ai thì người đó quay mặt về phía em.
+- **Người có khối:** đầu tối nhẹ bên phải và sáng ở trán, áo có mảng tối bên phải, bóng dưới cằm, viền sáng bên trái, tay và chân phải tối hơn (ánh sáng từ trên bên trái). Tất cả là mảng phẳng trong suốt, không gradient, không bóng mờ. Chỉ áp dụng trong Sân trường và ô xem trước của Tủ đồ. Hình nhân vật ở trang chủ và các phòng chơi khác giữ nguyên.
+- Lời thoại của người đứng sát mép khung được đẩy vào trong, và được canh lại mỗi khi camera lia.
+- Firebase / Apps Script: **0** (tất cả chạy trên máy em, không gọi mạng).
+- E2E `arena-san`: chờ một cảnh tương tác xuất hiện, lời thoại nằm trong khung, có quả bóng, người có mảng khối. Kiểm tra Shift chạy về phía còn rộng (sát mép sân thì em dừng, đo sai).
+
+## 17/12/2026 (3) — Sân trường: camera góc nhìn thứ ba, bớt rối, em chạy và nghiêng người
+
+- **Camera bám theo em** (kiểu game góc nhìn thứ ba): phóng 1,45 lần trên máy tính, 1,15 lần trên điện thoại. Em đứng ở khoảng 80% chiều cao khung, camera nhìn trước theo hướng đi và trôi mềm, lời nói của thầy cô bám theo người nói khi camera còn trôi.
+- **Bản đồ (nút hoặc phím M):** lùi ra toàn cảnh, hiện mọi biển, nhãn mùa và hàng Đi nhanh. Chọn một chỗ hoặc bắt đầu đi thì camera trở lại sau lưng em.
+- **Bớt rối:** biển phòng, ổ khoá, biển xây, "Ra cổng" chỉ hiện khi em lại gần (140 đơn vị). "Đố bạn" gộp vào nút Enter trên đầu em ("Lan đố em"), nên mỗi lúc chỉ có một lời nhắc hành động. Dấu "Đến đây" và vạch chỉ đường luôn hiện; dấu nằm ngay trên cửa phòng hoặc cánh cổng để phóng to vẫn thấy, và tự cất khi nút Enter đang chỉ đúng chỗ đó.
+- **Em sống động:** đứng yên thì thở nhẹ (chỉ em; thầy cô và các bạn vẫn đứng yên), đi thì nghiêng người về trước theo tốc độ. Giữ **Shift** để chạy (480 so với 300 đơn vị/giây, bước dài hơn, bụi mỗi bước); bấm điểm xa thì em tự chạy.
+- Firebase / Apps Script: **0**.
+- E2E `arena-san`: camera phóng quanh em và em ở giữa khung; phím M bật/tắt Bản đồ; Shift chạy nhanh hơn đi thường. Kiểm tra "biển không bị che" chỉ xét biển đang hiện trong khung; kiểm tra "đứng yên" cho phép em thở nhẹ.
+
+## 17/12/2026 (2) — Sân trường: Xây trường bằng xu, bụi chân, ống kính tiến vào cửa
+
+- **Xây trường:** em góp xu (có được khi trả lời đúng) xây lần lượt 5 công trình ngay trên sân: Bồn hoa 20, Chậu cây hành lang 40, Ghế đá 60, Cây bàng non 90, Đèn sân 120 xu. Chỉ công trình kế tiếp có vòng nét đứt trên mặt đất kèm biển "Xây … · N xu". Em đi tới đó, cô Tổng phụ trách hỏi lại (thiếu xu thì nói rõ còn thiếu bao nhiêu và chỉ đường tới Phòng Tin học). Xây xong, công trình mọc lên kèm bụi, cô cảm ơn và báo công trình tiếp theo. Đèn sân sáng vào buổi tối. Hàng Đi nhanh có nút "Xây trường n/5".
+- **Gắn kết:** Bống và Minh nhắc tới những gì em đã xây; khi em xong việc trong ngày và đủ xu, cô Tổng phụ trách nhắc xây tiếp.
+- **Hiệu ứng:** bụi nhẹ dưới chân mỗi 2 bước khi đi nhanh, người nhún một nhịp khi dừng, ống kính tiến về phía cổng hoặc cửa phòng rồi mờ đi khi qua cổng hay vào phòng (khu mới lùi nhẹ về chỗ). Máy đặt giảm chuyển động thì bỏ hết.
+- Lưu ở hồ sơ biệt danh trên máy (`xay` trong `eduquiz_arena_v1`). Firebase / Apps Script: **0 lượt đọc, 0 lượt ghi**.
+- E2E `arena-san`: thiếu xu → cô nhắc; đủ xu → xây, trừ đúng 20 xu, Bồn hoa hiện, vòng chuyển sang Chậu cây; tải lại trang vẫn còn.
+
+## 17/12/2026 — Đấu trường: Sân trường có chiều sâu, em đi mượt, thêm Đi nhanh và phím Enter
+
+- **Tranh có khối (2.5D bằng mảng phẳng, không gradient):** mái có bờ nóc và mặt hiên tối, tầng 2 có ban công và lan can, cột vuông có cạnh tối, cửa sổ và cửa lõm vào tường, biển phòng có độ dày, hành lang có bậc, tam cấp trước sảnh, bục cờ 2 tầng. Sân lát gạch theo phối cảnh, bóng đổ dưới bảng tin, trống, xe bánh mì, tủ đồ, căn-tin. Cổng trường: vỉa hè lát gạch chụm về cổng, gờ tường rào có bóng, dãy lớp phía sau có hành lang.
+- **Em đi mượt:** tăng tốc dần khi bắt đầu, hãm dần khi tới nơi (không trượt quá đích), chân tay đánh theo quãng đường thật, quay mặt có chuyển tiếp, khung hình trên điện thoại trôi mềm theo em. Vị trí đặt bằng `transform` nên trình duyệt không tính lại bố cục mỗi khung hình. Bóng dưới chân 2 lớp.
+- **Chức năng mới:** hàng **Đi nhanh** (7 chỗ, chấm màu biển phòng, phòng khoá có ổ khoá, phòng cần đến được đánh dấu; chỗ ở khu kia thì em tự ra hoặc vào cổng rồi đi tới). Đứng gần cửa hay thầy cô thì có nút nhỏ trên đầu em, **Enter** là vào hoặc hỏi chuyện. Đi bằng **W A S D** ngoài mũi tên. Bấm ra sân thì có vòng nhỏ đánh dấu chỗ sẽ tới.
+- Sửa: thanh "Việc của em" bị cắt ở đáy màn (khung tranh chừa cứng 52px); bong bóng "Đố bạn" của Lan đè lên Bảng tin; đèn tầng 2 ban đêm đè lan can.
+- Firebase / Apps Script: **0 lượt đọc, 0 lượt ghi** (chỉ vẽ và di chuyển trên máy).
+- E2E `arena-san`: thêm kiểm tra tăng tốc dần + chân tay đánh + dừng thì đứng thẳng, phím A, thanh dưới nằm trọn trong màn, Đi nhanh tới Tủ đồ, nút Enter. Sửa kiểm tra trang chủ cho chấp nhận đuôi sự kiện (từ 69e8634).
+
 ## 14/12/2026 (2) — Sổ đầu bài: mỗi tiết chưa ghi cho biết lớp đã điểm danh ở sổ lớp của Điều phối chưa
 
 - Thẻ tiết chưa ghi ở "Hôm nay" có nhãn **Đã điểm danh · vắng N** (hoặc "đủ sĩ số") khi sổ lớp của Điều phối đã có buổi đó; chưa có thì nhãn **Chưa điểm danh** dẫn thẳng sang trang Điểm danh. Mở "Ghi sổ" là danh sách vắng tự điền như trước.
