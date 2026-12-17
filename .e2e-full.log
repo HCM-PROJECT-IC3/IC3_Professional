@@ -1,0 +1,1022 @@
+
+> test
+> node run.mjs
+
+
+▶ foundation
+  ✓ rbac.js: 6 vai trò
+  ✓ grading.js: chấm câu mẫu giống bản cũ
+  ✓ Firebase chưa nạp ở trang học sinh
+  ✓ không request ra ngoài
+  ✓ route lạ → trang 404 thân thiện
+  ✓ theme dùng chung khoá ic3_theme (tối)
+  ✓ 375px: không tràn ngang
+  ✓ không lỗi JavaScript
+  (5.7s)
+
+▶ kpi
+  ✓ mở trang là thẻ Làm KPI tháng
+  ✓ tự nhận tên mình trong file
+  ✓ tháng 9: 7 KPI đến hạn, có số cho KPI 1, 2, 5, 6
+  ✓ bộ minh chứng: nói rõ file còn thiếu
+  ✓ nhập tay liên tiếp 2 ô không mất tiêu điểm
+  ✓ file KPI cá nhân: nhận đúng chủ, giữ tên có dấu
+  ✓ nói trước sẽ điền gì
+  ✓ có địa chỉ thư mục: tự có link
+  ✓ file tải về: KPI 1 tháng 9 = 0, có link, vẫn là .xlsm
+  ✓ điểm năm: hiện có 40, đạt chỉ tiêu 100
+  ✓ giả định dưới ngưỡng: KPI đó mất hết điểm
+  ✓ soát lỗi: nêu tháng 9 chưa điền
+  ✓ file của người khác không thay file của mình
+  ✓ Phòng Dự án: có bảng điểm 2 người
+  ✓ Phòng Dự án: 2 người, nêu đúng lỗi và tên thiếu
+  ✓ cải tiến: nạp danh mục, chưa duyệt thì KPI 7 = 0
+  ✓ biểu mẫu: điền tên sẵn, không chèn được HTML
+  ✓ biểu mẫu: có đơn đã tạo
+  ✓ dự án: chia nhóm đủ 5 em
+  ✓ mở lại trang: số liệu còn, nút minh chứng chờ chọn lại file
+  ✓ 375px không tràn ngang: guide
+  ✓ 375px không tràn ngang: me
+  ✓ 375px không tràn ngang: score
+  ✓ 375px không tràn ngang: dept
+  ✓ 375px không tràn ngang: improve
+  ✓ 375px không tràn ngang: forms
+  ✓ 375px không tràn ngang: project
+  ✓ nối thư mục: nhận đúng thư mục cá nhân giữa nhiều người
+  ✓ tự tạo file còn thiếu có nguồn, không đụng file làm tay, không đụng người khác
+  ✓ kho minh chứng: file làm tay còn lộ người khác được nhắc, file thiếu được nêu
+  ✓ làm trọn bộ: làm lại file chưa đạt sau khi hỏi, bản KPI đã điền vào DA DIEN
+  ✓ bản đã điền được đọc lại: bước Điền file tự xong
+  ✓ mở lại trang: chỉ đọc file mới, tự tạo minh chứng tháng 10
+  ✓ đặt hạn nộp: hiện hạn, bật lịch nhắc
+  ✓ 0 request Firestore/Auth, không lỗi JavaScript
+  ✓ nhận xét: đủ 2 em, nêu đúng bài yếu
+  ✓ nhận xét đã sửa không bị ghi đè khi đổi bộ lọc
+  ✓ teacher-dashboard: không lỗi JavaScript
+  (16.7s)
+
+▶ offline
+  ✓ A. chỉ mở app 2.0: sw.js kiểm soát trang
+  ✓ A. chỉ mở app 2.0: mất mạng → mở lại /app/#/lo-trinh vẫn chạy (cả mục lục đề)
+  ✓ B. mở sảnh cũ trước: sảnh cũ + app 2.0 dùng CHUNG 1 service worker (phạm vi gốc)
+  ✓ B. mở sảnh cũ trước: sw.js kiểm soát trang
+  ✓ B. mở sảnh cũ trước: mất mạng → mở lại /app/#/lo-trinh vẫn chạy (cả mục lục đề)
+  (10.4s)
+
+▶ student
+  ✓ Bài đã làm khớp bản cũ
+  ✓ Chuỗi ngày học khớp bản cũ
+  ✓ Câu cần ôn khớp bản cũ
+  ✓ Điểm TB 10 bài gần nhất = 66% (tính tay)
+  ✓ trang học sinh: 0 request ra ngoài
+  ✓ đổi mục tiêu → ghi { perWeek: 7 } như sảnh cũ
+  ✓ đổi học sinh → số liệu của em đó
+  ✓ 375px: không tràn ngang
+  ✓ máy mới → màn hình trống + Vào luyện tập
+  ✓ không lỗi JavaScript
+  (6.3s)
+
+▶ learning
+  ✓ lộ trình: trạng thái từng bài khớp bản cũ (kể cả bản ghi kiểu cũ)
+  ✓ lộ trình: "Nên làm tiếp" khớp bản cũ
+  ✓ sổ tay: 2 câu đến hạn
+  ✓ sổ tay: câu hỏi hiện chữ thuần, không chèn HTML
+  ✓ sổ tay: không lặp tên bài ở dòng phụ
+  ✓ sổ tay 375px: không tràn ngang
+  ✓ lộ trình 375px: không tràn ngang
+  ✓ "Ôn ngay" → trang cũ mở Sổ tay đúng em
+  ✓ HTML độc trong câu hỏi KHÔNG chạy (trang cũ + app)
+  ✓ không lỗi JavaScript
+  (7.5s)
+
+▶ deeplink
+  ✓ index.html thường: sảnh chạy, không lỗi
+  ✓ chọn đúng bài (tên có ngoặc)
+  ✓ xoá tham số khỏi URL
+  ✓ không tự bắt đầu thi, không lỗi
+  ✓ chọn đúng bài dạng chủ đề (IC3 LV2)
+  ✓ bài không có → sảnh bình thường
+  ✓ chương trình/cấp không có → không lỗi
+  ✓ giữ tham số khác
+  ✓ chọn lớp 3A1 (cùng Spark LV1) → giữ nguyên bài
+  ✓ có ?de= → đề giáo viên thắng, bỏ tham số bài
+  ✓ Lộ trình → "Làm bài này" → sảnh chọn đúng bài nên làm tiếp
+  ✓ Lộ trình → "Làm bài" dòng 5 → sảnh chọn đúng bài đó
+  ✓ không lỗi JavaScript
+  (20.7s)
+
+▶ plain-text
+  ✓ đọc được chuỗi HTML trong ngân hàng đề (91)
+  ✓ js/daily-challenge.js: nội dung độc không chạy
+  ✓ js/daily-challenge.js: chữ ra giống hệt cách cũ
+  ✓ js/kid-mode.js: nội dung độc không chạy
+  ✓ js/kid-mode.js: chữ ra giống hệt cách cũ
+  ✓ js/learning-hub.js: nội dung độc không chạy
+  ✓ js/learning-hub.js: chữ ra giống hệt cách cũ
+  ✓ js/memory-cards.js: nội dung độc không chạy
+  ✓ js/memory-cards.js: chữ ra giống hệt cách cũ
+  ✓ js/services/question-bank-lookup.js: nội dung độc không chạy
+  ✓ js/services/question-bank-lookup.js: chữ ra giống hệt cách cũ
+  ✓ js/exam-builder.js: nội dung độc không chạy
+  ✓ js/exam-builder.js: chữ ra giống hệt cách cũ
+  (4.1s)
+
+▶ play
+  ✓ nhiệm vụ hôm nay: còn 1 ván
+  ✓ số lượt đã chơi theo game
+  ✓ mọi link game trỏ tới trang có thật (11)
+  ✓ "Hành trình IC3" → Đấu trường đúng vai minigame
+  ✓ thành tích: Cấp 4, còn 260 XP
+  ✓ thành tích: 3/12 huy hiệu, nhiệm vụ 2/3
+  ✓ thành tích: lượt Đấu trường cả lớp gộp đúng tên
+  ✓ nhiệm vụ lưu từ hôm qua → hôm nay tính lại (còn 3 ván)
+  ✓ máy mới: Cấp 1, 0/12 huy hiệu
+  ✓ thành tích 375px: không tràn ngang
+  ✓ khu vui chơi 375px: không tràn ngang
+  ✓ không lỗi JavaScript
+  ✓ 20/11: cửa hàng có Hộp Tri ân đứng đầu + 4 hộp thường
+  ✓ 20/11: báo sự kiện + còn 11 ngày
+  ✓ mở Hộp Tri ân: trừ xu, nhận linh vật của hộp mùa, làm ảnh đại diện
+  ✓ cửa hàng mùa 375px: không tràn ngang
+  ✓ cửa hàng mùa: không lỗi JavaScript
+  ✓ hết mùa (5/12): không bán Hộp Tri ân, còn 4 hộp thường
+  ✓ hết mùa: bộ sưu tập vẫn giữ Hộp Tri ân đã mở
+  ✓ hết mùa: không lỗi JavaScript
+  ✓ Luật chơi Tốc độ: 3 bước, nhãn, cao trào
+  ✓ đổi sang Đua về đích → luật đổi theo (tiến 2 bước)
+  ✓ Luật chơi không nhắc tên sản phẩm khác
+  ✓ Luật chơi 375px: không tràn ngang
+  ✓ vào trận → màn mở trận: tên, điều kiện thắng, cao trào, đếm 3
+  ✓ đang đếm ngược: phím 1 không trả lời, màn vẫn còn
+  ✓ Enter → vào câu 1 ngay
+  ✓ Luật chơi + mở trận: không lỗi JavaScript
+  ✓ không bấm gì → tự vào câu 1 sau đếm ngược
+  ✓ trận Tốc độ: mỗi bạn máy 1 tính cách, kế hoạch câu 1 có sẵn khi bắt đầu tính giờ
+  ✓ bạn máy không chốt cùng một nhịp (thời gian khác nhau)
+  ✓ điểm bạn máy = đúng kế hoạch đã "chốt" trên màn hình (không tung xúc xắc lần 2)
+  ✓ bạn máy: không lỗi JavaScript
+  ✓ mở trận: giới thiệu đối thủ + tính cách + thành tích đối đầu (2–0)
+  ✓ mở trận: bạn máy nhắc chuyện cũ — "Lần trước em thắng tớ… phục thù!"
+  ✓ trên sân: mỗi bạn máy đang nghĩ (ba chấm) hoặc đã chốt
+  ✓ hết trận: thắng/thua với từng bạn máy được lưu (mỗi bạn trong trận +1 ván)
+  ✓ hết trận: bạn sát hạng em nói 1 câu theo kết quả
+  ✓ đối thủ nhớ em: không lỗi JavaScript
+  ✓ xong vùng 1 → em đang ở vùng 2: chỉ người dẫn đường vùng 2 lên tiếng, lời chào lần đầu
+  ✓ vùng 3 → Trùm cuối phủ sương "Chưa khám phá"; vùng 1 không
+  ✓ người dẫn đường: hình tự vẽ, không emoji
+  ✓ về bản đồ, không có gì đổi → 0 lần dựng lại bản đồ
+  ✓ vào chặng → hiện màn "lên đường" lúc tải, trận bắt đầu thì màn đó tắt (≤ 1 giây)
+  ✓ về bản đồ → nhân vật đi bộ từ chặng vừa chơi sang chặng kế (không dịch chuyển tức thời)
+  ✓ đi xong: nhân vật đứng ở chặng vùng 3, vùng 3 hết sương
+  ✓ bản đồ Hành trình 375px: không tràn ngang
+  ✓ Hành trình: không lỗi JavaScript
+  (41.5s)
+
+▶ minigames
+  ✓ Battle Quiz: trận kết thúc
+  ✓ Battle Quiz: câu sai vào Sổ tay của đúng em, khoá theo uid ngân hàng
+  ✓ Battle Quiz: màn kết quả báo số câu ghi vào sổ + link mở Sổ tay
+  ✓ Battle Quiz: chữ trong trận và tiêu đề không emoji, không "!"
+  ✓ Battle Quiz: không lỗi JavaScript
+  ✓ Battle Quiz: chưa chọn tên → không ghi sổ, không hiện dòng Sổ tay
+  ✓ Cyber Detective: 6 hướng điều tra có icon phẳng, không emoji
+  ✓ Cyber Detective: thẻ manh mối nền đặc
+  ✓ Cyber Detective: không lỗi JavaScript
+  ✓ Computer Simulator: tiêu đề có màu (không trong suốt), nền trang tối
+  ✓ Computer Simulator: không lỗi JavaScript
+  ✓ Phòng thủ: chữ hướng dẫn và thông báo không emoji, không "Sun"
+  ✓ Phòng thủ: nút "Chơi lại" không bị nút sáng/tối che
+  ✓ Phòng thủ 375px: không tràn ngang
+  ✓ Phòng thủ: không lỗi JavaScript
+  (56.6s)
+
+▶ firebase-reads
+    lượt đọc "đã thích" — mở lần đầu: 24 · mở lại: 0 · nút Thích: 24
+  ✓ Portfolio: 2 feed hiện đủ 24 bài có nút Thích
+  ✓ Portfolio: mở lần đầu đọc trạng thái Thích đúng 1 lượt/bài
+  ✓ Portfolio: mở lại → 0 lượt đọc trạng thái Thích (nhớ trên máy)
+  ✓ Portfolio: không lỗi JS
+  (4.4s)
+
+▶ lich-giang-day
+  ✓ Ô chọn tuần: ≤6 tuần + "Xem tất cả", mở rộng đủ 17 tuần, vẫn giữ tuần đang xem
+  ✓ Tổng quan: Thứ 4 Chiều "Soạn bài" không còn lớp 6A4/6A1 của trường thi
+  ✓ Thanh công cụ: Tuần mới + menu Nhập lịch + menu Xuất PDF (2 mục), bấm ra ngoài thì đóng; nhãn ô không bị che
+  ✓ Sửa lịch: Thứ 4 Chiều (Soạn bài) khoá 5 ô tiết, ghi "Cả buổi: Soạn bài"
+  ✓ Loại hình: "Nghỉ phép" và "Nghỉ lễ" là 2 lựa chọn riêng, không còn "Nghỉ phép/ lễ"
+  ✓ "Trường thi / nghỉ?" hiện danh sách trường trong tuần (có trường thi)
+  ✓ Đổi Dạy chính → Nghỉ lễ: 2 tiết tự bỏ, ô khoá; thống kê có "Buổi nghỉ lễ" riêng với "Buổi nghỉ phép"
+  ✓ Trường thi cả tuần → 1 bấm: Thứ 5 Chiều thành Soạn bài, bỏ 6A2/6A3, có Hoàn tác
+  ✓ Lưu: 1 lượt đọc + 1 lượt ghi, đóng hộp sửa
+  ✓ Dữ liệu lưu: Thứ 4/5 Chiều Soạn bài, Thứ 6 Sáng Nghỉ lễ, không tiết nào có lớp
+  ✓ Tổng quan sau khi lưu (không đọc lại): không còn lớp nào của trường thi, có chip Nghỉ lễ
+    TKB lớp — ô khoá: [
+  'Soạn bài cả buổi · theo Lịch tuần',
+  'Nghỉ lễ cả buổi · theo Lịch tuần',
+  'WFH cả buổi · theo Lịch tuần',
+  'Soạn bài cả buổi · theo Lịch tuần',
+  'Soạn bài cả buổi · theo Lịch tuần'
+] · ô lớp còn lại: [
+  '4.4', '5.3', '5.6',
+  '4.4', '5.3', '5.6',
+  '5.4', '3.5', '4.3',
+  '3.6', '3.5', '4.3',
+  '4.2', '5.4', '3.4',
+  '4.2'
+]
+  ✓ TKB lớp: buổi Soạn bài ghi rõ cả buổi, không còn ô lớp 6A1–6A4
+  ✓ Lịch giảng dạy: không lỗi JS
+  ✓ Giáo viên: chỉ 1 nút "Nhập lịch của tôi từ Excel" (không menu 1 mục, không Xuất PDF / Tuần mới)
+  ✓ Lịch giảng dạy (giáo viên): không lỗi JS
+  (7.2s)
+
+▶ arena-room
+  ✓ sảnh học sinh có tranh cùng cảnh với máy thầy cô
+  ✓ sảnh: tên viết hoa toàn bộ / viết thường được sửa lại
+  ✓ học sinh thấy tên mình ở sảnh
+  ✓ không có nút nổi che góc màn chiếu
+  ✓ bấm tên → mở hộp sửa tên
+  ✓ sửa tên: máy học sinh hiện tên mới
+  ✓ câu hỏi: vừa 1 màn, không phải cuộn (cả 2 máy)
+  ✓ còn 2 em chưa trả lời → nêu đúng tên
+  ✓ +10 giây: đồng hồ máy học sinh tăng theo
+  ✓ phím B chọn đáp án B, Ctrl + B thì không
+  ✓ kết quả: học sinh đọc lại được câu hỏi và đáp án đúng
+  ✓ kết quả: em ngoài Top 5 vẫn thấy dòng của mình
+  ✓ kết quả: vừa 1 màn (cả 2 máy)
+  ✓ màn chiếu nêu chỗ cả lớp hay nhầm
+  ✓ lời trên màn kết quả: không emoji, không hô khẩu hiệu
+  ✓ trả lời đúng: ghi "Đúng" và điểm cộng
+  ✓ hết trận: học sinh thấy hạng và số câu đúng
+  ✓ hết trận: tên em cần hỏi thăm không hiện sẵn lên màn chiếu
+  ✓ đấu lại câu sai: cả lớp về sảnh, vẫn mã cũ
+  ✓ đấu lại: câu đầu mở được trên máy học sinh
+  ✓ Tốc độ: không lỗi JS
+  ✓ Tốc độ: không gọi Firebase/Apps Script
+  ✓ race: không tràn ngang, câu hỏi không phải cuộn
+  ✓ race: đúng/sai hiện đúng máy
+  ✓ race: không lỗi JS
+  ✓ race: không gọi Firebase/Apps Script
+  ✓ survival: không tràn ngang, câu hỏi không phải cuộn
+  ✓ survival: đúng/sai hiện đúng máy
+  ✓ survival: không lỗi JS
+  ✓ survival: không gọi Firebase/Apps Script
+  ✓ tug: không tràn ngang, câu hỏi không phải cuộn
+  ✓ tug: đúng/sai hiện đúng máy
+  ✓ tug: không lỗi JS
+  ✓ tug: không gọi Firebase/Apps Script
+  ✓ spell: không tràn ngang, câu hỏi không phải cuộn
+  ✓ spell: đúng/sai hiện đúng máy
+  ✓ spell: máy giáo viên nhận lựa chọn của em
+  ✓ spell: không lỗi JS
+  ✓ spell: không gọi Firebase/Apps Script
+  ✓ heist: không tràn ngang, câu hỏi không phải cuộn
+  ✓ heist: đúng/sai hiện đúng máy
+  ✓ heist: máy giáo viên nhận lựa chọn của em
+  ✓ heist: không lỗi JS
+  ✓ heist: không gọi Firebase/Apps Script
+  ✓ câu multi: trả lời đúng được chấm đúng, xem lại có đáp án
+  ✓ câu multi: không tràn ngang
+  ✓ câu order: trả lời đúng được chấm đúng, xem lại có đáp án
+  ✓ câu order: không tràn ngang
+  ✓ câu match: trả lời đúng được chấm đúng, xem lại có đáp án
+  ✓ câu match: không tràn ngang
+  ✓ câu image: trả lời đúng được chấm đúng, xem lại có đáp án
+  ✓ câu image: không tràn ngang
+  ✓ các dạng câu: không lỗi JS
+  ✓ các dạng câu: không gọi Firebase/Apps Script
+  ✓ 375px: không tràn ngang; học sinh thấy đủ 4 đáp án không cần cuộn
+  ✓ 375px: không lỗi JS
+  ✓ 375px: không gọi Firebase/Apps Script
+  (107.9s)
+
+▶ arena-solo
+  ✓ speed: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ speed: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ speed: lời phản hồi không emoji trang trí
+  ✓ gold: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ gold: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ gold: lời phản hồi không emoji trang trí
+  ✓ race: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ race: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ race: lời phản hồi không emoji trang trí
+  ✓ survival: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ survival: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ survival: lời phản hồi không emoji trang trí
+  ✓ fish: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ fish: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ fish: lời phản hồi không emoji trang trí
+  ✓ tug: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ tug: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ tug: lời phản hồi không emoji trang trí
+  ✓ spell: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ spell: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ spell: lời phản hồi không emoji trang trí
+  ✓ heist: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ heist: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ heist: lời phản hồi không emoji trang trí
+  ✓ dino: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ dino: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ dino: lời phản hồi không emoji trang trí
+  ✓ moon: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ moon: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ moon: lời phản hồi không emoji trang trí
+  ✓ boss: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ boss: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ boss: lời phản hồi không emoji trang trí
+  ✓ goal: đúng chế độ, chấm đúng/sai, không tràn ngang, không lỗi JS
+  ✓ goal: ô chọn và nút Câu tiếp hiện trong màn, không phải cuộn
+  ✓ goal: lời phản hồi không emoji trang trí
+  (135.0s)
+
+▶ arena-home
+  ✓ join: không tràn ngang, không bóng dày, không dải màu
+  ✓ join: nút và tiêu đề không có emoji hay dấu chấm than
+  ✓ join-m: không tràn ngang, không bóng dày, không dải màu
+  ✓ join-d: không tràn ngang, không bóng dày, không dải màu
+  ✓ join: nút Vào phòng thấy ngay, chưa chọn Linh vật thì không có mặt cười
+  ✓ gate: không tràn ngang, không bóng dày, không dải màu
+  ✓ gate: nút và tiêu đề không có emoji hay dấu chấm than
+  ✓ gate-m: không tràn ngang, không bóng dày, không dải màu
+  ✓ gate-d: không tràn ngang, không bóng dày, không dải màu
+  ✓ map: chưa chọn Linh vật thì quân cờ là chữ cái đầu của tên
+  ✓ map: không tràn ngang, không bóng dày, không dải màu
+  ✓ map: nút và tiêu đề không có emoji hay dấu chấm than
+  ✓ map-m: không tràn ngang, không bóng dày, không dải màu
+  ✓ map-d: không tràn ngang, không bóng dày, không dải màu
+  ✓ sheet: không tràn ngang, không bóng dày, không dải màu
+  ✓ sheet: nút và tiêu đề không có emoji hay dấu chấm than
+  ✓ sheet-m: không tràn ngang, không bóng dày, không dải màu
+  ✓ sheet-d: không tràn ngang, không bóng dày, không dải màu
+  ✓ solo: không tràn ngang, không bóng dày, không dải màu
+  ✓ solo: nút và tiêu đề không có emoji hay dấu chấm than
+  ✓ solo-m: không tràn ngang, không bóng dày, không dải màu
+  ✓ solo-d: không tràn ngang, không bóng dày, không dải màu
+  ✓ packs: không tràn ngang, không bóng dày, không dải màu
+  ✓ packs: nút và tiêu đề không có emoji hay dấu chấm than
+  ✓ packs-m: không tràn ngang, không bóng dày, không dải màu
+  ✓ packs-d: không tràn ngang, không bóng dày, không dải màu
+  ✓ mở hộp: Linh vật có hình vẽ và tên
+  ✓ end: tới màn kết quả
+  ✓ end: không tràn ngang, không bóng dày, không dải màu
+  ✓ end: nút và tiêu đề không có emoji hay dấu chấm than
+  ✓ end-m: không tràn ngang, không bóng dày, không dải màu
+  ✓ end-d: không tràn ngang, không bóng dày, không dải màu
+  ✓ end: 3 nhân vật đứng trên bục, không ai khóc
+  ✓ không lỗi JS
+  (61.8s)
+
+▶ arena-viet
+  ✓ nhớ cảnh đã chọn, tranh vẽ được
+  ✓ bảng chọn cảnh: theo lịch + 26 chủ đề, 4 nhóm
+  ✓ bảng chọn cảnh: 4 nhóm 4 màu, có mái đình, tranh nạp dần, nút nhóm cuộn tới Lịch sử
+  ✓ chọn Trung thu: tranh đầu trang, thẻ chế độ, khung luật đổi theo, nhớ lại
+  ✓ m: không tràn ngang
+  ✓ d: không tràn ngang
+  ✓ 22/12: cảnh và dòng sự kiện đúng dịp
+  ✓ đúng 12 câu: dòng sự kiện cập nhật
+  ✓ đủ 20 câu: nhận tem, cộng 20 xu, lưu trên máy
+  ✓ lịch: 1 dịp đang diễn ra + cả năm tới, sổ tem có 1 tem
+  ✓ câu đố: chưa trả lời thì không lộ đoạn kể có đáp án
+  ✓ câu đố: đúng được 5 xu, khoá lại
+  ✓ lịch trên điện thoại: không tràn ngang
+  ✓ 26 chủ đề × 12 chế độ: cảnh hợp lệ, không id, không dải màu
+  ✓ màn mở trận có trống hội, nằm gọn trong màn hình
+  ✓ speed/nammoi: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ hình chạy xong thì tự gỡ
+  ✓ gold/lang: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ race/dienbien: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ survival/he: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ fish/ghengo: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ tug/sach: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ spell/quockhanh: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ heist/biendao: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ dino/giangsinh: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ moon/dongda: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ boss/thieunhi: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ goal/giong: cảnh lấp kín hai bên, có hình chạy ngang
+  ✓ hạng 1: 1 con rồng (đủ đầu, ngọc, đuôi, râu, 4 chân) bay giữa 2 đám mây, có hoa rơi
+  ✓ đoàn rước đi xong thì gỡ
+  ✓ máy đặt giảm chuyển động: không có hình chạy
+  ✓ máy khoẻ: nền động, có cánh hoa bay
+  ✓ máy yếu: nền tự đứng yên
+  ✓ bản đồ: 6 vùng là địa danh Việt Nam
+  ✓ không có lỗi JavaScript
+  (107.3s)
+
+▶ arena-kinds
+  ✓ sort: làm đúng được chấm đúng, làm sai chấm sai, sai thì tô chỗ sai
+  ✓ sort: nút Chốt bật khi làm đủ, nằm trong màn 1366×650, không tràn ngang
+  ✓ sort: điện thoại không tràn ngang, nút đủ to để bấm
+  ✓ fill: làm đúng được chấm đúng, làm sai chấm sai, sai thì tô chỗ sai
+  ✓ fill: nút Chốt bật khi làm đủ, nằm trong màn 1366×650, không tràn ngang
+  ✓ fill: điện thoại không tràn ngang, nút đủ to để bấm
+  ✓ spot: làm đúng được chấm đúng, làm sai chấm sai, sai thì tô chỗ sai
+  ✓ spot: nút Chốt bật khi làm đủ, nằm trong màn 1366×650, không tràn ngang
+  ✓ spot: điện thoại không tràn ngang, nút đủ to để bấm
+  ✓ word: làm đúng được chấm đúng, làm sai chấm sai, sai thì tô chỗ sai
+  ✓ word: nút Chốt bật khi làm đủ, nằm trong màn 1366×650, không tràn ngang
+  ✓ word: điện thoại không tràn ngang, nút đủ to để bấm
+  ✓ trận 10 câu: trắc nghiệm dưới một nửa, có từ 4 dạng trở lên
+  ✓ máy đã lưu "tất cả dạng" từ bản cũ vẫn có dạng mới; tự tắt ở bản mới thì giữ ý em
+  ✓ phòng, sort: máy học sinh không nhận được đáp án, thêm giờ theo dạng
+  ✓ phòng, sort: em làm đúng được tính đúng, cả lớp 17/25 em đúng
+  ✓ phòng, sort: màn chiếu hiện kết quả
+  ✓ phòng, sort: không tràn ngang, màn học sinh lúc trả lời không phải cuộn
+  ✓ phòng, fill: máy học sinh không nhận được đáp án, thêm giờ theo dạng
+  ✓ phòng, fill: em làm đúng được tính đúng, cả lớp 17/25 em đúng
+  ✓ phòng, fill: màn chiếu hiện kết quả
+  ✓ phòng, fill: không tràn ngang, màn học sinh lúc trả lời không phải cuộn
+  ✓ phòng, spot: máy học sinh không nhận được đáp án, thêm giờ theo dạng
+  ✓ phòng, spot: em làm đúng được tính đúng, cả lớp 17/25 em đúng
+  ✓ phòng, spot: màn chiếu hiện ghim của cả lớp
+  ✓ phòng, spot: không tràn ngang, màn học sinh lúc trả lời không phải cuộn
+  ✓ phòng, word: máy học sinh không nhận được đáp án, thêm giờ theo dạng
+  ✓ phòng, word: em làm đúng được tính đúng, cả lớp 17/25 em đúng
+  ✓ phòng, word: màn chiếu hiện kết quả
+  ✓ phòng, word: không tràn ngang, màn học sinh lúc trả lời không phải cuộn
+  ✓ phòng: không lỗi JS
+  (78.6s)
+
+▶ arena-san
+  ✓ mở Đấu trường → Sân trường, không còn thẻ chọn vai và nút thừa
+  ✓ sân trường: 4 phòng + bảng tin, ít nhất 9 thầy cô và các bạn
+  ✓ em mới: chỉ Lớp học và Phòng Tin học mở, 3 chỗ còn khoá
+  ✓ nhiệm vụ đầu: Phòng Tin học sáng lên, có dấu Đến đây, cô Tổng phụ trách nhắc
+  ✓ sân trường: không emoji
+  ✓ thẻ việc của em: có tiến độ trong ngày (số câu đúng/mục tiêu) và viền thẻ
+  ✓ lời nhắc và em nằm trong khung
+  ✓ Esc đóng lời nhắc
+  ✓ cửa phòng, biển nào cũng bấm được, không bị che
+  ✓ em đứng yên: chỉ lá cờ, cửa cần đến và dấu Đến đây chuyển động nhẹ
+  ✓ phím mũi tên: em đi, nhả phím thì dừng
+  ✓ tới Thư viện còn khoá → cô thủ thư giải thích, vẫn ở sân
+  ✓ lời giải thích nằm trong khung
+  ✓ bấm "Đi tới Phòng Tin học" → em đi tới, vào đúng Phòng Tin học
+  ✓ trong phòng có đường về sân, không bị trừ xu
+  ✓ về sân: em đứng ngay trước cửa Phòng Tin học
+  ✓ 1 trận → Thư viện mở, thành nơi cần đến, cô nhắc việc mới
+  ✓ vào nhầm phòng → thầy giải thích lịch sự, chỉ đường tới Thư viện hoặc vẫn vào
+  ✓ "Vẫn vào" → mở Phòng Tin học
+  ✓ bấm vào bạn Nam → em đi tới, Nam nói chuyện
+  ✓ cô thủ thư báo đúng 2 câu đến hạn ôn (câu chưa tới hạn không tính)
+  ✓ thầy Tin học nhắc bộ luyện gần nhất
+  ✓ cô chủ nhiệm nói rõ mã phòng 6 ký tự, không có 0 1 O I L
+  ✓ Ra cổng → cổng trường có bác bảo vệ, cổng là nơi cần đến
+  ✓ vào cổng → sân trường
+  ✓ bạn đố: 5 câu mỗi ngày, mỗi câu đúng 2 xu rồi dừng
+  ✓ bạn đố: hết lượt thì không mở thêm, nút đổi chữ
+  ✓ tủ đồ: ướm thử không mất xu, mua thì mặc luôn và nhớ lại
+  ✓ vào trận bằng nhân vật của em; đọc câu hỏi thì nền đứng yên
+  ✓ chốt đáp án thì nền động lại
+  ✓ sân trường: không lỗi JS
+  ✓ điện thoại: nhiệm vụ Phòng Truyền thống, không tràn ngang
+  ✓ điện thoại: em đi suốt đường vẫn trong khung, tới nơi mở Hành trình IC3
+  ✓ Phòng Truyền thống: nút "Chơi chặng tiếp theo" trùng chặng đang sáng trên bản đồ
+  ✓ bấm nút → mở thẻ chặng đó
+  ✓ Bảng tin: xong việc hôm nay → cô Tổng phụ trách nhắc dịp lễ sắp tới (nếu còn trong 45 ngày)
+  ✓ bấm lên trời / sát mép: em dừng trong sân
+  ✓ điện thoại: tủ đồ nằm gọn trong màn
+  ✓ điện thoại: không lỗi JS
+  ✓ ?canh=thu,toi,mua,trungthu → trời đêm có mưa, nhãn mùa, lớp phủ đêm
+  ✓ hạt mưa/lá không chạy mãi (vài chục giây rồi dừng)
+  ✓ em không bao giờ ra ngoài sân: vị trí hỏng (NaN) tự về chỗ cũ, bấm đúng chỗ đang đứng không lỗi
+  ✓ mùa/thời tiết: không lỗi JS
+  ✓ trang chủ: khung tranh sân có em đứng cạnh phòng cần đến, mũi tên vàng
+  ✗ trang chủ: dải Sân trường cùng nhân vật; việc của em nằm ở tên nút (trên trang chỉ còn chữ "Sân trường")
+      → {"ix":{"nv":"Vào Sân trường · Việc của em: Thư viện đã mở. Vào Thư viện xem lại những câu em làm sai. · Sắp tớiGiáng sinhMỗi ngày một bài, tới Giáng sinh là đủ quà. còn9ngày","chu":"Sân trường","href":"arena.html","dung":true},"ar":"Thư viện đã mở. Vào Thư viện xem lại những câu em làm sai."}
+  ✓ trang chủ: nút đi tiếp mang màu biển phòng (Tin học xanh dương, Thư viện xanh lá)
+  ✓ trang chủ: ba khung mang màu biển phòng (Lớp học đỏ, Thư viện xanh lá, Tin học xanh dương)
+  ✓ trang chủ: khung cần làm tiếp vẫn được đánh dấu (is-buoc) nhưng không tô vàng, không nhãn "Làm bước này"
+  ✓ trang chủ màn rộng: Sân trường là thẻ cùng nền khung bước; 4 lối đi tiếp thành 1 hàng ô (không ở thanh trái), nền phẳng, dòng nhỏ nói bài đang chọn
+  ✓ trang chủ: ngăn Thêm mở ra có nút sửa ngày thi hiện hình
+  ✓ trang chủ màn rộng: cảnh theo mùa ở tranh Sân trường; bỏ thanh tiêu đề + huy hiệu; nút sáng/tối ở hàng tên trang
+  ✓ bấm dải Sân trường → vào sân
+  ✓ trang chủ điện thoại: không tràn ngang, không lỗi JS
+  ✓ sảnh màn chiếu: 30 em đứng trọn trong sân, vừa một màn
+  ✓ em đổi đồ ở sảnh → màn chiếu đổi theo
+  ✓ sảnh: chuyển qua lại giữa sân trường và danh sách tên
+  ✓ phòng: không lỗi JS, không gọi Firebase/Apps Script
+  (52.0s)
+
+▶ so-dau-bai-diem-danh
+  ✓ Điểm danh: tiết hôm qua chưa ghi sổ → hiện liên kết "Ghi tự động vào Sổ đầu bài" (?auto=1)
+  ✓ Hôm nay: đã điểm danh, chưa ghi sổ → nút chính là "Ghi sổ tự động" (1 chạm)
+  ✓ Điểm danh: lịch dạy theo TKB trong Sổ đầu bài (buổi chiều, giờ 14:40–15:15, có ghi chú nguồn), không còn "Chưa xếp buổi"
+  ✓ Điểm danh: ô Trường chọn sẵn trường của Sổ đầu bài
+  ✓ Điểm danh: lịch theo Lịch giảng dạy (nguồn chính, đè TKB trong sổ) — mở lại 0 request Firestore
+  ✓ Các lớp: cột Lịch + ★ Lớp của tôi theo Lịch giảng dạy
+  ✓ Điểm danh: giờ theo Giờ tiết từng thứ của Lịch giảng dạy; lớp trường khác chưa có sổ vẫn hiện đúng buổi, giờ
+  ✓ Điểm danh: bản đồ vắng liệt kê bạn có vắng × tiết đã điểm danh
+  ✓ Điểm danh: không lỗi JS
+  ✓ Điểm danh: sổ chưa có TKB riêng → xếp theo TKB trường đã lấy (đúng giờ tiết)
+  ✓ Bấm "Ghi sổ tự động" ở Hôm nay: mở Sổ đầu bài với ?auto=1 (ghi luôn, không qua khung nhập)
+  ✓ Gọi tên học sinh — chưa đăng nhập: bị chặn
+  ✓ Gọi tên học sinh — học sinh: bị chặn
+  ✓ Gọi tên học sinh — giáo viên: vào được
+  ✓ thẻ tiết chưa ghi: nhãn "Chưa điểm danh" dẫn tới trang Điểm danh khi sổ lớp chưa có buổi
+  ✓ Gộp trong Sổ đầu bài: khung điểm danh không lặp "Hôm nay" và "Cài đặt"; "Chưa điểm danh" mở thẳng lớp
+  ✓ 1 trang: "Chưa điểm danh" mở mục Lịch dạy & điểm danh ngay trong Sổ đầu bài (khung nhúng, ẩn thanh trên)
+  ✓ 1 trang: khung điểm danh nhờ mở Sổ đầu bài → về mục sổ, khung giữ lại (không tải lại)
+  ✓ sổ lớp có điểm danh hôm nay: thẻ tiết hiện "Đã điểm danh · vắng 1", hết nhãn "Chưa điểm danh"
+  ✓ Mở ?auto=1: tiết đã điểm danh được ghi luôn (vắng, bài, nhận xét ngắn)
+  ✓ Ghi tự động: 1 lần bấm ghi tiết đã điểm danh (vắng từ sổ lớp, bài, nhận xét), có dấu "chưa xem lại"
+  ✓ Xác nhận đã xem: bỏ dấu tự động; ghi rồi thì hết nút Ghi tự động
+  ✓ đổi TKB "áp dụng từ tuần N": TKB cũ giữ cho tuần 1…N-1, TKB mới từ tuần N
+  ✓ nhận xét thiếu Hạn chế → khung "Nhận xét cần xem lại" có nút Sửa
+  ✓ TKB của sổ khác Lịch giảng dạy → nút cập nhật 1 chạm (đúng thứ, buổi, tiết; tuần trước giữ TKB cũ)
+  ✓ Cài đặt của sổ có "Sổ lớp của Điều phối" → mở thẳng cài đặt sổ lớp (không còn 2 chỗ Cài đặt)
+  ✓ Sổ đầu bài: không lỗi JS
+  ✓ Menu (teacher): không trùng — 1 "Kết quả", 1 "Sổ đầu bài & điểm danh", không còn Soạn đề / Gom kết quả / Lịch dạy & điểm danh riêng
+  ✓ Menu (admin): không trùng — 1 "Kết quả", 1 "Sổ đầu bài & điểm danh", không còn Soạn đề / Gom kết quả / Lịch dạy & điểm danh riêng
+  (71.1s)
+
+▶ tai-lieu
+  ✓ Mở trang: tự chọn khoá IC3 LV3 (lớp 8 học hôm nay) và mở đúng Bài 14
+  ✓ Chỉ khoá có lớp của tôi được đánh dấu (lớp 3.1 của GV khác bị bỏ)
+  ✓ Lớp đang học: 8.3 Hôm nay (✓13 · 14 · 15) trước, rồi 8.4 (✓9 · 10 · 11)
+  ✓ Danh sách bài: Bài 14 "Hôm nay · 8.3", Bài 15 "Tiếp theo", Bài 12–13 đã học
+  ✓ Bấm bước "Bài 10" mở Bài 10
+  ✓ Khoá không có lớp: ẩn khung Lớp đang học
+  ✓ Quay lại IC3 LV3: mở thẳng bài đang học (Bài 14)
+  ✓ Tài liệu năm học: 0 lượt Firebase
+  ✓ Tài liệu năm học: không lỗi JS
+  (3.1s)
+
+▶ soan-de
+  ✓ Hộp Cài đặt đề nằm gọn trong màn hình: thấy tiêu đề và nút Xong
+  ✓ Giao diện tối: biểu tượng bìa sáng trên nền tối (đọc được)
+  ✓ Tên đề trống: báo "Nhập tên đề", hộp vẫn mở
+  ✓ Chọn nhanh: 30 phút, hạn "Hết hôm nay" 23:59, cấp THCS
+  ✓ Hạn nộp đọc nhanh ("Hạn: Thứ … 23:59 · còn …"), bìa hiện thử tên đề
+  ✓ Hạn đã qua: cảnh báo ngay
+  ✓ Bấm Xong: đóng hộp, hộp chung trở về cỡ thường
+  ✓ Soạn đề: không lỗi JS
+  (3.5s)
+
+▶ select-picker
+  ✓ Chỉ ô có data-picker được thay; nhãn trỏ vào nút mới
+  ✓ Mở: con trỏ ở ô tìm, nhóm theo chương trình (IC3 LV1/LV2/LV3, MOS Word, Spark LV1), dòng chỉ còn tên bài
+  ✓ Gõ không dấu "lv1 suc khoe" → đúng 1 bài
+  ✓ Enter: chọn vào select gốc + phát change 1 lần, nút ghi nhóm + tên bài, đóng và trả focus
+  ✓ Esc: đóng, không đổi lựa chọn
+  ✓ Code cũ gán .value / thay option → nút cập nhật ngay
+  ✓ Ô gốc bị ẩn → nút ẩn theo
+  ✓ Ô chọn: không lỗi JS
+  ✓ Điện thoại: tấm chọn sát đáy, rộng gần hết màn hình, chữ ≥ 14px
+  (2.5s)
+
+▶ giao-vien-truong
+  ✓ Máy dùng chung: giáo viên B không thấy bộ đề và key AI của giáo viên A (cất riêng cho A)
+  ✓ Bộ đề: thấy "Đề chung của trường" do đồng nghiệp cùng trường chia sẻ
+  ✓ Lấy về: đề chung vào Bộ đề của tôi trên máy này, khung báo "Có trên máy"
+  ✓ Cài đặt đề: "Ai dùng được đề" — Chỉ mình tôi / Giáo viên cùng trường (trường được gán)
+  ✓ Tổng quan: thấy "Sổ lớp của trường" (THCS X · 2 lớp) và "Sổ đầu bài"
+  ✓ Mã trường của tôi: mã của trường được gán (THCS X · 12 lớp · 410 học sinh), nút chép mã + chép link mở sẵn trường
+  ✓ Mã trường của tôi: bấm Chép mã → nút báo "Đã chép"
+  ✓ Apps Script: danh sách đề 1 lượt, sổ lớp 1 lượt, mã trường 1 lượt (không hỏi lặp)
+  ✓ Trang giáo viên: không lỗi JS
+  (4.7s)
+
+▶ ma-truong
+  ✓ Mã trường: hiện ô "Mã trường", chưa có trường/lớp/tên nào, không tải file danh sách công khai
+  ✓ Chưa có mã: chỉ hiện khung "Xác minh trường" (không có chữ "thầy cô phát"), ẩn cả 3 bước trường/lớp/tên, chọn bài, bắt đầu
+  ✓ 6 ô mã: gõ tới đâu hiện chữ in hoa tới đó (bỏ dấu gạch), ô kế tiếp đang chờ gõ; dải bước 1 Mã trường · 2 Em là ai? · 3 Chọn bài
+  ✓ Mã trường: mã sai → báo không tìm thấy, vẫn không hiện danh sách
+  ✓ Mã sai: các ô viền đỏ, rung nhẹ
+  ✓ Mã trường: mã đúng → chỉ trường đó, đủ lớp, đã chọn sẵn trường
+  ✓ Mã đúng: khung xác minh đóng, hiện 3 bước; bước 1 ghi gọn tên trường + "Đã xác minh" (không in mã lên màn hình chung), nút Đổi mã
+  ✓ Mã đúng: dòng trường sáng xanh lá kèm dấu ✓ (vừa vào cổng)
+  ✓ Mã trường: chọn lớp → đúng tên của lớp
+  ✓ Đổi mã: mở lại khung xác minh (có nút quay lại); quay lại giữ nguyên trường
+  ✓ Mã trường: mở lại trang → nhớ trường trên máy, không gọi máy chủ lại
+  ✓ Link có sẵn mã: tự điền mã, mở đúng trường (1 lượt hỏi máy chủ)
+  ✓ Trang chủ mặc định: bắt xác minh mã trường, ẩn chọn bài; file danh sách công khai rỗng
+  ✓ Khung xác minh 1528px dark: 6 ô trên 1 hàng, không tràn ngang, chữ ≥14px
+  ✓ Khung xác minh 360px light: 6 ô trên 1 hàng, không tràn ngang, chữ ≥14px
+  (19.5s)
+
+▶ trang-chu
+  ✓ Màn rộng: bỏ thanh tiêu đề (lời chào/thời tiết), huy hiệu, dòng "Bài học chỉ làm Ôn luyện", "Việc của em"
+  ✓ Màn rộng: bỏ mục "Học thêm" ở thanh trái; 4 lối đi tiếp thành 1 hàng ô dưới dải Sân trường; nút sáng/tối ở hàng tên trang
+  ✓ Chưa chọn trường (bước 1 ngắn): Sân trường trải ngang dưới 3 khung, cách ≤ 24px; hàng 4 ô ở dưới cùng
+  ✓ Bỏ hẳn màu vàng: khung bước 1 cùng nền với khung khác, không nhãn "Làm bước này"
+  ✓ Thanh trái: "Kết quả của em" luôn hiện khung số liệu (— khi chưa chọn tên)
+  ✓ Menu "Dành cho thầy cô": Trang giáo viên + Điểm danh + Gọi tên học sinh
+  ✓ Menu "Dành cho thầy cô": mở phía trên nút, nằm trong thanh trái (không đè khung bước 1), thanh không xê dịch, mỗi dòng 1 dòng chữ
+  ✓ Màn rộng: khối bài phủ đủ chiều cao màn — không dải trống trên/dưới (≤ 24px)
+  ✓ Thẻ cao theo nội dung: không vùng trống dưới nội dung bước 2, 3 (ngoài lề trong của thẻ, ≤ 24px)
+  ✓ Nổi khối nhẹ: thẻ có bóng mềm 2 phía
+  ✓ Sân trường: chỉ còn tên (việc của em ở tên nút)
+  ✓ Màn rộng: không tràn ngang
+  ✓ Bài học: nút Kiểm tra khoá, ghi "Không có ở Bài học" ngay trong nút, không thêm dòng chữ
+  ✓ 1100×760: tên ô, chữ phụ, nút chế độ, nút nhóm bài, thanh trái — 1 dòng, không bị cắt
+  ✓ 1366×768: tên ô, chữ phụ, nút chế độ, nút nhóm bài, thanh trái — 1 dòng, không bị cắt
+  ✓ 1528×697: tên ô, chữ phụ, nút chế độ, nút nhóm bài, thanh trái — 1 dòng, không bị cắt
+  ✓ 1600×900: tên ô, chữ phụ, nút chế độ, nút nhóm bài, thanh trái — 1 dòng, không bị cắt
+  ✓ 1915×990: tên ô, chữ phụ, nút chế độ, nút nhóm bài, thanh trái — 1 dòng, không bị cắt
+  ✓ 1915×880 đang chọn lớp: bước 1 không hố giữa các nhóm, Sân trường nằm dưới; đã chọn tên: Sân trường trải ngang, khoảng giữa các nhóm trong khung ≤ 120px, thanh trái thẳng hàng khối bài (±4px), logo không bị cắt, 3 khung cùng đáy, Sân trường ngay dưới (≤ 24px), nút Bắt đầu sát đáy khung, không dải trống
+  ✓ 1528×697 đang chọn lớp: bước 1 không hố giữa các nhóm, Sân trường nằm dưới; đã chọn tên: Sân trường trải ngang, khoảng giữa các nhóm trong khung ≤ 120px, thanh trái thẳng hàng khối bài (±4px), logo không bị cắt, 3 khung cùng đáy, Sân trường ngay dưới (≤ 24px), nút Bắt đầu sát đáy khung, không dải trống
+  ✓ 1366×768 đang chọn lớp: bước 1 không hố giữa các nhóm, Sân trường nằm dưới; đã chọn tên: Sân trường trải ngang, khoảng giữa các nhóm trong khung ≤ 120px, thanh trái thẳng hàng khối bài (±4px), logo không bị cắt, 3 khung cùng đáy, Sân trường ngay dưới (≤ 24px), nút Bắt đầu sát đáy khung, không dải trống
+  ✓ Trang chủ: không lỗi JS
+  ✓ 1366×768: không tràn ngang, nút Bắt đầu và cả 4 ô lối đi tiếp nằm trong màn đầu
+  ✓ Điện thoại: không tràn ngang, còn tên trang + lối đi tiếp ở cuối, chữ ≥ 14px
+  ✓ Điện thoại: không lỗi JS
+  (27.2s)
+
+▶ lam-bai
+  ✓ bấm nhiều lần (hiệu ứng: reduce): không còn vòng gợn sóng đọng lại thành vết ố
+  ✓ bấm nhiều lần (hiệu ứng: no-preference): không còn vòng gợn sóng đọng lại thành vết ố
+  ✓ light: cột trái trang chủ không có thanh cuộn ngang
+  ✓ light, Chữ to: đáp án đang chọn đọc rõ (tương phản ≥ 4,5)
+  ✓ light, chữ thường: đáp án đang chọn đọc rõ (tương phản ≥ 4,5)
+  ✓ light, Chữ to: bấm Kiểm tra — Đúng/Sai, ô đúng, ô sai cùng trong màn, không kéo; ô sai khác màu ô đúng
+  ✓ light, chữ thường: bấm Kiểm tra — Đúng/Sai, ô đúng, ô sai cùng trong màn, không kéo; ô sai khác màu ô đúng
+  ✓ light: cột số câu thu gọn — 16 câu không phải cuộn
+  ✓ light, 1912×800, Chữ to: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ light, 1912×800, chữ thường: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ light, 1366×768, Chữ to: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ light, 1366×768, chữ thường: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ light, 1024×768, Chữ to: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ light, 1024×768, chữ thường: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ light, 768×1024, Chữ to: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ light, 768×1024, chữ thường: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ light, điện thoại 390×844: dải số câu chung hàng "Câu x/y", bấm được; câu Đúng/Sai 3 dòng không cuộn
+  ✓ light, điện thoại 360×740: dải số câu chung hàng "Câu x/y", bấm được; câu Đúng/Sai 3 dòng không cuộn
+  ✓ light, điện thoại 844×390: dải số câu chung hàng "Câu x/y", bấm được; câu Đúng/Sai 3 dòng không cuộn
+  ✓ light, điện thoại 667×375: dải số câu chung hàng "Câu x/y", bấm được; câu Đúng/Sai 3 dòng không cuộn
+  ✓ light: nhãn Đã làm, Đánh dấu, Chưa làm nằm gọn trong ô
+  ✓ light, 1366px: kết quả — Làm tiếp trên danh sách câu, 3 nút gọn, không tràn ngang
+  ✓ light, 375px: kết quả — Làm tiếp trên danh sách câu, 3 nút gọn, không tràn ngang
+  ✓ light: không lỗi JS
+  ✓ dark: cột trái trang chủ không có thanh cuộn ngang
+  ✓ dark, Chữ to: đáp án đang chọn đọc rõ (tương phản ≥ 4,5)
+  ✓ dark, chữ thường: đáp án đang chọn đọc rõ (tương phản ≥ 4,5)
+  ✓ dark, Chữ to: bấm Kiểm tra — Đúng/Sai, ô đúng, ô sai cùng trong màn, không kéo; ô sai khác màu ô đúng
+  ✓ dark, chữ thường: bấm Kiểm tra — Đúng/Sai, ô đúng, ô sai cùng trong màn, không kéo; ô sai khác màu ô đúng
+  ✓ dark: cột số câu thu gọn — 16 câu không phải cuộn
+  ✓ dark, 1912×800, Chữ to: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ dark, 1912×800, chữ thường: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ dark, 1366×768, Chữ to: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ dark, 1366×768, chữ thường: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ dark, 1024×768, Chữ to: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ dark, 1024×768, chữ thường: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ dark, 768×1024, Chữ to: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ dark, 768×1024, chữ thường: câu có hình thấy trọn đề + hình + đáp án, không cuộn, không tràn ngang
+  ✓ dark, điện thoại 390×844: dải số câu chung hàng "Câu x/y", bấm được; câu Đúng/Sai 3 dòng không cuộn
+  ✓ dark, điện thoại 360×740: dải số câu chung hàng "Câu x/y", bấm được; câu Đúng/Sai 3 dòng không cuộn
+  ✓ dark, điện thoại 844×390: dải số câu chung hàng "Câu x/y", bấm được; câu Đúng/Sai 3 dòng không cuộn
+  ✓ dark, điện thoại 667×375: dải số câu chung hàng "Câu x/y", bấm được; câu Đúng/Sai 3 dòng không cuộn
+  ✓ dark: nhãn Đã làm, Đánh dấu, Chưa làm nằm gọn trong ô
+  ✓ dark, 1366px: kết quả — Làm tiếp trên danh sách câu, 3 nút gọn, không tràn ngang
+  ✓ dark, 375px: kết quả — Làm tiếp trên danh sách câu, 3 nút gọn, không tràn ngang
+  ✓ dark: không lỗi JS
+  ✓ cột số câu 12 câu, mở: không cuộn, đủ số, ô ≥ 56px, chữ ≥ 14px 1 dòng, cột cao hết khung
+  ✓ cột số câu 12 câu, thu gọn: không cuộn, đủ số, ô ≥ 30px, chữ ≥ 14px 1 dòng, cột cao hết khung
+  ✓ cột số câu 12 câu: không lỗi JS
+  ✓ cột số câu 40 câu, mở: không cuộn, đủ số, ô ≥ 34px, chữ ≥ 14px 1 dòng, cột cao hết khung
+  ✓ cột số câu 40 câu, thu gọn: không cuộn, đủ số, ô ≥ 30px, chữ ≥ 14px 1 dòng, cột cao hết khung
+  ✓ cột số câu 40 câu: không lỗi JS
+  (53.5s)
+
+▶ pages
+  ✓ index.html: mở không lỗi, có EduLearningHub, lobbySelectMinitest, EduGamification
+  ✓ index.html: không gọi Firestore / Firebase Auth
+  ✓ index.html: mọi file cùng nguồn tải được
+  ✓ index.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ index.html: 375px không tràn ngang
+  ✓ arena.html?vai=minigame: mở không lỗi
+  ✓ arena.html?vai=minigame: không gọi Firestore / Firebase Auth
+  ✓ arena.html?vai=minigame: mọi file cùng nguồn tải được
+  ✓ arena.html?vai=minigame: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ arena.html?vai=minigame: 375px không tràn ngang
+  ✓ arena.html?vai=solo: mở không lỗi
+  ✓ arena.html?vai=solo: không gọi Firestore / Firebase Auth
+  ✓ arena.html?vai=solo: mọi file cùng nguồn tải được
+  ✓ arena.html?vai=solo: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ arena.html?vai=solo: 375px không tràn ngang
+  ✓ arena.html?vai=student: mở không lỗi
+  ✓ arena.html?vai=student: không gọi Firestore / Firebase Auth
+  ✓ arena.html?vai=student: mọi file cùng nguồn tải được
+  ✓ arena.html?vai=student: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ arena.html?vai=student: 375px không tràn ngang
+  ✓ mario-flappy.html: mở không lỗi
+  ✓ mario-flappy.html: không gọi Firestore / Firebase Auth
+  ✓ mario-flappy.html: mọi file cùng nguồn tải được
+  ✓ mario-flappy.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ mario-flappy.html: 375px không tràn ngang
+  ✓ pz-defense.html: mở không lỗi
+  ✓ pz-defense.html: không gọi Firestore / Firebase Auth
+  ✓ pz-defense.html: mọi file cùng nguồn tải được
+  ✓ pz-defense.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ pz-defense.html: 375px không tràn ngang
+  ✓ memory-game.html: mở không lỗi
+  ✓ memory-game.html: không gọi Firestore / Firebase Auth
+  ✓ memory-game.html: mọi file cùng nguồn tải được
+  ✓ memory-game.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ memory-game.html: 375px không tràn ngang
+  ✓ battle-quiz.html: mở không lỗi
+  ✓ battle-quiz.html: không gọi Firestore / Firebase Auth
+  ✓ battle-quiz.html: mọi file cùng nguồn tải được
+  ✓ battle-quiz.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ battle-quiz.html: 375px không tràn ngang
+  ✓ cyber-detective.html: mở không lỗi
+  ✓ cyber-detective.html: không gọi Firestore / Firebase Auth
+  ✓ cyber-detective.html: mọi file cùng nguồn tải được
+  ✓ cyber-detective.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ cyber-detective.html: 375px không tràn ngang
+  ✓ computer-simulator.html: mở không lỗi
+  ✓ computer-simulator.html: không gọi Firestore / Firebase Auth
+  ✓ computer-simulator.html: mọi file cùng nguồn tải được
+  ✓ computer-simulator.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ computer-simulator.html: 375px không tràn ngang
+  ✓ mos/index.html: mở không lỗi
+  ✓ mos/index.html: không gọi Firestore / Firebase Auth
+  ✓ mos/index.html: mọi file cùng nguồn tải được
+  ✓ mos/index.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ mos/index.html: 375px không tràn ngang
+  ✓ login.html: mở không lỗi, có EduAuth
+  ✓ login.html: không gọi Firestore / Firebase Auth
+  ✓ login.html: mọi file cùng nguồn tải được
+  ✓ login.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ login.html: 375px không tràn ngang
+  ✓ teacher-dashboard.html: mở không lỗi, có EduTeacherData
+  ✓ teacher-dashboard.html: không gọi Firestore / Firebase Auth
+  ✓ teacher-dashboard.html: mọi file cùng nguồn tải được
+  ✓ teacher-dashboard.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ teacher-dashboard.html: 375px không tràn ngang
+  ✓ coordinator-dashboard.html: mở không lỗi, có EduCoordinatorData, EduQuestionLookup
+  ✓ coordinator-dashboard.html: không gọi Firestore / Firebase Auth
+  ✓ coordinator-dashboard.html: mọi file cùng nguồn tải được
+  ✓ coordinator-dashboard.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ coordinator-dashboard.html: 375px không tràn ngang
+  ✓ ic3-dashboard.html: mở không lỗi
+  ✓ ic3-dashboard.html: không gọi Firestore / Firebase Auth
+  ✓ ic3-dashboard.html: mọi file cùng nguồn tải được
+  ✓ ic3-dashboard.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ ic3-dashboard.html: 375px không tràn ngang
+  ✓ gom-ket-qua.html: mở không lỗi
+  ✓ gom-ket-qua.html: không gọi Firestore / Firebase Auth
+  ✓ gom-ket-qua.html: mọi file cùng nguồn tải được
+  ✓ gom-ket-qua.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ gom-ket-qua.html: 375px không tràn ngang
+  ✓ admin-users.html: mở không lỗi
+  ✓ admin-users.html: không gọi Firestore / Firebase Auth
+  ✓ admin-users.html: mọi file cùng nguồn tải được
+  ✓ admin-users.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ admin-users.html: 375px không tràn ngang
+  ✓ admin-schools.html: mở không lỗi
+  ✓ admin-schools.html: không gọi Firestore / Firebase Auth
+  ✓ admin-schools.html: mọi file cùng nguồn tải được
+  ✓ admin-schools.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ admin-schools.html: 375px không tràn ngang
+  ✓ diem-danh.html: mở không lỗi
+  ✓ diem-danh.html: không gọi Firestore / Firebase Auth
+  ✓ diem-danh.html: mọi file cùng nguồn tải được
+  ✓ diem-danh.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ diem-danh.html: 375px không tràn ngang
+  ✓ goi-ten.html: mở không lỗi
+  ✓ goi-ten.html: không gọi Firestore / Firebase Auth
+  ✓ goi-ten.html: mọi file cùng nguồn tải được
+  ✓ goi-ten.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ goi-ten.html: 375px không tràn ngang
+  ✓ hotspot-editor.html: mở không lỗi
+  ✓ hotspot-editor.html: không gọi Firestore / Firebase Auth
+  ✓ hotspot-editor.html: mọi file cùng nguồn tải được
+  ✓ hotspot-editor.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ hotspot-editor.html: 375px không tràn ngang
+  ✓ image-manager.html: mở không lỗi
+  ✓ image-manager.html: không gọi Firestore / Firebase Auth
+  ✓ image-manager.html: mọi file cùng nguồn tải được
+  ✓ image-manager.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ image-manager.html: 375px không tràn ngang
+  ✓ kpi-hub.html: mở không lỗi
+  ✓ kpi-hub.html: không gọi Firestore / Firebase Auth
+  ✓ kpi-hub.html: mọi file cùng nguồn tải được
+  ✓ kpi-hub.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ kpi-hub.html: 375px không tràn ngang
+  ✓ live-quiz.html: mở không lỗi
+  ✓ live-quiz.html: không gọi Firestore / Firebase Auth
+  ✓ live-quiz.html: mọi file cùng nguồn tải được
+  ✓ live-quiz.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ live-quiz.html: 375px không tràn ngang
+  ✓ nghi-phep.html: mở không lỗi
+  ✓ nghi-phep.html: không gọi Firestore / Firebase Auth
+  ✓ nghi-phep.html: mọi file cùng nguồn tải được
+  ✓ nghi-phep.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ nghi-phep.html: 375px không tràn ngang
+  ✓ portfolio.html: mở không lỗi
+  ✓ portfolio.html: không gọi Firestore / Firebase Auth
+  ✓ portfolio.html: mọi file cùng nguồn tải được
+  ✓ portfolio.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ portfolio.html: 375px không tràn ngang
+  ✓ quiz-shelf.html: mở không lỗi
+  ✓ quiz-shelf.html: không gọi Firestore / Firebase Auth
+  ✓ quiz-shelf.html: mọi file cùng nguồn tải được
+  ✓ quiz-shelf.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ quiz-shelf.html: 375px không tràn ngang
+  ✓ roster-manager.html: mở không lỗi
+  ✓ roster-manager.html: không gọi Firestore / Firebase Auth
+  ✓ roster-manager.html: mọi file cùng nguồn tải được
+  ✓ roster-manager.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ roster-manager.html: 375px không tràn ngang
+  ✓ so-dau-bai.html: mở không lỗi
+  ✓ so-dau-bai.html: không gọi Firestore / Firebase Auth
+  ✓ so-dau-bai.html: mọi file cùng nguồn tải được
+  ✓ so-dau-bai.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ so-dau-bai.html: 375px không tràn ngang
+  ✓ tai-lieu-nam-hoc.html: mở không lỗi
+  ✓ tai-lieu-nam-hoc.html: không gọi Firestore / Firebase Auth
+  ✓ tai-lieu-nam-hoc.html: mọi file cùng nguồn tải được
+  ✓ tai-lieu-nam-hoc.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ tai-lieu-nam-hoc.html: 375px không tràn ngang
+  ✓ teaching-schedule.html: mở không lỗi
+  ✓ teaching-schedule.html: không gọi Firestore / Firebase Auth
+  ✓ teaching-schedule.html: mọi file cùng nguồn tải được
+  ✓ teaching-schedule.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ teaching-schedule.html: 375px không tràn ngang
+  ✓ the-gioi-khoi.html: mở không lỗi
+  ✓ the-gioi-khoi.html: không gọi Firestore / Firebase Auth
+  ✓ the-gioi-khoi.html: mọi file cùng nguồn tải được
+  ✓ the-gioi-khoi.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ the-gioi-khoi.html: 375px không tràn ngang
+  ✓ thi-dua.html: mở không lỗi
+  ✓ thi-dua.html: không gọi Firestore / Firebase Auth
+  ✓ thi-dua.html: mọi file cùng nguồn tải được
+  ✓ thi-dua.html: không vẻ "mẫu AI" (emoji ở tiêu đề tab, chữ gradient, tên sản phẩm khác, emoji màu 3D)
+  ✓ thi-dua.html: 375px không tràn ngang
+  ✓ portfolio: bấm "Xem bài đăng" → nghe feed + chứng chỉ (≥ 3 truy vấn)
+  ✓ portfolio: ẩn tab rất ngắn → không ngắt, không nghe lại
+  ✓ portfolio: ẩn tab lâu → ngắt mọi truy vấn đang nghe (0 lượt đọc khi người khác thích/bình luận)
+  ✓ portfolio: hiện lại → nghe lại đúng số truy vấn, không nhân đôi
+  ✓ portfolio: không lỗi JS
+  (132.1s)
+
+▶ teacher
+  ✓ chưa đăng nhập → mời đăng nhập, quay lại đúng trang
+  ✓ chưa đăng nhập: SDK thật nạp, 0 request Firestore/Auth
+  ✓ giáo viên: vào được, tải dữ liệu 1 lần
+  ✓ giáo viên: Học sinh = 12
+  ✓ header hiện người đăng nhập + nút Đăng xuất
+  ✓ lọc lớp 4A1 → 4 học sinh, KHÔNG tải lại
+  ✓ không lỗi JavaScript
+  ✓ 375px + tối: không tràn ngang
+  ✓ máy chưa có bản lưu → không tự tải (0 lần gọi loadAll)
+  ✓ máy chưa có bản lưu → báo trước số lượt đọc ước tính
+  ✓ bấm "Tải dữ liệu" → tải đúng 1 lần, hiện dashboard
+  ✓ Quản trị viên, máy chưa có bản lưu → cảnh báo đọc TOÀN BỘ học sinh, 0 lần tải
+  ✓ không thao tác 14,5 phút → cảnh báo đếm ngược
+  ✓ "Tiếp tục làm việc" → tắt cảnh báo
+  ✓ quá 15 phút → đăng xuất, về login.html?reason=idle&next=đúng trang
+  ✓ sai vai trò (điều phối) → bị chặn
+  ✓ giáo viên chờ duyệt → bị chặn
+  ✓ giáo viên chưa gán trường → hướng dẫn, không lỗi
+  ✓ Năng lực học viên (giáo viên): 3 học sinh, 2 đã nộp, 2 cần chú ý (Bình điểm thấp + lâu không làm; Chi chưa nộp)
+  ✓ Năng lực học viên: An bỏ bài 2 → hồ sơ ghi lỗ hổng "Các thiết bị nhập xuất cơ bản"; tải dữ liệu đúng 1 lần, không lỗi JS
+  ✓ lọc lớp 4A2 → 1 học sinh, KHÔNG tải lại
+  ✓ Năng lực học viên 375px: không tràn ngang
+  ✓ Năng lực học viên: điều phối → bị chặn, 0 lần tải dữ liệu
+  ✓ Năng lực học viên: chưa đăng nhập → mời đăng nhập, 0 lần tải
+  (54.9s)
+
+▶ coordinator
+  ✓ điều phối: 36 học sinh, 3 giáo viên, 2 trường
+  ✓ điều phối: 6 em chưa làm bài
+  ✓ bảng so sánh 2 trường
+  ✓ lớp trùng tên tách theo trường (6 dòng lớp)
+  ✓ lọc Khối 5 → 12 học sinh, 1 giáo viên, KHÔNG tải lại
+  ✓ không lỗi JavaScript
+  ✓ lỗi riêng kết quả: vẫn hiện học sinh, điểm "–"
+  ✓ lỗi riêng kết quả: ẩn bảng so sánh trường (tránh "Tham gia 0%")
+  ✓ "Thử lại" chỉ đọc lại phần kết quả
+  ✓ quản trị trường vào được; 375px không tràn ngang
+  ✓ khoá dò bản lưu (điều phối) trùng khoá trang cũ
+  ✓ khoá dò bản lưu (giáo viên) trùng khoá trang cũ
+  ✓ điều phối, máy chưa có bản lưu → không tự tải, báo trước
+  ✓ bấm "Tải dữ liệu" → tải mỗi nguồn 1 lần
+  ✓ giáo viên → bị chặn, không tải dữ liệu
+  (24.3s)
+
+▶ admin
+  ✓ máy chưa có bản đệm → hướng dẫn mở Quản lý tài khoản
+  ✓ không có bản đệm: 0 request Firebase
+  ✓ 8 tài khoản nhân sự (bỏ học sinh)
+  ✓ 2 chờ duyệt, 5 cần xử lý (luật admin-users.js)
+  ✓ 3 trường, 3 tài khoản mới 30 ngày
+  ✓ từng việc cần xử lý đúng
+  ✓ tìm không dấu "truong b" → QT Trường B
+  ✓ có bản đệm: 0 request Firebase, không lỗi
+  ✓ 375px: không tràn ngang
+  ✓ điều phối → bị chặn
+  (13.0s)
+
+▶ techrealm
+  ✓ CSS chung có thật và không chứa token TechRealm
+  ✓ /(tổng quan): có nội dung "Đường lên Kim Đan"
+  ✓ /ban-do: có nội dung "Thế giới tu luyện"
+  ✓ /tang-kinh-cac: có nội dung "Tàng Kinh Các"
+  ✓ /tang-kinh-cac/ic3-1: có nội dung "Cây công pháp"
+  ✓ /quan-ly-cong-phap: có nội dung "Quản lý công pháp"
+  ✓ /luyen-cong: có nội dung "Luyện Công Đường"
+  ✓ /bi-canh: có nội dung "Bí Cảnh"
+  ✓ /bach-cong-phuong: có nội dung "Bách Công Phường"
+  ✓ /van-tuong-gioi: có nội dung "Vạn Tượng Giới"
+  ✓ /dau-truong: có nội dung "Đấu Trường"
+  ✓ /tui-can-khon: có nội dung "Túi Càn Khôn"
+  ✓ /thanh-tuu: có nội dung "Thành tựu"
+  ✓ /nhan-vat: có nội dung "Hồ sơ nhân vật"
+  ✓ không lỗi JavaScript (11 trang)
+  ✓ 0 request ra ngoài, gồm Firebase
+  ✓ mọi link sang trang cũ trỏ tới file có thật (26)
+  ✓ chuông: 3 thông báo chưa đọc
+  ✓ đọc hết → 0 chưa đọc, Esc đóng ngăn kéo
+  ✓ menu hồ sơ mở, có "Hồ sơ nhân vật"
+  ✓ Tàng Kinh Các: đủ 12 lĩnh vực, lĩnh vực chưa có bài ghi "Sắp mở"
+  ✓ Tàng Kinh Các: tiến độ đọc từ lịch sử bài làm của học sinh trên máy (Lê Minh An, IC3 cấp 1: 3%)
+  ✓ Cây công pháp IC3 cấp 1: 35 bài + 4 bài kiểm tra
+  ✓ tuần tự: bài 1 đạt (85), bài 2 mở (60 < 70), bài 3 chưa mở
+  ✓ chi tiết bài: điểm 85, 1 lần, có tài liệu bài giảng, nút làm bài mở đúng bài ở sảnh
+  ✓ link làm bài trỏ tới sảnh có thật
+  ✓ tạo link lớp: chứa ?lop=2z… (nén), 0 request ra ngoài
+  ✓ học sinh mở link: thấy "lộ trình của lớp 6A1", tham số ?lop= được gỡ khỏi địa chỉ
+  ✓ lộ trình "Tự do" của lớp → bài 3 đã mở
+  ✓ bỏ lộ trình lớp → về tuần tự (bài 3 khoá)
+  ✓ Tiến độ & lịch sử: công pháp đang học + 2 bài, phân biệt Kiểm tra / Ôn luyện
+  ✓ lọc "Kiểm tra" → 1 bài
+  ✓ Túi Càn Khôn: 100 linh thạch (từ luật) < giá 120 → nút đổi bị khoá, báo cần thêm 20
+  ✓ Bách Công Phường: nộp thiếu tệp → báo lỗi
+  ✓ Tổng quan: cảnh giới + tiểu cảnh giới + công huân do luật tính (Trúc Cơ · Trung kỳ, 535/900, 20 chờ duyệt)
+  ✓ Đường lên Kim Đan: điều kiện từ luật (công pháp 5/35, khảo hạch chưa đạt, chỉ đạt 1/4: dự án)
+  ✓ chưa đủ điều kiện → nút Đột phá bị khoá
+  ✓ hiệu ứng đột phá: Luyện Khí → Trúc Cơ, liệt kê vật phẩm thưởng từ luật
+  ✓ Hồ sơ: lịch sử có đột phá, vật phẩm, thành tựu, giao dịch đã huỷ và đang chờ
+  ✓ Hồ sơ: thời gian tu luyện cộng từ bài đã ghi (127 phút)
+  ✓ lọc lịch sử "Cảnh giới" → chỉ còn dòng đột phá
+  ✓ Tổng quan — đang tải: có khung chờ
+  ✓ Tổng quan — trống: có lời hướng dẫn
+  ✓ Tổng quan — lỗi: có thông báo + nút Thử lại
+  ✓ bấm Thử lại → có dữ liệu trở lại
+  ✓ 375px: không trang nào tràn ngang
+  ✓ 375px: menu ngăn kéo có đủ 10 mục
+  ✓ không lỗi JavaScript (cả lượt)
+  ✓ 0 request ra ngoài (cả lượt)
+  ✓ Bí Cảnh: 5 bí cảnh cốt truyện, chỉ Bí cảnh 1 chơi được, 4 cái còn lại "Đang thiết kế"
+  ✓ bản đồ: 4 địa điểm, chỉ Trạm biến áp mở
+  ✓ túi vật liệu: 3 vật dẫn + 3 vật cách điện
+  ✓ nối bằng vật cách điện → Kỹ sư Lam gợi ý, chưa qua vòng
+  ✓ mạch song song: 3 chỗ nối (chính, Bệnh viện, Khu vui chơi)
+  ✓ màn 1 qua giao diện: hoàn thành, có đủ 6 tiêu chí, lưu nhật ký trên máy
+  ✓ ĐIỂM TRÊN MÀN HÌNH = ĐIỂM MÁY CHỦ CHẠY LẠI nhật ký (Node, cùng file với apps/Code.gs)
+  ✓ thử sai 1 lần → số lần thử 4 (tối thiểu 3), điểm < 100
+  ✓ qua màn 1 → mở Nhà máy điện
+  ✓ màn 2 ở 375px: không tràn ngang
+  ✓ bí cảnh: 0 request ra ngoài, không lỗi JS
+  ✓ Vạn Tượng Giới: đủ 6 môn khoa học, 5 lab công nghệ, 8 nhiệm vụ đời sống, thành phố
+  ✓ mục "Đã mở" trỏ tới trang có thật trong app (bí cảnh, khoá học, nhiệm vụ, thành phố)
+  ✓ thành phố, máy mới: 6×6 ô có sông; chỉ Khu dân cư mở, 8 công trình khác khoá kèm điều kiện học
+  ✓ xây khu dân cư khi chưa có trạm điện → mất điện, Năng lượng 0
+  ✓ bấm ô sông → báo không xây được
+  ✓ Phân loại rác: đúng 17/17 → 100 điểm, có giải thích từng món
+  ✓ Tính tiền điện: lúc đầu vượt ngân sách; ghi rõ "giá minh hoạ"
+  ✓ hoá đơn trên màn hình = luật tính (bậc thang)
+  ✓ Tính tiền điện: 100 điểm → báo đã mở công trình
+  ✓ nhiệm vụ + bí cảnh đã làm → mở Công viên, Nhà máy, Trạm mặt trời, Nhiệt điện
+  ✓ có điện mặt trời: khu dân cư hết mất điện; Môi trường = 70 − 2 (dân cư) + 8 (công viên) = 76
+  ✓ QUYẾT ĐỊNH: thêm nhiệt điện than → Môi trường giảm 18 (76 → 58)
+  ✓ bảng "Vì sao Môi trường = 58?" liệt kê từng công trình
+  ✓ qua một năm → sang năm 2, tiền thay đổi đúng số tiền/năm
+  ✓ tải lại trang: thành phố vẫn còn (lưu trên máy)
+  ✓ van-tuong-gioi/thanh-pho ở 375px: không tràn ngang
+  ✓ van-tuong-gioi/tien-dien ở 375px: không tràn ngang
+  ✓ van-tuong-gioi/phan-loai-rac ở 375px: không tràn ngang
+  ✓ Vạn Tượng Giới + thành phố: 0 request ra ngoài, không lỗi JS
+  ✓ AI Sư Phụ: có 6 thẻ + "Chế độ học" khi không có bài Kiểm tra dở
+  ✓ nhập số điện thoại → báo "Đã tự ẩn 1 thông tin cá nhân" (trước khi gửi)
+  ✓ Gợi ý nhiệm vụ: tính trên máy, có việc kèm link
+  ✓ AI Sư Phụ (mở trang, chưa hỏi): 0 request ra ngoài, không lỗi JS
+  ✓ đang làm bài Kiểm tra → "Chế độ kiểm tra", ô hỏi bị thay bằng "AI Sư Phụ tạm nghỉ"
+  ✓ chế độ kiểm tra: thẻ Lập trình cũng nghỉ
+  ✓ bài Ôn luyện dở → vẫn là Chế độ học
+  ✓ Tông môn: liệt kê chức năng thầy cô + trạng thái thật (Dùng được / Giai đoạn sau)
+  ✓ Tông môn: link sang trang cũ có thật (4)
+  ✓ su-phu ở 375px: không tràn ngang
+  ✓ tong-mon ở 375px: không tràn ngang
+  ✓ AI Sư Phụ + Tông môn: 0 request ra ngoài, không lỗi JS
+  (40.3s)
+
+▶ responsive
+  ✓ tablet dọc 768×1024: 54 trang không tràn ngang
+  ✓ tablet dọc: không lỗi JavaScript
+  ✓ tablet dọc: không console.error
+  ✓ tablet dọc: không gọi Firestore / Firebase Auth
+  ✓ tablet ngang 1024×768: 54 trang không tràn ngang
+  ✓ tablet ngang: không lỗi JavaScript
+  ✓ tablet ngang: không console.error
+  ✓ tablet ngang: không gọi Firestore / Firebase Auth
+  ✓ màn hình lớn 1920×1080: 54 trang không tràn ngang
+  ✓ màn hình lớn: không lỗi JavaScript
+  ✓ màn hình lớn: không console.error
+  ✓ màn hình lớn: không gọi Firestore / Firebase Auth
+  (2025.4s)
+
+✗ FAIL — 906/907 kiểm tra, 31 bộ, 3225s
