@@ -26,6 +26,8 @@
 <link rel="stylesheet" href="css/arena-kinds.css">
 <link rel="stylesheet" href="css/arena-lv.css">
 <link rel="stylesheet" href="css/arena-san.css">
+<link rel="stylesheet" href="css/canh3d.css">
+<link rel="stylesheet" href="css/arena-tq.css">
 <link rel="stylesheet" href="css/ui-select.css">
 <link rel="stylesheet" href="css/modern-ui.css">
 </head>
@@ -55,7 +57,7 @@
       <button type="button" class="ar-role" role="tab" data-role="solo"><b>Chơi một mình</b></button>
     </nav>
     <!-- Các thẻ trên chỉ còn cho máy cũ đã quen; học sinh đi từ Sân trường vào từng phòng, ở phòng nào cũng có đường về sân (css/arena-san.css) -->
-    <div class="sn-ve" id="arVe"><button type="button" class="ar-btn ar-btn-ghost" data-goto-role="san">Về sân trường</button><b id="arVeTen"></b></div>
+    <div class="sn-ve" id="arVe"><button type="button" class="ar-btn ar-btn-ghost" data-goto-role="san">Về sân trường</button><b id="arVeTen"></b><button type="button" class="ar-btn ar-btn-ghost sn-ve-tq" id="arVeTq" hidden>Tham quan phòng</button></div>
 
     <!-- ── TRANH CẢNH VIỆT NAM: tự đổi theo lễ, hội trong năm hoặc em/thầy cô tự chọn (js/arena/arena-viet.js) ── -->
     <figure class="vn-canh" id="arCanh">
@@ -405,6 +407,9 @@
 <script src="js/arena/arena-room-hype.js"></script>
 <script src="js/arena/arena-words.js"></script>
 <script src="js/arena/arena-lobby-fun.js"></script>
+<script src="js/canh3d.js"></script>
+<script src="js/arena/arena-tq-core.js"></script>
+<script src="js/arena/arena-tq.js"></script>
 <script src="js/arena/arena-san.js"></script>
 <script src="js/arena/arena-room.js"></script>
 <script src="js/arena/arena-board.js"></script>

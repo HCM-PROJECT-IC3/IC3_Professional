@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khám phá máy tính: phần cứng và kiến trúc</title>
+  <meta name="description" content="Mở thân máy ra xem từng bộ phận, hiểu kiến trúc Von Neumann, cấu trúc phân tầng của PC và laptop, cách tháo lắp bằng ảnh chụp thật. Cuộn để đi qua từng chặng.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="lib/fonts/fonts.css">
+  <link rel="stylesheet" href="css/accessibility.css">
+  <link rel="stylesheet" href="css/canh3d.css">
+  <link rel="stylesheet" href="css/kham-pha.css">
+</head>
+<body class="kp">
+  <!-- Khám phá máy tính: kể chuyện 3D theo cuộn trang. Cảnh + chặng dựng bằng js/kham-pha/kp-app.js từ dữ liệu js/kham-pha/kp-core.js.
+       Mỗi chặng (section.kp-c) cao đúng 1 màn; vị trí cuộn quyết định camera và linh kiện nào được kéo ra. 0 Firebase. -->
+  <main class="kp-cuon" data-cuon tabindex="-1" aria-label="Khám phá máy tính">
+    <div class="kp-dinh">
+      <div class="kp-canh" aria-hidden="true"><div class="kp-tg"></div></div>
+      <header class="kp-dau">
+        <a class="kp-ve" href="index.html" aria-label="Về trang chủ"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <h1><i aria-hidden="true"></i>Khám phá máy tính</h1>
+        <ol class="kp-cham-list" aria-label="Các chặng"></ol>
+      </header>
+      <div class="kp-thanh" aria-hidden="true"><i></i></div>
+    </div>
+    <noscript><p class="kp-noscript">Trang này cần bật JavaScript để dựng cảnh 3D.</p></noscript>
+  </main>
+  <script src="js/canh3d.js"></script>
+  <script src="js/kham-pha/kp-core.js"></script>
+  <script src="js/kham-pha/kp-anh.js"></script>
+  <script src="js/kham-pha/kp-app.js"></script>
+  <script src="js/kham-pha/kp-huong-dan.js"></script>
+  <script src="js/sw-register.js"></script>
+</body>
+</html>

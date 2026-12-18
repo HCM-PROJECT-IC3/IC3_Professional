@@ -27,7 +27,7 @@
   // Camera góc nhìn thứ ba: phóng quanh em (máy tính / điện thoại), em đứng ở 80% chiều cao khung, nhìn trước theo hướng đi
   const ZOOM_PC = 1.45, ZOOM_DT = 1.15, MAT = .8;
   let banMo = false; // đang mở Bản đồ (toàn cảnh)
-  const PH = ART.PHONG, P = BC.PHONG;
+  const PH = ART.PHONG, P = BC.PHONG, TQ = global.EduArenaTq; // TQ: tham quan phòng 3D (không có file đó thì vào phòng như cũ)
   const phongCho = (id) => { const x = PH[id].x; return { id, phong: id, x: x + 37, y: Y0, hop: [x - 106, 148, 212, 114], cua: [x + 10, 196, 54, 66], den: [x + 37, 230], chu: P[id].ten }; }; // "Đến đây" ngay trên cửa (camera phóng to vẫn thấy)
   // Chỗ bấm được: hop = vùng bấm (tranh), cua = phần sáng lên khi là nơi cần đến, den = chân dấu "Đến đây", (x, y) = chỗ em đứng
   const KHU = {
@@ -592,14 +592,23 @@
   function toi(c, theoDuong) {
     if (!c.phong) { c.di(); return; }
     const p = A.profile(), kq = theoDuong && BC.daMo(p, c.phong) ? 'vao' : BC.vaoPhong(p, c.phong, S.nv);
-    if (kq === 'vao') { vao(c.phong); return; }
+    if (kq === 'vao') { if (TQ && TQ.co(c.phong) && global.EduArenaTqCore.tuDong(c.phong, p)) { dong(); thamQuan(c.phong, 'vao'); return; } vao(c.phong); return; }
     const a = KHU[S.khu].ai.find((x) => x.phong === c.phong) || KHU[S.khu].ai.find((x) => x.giao), T = S.nv.phong && P[S.nv.phong], ten = P[c.phong].ten;
     const den = T ? [`Đi tới ${T.ten}`, () => diToi(S.nv.phong)] : null;
     if (kq === 'khoa') {
-      noi(a.id, `${ten} mở khi em đã luyện ${P[c.phong].mo} trận ở Phòng Tin học, em đang có ${p.games || 0} trận. ${S.nv.viec}`, [den, ['Ở lại sân', dong]].filter(Boolean));
+      const xem = TQ && TQ.co(c.phong) ? ['Xem trước bên trong', () => { dong(); thamQuan(c.phong, 'khoa'); }] : null;
+      noi(a.id, `${ten} mở khi em đã luyện ${P[c.phong].mo} trận ở Phòng Tin học, em đang có ${p.games || 0} trận. ${S.nv.viec}`, [den, xem, ['Ở lại sân', dong]].filter(Boolean));
     } else {
       noi(a.id, `Không sao, em đi nhầm phòng thôi. Đây là ${ten}, nơi ${P[c.phong].muc}. Việc của em bây giờ ở ${T.ten}.`, [den, [`Vẫn vào ${ten}`, () => vao(c.phong)]]);
     }
+  }
+  /** Tham quan phòng: kể chuyện 3D theo cuộn trang (js/arena/arena-tq.js). kieu 'vao' xong thì vào luôn, 'xem' / 'khoa' thì về chỗ cũ. */
+  function thamQuan(id, kieu) {
+    A.sfx('click');
+    TQ.mo(id, { kieu, xong: (kq) => {
+      if (kq === 'vao') vao(id);
+      else if (A.role() === 'san' && S && S.khung) S.khung.focus({ preventScroll: true });
+    } });
   }
   /** Mở đúng nội dung của phòng. */
   function vao(id) {
@@ -629,7 +638,12 @@
   }
   // Tên phòng ở dải "Về sân trường" của các màn con
   const TEN_VAI = { student: 'Lớp học', solo: 'Phòng Tin học', minigame: 'Phòng Truyền thống: Hành trình IC3', teacher: 'Thầy cô mở phòng cho cả lớp' };
-  function veTen() { const t = $('arVeTen'); if (t) t.textContent = TEN_VAI[A.role()] || ''; }
+  // Đang ở trong phòng nào thì nút "Tham quan phòng" mở lại đúng phòng đó
+  const PHONG_VAI = { student: 'lop', solo: 'tin', minigame: 'tt' };
+  function veTen() {
+    const t = $('arVeTen'); if (t) t.textContent = TEN_VAI[A.role()] || '';
+    const b = $('arVeTq'), id = PHONG_VAI[A.role()]; if (b) b.hidden = !(TQ && id && TQ.co(id));
+  }
 
   if (box) {
     box.addEventListener('click', (e) => {
@@ -781,8 +795,18 @@
     return `<div class="sn-phong" style="--cot:${cot};--hang:${Math.max(1, Math.ceil(n / cot))}"><svg class="sn-nen" viewBox="0 40 1280 390" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${ART.bg('san', null, canhNay())}</svg><div class="sn-hang">${list.map((x) =>
       `<button type="button" class="sn-hs${x.off ? ' is-off' : ''}${x.moi ? ' is-moi' : ''}" data-who="${esc(x.id)}" title="${esc(x.name)}${x.off ? ' (mất kết nối)' : ''}, bấm để sửa tên hoặc mời ra"><span class="sn-hinh" aria-hidden="true">${x.hinh || B.svg(BC.valid(x.ban) ? x.ban : BC.ofName(x.name))}</span><span class="sn-ten">${esc(goi(x.name))}</span></button>`).join('')}</div></div>`;
   }
-  global.EduArenaSan = { ve, roomYard, openDo, state: () => S, KHU };
+  global.EduArenaSan = { ve, roomYard, openDo, thamQuan, state: () => S, KHU };
+  const veTq = $('arVeTq');
+  if (veTq) veTq.addEventListener('click', () => { const id = PHONG_VAI[A.role()]; if (TQ && id) thamQuan(id, 'xem'); });
   thay();
   veTen();
   hien();
+  // ?thamquan=tin (lop | tin | tv | tt): mở thẳng tham quan phòng đó, vd thầy cô chiếu lên máy chiếu giới thiệu phòng máy
+  try {
+    const q = new URLSearchParams(location.search).get('thamquan');
+    if (q && TQ && TQ.co(q) && A.role() === 'san') {
+      const p = A.profile(), kieu = BC.daMo(p, q) ? 'vao' : 'khoa';
+      setTimeout(() => thamQuan(q, kieu), 0);
+    }
+  } catch (e) { /* trình duyệt cũ không có URLSearchParams: bỏ qua */ }
 })(window);
