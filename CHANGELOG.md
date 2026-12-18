@@ -23,6 +23,54 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 18/12/2026 (3) — Khám phá máy tính: giống máy thật hơn, cấu trúc phân tầng, tháo lắp PC và laptop bằng ảnh thật
+
+- **Cảnh 3D giống máy thật hơn**: RAM có chip nhớ và chân mạ vàng; tản nhiệt dạng tháp có lá tản, 3 ống đồng, quạt bên hông;
+  card đồ họa có 3 quạt ở mặt dưới, tai bắt vít, ổ cắm nguồn phụ; bo mạch chủ có đầu nguồn 24 chân và bó cáp, nguồn CPU 8 chân,
+  pin CMOS, cổng SATA, tản nhiệt VRM và chipset, lỗ vít bắt cọc đỡ, khe PCIe x1; bộ nguồn có lưới quạt; ổ HDD có nhãn;
+  mặt trước thân máy có cổng USB, cổng âm thanh; thân máy có chân đế. Nhãn "Thân máy" không còn bị thanh đầu trang che.
+- **3 chặng mới (16 chặng)** trước Tự kiểm tra:
+  13. Cấu trúc phân tầng của PC: thân máy tách thành 4 tầng (vỏ, bộ nguồn, ổ cứng / bo mạch chủ / CPU, RAM, SSD, card đồ họa / tản nhiệt).
+  14. Laptop: dựng một chiếc laptop 3D, các tầng nâng lên theo cuộn (vỏ đáy; bo mạch, pin, quạt, RAM, SSD; khung sườn; bàn phím, touchpad; màn hình).
+  15. Tháo lắp PC và laptop: hai nút mở **hướng dẫn bằng ảnh chụp thật** (PC 13 bước, laptop 8 bước), ảnh có số chú thích
+      và danh sách chú thích bên cạnh, nhắc an toàn (rút điện, chống tĩnh điện, rút cáp pin trước, không mở bộ nguồn). Phím ← → đổi bước, Esc đóng.
+  Tự kiểm tra thêm 2 câu (rút cáp pin, CPU laptop hàn chết): 6 câu.
+- Thẻ chữ các chặng Mở nắp, Bo mạch chủ, CPU, RAM, Ổ lưu trữ, Card đồ họa, Phân tầng, Laptop có **ảnh thật nhỏ**; bấm vào mở đúng bước hướng dẫn có ảnh đó.
+- **Ảnh**: 21 ảnh từ Wikimedia Commons (giấy phép CC BY, CC BY-SA, CC0), tải về một lần, thu nhỏ rộng 960 px, đổi sang WebP,
+  lưu ở `img/kham-pha/` (tổng khoảng 1,8 MB, mỗi ảnh dưới 250 KB, chỉ tải khi mở hướng dẫn hoặc tới thẻ có ảnh).
+  Mỗi ảnh ghi tác giả, giấy phép, link ảnh gốc và link giấy phép ngay dưới ảnh (bảng ở `js/kham-pha/kp-anh.js`).
+  Trang không gọi Commons khi chạy.
+- Trang chủ: tiến độ đếm trên 16 chặng. Em đã xem hết 13 chặng cũ sẽ thấy "13/16" cho tới khi xem các chặng mới.
+- **Firebase / Apps Script: 0 lượt đọc, 0 lượt ghi** (không đổi). Không thư viện ngoài.
+- Kiểm thử: `node js/kham-pha/__tests__/kp-anh.test.js` (file ảnh có thật, đúng kích thước, giấy phép, toạ độ chú thích, không ảnh thừa);
+  `kp-core.test.js` cập nhật cho 16 chặng; bộ e2e `kham-pha` thêm 9 kiểm tra (tách tầng PC, laptop, hộp hướng dẫn trên máy tính và điện thoại).
+
+## 18/12/2026 (2) — Khám phá máy tính: phần cứng và kiến trúc máy tính, kể chuyện 3D theo cuộn
+
+- **Trang mới `kham-pha-may-tinh.html`**, mở từ trang chủ: mục "Khám phá máy tính" ở thanh trái (màn rộng) và trong ngăn "Thêm" (điện thoại). Em cuộn, vuốt, dùng phím mũi tên hoặc bấm Tiếp để đi qua 13 chặng:
+  1. Bộ máy tính làm 4 việc: vào, xử lý, lưu trữ, ra. 2. Thiết bị vào (bàn phím, chuột) và thiết bị ra (màn hình, loa).
+  3. Tháo nắp hông thân máy (nắp trượt ra theo cuộn). 4. Bo mạch chủ, đường bus, chip ROM giữ BIOS.
+  5. CPU: tản nhiệt và quạt được nhấc lên theo cuộn, GHz là gì. 6. RAM được kéo ra: nhanh nhưng tắt máy là mất.
+  7. SSD M.2 và HDD: lưu lâu dài, khác nhau ở đâu. 8. Card đồ họa và bộ nguồn (220 V xoay chiều thành 12 V, 5 V, 3,3 V một chiều).
+  9. Kiến trúc Von Neumann: khối vào, CPU, bộ nhớ, ra và bus lần lượt hiện ra khi cuộn. 10. Bên trong CPU: CU, ALU, thanh ghi và vòng Lấy lệnh, Giải mã, Thực hiện.
+  11–12. Theo một lần bấm phím A: chấm cam đi theo cuộn từ bàn phím qua cáp, CPU, RAM, card đồ họa tới màn hình, chữ A hiện lên.
+  13. Tự kiểm tra 4 câu, chấm ngay, câu sai nói đáp án đúng và lý do; nút "Luyện bài Phần cứng" mở thẳng IC3 LV1 Bài 1 ở trang chủ.
+- Mở thẳng một chặng: `kham-pha-may-tinh.html#cpu` (`tong`, `vaora`, `mo`, `bo`, `cpu`, `ram`, `luu`, `gpu`, `kientruc`, `chutrinh`, `phim`, `hien`, `kiemtra`). Thầy cô chiếu lên máy chiếu để giảng bài phần cứng.
+- Trang chủ ghi tiến độ cạnh mục: "5/13" (bấm vào là xem tiếp từ chặng đó) hoặc "Xong" khi đã làm tự kiểm tra.
+- Bộ dựng khối 3D và camera theo cuộn tách ra `js/canh3d.js` + `css/canh3d.css`, dùng chung với Tham quan phòng của Đấu trường.
+- **Firebase / Apps Script: 0 lượt đọc, 0 lượt ghi.** Tiến độ lưu ở localStorage `eduquiz_khampha_v1`. Không ảnh, không thư viện ngoài.
+- Kiểm thử: `node js/kham-pha/__tests__/kp-core.test.js`; bộ e2e mới `kham-pha` (máy tính 1366×650 và điện thoại).
+
+## 18/12/2026 — Tham quan phòng: kể chuyện 3D theo cuộn trang cho phòng máy và các phòng chức năng
+
+- **Lần đầu em vào Phòng Tin học, Thư viện hay Phòng Truyền thống**, trường mở phần "Tham quan" trước. Căn phòng được dựng 3D bằng khối phẳng. Em cuộn chuột, vuốt hoặc bấm Tiếp thì camera đi qua từng góc phòng, mỗi chặng có một thẻ chữ ngắn. Nút "Bỏ qua, vào phòng" luôn ở góc trên. Máy ghi lại là em đã xem (lưu trên máy), lần sau em vào thẳng.
+- **Phòng máy vi tính (6 chặng):** toàn cảnh phòng, bộ máy của em có nhãn Màn hình, Bàn phím, Chuột, Thân máy (thiết bị vào, thiết bị ra, đúng bài đầu IC3), màn hình đang mở câu hỏi, bảng ghi việc hôm nay theo đúng số câu của em, nội quy phòng máy, rồi chỗ ngồi của em.
+- **Thư viện:** kệ sách theo từng bài, Sổ tay câu sai mở trên bàn, 4 hộp ôn cách quãng (hôm nay, 1, 3, 7 ngày). **Phòng Truyền thống:** 7 bảng 7 vùng của Hành trình IC3 (lấy đúng tên vùng), Trùm cuối, tủ kỷ vật có sao và rương xu. **Lớp học:** bảng đen có mã phòng, bàn của em đang mở ô nhập mã. Lớp học không tự mở (em vào theo mã thầy cô, cần nhanh), xem bằng nút.
+- **Xem lại / xem trước:** đang ở trong phòng thì bấm "Tham quan phòng" cạnh "Về sân trường". Phòng còn khoá thì lời nhắc có thêm nút "Xem trước bên trong", chặng cuối nói còn mấy trận nữa thì mở. Thầy cô chiếu giới thiệu phòng: `arena.html?thamquan=tin` (hoặc `lop`, `tv`, `tt`).
+- Giao diện: thẻ chữ nền trắng đặc, viền đậm (đọc được từ cuối phòng máy), đồ vật của chặng đang đọc viền vàng. Không gradient mượt, không phát sáng, không emoji. Điện thoại: cảnh ở nửa trên, thẻ chữ ở dưới, chữ từ 16px. Bật "giảm chuyển động" thì camera nhảy thẳng tới chỗ, không trôi.
+- **Firebase / Apps Script: 0 lượt đọc, 0 lượt ghi.** Chỉ thêm 1 cờ `tqXem` vào hồ sơ Đấu trường trên máy (localStorage). Thêm 3 file tĩnh: `js/arena/arena-tq-core.js`, `js/arena/arena-tq.js`, `css/arena-tq.css` (~42 KB chưa nén, không ảnh).
+- Kiểm thử: `node js/arena/__tests__/arena-tq-core.test.js`; bộ e2e `arena-san` kiểm cả luồng tham quan trên máy tính và điện thoại.
+
 ## 17/12/2026 (4) — Sân trường: các bạn tương tác với nhau, người vẽ có khối
 
 - **Các bạn tự sống trong sân:** cứ 7–11 giây có một cảnh nhỏ. Nam và Bống chuyền bóng qua lại (người sút co chân, bóng nảy và lăn, người kia bắt và nói một câu). Minh sang rủ Lan đi đá bóng, Bống sang hỏi thầy về Hành trình IC3. Ở cổng trường, Tí mua bánh mì, Hoa hỏi căn-tin có gì. Người đi sang thì bước chân, quay mặt về phía nhau, nói xong thì quay về chỗ cũ. Cảnh chỉ chạy khi không có hộp thoại, không mở Bản đồ và tab đang hiện; bật "giảm chuyển động" thì tắt hết.

@@ -85,10 +85,38 @@ export default async function (ctx) {
     check('tới Thư viện còn khoá → cô thủ thư giải thích, vẫn ở sân', await toi(p, () => /thủ thư/.test(document.querySelector('.sn-loi:not([hidden])')?.innerText || '') && /mở khi/.test(document.querySelector('.sn-loi').innerText) && EduArena.api.role() === 'san'));
     check('lời giải thích nằm trong khung', !(await trongKhung(p)).length, await trongKhung(p));
     await shot(p, 'san-khoa.png');
+    // Phòng còn khoá vẫn xem trước được bên trong (Tham quan phòng, js/arena/arena-tq.js), không tính là đã xem
+    const nutKhoa = await p.evaluate(() => [...document.querySelectorAll('.sn-loi [data-loi]')].map((b) => b.textContent));
+    await p.evaluate(() => { const b = [...document.querySelectorAll('.sn-loi [data-loi]')].find((x) => x.textContent === 'Xem trước bên trong'); if (b) b.click(); });
+    const xt = await toi(p, () => document.getElementById('arTq')?.open);
+    const xt2 = await p.evaluate(() => ({ ten: document.getElementById('arTqTen')?.innerText, cuoi: document.querySelector('.tq-c:last-of-type')?.innerText, nut: [...document.querySelectorAll('.tq-c:last-of-type [data-kq]')].map((b) => b.textContent) }));
+    await p.evaluate(() => document.querySelector('.tq-c:last-of-type [data-kq]')?.click()); await sleep(200);
+    check('phòng còn khoá: nút "Xem trước bên trong" → tham quan Thư viện, chặng cuối nói còn mấy trận, chỉ có Về sân trường', nutKhoa.includes('Xem trước bên trong') && xt && /Thư viện/.test(xt2.ten) && /mở khi em đã luyện 1 trận/.test(xt2.cuoi) && xt2.nut.join() === 'Về sân trường'
+      && await p.evaluate(() => EduArena.api.role() === 'san' && !document.getElementById('arTq').open && !(EduArena.api.profile().tqXem || {}).tv), { nutKhoa, xt2 });
+    await p.evaluate(() => document.querySelector('[data-cho="tv"]').click());
+    await toi(p, () => !!document.querySelector('.sn-loi:not([hidden]) [data-loi="0"]'));
     await p.evaluate(() => document.querySelector('.sn-loi [data-loi="0"]').click());
-    check('bấm "Đi tới Phòng Tin học" → em đi tới, vào đúng Phòng Tin học', await toi(p, () => EduArena.api.role() === 'solo'));
+    // Lần đầu vào Phòng Tin học (phòng máy vi tính): kể chuyện 3D theo cuộn trang rồi mới vào
+    check('lần đầu tới Phòng Tin học → mở Tham quan phòng máy, chưa vào phòng', await toi(p, () => document.getElementById('arTq')?.open && EduArena.api.role() === 'san'));
+    const tq = await p.evaluate(async () => {
+      const c = document.querySelector('.tq-cuon'), cam0 = EduArenaTq.state().cam.slice(), n = document.querySelectorAll('.tq-c').length;
+      c.scrollTop = c.clientHeight; await new Promise((r) => setTimeout(r, 1000));
+      const T = EduArenaTq.state();
+      return { n, cham: document.querySelectorAll('.tq-cham [data-den]').length, k: T.k, bay: T.cam.some((v, i) => Math.abs(v - cam0[i]) > 5),
+        nhan: [...document.querySelectorAll('.c3-nhan.is-sang')].map((e) => e.innerText), ro: getComputedStyle(document.querySelector('.tq-c.is-on .tq-the')).opacity, chu: document.querySelector('.tq').innerText, xem: EduArena.api.profile().tqXem, mo3d: getComputedStyle(document.querySelector('.tq-tg')).transformStyle };
+    });
+    check('tham quan: 6 chặng; cuộn 1 màn → camera bay tới máy của em, hiện tên Màn hình, Bàn phím, Chuột, Thân máy', tq.n === 6 && tq.cham === 6 && tq.k === 1 && tq.bay && tq.mo3d === 'preserve-3d' && ['Màn hình', 'Bàn phím', 'Chuột', 'Thân máy'].every((x) => tq.nhan.includes(x)) && tq.ro === '1', tq);
+    check('tham quan: không emoji, không dấu chấm than; ghi "đã xem" trên máy để lần sau vào thẳng', !EMOJI.test(tq.chu) && !/!/.test(tq.chu) && tq.xem && tq.xem.tin === 1, tq.xem);
+    await shot(p, 'san-tham-quan.png');
+    await p.evaluate(() => document.querySelector('.tq-c:last-of-type [data-kq="vao"]').click());
+    check('chặng cuối bấm "Vào phòng máy" → vào đúng Phòng Tin học', await toi(p, () => EduArena.api.role() === 'solo' && !document.getElementById('arTq').open));
     const ve = await p.evaluate(() => ({ nut: document.querySelector('#arVe').offsetParent !== null, ten: document.getElementById('arVeTen').textContent, xu: EduArena.api.profile().coins }));
     check('trong phòng có đường về sân, không bị trừ xu', ve.nut && ve.ten === 'Phòng Tin học' && ve.xu === xu0, { ve, xu0 });
+    await p.evaluate(() => document.getElementById('arVeTq').click());
+    const xl = await toi(p, () => document.getElementById('arTq')?.open);
+    const xl2 = await p.evaluate(() => ({ cuoi: [...document.querySelectorAll('.tq-c:last-of-type [data-kq]')].map((b) => b.textContent), bo: document.querySelector('.tq-bo').textContent }));
+    await p.keyboard.press('Escape'); await sleep(200);
+    check('trong phòng: nút "Tham quan phòng" xem lại được, cuối là Ở lại phòng; Esc đóng mà vẫn ở phòng', xl && xl2.cuoi.join() === 'Ở lại phòng' && xl2.bo === 'Đóng' && await p.evaluate(() => !document.getElementById('arTq').open && EduArena.api.role() === 'solo'), xl2);
     await p.evaluate(() => document.querySelector('#arVe [data-goto-role="san"]').click()); await sleep(300);
     check('về sân: em đứng ngay trước cửa Phòng Tin học', await p.evaluate(() => EduArena.api.role() === 'san' && Math.abs(EduArenaSan.state().x - 412) < 30));
 
@@ -198,8 +226,13 @@ export default async function (ctx) {
     check('điện thoại: nhiệm vụ Phòng Truyền thống, không tràn ngang', a <= 0 && /Truyền thống/.test(await p.evaluate(() => document.querySelector('.sn-nv').innerText)), a);
     await p.evaluate(() => document.querySelector('[data-dua]').click());
     let ra = [];
-    for (let i = 0; i < 14 && await p.evaluate(() => EduArena.api.role()) === 'san'; i++) { ra = ra.concat(await trongKhung(p)); await sleep(300); }
-    check('điện thoại: em đi suốt đường vẫn trong khung, tới nơi mở Hành trình IC3', !ra.length && await p.evaluate(() => EduArena.api.role()) === 'minigame', ra);
+    for (let i = 0; i < 14 && await p.evaluate(() => EduArena.api.role() === 'san' && !document.getElementById('arTq')?.open); i++) { ra = ra.concat(await trongKhung(p)); await sleep(300); }
+    // Lần đầu vào Phòng Truyền thống: tham quan 3D; trên điện thoại cảnh ở trên, thẻ chữ ở dưới, chữ không nhỏ hơn 14px
+    const dt = await p.evaluate(() => { const d = document.getElementById('arTq'), t = d && d.querySelector('.tq-c.is-on .tq-the'), r = t && t.getBoundingClientRect(); return d && d.open ? { ten: document.getElementById('arTqTen').innerText, trong: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, duoi: r.top > innerHeight * .4, chu: Math.min(...[...t.querySelectorAll('p, h3, button')].map((e) => parseFloat(getComputedStyle(e).fontSize))), ngang: d.querySelector('.tq-cuon').scrollWidth - d.querySelector('.tq-cuon').clientWidth } : null; });
+    check('điện thoại: lần đầu tới Phòng Truyền thống → tham quan, thẻ chữ nằm trọn ở nửa dưới, chữ ≥ 14px, không tràn ngang', !ra.length && !!dt && /Truyền thống/.test(dt.ten) && dt.trong && dt.duoi && dt.chu >= 14 && dt.ngang <= 0, { ra, dt });
+    await shot(p, 'san-tham-quan-m.png');
+    await p.evaluate(() => document.querySelector('.tq-bo').click());
+    check('điện thoại: "Bỏ qua, vào phòng" → mở Hành trình IC3', await toi(p, () => EduArena.api.role() === 'minigame'));
     const tiep = await p.evaluate(() => { const b = document.querySelector('.ar-q-tiep[data-tiep]'); return b ? { chu: b.innerText, id: b.dataset.tiep, co: !!document.querySelector('.ar-q-node.is-next') } : null; });
     check('Phòng Truyền thống: nút "Chơi chặng tiếp theo" trùng chặng đang sáng trên bản đồ', !!tiep && /Chơi chặng tiếp theo/.test(tiep.chu) && tiep.co, tiep);
     await p.evaluate(() => document.querySelector('.ar-q-tiep').click());

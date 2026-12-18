@@ -273,3 +273,7 @@
   #lobby .lobby-hero .lobby-staff-label { padding: .35rem .6rem; font-size: .82rem; }
 }
 [data-theme="dark"] #lobby .lobby-card .btn-start:disabled { background: #262d36; border-color: #3a4450; color: #aab4be; }
+
+/* Mục "Khám phá máy tính" ở thanh trái: số chặng đã xem nằm cuối dòng (js/kham-pha/kp-lobby.js) */
+#lobbyKhamPha { text-decoration: none; }
+#lobbyKhamPha .lobby-nav-tien { margin-left: auto; padding: 0 .4rem; border: 1px solid currentColor; border-radius: 4px; font-size: .8rem; font-weight: 700; line-height: 1.4; }
