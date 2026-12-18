@@ -1977,6 +1977,7 @@ function viewFill(root) {
   $$('[data-gw]', root).forEach(b => b.onclick = () => { UI.wkGen = Math.max(1, genN() + +b.dataset.gw); UI.wkGenOn = curWeek(); saveUI(); render(); });
   const g = $('#wkGen'); if (g) g.onclick = () => genCopy();
   const gx = $('#wkXlsx'); if (gx) gx.onclick = () => genXlsx(gx);
+  const gp = $('#wkPush'); if (gp) gp.onclick = () => genPush(gp);
   if (!WK) return;
   $('#wkTeacher').onchange = ev => { WK.teacher = ev.target.value; render(); };
   $('#wkZero').onchange = ev => { UI.wkZero = ev.target.checked; saveUI(); };
@@ -2101,9 +2102,10 @@ function genPanel() {
       </tbody></table></div>
       ${nGuess || nNo ? `<p class="faint" style="margin:10px 0 0">${nGuess ? `${nGuess} ô Tiết TKB có dấu ? là đoán (lớp đổi thứ dạy)` : ''}${nGuess && nNo ? ' · ' : ''}${nNo ? `${nNo} ô chưa biết tiết TKB (để trống khi dán)` : ''}.</p>` : ''}` : emptyBox('grid', 'Sổ lớp chưa có tiết nào trong tuần này')}
     </div>
-    ${g.rows.length ? `<div class="panel-b row gap-s" style="border-top:1px solid var(--line)"><button type="button" class="btn primary" id="wkXlsx">${ic('download')}Xuất Excel bảng tuần ${pad(n)}</button>
+    ${g.rows.length ? `<div class="panel-b row gap-s" style="border-top:1px solid var(--line)"><button type="button" class="btn primary" id="wkPush">${ic('upload')}Ghi tuần ${pad(n)} vào Google Sheet</button>
+      <button type="button" class="btn" id="wkXlsx">${ic('download')}Xuất Excel</button>
       <button type="button" class="btn" id="wkGen">${ic('clip')}Sao chép để dán vào Sheet cũ</button>
-      <span class="faint">File .xlsx in được ngay (A4 ngang, có quốc hiệu, viền, chữ ký). Cần link Google Sheet: tải file lên Drive → Mở bằng Google Trang tính.</span></div>` : ''}
+      <span class="faint">Ghi thẳng: app tự tạo tab Tuần ${pad(n)} từ tab tuần trước trong Sheet của trường (cài 1 lần). File .xlsx in được ngay (A4 ngang, có quốc hiệu, viền, chữ ký). Cần link Google Sheet: tải file lên Drive → Mở bằng Google Trang tính.</span></div>` : ''}
   </section>`;
 }
 /** Bảng tuần từ sổ lớp → file Excel định dạng in (js/so-dau-bai/sdb-xlsx.js, ExcelJS tải khi bấm lần đầu). */
@@ -2128,6 +2130,68 @@ async function genXlsx(btn) {
   try { await window.EduSdbXlsx.exportWeek(data); toast(`Đã tải Bảng tuần ${pad(g.n)} (.xlsx)`); }
   catch (e) { toast((window.eduErrorText ? eduErrorText(e) : e.message) || 'Không tạo được file Excel'); }
   finally { btn.disabled = false; btn.innerHTML = old; }
+}
+/** Ghi thẳng bảng tuần vào Sheet của trường qua Apps Script gắn Sheet (js/so-dau-bai/apps-script/GhiBangTuan.gs). */
+function genPushSetup(then) {
+  const cfg = S.settings.wkPush || {};
+  const m = modal('Kết nối Google Sheet bảng tuần', `
+    <ol style="padding-left:20px;line-height:1.7">
+      <li>Mở sổ đầu bài → <b>Tiện ích mở rộng → Apps Script</b> → dấu <b>+</b> cạnh Tệp → Tập lệnh, đặt tên GhiBangTuan, dán mã: <button type="button" class="btn sm" id="wpCode">${ic('clip')}Sao chép mã script</button></li>
+      <li>Ở tệp mã cũ, trong hàm <b>doPost</b>, thêm dòng này ngay dưới dòng <code>if (p.action === 'week')</code>:<br><code>if (p.action === 'bangTuan') return out_(sdbBangTuan_(p));</code></li>
+      <li>Lưu → <b>Triển khai → Quản lý các bản triển khai</b> → bút chì → Phiên bản mới → Triển khai. Chép URL kết thúc bằng /exec.</li>
+    </ol>
+    <label class="fld"><span>URL ứng dụng web</span><input class="inp" id="wpUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(cfg.url || '')}"></label>
+    <label class="fld"><span>Mã bảo vệ (dòng TOKEN trong mã cũ)</span><input class="inp" id="wpTok" value="${esc(cfg.token || '')}"></label>`,
+    '<button type="button" class="btn" data-close>Huỷ</button><button type="button" class="btn primary" id="wpSave">Lưu & ghi</button>');
+  $('#wpCode', m).onclick = async () => {
+    try { const t = await (await fetch('js/so-dau-bai/apps-script/GhiBangTuan.gs', { cache: 'no-cache' })).text(); await navigator.clipboard.writeText(t); toast('Đã sao chép mã – dán vào tệp mới trong Apps Script'); }
+    catch { toast('Không tải hoặc không sao chép được mã script'); }
+  };
+  $('#wpSave', m).onclick = () => {
+    const url = $('#wpUrl', m).value.trim(), token = $('#wpTok', m).value.trim();
+    if (/docs\.google\.com\/spreadsheets/.test(url)) return toast('Đây là link của Sheet. Cần link ứng dụng web: trong Apps Script bấm Triển khai → Quản lý các bản triển khai → chép URL bắt đầu bằng script.google.com, kết thúc bằng /exec');
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) return toast('URL phải là link ứng dụng web Apps Script, kết thúc bằng /exec');
+    if (!token) return toast('Nhập mã bảo vệ');
+    S.settings.wkPush = { url, token }; save();
+    m.querySelector('[data-close]').click(); then();
+  };
+}
+async function genPush(btn, overwrite) {
+  const cfg = S.settings.wkPush;
+  if (!cfg || !cfg.url || !cfg.token) return genPushSetup(() => genPush(btn));
+  const zero = UI.wkZero !== false, g = genWeek(genN());
+  if (!g.rows.length) return toast('Tuần này chưa có tiết nào');
+  const per = {};
+  g.rows.forEach(x => { if (x.teacher) per[x.teacher] = (per[x.teacher] || 0) + 1; });
+  const last = g.rows.reduce((m, x) => (x.date > m ? x.date : m), g.dates[4]);
+  const body = {
+    action: 'bangTuan', token: cfg.token, n: g.n, overwrite: !!overwrite, total: g.rows.length,
+    weekText: `Tuần học thứ ${g.n} (Từ ngày ${WKL.dmy(g.dates[0])} đến ngày ${WKL.dmy(last)})`,
+    rows: g.rows.map(x => [WKL.dmy(x.date), x.cls, x.tkb, x.ppct, x.lesson, ...WKL.absentCells(x.absent, x.past && x.known, zero), x.cmt || '', x.teacher, x.plan ? 'Dự kiến' : '']),
+    plan: WKL.planBlock(g.rows, g.dates[0]), teachers: Object.entries(per),
+  };
+  const old = btn.innerHTML;
+  btn.disabled = true; btn.textContent = 'Đang ghi vào Sheet…';
+  try {
+    // text/plain: không preflight CORS; Apps Script trả JSON qua chuyển hướng googleusercontent
+    const r = await (await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
+    if (r.exists) {
+      const m = modal(`Sheet đã có tab Tuần ${pad(g.n)}`, '<p>Ghi đè tab đó bằng bảng tuần mới? Chữ đã sửa tay trong tab sẽ mất.</p>',
+        '<button type="button" class="btn" data-close>Huỷ</button><button type="button" class="btn primary" id="wpOver">Ghi đè</button>');
+      $('#wpOver', m).onclick = () => { m.querySelector('[data-close]').click(); genPush(btn, true); };
+      return;
+    }
+    if (!r.ok) {
+      if (/mã (kết nối|bảo vệ)/i.test(r.error || '')) { toast(r.error); return genPushSetup(() => genPush(btn)); }
+      throw new Error(r.error || 'Apps Script báo lỗi');
+    }
+    const id = (/\/d\/([\w-]+)/.exec(UI.wkLink || '') || [])[1];
+    toast(`Đã ghi ${r.sheet}: ${r.rows} tiết`);
+    if (id) window.open(`https://docs.google.com/spreadsheets/d/${id}/edit#gid=${r.gid}`, '_blank', 'noopener');
+  } catch (e) {
+    if (e instanceof TypeError) return toast('Google chặn yêu cầu: bản triển khai chưa mở cho “Bất kỳ ai”. Vào Triển khai → Quản lý các bản triển khai → bút chì → Ai có quyền truy cập: Bất kỳ ai → Triển khai. Mở thử URL /exec trên trình duyệt phải thấy {"ok":true…}');
+    toast('Không ghi được vào Sheet: ' + ((window.eduErrorText ? eduErrorText(e) : e.message) || 'lỗi mạng') + ' – kiểm tra URL /exec (Truy cập: Bất kỳ ai)');
+  } finally { btn.disabled = false; btn.innerHTML = old; }
 }
 async function genCopy() {
   const zero = UI.wkZero !== false, g = genWeek(genN());
