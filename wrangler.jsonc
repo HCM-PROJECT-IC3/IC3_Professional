@@ -16,6 +16,8 @@
     "html_handling": "none",
     "not_found_handling": "404-page"
   },
+  // Bản xem thử cho nhánh khác main: Cloudflare chạy "npx wrangler preview", thiếu khối này thì báo lỗi. Để trống là đủ.
+  "previews": {},
   // STAGING (Prompt 08, docs/techrealm/DEPLOYMENT_GUIDE.md §3): Worker RIÊNG tên "ic3-professional-staging" → địa chỉ riêng
   // ic3-professional-staging.<tài khoản>.workers.dev; bản thật "ic3-professional" KHÔNG bị đụng tới. Cũng chỉ file tĩnh.
   //   node scripts/build-hosting.mjs --strict --staging=<URL /exec của deployment Apps Script thử nghiệm>

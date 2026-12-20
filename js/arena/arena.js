@@ -1814,10 +1814,14 @@
       : G.mode === 'goal' ? `<span class="ar-board-sub">${p.shots} cú sút${p.shots ? ` · vào ${Math.round((p.goals / p.shots) * 100)}%` : ''}</span>`
       : G.mode === 'moon' ? `<span class="ar-board-sub">${p.km >= C.MOON_KM ? 'đã tới Mặt Trăng' : `<span class="ar-hpbar is-moon"><i style="width:${Math.round((p.km / C.MOON_KM) * 100)}%"></i></span> ${C.moonFloor(p.km) ? `Trạm ${C.MOON_STAGES.indexOf(C.moonFloor(p.km)) + 1}` : 'bệ phóng'}`}</span>` : '');
     FX.flip($('arSide'), () => { $('arSide').innerHTML = `<h3>${G.practice ? 'Luyện câu sai' : MODE_LABEL[G.mode]} <small>· ${unit}</small></h3><ol class="ar-board">${ranked(G.players).map((p, i) => `<li data-key="${p.id}" class="${p.me ? 'is-me' : ''}${p.ghost ? ' is-ghost' : ''}${(surv || spell) && p.hp <= 0 ? ' is-out' : ''}">
-      <span class="ar-board-rank">${i + 1}</span><span class="ar-board-face" aria-hidden="true">${(p.face !== AVATAR_DEFAULT && LV.mini(p.face)) || (p.me && BAN ? BAN.head(BAN.em()) : esc(initialOf(p.name)))}</span>
-      <span class="ar-board-name">${esc(p.name)}${extra(p)}</span><b>${p[key].toLocaleString('vi-VN')}</b>${sub(p)}</li>`).join('')}</ol>`; });
+      <span class="ar-board-rank">${i + 1}</span><span class="ar-board-face" aria-hidden="true"${anh3Cua(p, 'dau')}>${(p.face !== AVATAR_DEFAULT && LV.mini(p.face)) || (p.me && BAN ? BAN.head(BAN.em()) : esc(initialOf(p.name)))}</span>
+      <span class="ar-board-name">${esc(p.name)}${extra(p)}</span><b>${p[key].toLocaleString('vi-VN')}</b>${sub(p)}</li>`).join('')}</ol>`; chup3($('arSide')); });
     if (SC && G && !G.practice) SC.sync(G);
   }
+  /** Bảng xếp hạng, bục nhận giải: máy có 3D thì hiện ảnh chụp đúng bạn đang đứng trên sân đấu (js/arena/san3d/s3-tran.js chọn bộ đồ cùng cách này). */
+  const BCORE = global.EduArenaBanCore;
+  const anh3Cua = (p, kieu) => (BCORE && BAN && !p.ghost ? ` data-kieu="${kieu}" data-anh3="${esc(BCORE.pack(p.me ? BCORE.norm(BAN.em()) : BCORE.ofName(p.name + p.id)))}"` : '');
+  const chup3 = (hop) => { const s = global.EduArenaSan; if (s && s.anh3) s.anh3(hop); };
   function renderTrack() {
     if (G.mode === 'tug') {
       const knot = $('arTrack').querySelector('.ar-rope-knot');
@@ -1928,7 +1932,8 @@
     const unit = UNIT_OF[key];
     $('arPodium').innerHTML = order.map((i) => `<div class="ar-pod p${i + 1}${top[i].me ? ' is-me' : ''}" style="--d:${(2 - i) * 0.35}s">
       <b class="ar-pod-name">${esc(top[i].name)}</b><span class="ar-pod-val">${top[i][key].toLocaleString('vi-VN')} ${unit}</span>
-      <span class="ar-pod-lv" aria-hidden="true">${LV.dung(top[i].face, top[i].name, top[i].me && BAN ? BAN.em() : '')}</span><div class="ar-pod-block">${i + 1}</div></div>`).join('');
+      <span class="ar-pod-lv" aria-hidden="true"${anh3Cua(top[i], 'nguoi')}>${LV.dung(top[i].face, top[i].name, top[i].me && BAN ? BAN.em() : '')}</span><div class="ar-pod-block">${i + 1}</div></div>`).join('');
+    chup3($('arPodium'));
     $('arEndStats').innerHTML = `
       <div><b>${G.correct}/${total}</b><span>câu đúng</span></div>
       <div><b>${G.bestStreak}</b><span>chuỗi đúng dài nhất</span></div>

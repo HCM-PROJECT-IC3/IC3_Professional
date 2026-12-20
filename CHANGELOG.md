@@ -23,6 +23,45 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 20/12/2026 (4) — Sửa lỗi dựng trang trên Cloudflare
+
+- Từ 18/12 bản dựng `ic3-professional` bị chặn vì tệp `GhiBangTuan.gs` của Sổ đầu bài. Nay cho phép riêng tệp này;
+  mọi tệp `.gs` khác vẫn bị chặn.
+- Thêm khối `previews` vào `wrangler.jsonc` để Cloudflare dựng được bản xem thử cho nhánh khác `main`.
+
+## 20/12/2026 (3) — Sân trường: dựng bằng 3D thật
+
+- **Cảnh 3D**: sân trường và cổng trường có phối cảnh, bóng nắng, vật liệu từ ảnh chụp thật (ngói, vôi, gạch, nhựa đường), nhìn được vào trong phòng học
+  qua song cửa. Trời, nắng, đèn, mặt sân ướt đổi theo mùa, buổi và thời tiết như trước.
+- **Người**: tỉ lệ người thật, có khớp gối, khuỷu tay, chớp mắt; bước chân theo tốc độ đi. Bộ đồ trong Tủ đồ hiện đúng trên nhân vật.
+- **Máy quay**: đi sau lưng em, kéo chuột ngang để nhìn quanh; phím M nhìn toàn trường từ trên cao.
+- **Tham quan phòng**: Lớp học, Phòng Tin học, Thư viện, Phòng Truyền thống dựng bằng 3D, có bàn ghế, máy tính từng phím, kệ sách, tủ kỷ vật,
+  trống đồng, quạt trần, nắng qua cửa sổ song sắt; các bạn và thầy cô ngồi học trong phòng. Chữ và các chặng giữ nguyên.
+- **Tủ đồ**: người mẫu 3D đứng thật, kéo ngang để xoay; mỗi món đồ là ảnh chụp chính nhân vật đó mặc.
+- **Màn chiếu phòng cả lớp**: các bạn đứng trên sân 3D theo mùa và buổi. **Trang chủ**: tranh sân là ảnh chụp từ cảnh 3D, mỗi lần mở tải 1 ảnh
+  khoảng 50 KB, không tải bộ 3D. 13 dịp lễ có băng rôn, cờ, đèn, cây thông ở cả trang chủ lẫn trong sân.
+  Sửa cảnh 3D xong thì chạy `node scripts/chup-tranh-san.mjs` để chụp lại bộ ảnh (3,7 MB trong `img/san-truong`).
+- **Trận đấu (Chơi một mình)**: cả 12 chế độ có cảnh 3D riêng (sân trường, ruộng lúa chín, vịnh đá vôi, ao sen, bãi kéo co, sân đình, phố trước cổng, bãi khai quật,
+  đêm trăng đầu làng, phòng máy chủ, sân bóng, đường chạy). Người chơi là học sinh 3D: chạy, kéo dây, câu cá, sút bóng, ăn mừng, ôm đầu. Linh vật của từng bạn
+  thành huy hiệu cạnh tên. Em đang đọc câu hỏi thì người đứng yên và máy ngừng vẽ. Mỗi trận tải 1 ảnh nền 57 đến 146 KB (`img/tran3d`, 1,2 MB cả bộ);
+  sửa cảnh thì chạy `node scripts/chup-tranh-tran.mjs`. Chủ đề lễ, hội đang dùng hiện thành băng rôn và dây cờ trong cảnh.
+- **Chọn chế độ, tranh chủ đề**: 12 thẻ chế độ, khung luật, bản đồ Hành trình và tranh 26 chủ đề lễ, hội là ảnh chụp từ cảnh 3D (1,6 MB cả bộ, tải dần khi cần;
+  máy không có card hình cũng xem được). Bảng xếp hạng và bục nhận giải hiện đúng bạn đang đứng trên sân đấu.
+- **Máy yếu**: không có card hình thì dùng tranh vẽ như cũ và không tải bộ 3D. Máy chạy chậm thì tự giảm độ nét, vẫn chậm thì về tranh vẽ.
+  Nút "Đồ họa" dưới khung để tự chọn.
+- Lần đầu tải thêm khoảng 0,9 MB (thư viện three.js, giấy phép MIT; ảnh vật liệu Poly Haven, CC0), các lần sau lấy từ bộ nhớ máy. **Firebase: 0 lượt thêm.**
+
+## 20/12/2026 (2) — Sân trường: ngôi trường làng có người, có phố, có chiều sâu
+
+- **Trường**: dãy lớp cấp bốn tường vôi vàng, mái ngói, cửa chớp xanh, hiên gạch tàu, lối thông nhìn ra vườn chuối phía sau. Có cây bàng tán tầng,
+  cây phượng, trống trường, bảng 5 điều Bác Hồ dạy, dép xếp trước phòng máy. Biển tên phòng là tấm tôn kẻ chữ, không còn biểu tượng.
+- **Cổng trường**: cổng mở nhìn thấy sân bên trong; ngoài phố có nhà ống, cột điện loa phường, quán trà đá, xe bánh mì, sạp đồng phục.
+- **Chiều sâu**: trời và làng xa trôi chậm, cành lá sát mắt trôi nhanh khi em đi. Bóng nắng qua kẽ lá đổ theo buổi. Camera lùi ra một chút để thấy mái ngói và bầu trời.
+- **Người**: dáng cao hơn, mặt quay nghiêng, mỗi người một việc (ô ăn quan, đá cầu, đọc sách, quét sân). Em đi vào phía trong thì thấy lưng.
+  Thỉnh thoảng có tiếng trống, loa phường; chim sẻ bay lên khi em tới gần. Tất cả đứng yên khi máy bật giảm chuyển động.
+- **Sửa lỗi**: buổi tối ô đèn vàng không còn đè lên biển căn-tin và cổng, biển "Đến đây" không còn bị phủ mờ; biển "Ra cổng" không còn che chân em.
+- Trang chủ và màn chiếu phòng cả lớp dùng chung ngôi trường mới. Phòng, nhiệm vụ, xu, công trình đã xây giữ nguyên. **Firebase: 0 lượt thêm.**
+
 ## 20/12/2026 — Cả dự án: chữ nhỏ nhất 12px, bỏ bóng ánh tím
 
 - **Chữ**: mọi quy tắc chữ dưới 12px ở các trang lên 12px (nhiều nhất ở Lịch giảng dạy, Nghỉ phép, Quản lý câu hỏi, Social Media, Kệ sách). Phần in ra giấy giữ cỡ cũ.

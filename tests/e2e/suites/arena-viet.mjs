@@ -42,12 +42,12 @@ export default async function (ctx) {
     return { tab: d.querySelectorAll('.vn-tab').length, mau: new Set(mau).size, dau, toi: Math.abs(su.top - tab.bottom) < 60, mai: !!d.querySelector('.vn-pick-mai') };
   });
   check('bảng chọn cảnh: 4 nhóm 4 màu, có mái đình, tranh nạp dần, nút nhóm cuộn tới Lịch sử', nhom.tab === 4 && nhom.mau === 4 && nhom.mai && nhom.dau > 0 && nhom.dau < 27 && nhom.toi, nhom);
-  const before = await p.evaluate(() => document.querySelector('.ar-mode.m-speed image').getAttribute('href'));
+  const before = await p.evaluate(() => document.querySelector('#arCanh img').getAttribute('src'));
   await p.evaluate(() => document.querySelector('[data-canh="trungthu"]').click());
   await sleep(500);
   s = await canh();
-  const after = await p.evaluate(() => ({ href: document.querySelector('.ar-mode.m-speed image').getAttribute('href'), rules: document.querySelector('#arModeDesc image').getAttribute('href'), saved: localStorage.getItem('eduquiz_arena_canh_v1'), open: document.getElementById('arCanhPick').open, wide: document.documentElement.scrollWidth - innerWidth }));
-  check('chọn Trung thu: tranh đầu trang, thẻ chế độ, khung luật đổi theo, nhớ lại', s.id === 'trungthu' && after.href !== before && after.rules === after.href && after.saved === 'trungthu' && !after.open && after.wide <= 0, { s, after, before });
+  const after = await p.evaluate(() => ({ href: document.querySelector('#arCanh img').getAttribute('src'), the: [...document.querySelectorAll('.ar-mode .cv-anh, #arModeDesc .cv-anh')].filter((i) => i.complete && i.naturalWidth).length, saved: localStorage.getItem('eduquiz_arena_canh_v1'), open: document.getElementById('arCanhPick').open, wide: document.documentElement.scrollWidth - innerWidth }));
+  check('chọn Trung thu: tranh đầu trang đổi theo, nhớ lại; 12 thẻ chế độ và khung luật là ảnh chụp 3D', s.id === 'trungthu' && after.href !== before && after.the === 13 && after.saved === 'trungthu' && !after.open && after.wide <= 0, { s, after, before });
   for (const [w, h, dark, tail] of [[375, 740, false, 'm'], [1366, 650, true, 'd']]) {
     await p.setViewport({ width: w, height: h });
     await p.evaluate((d) => { if (d) document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme'); scrollTo(0, 0); }, dark);
@@ -119,7 +119,7 @@ export default async function (ctx) {
   for (let k = 0; k < MODES.length; k++) {
     const mode = MODES[k], id = ids[(k * 11 + 15) % ids.length];
     await p.evaluate((x) => localStorage.setItem('eduquiz_arena_canh_v1', x), id);
-    await open('?vai=solo&mode=' + mode);
+    await open('?vai=solo&3d=0&mode=' + mode); // tranh vẽ cho máy không có 3D; bản 3D kiểm ngay dưới
     await p.evaluate(() => document.getElementById('arPlay').click());
     await sleep(500);
     if (!k) await ctx.shot(p, 'viet-intro.png', { fullPage: false });
@@ -143,6 +143,21 @@ export default async function (ctx) {
       check('hình chạy xong thì tự gỡ', (await p.evaluate(() => document.querySelectorAll('.vn-fly').length)) === 0);
     }
     if (mode === 'gold' || mode === 'race') { await p.setViewport({ width: 375, height: 740 }); await sleep(500); await ctx.shot(p, `viet-tran-${mode}-m.png`, { fullPage: false }); await p.setViewport({ width: 1366, height: 650 }); }
+  }
+
+  // ── Bản 3D: nền lấp kín hai bên, băng rôn đúng chủ đề, cao trào có tốp bạn cầm cờ chạy ngang (phòng máy chủ, đêm trăng thì không) ──
+  for (let k = 0; k < MODES.length; k++) {
+    const mode = MODES[k], id = ids[(k * 11 + 15) % ids.length];
+    await p.evaluate((x) => localStorage.setItem('eduquiz_arena_canh_v1', x), id);
+    await open('?vai=solo&3d=1&mode=' + mode);
+    await p.evaluate(() => document.getElementById('arPlay').click());
+    const len = await p.waitForFunction(() => document.querySelector('#arScene .ar-sc-3d') && !document.querySelector('#arScene.is-cho3'), { timeout: 60000, polling: 100 }).then(() => true, () => false);
+    await p.evaluate(() => EduArenaScene.drama('theme'));
+    const chay = /moon|boss/.test(mode) || await p.waitForFunction(() => document.querySelector('.ar-sc-3d').dataset.qua, { timeout: 15000, polling: 50 }).then(() => true, () => false);
+    const r = await p.evaluate(() => { const el = document.getElementById('arScene'), a = el.querySelector('.ar-sc-nen3'), n = a.getBoundingClientRect(), b = el.getBoundingClientRect(); return { anh: a.naturalWidth, full: n.left <= b.left + 1 && n.right >= b.right - 1 && n.top <= b.top + 1 && n.bottom >= b.bottom - 4, dip: el.querySelector('.ar-sc-3d').dataset.dip || 'lang', wide: document.documentElement.scrollWidth - innerWidth }; });
+    check(`3D ${mode}/${id}: nền lấp kín, băng rôn đúng chủ đề, có tốp bạn chạy ngang`, len && chay && r.anh > 0 && r.full && r.dip === id && r.wide <= 0, { len, chay, r });
+    await p.evaluate(() => document.querySelector('.ar-intro') && document.querySelector('.ar-intro').click()); await sleep(500);
+    await ctx.shot(p, `viet-3d-${mode}.png`, { fullPage: false });
   }
 
   // ── Kết trận ──

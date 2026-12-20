@@ -120,3 +120,7 @@ html.tq-mo { overflow: hidden; }
   .tq-cuon { scroll-behavior: auto; }
   .tq-the { transition: none; }
 }
+
+/* ── Phòng 3D thật (js/arena/san3d/s3-phong.js): khối CSS ẩn đi, chỉ giữ nhãn tên bộ phận ── */
+.tq-canh > .tq-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tq-canh.is-3d .tq-tg > :not(.c3-nhan) { display: none; }

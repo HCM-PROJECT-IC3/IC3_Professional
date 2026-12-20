@@ -371,3 +371,6 @@ body.needs-school-code #lobby .lobby-card > .lobby-col-3 { display: none !import
 #lobby .ls-canh { background: var(--troi, #a6e3ec); }
 .ls-canh-in { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 200 / 76; }
 .ls-canh-in > svg { display: block; width: 100%; height: 100%; }
+/* Ảnh sân chụp từ cảnh 3D (2:1) bám đáy khung, phần trời phía trên có sẵn trong ảnh */
+.ls-canh > .ls-anh { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; display: block; }
+.ls-canh:has(> .ls-anh) .ls-em { bottom: 1%; height: 33%; aspect-ratio: auto; } .ls-em img { display: block; height: 100%; width: auto; }
