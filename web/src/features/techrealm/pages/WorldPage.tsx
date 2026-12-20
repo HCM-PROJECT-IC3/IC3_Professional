@@ -50,14 +50,14 @@ export function WorldPage() {
                     >
                       <span
                         className={cn(
-                          'mx-auto grid size-7 place-items-center rounded-full border-2 bg-card text-[11px] font-semibold transition-transform sm:size-9 sm:text-xs',
+                          'mx-auto grid size-7 place-items-center rounded-full border-2 bg-card text-[12px] font-semibold transition-transform sm:size-9 sm:text-xs',
                           on ? 'scale-110 border-gold' : 'border-current',
                           lk ? 'text-muted-foreground opacity-70' : el(r.element).text,
                         )}
                       >
                         {r.id}
                       </span>
-                      <span className={cn('mt-1 hidden whitespace-nowrap rounded bg-card/90 px-1.5 text-[11px] font-medium sm:block', on && 'text-foreground')}>{r.name}</span>
+                      <span className={cn('mt-1 hidden whitespace-nowrap rounded bg-card/90 px-1.5 text-[12px] font-medium sm:block', on && 'text-foreground')}>{r.name}</span>
                     </button>
                   );
                 })}

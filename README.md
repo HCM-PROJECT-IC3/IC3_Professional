@@ -41,7 +41,8 @@ dashboard theo dõi tiến độ cho điều phối đào tạo/giáo viên.
   chu trình lệnh; theo một lần bấm phím đi qua máy; cấu trúc phân tầng của PC và laptop; hướng dẫn
   tháo lắp PC (13 bước) và laptop (8 bước) bằng ảnh chụp thật từ Wikimedia Commons (lưu trong
   `img/kham-pha/`, ghi tác giả và giấy phép dưới mỗi ảnh); tự kiểm tra 6 câu. Dùng chung bộ dựng `js/canh3d.js`
-  với "Tham quan phòng" trong Sân trường của Đấu trường. 0 Firebase.
+  với "Tham quan phòng" trong Sân trường của Đấu trường. Cảnh có máy bật tắt được, gõ phím thật hiện chữ trên
+  màn hình, thử ngắt điện xem RAM và SSD (`js/kham-pha/kp-canh.js`, `kp-song.js`). 0 Firebase.
 - **Gamification**: XP, streak, huy hiệu — lưu local-first (không cần tài
   khoản); bảng điểm nhiều người hiển thị trong từng phòng. Bảng xếp hạng
   mini-game toàn hệ thống đang tắt vì client có thể tự giả mạo điểm.

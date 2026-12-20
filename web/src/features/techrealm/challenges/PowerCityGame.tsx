@@ -78,7 +78,7 @@ function Lamp({ x, y, on, label }: { x: number; y: number; on: boolean; label?: 
     <g>
       <circle cx={x} cy={y} r={16} className={on ? 'fill-gold stroke-gold' : 'fill-card stroke-muted-foreground'} strokeWidth={2} />
       <path d={`M${x - 7} ${y - 7}l14 14M${x + 7} ${y - 7}l-14 14`} className="stroke-muted-foreground" strokeWidth={1.5} opacity={on ? 0 : 1} />
-      {label && <text x={x} y={y + 32} textAnchor="middle" className="fill-foreground text-[11px]">{label}</text>}
+      {label && <text x={x} y={y + 32} textAnchor="middle" className="fill-foreground text-[12px]">{label}</text>}
     </g>
   );
 }
@@ -110,7 +110,7 @@ function CircuitLevel({ onDone }: { onDone: (r: Replay, seed: number, log: Actio
                 {rd.kind === 'loop' ? <path d="M40 40H360V190H40Z" /> : <path d="M40 40H200M200 40H360V180H200V40M200 180V180M360 180V215H40V40" />}
               </g>
               <g className="stroke-foreground" strokeWidth={3}><path d="M28 105h24M34 118h12" /></g>
-              <text x={58} y={116} className="fill-muted-foreground text-[11px]">Pin</text>
+              <text x={58} y={116} className="fill-muted-foreground text-[12px]">Pin</text>
               {rd.kind === 'loop' ? <Lamp x={200} y={40} on={!!lit.den} /> : (<><Lamp x={320} y={40} on={!!lit['benh-vien']} label="Bệnh viện" /><Lamp x={320} y={180} on={!!lit['vui-choi']} label="Khu vui chơi" /></>)}
               {rd.switch && <g className="stroke-foreground" strokeWidth={3}><circle cx={250} cy={190} r={3} /><circle cx={290} cy={190} r={3} /><path d={s.sw ? 'M250 190H290' : 'M250 190L286 172'} /></g>}
             </svg>
@@ -121,14 +121,14 @@ function CircuitLevel({ onDone }: { onDone: (r: Replay, seed: number, log: Actio
                 <button key={id} type="button"
                   onClick={() => (sel ? run.dispatch({ type: 'place', slot: id, m: sel }) : m && run.dispatch({ type: 'clear', slot: id }))}
                   aria-label={m ? `Chỗ nối: ${MATERIALS[m].name}. Bấm để gỡ` : 'Chỗ đứt: bấm để đặt vật liệu đang chọn'}
-                  className={cn('absolute -translate-x-1/2 -translate-y-1/2 rounded-md border-2 px-2 py-1 text-[11px] font-medium shadow-sm', m ? 'border-transparent text-white' : 'border-dashed border-destructive bg-card text-destructive')}
+                  className={cn('absolute -translate-x-1/2 -translate-y-1/2 rounded-md border-2 px-2 py-1 text-[12px] font-medium shadow-sm', m ? 'border-transparent text-white' : 'border-dashed border-destructive bg-card text-destructive')}
                   style={{ left: `${(x / 400) * 100}%`, top: `${(y / 230) * 100}%`, background: m ? MAT_COLOR[m] : undefined }}>
                   {m ? MATERIALS[m].name : 'Chỗ đứt'}
                 </button>
               );
             })}
             {rd.switch && (
-              <button type="button" onClick={() => run.dispatch({ type: 'toggle' })} className="absolute -translate-x-1/2 rounded-md border bg-card px-2 py-0.5 text-[11px]" style={{ left: '67.5%', top: '87%' }}>
+              <button type="button" onClick={() => run.dispatch({ type: 'toggle' })} className="absolute -translate-x-1/2 rounded-md border bg-card px-2 py-0.5 text-[12px]" style={{ left: '67.5%', top: '87%' }}>
                 Công tắc: {s.sw ? 'đóng' : 'mở'}
               </button>
             )}
@@ -236,8 +236,8 @@ function DataLevel({ onDone }: { onDone: (r: Replay, seed: number, log: Action[]
                     return (
                       <g key={h}>
                         <rect x={h * 40 + 8} y={100 - bh} width={24} height={bh} rx={2} className="fill-primary/70" />
-                        <text x={h * 40 + 20} y={96 - bh} textAnchor="middle" className="fill-foreground text-[10px]">{v}</text>
-                        <text x={h * 40 + 20} y={114} textAnchor="middle" className="fill-muted-foreground text-[10px]">{s.hours[h]}h</text>
+                        <text x={h * 40 + 20} y={96 - bh} textAnchor="middle" className="fill-foreground text-[12px]">{v}</text>
+                        <text x={h * 40 + 20} y={114} textAnchor="middle" className="fill-muted-foreground text-[12px]">{s.hours[h]}h</text>
                       </g>
                     );
                   })}

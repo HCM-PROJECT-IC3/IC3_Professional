@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   js/battle-quiz.js — Mini-game "Battle Quiz" (Player vs AI).
+   js/battle-quiz.js — trò Đấu Boss (Player vs AI).
 
    Cơ chế:
    - Mỗi câu hỏi type "single" (đọc thật từ ngân hàng câu hỏi tĩnh
@@ -40,18 +40,18 @@
   // động lực "chơi lại để lên hạng tiếp" thay vì luôn gặp lại đúng 1 đối
   // thủ y hệt mọi ván như bản cũ.
   var ENEMIES = [
-    { id: 'adware',       name: 'Adware — Quảng cáo độc hại',   img: 'img/malware/adware.svg',       hp: 70,  counterDmg: 8,  timePerQ: 15 },
-    { id: 'spyware',      name: 'Spyware — Phần mềm gián điệp', img: 'img/malware/spyware.svg',      hp: 85,  counterDmg: 9,  timePerQ: 14 },
+    { id: 'adware',       name: 'Adware: Quảng cáo độc hại',   img: 'img/malware/adware.svg',       hp: 70,  counterDmg: 8,  timePerQ: 15 },
+    { id: 'spyware',      name: 'Spyware: Phần mềm gián điệp', img: 'img/malware/spyware.svg',      hp: 85,  counterDmg: 9,  timePerQ: 14 },
     { id: 'virus',        name: 'Virus máy tính',                img: 'img/malware/virus.svg',        hp: 100, counterDmg: 10, timePerQ: 14 },
-    { id: 'worm',         name: 'Worm — Sâu máy tính',           img: 'img/malware/worm.svg',         hp: 112, counterDmg: 11, timePerQ: 13 },
-    { id: 'trojan',       name: 'Trojan — Ngựa thành Troy',      img: 'img/malware/trojan.svg',       hp: 124, counterDmg: 12, timePerQ: 13 },
-    { id: 'phishing',     name: 'Phishing — Lừa đảo trực tuyến', img: 'img/malware/phishing.svg',     hp: 136, counterDmg: 13, timePerQ: 12 },
+    { id: 'worm',         name: 'Worm: Sâu máy tính',           img: 'img/malware/worm.svg',         hp: 112, counterDmg: 11, timePerQ: 13 },
+    { id: 'trojan',       name: 'Trojan: Ngựa thành Troy',      img: 'img/malware/trojan.svg',       hp: 124, counterDmg: 12, timePerQ: 13 },
+    { id: 'phishing',     name: 'Phishing: Lừa đảo trực tuyến', img: 'img/malware/phishing.svg',     hp: 136, counterDmg: 13, timePerQ: 12 },
     { id: 'sqlinjection', name: 'SQL Injection',                 img: 'img/malware/sqlinjection.svg', hp: 148, counterDmg: 14, timePerQ: 12 },
     { id: 'rootkit',      name: 'Rootkit',                       img: 'img/malware/rootkit.svg',      hp: 160, counterDmg: 15, timePerQ: 11 },
-    { id: 'logicbomb',    name: 'Logic Bomb — Bom logic',        img: 'img/malware/logicbomb.svg',    hp: 172, counterDmg: 16, timePerQ: 11 },
-    { id: 'ransomware',   name: 'Ransomware — Tống tiền dữ liệu',img: 'img/malware/ransom.svg',       hp: 188, counterDmg: 18, timePerQ: 10 },
+    { id: 'logicbomb',    name: 'Logic Bomb: Bom logic',        img: 'img/malware/logicbomb.svg',    hp: 172, counterDmg: 16, timePerQ: 11 },
+    { id: 'ransomware',   name: 'Ransomware: Tống tiền dữ liệu',img: 'img/malware/ransom.svg',       hp: 188, counterDmg: 18, timePerQ: 10 },
     { id: 'botnet',       name: 'Botnet',                        img: 'img/malware/botnet.svg',       hp: 205, counterDmg: 20, timePerQ: 10 },
-    { id: 'ddos',         name: 'DDoS — Trùm cuối',              img: 'img/malware/ddos.svg',         hp: 230, counterDmg: 24, timePerQ: 9  },
+    { id: 'ddos',         name: 'DDoS: Trùm cuối',              img: 'img/malware/ddos.svg',         hp: 230, counterDmg: 24, timePerQ: 9  },
   ];
   var PROGRESS_KEY = 'eduquiz_battlequiz_progress'; // { enemyIndex: number, wins: number }
 
@@ -81,6 +81,7 @@
   }
 
   // ── State ──
+  var tran = 0; // số thứ tự trận: hẹn giờ và lượt tải của trận cũ thấy số khác thì bỏ
   var state = {
     playerHp: CONFIG.startHp,
     enemy: null,
@@ -118,6 +119,7 @@
     el.enemyName = qs('bqEnemyName');
     el.enemyImg = qs('bqEnemyImg');
     el.enemyPreview = qs('bqEnemyPreview');
+    el.day = qs('bqDay');
     el.playerAvatar = document.querySelector('.bq-fighter-player .bq-fighter-avatar');
     el.enemyAvatar = document.querySelector('.bq-fighter-enemy .bq-fighter-avatar');
     el.floaterLayer = qs('bqFloaterLayer');
@@ -216,14 +218,18 @@
   function renderEnemyPreview() {
     var p = loadProgress();
     var enemy = currentEnemy();
-    var rankLabel = isLastEnemy(enemy) ? 'TRÙM CUỐI' : 'Đối thủ #' + (p.enemyIndex + 1) + '/' + ENEMIES.length;
     el.enemyPreview.innerHTML =
-      '<img src="' + enemy.img + '" alt="' + enemy.name + '" class="bq-enemy-preview-img">' +
-      '<div class="bq-enemy-preview-info">' +
-        '<div class="bq-enemy-preview-rank">' + rankLabel + (p.wins > 0 ? ' · <i class="fa-solid fa-trophy" aria-hidden="true"></i> ' + p.wins + ' trận thắng' : '') + '</div>' +
-        '<div class="bq-enemy-preview-name">' + enemy.name + '</div>' +
-        '<div class="bq-enemy-preview-hp"><i class="fa-solid fa-heart" aria-hidden="true"></i> ' + enemy.hp + ' HP · <i class="fa-solid fa-stopwatch" aria-hidden="true"></i> ' + enemy.timePerQ + 's/câu</div>' +
+      '<img src="' + enemy.img + '" alt="" class="bq-enemy-preview-img">' +
+      '<div><div class="bq-enemy-preview-name">' + enemy.name + '</div>' +
+        '<div>Máu ' + enemy.hp + '. Mỗi câu em có ' + enemy.timePerQ + ' giây.</div>' +
+        (p.wins ? '<div>Em đã thắng ' + p.wins + ' trận.</div>' : '') +
       '</div>';
+    // Boss chưa gặp chỉ hiện bóng
+    var nay = ENEMIES.indexOf(enemy);
+    el.day.innerHTML = ENEMIES.map(function (e, i) {
+      var tt = i < nay ? ['is-ha', 'đã hạ'] : i === nay ? ['is-nay', 'đang chờ'] : ['', 'chưa gặp'];
+      return '<li class="' + tt[0] + '"><img src="' + e.img + '" alt="' + (tt[0] ? e.name : 'Boss ' + (i + 1)) + ', ' + tt[1] + '"></li>';
+    }).join('');
   }
 
   function buildTopicOverlay() {
@@ -235,7 +241,7 @@
     var randomBtn = document.createElement('button');
     randomBtn.type = 'button';
     randomBtn.className = 'bq-topic-btn bq-topic-random';
-    randomBtn.innerHTML = '<i class="fa-solid fa-shuffle" aria-hidden="true"></i> Tổng hợp ngẫu nhiên (mọi chủ đề)';
+    randomBtn.innerHTML = 'Mọi chủ đề';
     randomBtn.addEventListener('click', function () { startMatch(null); });
     el.topicGrid.appendChild(randomBtn);
 
@@ -256,7 +262,8 @@
     state.enemy = currentEnemy();
     state.enemyHp = state.enemy.hp;
     el.enemyImg.src = state.enemy.img;
-    el.enemyImg.alt = state.enemy.name;
+    el.enemyImg.alt = '';
+    el.enemyAvatar.classList.remove('bq-guc', 'bq-hit', 'bq-lao');
     el.enemyName.textContent = state.enemy.name;
     el.enemyHpMax.textContent = state.enemy.hp;
     state.score = 0;
@@ -273,6 +280,7 @@
   }
 
   function startMatch(topic) {
+    var t = ++tran;
     state.topic = topic;
     el.topicOverlay.hidden = true;
     el.resultOverlay.hidden = true;
@@ -280,14 +288,15 @@
     el.questionText.textContent = 'Đang tải câu hỏi…';
     el.options.innerHTML = '';
     loadQuestions(topic).then(function (qs2) {
+      if (t !== tran) return;
       if (!qs2.length) {
-        el.questionText.textContent = 'Không tìm thấy câu hỏi cho chủ đề này — thử lại với "Tổng hợp ngẫu nhiên".';
+        el.questionText.textContent = 'Chủ đề này chưa có câu hỏi. Em bấm Chơi lại rồi chọn "Mọi chủ đề".';
         return;
       }
       state.questions = qs2;
       showQuestion();
     }).catch(function (err) {
-      el.questionText.textContent = 'Không tải được câu hỏi (lỗi mạng). Vui lòng thử lại.';
+      el.questionText.textContent = 'Không tải được câu hỏi. Em kiểm tra mạng rồi bấm Chơi lại.';
       console.error('[BattleQuiz] loadQuestions lỗi:', err);
     });
   }
@@ -358,7 +367,8 @@
       state.score += 10 + state.combo;
       sfx(tier.sfx);
       showFloater(tier.label + ' -' + tier.dmg, 'bq-floater-dmg', true);
-      shakeAvatar(el.enemyAvatar);
+      nemDia(Math.min(3, state.combo));
+      dong(el.enemyAvatar, state.enemyHp <= 0 ? 'bq-guc' : 'bq-hit', '.26s');
     } else {
       state.combo = 0;
       state.wrongCount += 1;
@@ -366,12 +376,15 @@
       state.playerHp = Math.max(0, state.playerHp - counterDmg);
       sfx('wrong');
       showFloater((selectedText === null ? 'Hết giờ ' : 'Sai ') + '-' + counterDmg, 'bq-floater-dmg', false);
-      shakeAvatar(el.playerAvatar);
+      dong(el.enemyAvatar, 'bq-lao');
+      dong(el.playerAvatar, 'bq-hit', '.26s');
     }
 
     updateHud();
 
+    var t = tran;
     setTimeout(function () {
+      if (t !== tran) return;
       state.qIndex += 1;
       if (state.playerHp <= 0 || state.enemyHp <= 0 || state.qIndex >= state.questions.length) {
         endMatch();
@@ -385,17 +398,36 @@
     var f = document.createElement('div');
     f.className = 'bq-floater ' + cls;
     f.textContent = text;
-    f.style.left = onEnemySide ? '70%' : '15%';
-    f.style.top = '10px';
+    f.style.left = onEnemySide ? '60%' : '40%';
+    f.style.top = '38%';
     el.floaterLayer.appendChild(f);
     setTimeout(function () { f.remove(); }, 1000);
   }
 
-  function shakeAvatar(node) {
-    if (!node) return;
-    node.classList.remove('bq-hit');
-    void node.offsetWidth; // ép reflow để animation chạy lại được nếu bấm liên tục
-    node.classList.add('bq-hit');
+  function dong(node, lop, cho) { // chạy lại chuyển động dù bấm liên tiếp
+    node.classList.remove('bq-hit', 'bq-lao');
+    node.style.setProperty('--cho', cho || '0s');
+    void node.offsetWidth;
+    node.classList.add(lop);
+  }
+
+  /** Em ném đĩa dữ liệu sang boss: đúng liên tiếp càng nhiều thì càng nhiều đĩa (tối đa 3). */
+  function nemDia(so) {
+    if (!el.floaterLayer.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var g = el.floaterLayer.getBoundingClientRect(), a = el.playerAvatar.getBoundingClientRect(), b = el.enemyAvatar.getBoundingClientRect();
+    for (var i = 0; i < so; i++) {
+      var d = document.createElement('i');
+      d.className = 'bq-dan';
+      d.style.left = (a.right - g.left) + 'px';
+      d.style.top = (a.top + a.height / 2 - g.top) + 'px';
+      el.floaterLayer.appendChild(d);
+      var dx = b.left + b.width / 2 - a.right;
+      d.animate([
+        { transform: 'translate(0,0) rotate(0deg)' },
+        { transform: 'translate(' + dx / 2 + 'px,' + (-34 + i * 22) + 'px) rotate(260deg)' },
+        { transform: 'translate(' + dx + 'px,0) rotate(540deg)' }
+      ], { duration: 280, delay: i * 70, easing: 'linear', fill: 'backwards' }).onfinish = (function (x) { return function () { x.remove(); }; })(d);
+    }
   }
 
   function updateHud() {
@@ -433,10 +465,10 @@
         if (wasLast) setTimeout(function () { EduFX.confetti({ x: 0.7, count: 80 }); }, 200);
       }
       if (wasLast) {
-        rankUpNote = '\n\nBạn đã hạ đối thủ cuối cùng. Chơi lại để nâng điểm.';
+        rankUpNote = '\n\nEm đã hạ boss cuối cùng. Chơi lại để nâng điểm.';
       } else {
         var next = currentEnemy();
-        rankUpNote = '\n\nLên hạng. Đối thủ tiếp theo: ' + next.name + ' (' + next.hp + ' HP).';
+        rankUpNote = '\n\nBoss tiếp theo: ' + next.name + ', máu ' + next.hp + '.';
       }
     } else {
       sfx('lose');
@@ -448,19 +480,20 @@
       enemy: state.enemy.name, win: win, at: Date.now(),
     }) : 0;
     if (recordRank === 1) rankUpNote += '\n\nKỷ lục mới trên máy này.';
-    else if (recordRank > 1) rankUpNote += '\n\nLọt top ' + recordRank + ' kỷ lục của bạn.';
+    else if (recordRank > 1) rankUpNote += '\n\nLọt top ' + recordRank + ' kỷ lục của em.';
 
     // XP thật = XP game + thưởng điểm cao/nhiệm vụ ngày do js/gamification.js cộng thêm.
     var reward = recordSessionIfPossible(win, accuracyPct);
     if (reward) { state.xp = reward.xpGained; updateHud(); }
 
-    el.resultIcon.innerHTML = win ? '<i class="fa-solid fa-trophy" aria-hidden="true"></i>' : '<i class="fa-solid fa-burst" aria-hidden="true"></i>';
+    el.resultIcon.innerHTML = '<img src="' + state.enemy.img + '" alt="">';
+    el.resultIcon.classList.toggle('is-thang', win);
     el.resultTitle.textContent = win ? 'Thắng ' + state.enemy.name : 'Thua ' + state.enemy.name;
     el.resultStats.textContent =
       'Điểm: ' + state.score + '\n' +
-      'Độ chính xác: ' + accuracyPct + '% (' + state.correctCount + ' đúng / ' + state.wrongCount + ' sai)\n' +
-      'Combo cao nhất: ' + state.maxCombo + '\n' +
-      'XP nhận được: +' + state.xp +
+      'Đúng ' + state.correctCount + ', sai ' + state.wrongCount + ' (' + accuracyPct + '%)\n' +
+      'Đúng liên tiếp nhiều nhất: ' + state.maxCombo + '\n' +
+      'XP: +' + state.xp +
       rankUpNote;
     paintBookNote(toWrongbook());
     el.resultOverlay.hidden = false;
@@ -565,7 +598,7 @@
 
   function renderLeaderboard(rows) {
     if (!rows || !rows.length) {
-      el.leaderboardList.innerHTML = '<div class="bq-leaderboard-empty">Chưa có kỷ lục nào trên máy này — chơi 1 ván để lập kỷ lục đầu tiên!</div>';
+      el.leaderboardList.innerHTML = '<div class="bq-leaderboard-empty">Chưa có ván nào. Thắng hay thua đều được ghi vào đây.</div>';
       return;
     }
     el.leaderboardList.innerHTML = rows.map(function (r, i) {
@@ -575,8 +608,8 @@
       var date = new Date(r.at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
       return '<div class="' + cls + '">' +
         '<div class="bq-leaderboard-rank">' + medal + '</div>' +
-        '<div class="bq-leaderboard-name">' + (r.win ? '<i class="fa-solid fa-trophy" aria-hidden="true"></i> ' : '') + escapeHtml(r.enemy || '') +
-          ' <span class="bq-leaderboard-meta">(' + r.accuracy + '% · combo ' + r.maxCombo + ' · ' + date + ')</span></div>' +
+        '<div class="bq-leaderboard-name">' + (r.win ? 'Thắng ' : 'Thua ') + escapeHtml(r.enemy || '') +
+          ' <span class="bq-leaderboard-meta">Đúng ' + r.accuracy + '%, liên tiếp ' + r.maxCombo + ' câu, ngày ' + date + '</span></div>' +
         '<div class="bq-leaderboard-score">' + r.score + '</div>' +
         '</div>';
     }).join('');
@@ -597,6 +630,7 @@
     cacheEls();
     buildTopicOverlay();
     el.restartBtn.addEventListener('click', function () {
+      tran++;
       clearInterval(state.timerHandle);
       renderEnemyPreview();
       el.resultOverlay.hidden = true;

@@ -829,6 +829,7 @@ async function saveCardData(item, card) {
     buildFilterOptions();
     toast(`Đã lưu câu ${item.q.id ?? ''}${n ? ` (+ ${n} bản chép)` : ''} vào bản nháp — bấm "Đẩy thay đổi" để học sinh thấy`);
     refreshCard(item);
+    if (window.EduVuaLuu) EduVuaLuu(document.querySelector(`.qcard[data-docid="${cssEsc(item.docId)}"]`));
   } catch (err) {
     console.error(err);
     toast((window.eduErrorText ? eduErrorText(err) : err.message), 6000);

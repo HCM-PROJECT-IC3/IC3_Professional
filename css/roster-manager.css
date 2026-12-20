@@ -146,14 +146,14 @@ body {
   border-radius: var(--radius-sm);
   padding: .7rem 1rem;
   margin: -.4rem 0 1rem;
-  font-size: .78rem;
+  font-size: max(12px, .78rem);
   line-height: 1.55;
 }
 .export-hint code {
   background: rgba(0,0,0,.06);
   border-radius: 4px;
   padding: .1rem .35rem;
-  font-size: .76rem;
+  font-size: max(12px, .76rem);
 }
 
 /* Neumorphism — ô nhập/dropdown LÕM XUỐNG (pressed). */
@@ -214,7 +214,7 @@ tr:last-child td { border-bottom: none }
 }
 .avatar-cell img { width: 100%; height: 100%; object-fit: cover }
 
-.badge { display: inline-flex; padding: .32rem .8rem; border-radius: 999px; font-size: .76rem; font-weight: 800; white-space: nowrap }
+.badge { display: inline-flex; padding: .32rem .8rem; border-radius: 999px; font-size: max(12px, .76rem); font-weight: 800; white-space: nowrap }
 .badge.active   { background: var(--green-lt); color: #15653a } /* 11/2026: --green trên nền nhạt chỉ 2,5:1 */
 .badge.inactive { background: var(--red-lt);   color: #a8261c }
 [data-theme="dark"] .badge.active   { color: #7fdca2 }
@@ -251,9 +251,9 @@ tr:last-child td { border-bottom: none }
   padding: 1rem 1.4rem; border-top: 1px solid var(--border);
 }
 .form-group { display: flex; flex-direction: column; gap: .35rem }
-.form-group label { font-size: .78rem; font-weight: 800; color: var(--muted) }
+.form-group label { font-size: max(12px, .78rem); font-weight: 800; color: var(--muted) }
 .form-group .form-input { width: 100% }
-.form-hint { font-size: .72rem; color: var(--muted) }
+.form-hint { font-size: max(12px, .72rem); color: var(--muted) }
 
 .toast {
   position: fixed;
@@ -305,7 +305,7 @@ tr:last-child td { border-bottom: none }
   padding: .7rem .8rem; text-align: center;
 }
 .import-stat b { display: block; font-size: 1.3rem; font-weight: 800; color: var(--text) }
-.import-stat span { font-size: .7rem; color: var(--muted); font-weight: 700 }
+.import-stat span { font-size: max(12px, .7rem); color: var(--muted); font-weight: 700 }
 .import-stat.ok b { color: var(--green) }
 .import-stat.warn b { color: var(--yellow) }
 .import-stat.err b { color: var(--red) }
@@ -314,10 +314,10 @@ tr:last-child td { border-bottom: none }
    nên 6 cột dễ bị bóp, cuộn ngang an toàn hơn là cắt/che dữ liệu. */
 .import-preview-scroll { max-height: 240px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm) }
 .import-preview-scroll table { min-width: 0 }
-.import-preview-scroll th, .import-preview-scroll td { padding: .5rem .6rem; font-size: .76rem }
+.import-preview-scroll th, .import-preview-scroll td { padding: .5rem .6rem; font-size: max(12px, .76rem) }
 .import-row-warn td { background: var(--yellow-lt) }
 .import-row-err td { background: var(--red-lt); color: var(--red) }
-.import-tag { font-size: .68rem; font-weight: 800; padding: .15rem .5rem; border-radius: 999px }
+.import-tag { font-size: max(12px, .68rem); font-weight: 800; padding: .15rem .5rem; border-radius: 999px }
 .import-tag.new    { background: var(--green-lt); color: var(--green) }
 .import-tag.update { background: var(--blue-lt);  color: var(--blue) }
 .import-tag.skip   { background: var(--red-lt);   color: var(--red) }

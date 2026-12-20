@@ -37,13 +37,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <img src={logoUrl} alt="" className="size-7" />
         <div className="leading-tight">
           <p className="text-sm font-semibold">IC3 Professional</p>
-          <p className="text-[11px] text-muted-foreground">EduQuiz 2.0</p>
+          <p className="text-[12px] text-muted-foreground">EduQuiz 2.0</p>
         </div>
       </div>
       <nav aria-label="Điều hướng chính" className="flex-1 space-y-5 overflow-y-auto px-3 py-3">
         {navFor(role).map((g) => (
           <div key={g.label}>
-            <p className="px-3 pb-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{g.label}</p>
+            <p className="px-3 pb-1.5 text-[12px] font-medium tracking-wide text-muted-foreground uppercase">{g.label}</p>
             <ul className="space-y-0.5">
               {g.items.map((it) => (
                 <li key={it.label}>

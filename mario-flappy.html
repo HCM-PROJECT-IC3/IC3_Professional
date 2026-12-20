@@ -13,9 +13,8 @@
   <link rel="stylesheet" href="lib/fontawesome/css/fa.min.css">
 </head>
 
-<body class="mf-body game-dark-bg" data-backdrop="sky">
+<body class="mf-body game-dark-bg">
 <link rel="stylesheet" href="css/theme-toggle-quick.css">
-<link rel="stylesheet" href="css/game-backdrop.css">
 <button type="button" class="theme-toggle-quick" id="themeToggleQuick" title="Chuyển đổi sáng/tối"></button>
 <script src="js/theme-toggle-quick.js"></script>
 
@@ -23,8 +22,8 @@
 
   <div class="mf-wrap">
     <div class="mf-header">
-      <div class="mf-title"><i class="fa-solid fa-dove" aria-hidden="true"></i> Chim Vượt Ải</div>
-      <div class="mf-subtitle" id="mfSubtitle">Chọn độ khó để bắt đầu hành trình 5 màn</div>
+      <h1 class="mf-title" style="margin:0">Chim Vượt Ải</h1>
+      <div class="mf-subtitle" id="mfSubtitle">Khe hở và tốc độ thế nào thì vừa với em?</div>
     </div>
 
     <!-- Chủ đề/điểm bài Quiz vừa thi (nếu được mở từ Quiz — xem
@@ -39,7 +38,7 @@
          không bắt làm quiz lại), học sinh có thể tự bật để vừa chơi vừa
          ôn. Xem js/mario-flappy.js § state.enableKnowledgeGate. -->
     <label class="mf-gate-toggle" id="mfGateToggleWrap">
-      <input type="checkbox" id="mfGateToggle"> Bật "cổng câu hỏi" IC3 giữa màn (ôn lại kiến thức)
+      <input type="checkbox" id="mfGateToggle"> Thêm cổng câu hỏi IC3 giữa màn
     </label>
 
     <!-- Màn hình chơi -->
@@ -47,7 +46,7 @@
       <div class="mf-hud">
         <div class="mf-stat">
           <div class="mf-stat-label">Mạng</div>
-          <div class="mf-stat-value mf-hearts" id="mfHearts">❤️❤️❤️</div>
+          <div class="mf-stat-value mf-hearts" id="mfHearts"></div>
         </div>
         <div class="mf-stat">
           <div class="mf-stat-label">Điểm</div>
@@ -65,12 +64,12 @@
         <!-- Cổng câu hỏi IC3 -->
         <div class="mf-overlay" id="mfQuestionOverlay">
           <div class="mf-overlay-card">
-            <div class="mf-question-badge"><i class="fa-solid fa-circle-question"></i> Cổng câu hỏi IC3</div>
-            <div class="mf-question-text" id="mfQuestionText">—</div>
+            <div class="mf-question-badge">Cổng câu hỏi IC3</div>
+            <div class="mf-question-text" id="mfQuestionText"></div>
             <div class="mf-options" id="mfQuestionOptions"></div>
             <div class="mf-question-explain" id="mfQuestionExplain" style="display:none;"></div>
             <div class="mf-footer" id="mfQuestionFooter" style="display:none;">
-              <button type="button" class="mf-btn mf-btn-primary" id="mfQuestionContinueBtn">Tiếp tục bay ➜</button>
+              <button type="button" class="mf-btn mf-btn-primary" id="mfQuestionContinueBtn">Tiếp tục bay</button>
             </div>
           </div>
         </div>
@@ -78,13 +77,13 @@
         <!-- Qua màn -->
         <div class="mf-overlay" id="mfLevelCompleteOverlay">
           <div class="mf-overlay-card">
-            <div class="mf-overlay-icon" id="mfLevelCompleteIcon">🏁</div>
+            <div class="mf-overlay-icon" id="mfLevelCompleteIcon"></div>
             <div class="mf-overlay-title" id="mfLevelCompleteTitle">Qua màn</div>
             <div class="mf-overlay-sub" id="mfLevelCompleteSub"></div>
             <div class="mf-overlay-stats" id="mfLevelCompleteStats"></div>
             <div class="mf-footer">
-              <button type="button" class="mf-btn mf-btn-primary" id="mfNextLevelBtn">Màn tiếp theo ➜</button>
-              <button type="button" class="mf-btn" id="mfLevelPickerBtn"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Đổi độ khó</button>
+              <button type="button" class="mf-btn mf-btn-primary" id="mfNextLevelBtn">Màn tiếp theo</button>
+              <button type="button" class="mf-btn" id="mfLevelPickerBtn">Đổi độ khó</button>
             </div>
           </div>
         </div>
@@ -92,13 +91,12 @@
         <!-- Hoàn thành cả 5 màn -->
         <div class="mf-overlay" id="mfGameClearOverlay">
           <div class="mf-overlay-card">
-            <div class="mf-overlay-icon"><i class="fa-solid fa-crown" aria-hidden="true"></i></div>
-            <div class="mf-overlay-title">Đã qua cả 5 màn</div>
+                        <div class="mf-overlay-title">Đã qua cả 5 màn</div>
             <div class="mf-overlay-sub" id="mfGameClearSub"></div>
             <div class="mf-overlay-stats" id="mfGameClearStats"></div>
             <div class="mf-footer">
-              <button type="button" class="mf-btn mf-btn-primary" id="mfClearRestartBtn"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Chơi lại từ Màn 1</button>
-              <button type="button" class="mf-btn" id="mfClearPickerBtn"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Đổi độ khó</button>
+              <button type="button" class="mf-btn mf-btn-primary" id="mfClearRestartBtn">Chơi lại từ Màn 1</button>
+              <button type="button" class="mf-btn" id="mfClearPickerBtn">Đổi độ khó</button>
             </div>
           </div>
         </div>
@@ -106,27 +104,26 @@
         <!-- Game Over -->
         <div class="mf-overlay" id="mfGameOverOverlay">
           <div class="mf-overlay-card">
-            <div class="mf-overlay-icon"><i class="fa-solid fa-burst" aria-hidden="true"></i></div>
-            <div class="mf-overlay-title">Hết mạng</div>
+                        <div class="mf-overlay-title">Hết mạng</div>
             <div class="mf-overlay-sub" id="mfGameOverSub"></div>
             <div class="mf-overlay-stats" id="mfGameOverStats"></div>
             <div class="mf-footer">
-              <button type="button" class="mf-btn mf-btn-primary" id="mfRetryBtn"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Thử lại Màn này</button>
-              <button type="button" class="mf-btn" id="mfGameOverPickerBtn"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Đổi độ khó</button>
+              <button type="button" class="mf-btn mf-btn-primary" id="mfRetryBtn">Thử lại Màn này</button>
+              <button type="button" class="mf-btn" id="mfGameOverPickerBtn">Đổi độ khó</button>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="mf-hint">Bấm / chạm vào khung chơi hoặc nhấn phím <strong>Space</strong> để vỗ cánh bay lên</div>
+      <div class="mf-hint">Chạm vào khung hoặc bấm phím cách để vỗ cánh</div>
 
       <div class="mf-footer">
-        <button type="button" class="mf-btn" id="mfRestartBtn"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Chơi lại màn này</button>
-        <button type="button" class="mf-btn" id="mfPickerBtn"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Đổi độ khó</button>
+        <button type="button" class="mf-btn" id="mfRestartBtn">Chơi lại màn này</button>
+        <button type="button" class="mf-btn" id="mfPickerBtn">Đổi độ khó</button>
         <!-- Chỉ hiện khi được mở từ bài Quiz (gamebreak hoặc sau khi nộp
              bài) — đóng mini-game và quay lại đúng chỗ trong Quiz. Xem
              js/mario-flappy.js § bindBackToQuiz(). -->
-        <button type="button" class="mf-btn mf-btn-primary" id="mfBackToQuizBtn" style="display:none;">⬅ Về bài Quiz</button>
+        <button type="button" class="mf-btn mf-btn-primary" id="mfBackToQuizBtn" style="display:none;">Về bài Quiz</button>
       </div>
     </div>
   </div>
@@ -136,8 +133,6 @@
   <script src="js/game-fx.js"></script>
   <script src="js/mario-flappy.js"></script>
   <script src="js/motion.js"></script>
-<script src="js/name-picker/np-art.js"></script>
-<script src="js/game-backdrop.js"></script>
 </body>
 
 </html>

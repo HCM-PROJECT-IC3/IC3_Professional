@@ -117,6 +117,59 @@ export default async function (ctx) {
     await p.closeAll();
   }
 
+  // ── Cảnh sống: máy khởi động, gõ phím thật, tắt máy trước khi mở nắp, ngắt điện thử, chạy tự động phím A ──
+  {
+    const p = await page({ width: 1366, height: 650 });
+    await p.goto(base + 'kham-pha-may-tinh.html', { waitUntil: 'domcontentloaded' });
+    const may = (tt) => p.waitForFunction((tt) => document.querySelector('.kp-tg').dataset.may === tt, { timeout: 8000 }, tt).then(() => true, () => false);
+    const st = () => p.evaluate(() => EduKhamPhaApp.song.state());
+    const toiChang = (k) => p.evaluate(async (k) => { const c = document.querySelector('.kp-cuon'), m = EduKhamPhaApp.may; const het = performance.now() + 10000; while (Math.abs(m.fv() - k) > 1e-6) { if (performance.now() > het) throw new Error('không tới được chặng ' + (k + 1)); if (Math.abs(c.scrollTop - k * c.clientHeight) > 1) c.scrollTop = k * c.clientHeight; await new Promise(requestAnimationFrame); } }, k); // cuộn mượt của lần bấm trước có thể còn chạy: giữ đúng vị trí tới khi camera tới nơi
+    const khoi = await may('khoi'), chay = await may('chay');
+    check('vào trang: máy khởi động (dòng kiểm tra phần cứng) rồi vào màn hình soạn thảo', khoi && chay, { khoi, chay });
+    await p.keyboard.type('lan', { delay: 20 });
+    const nhan = await p.evaluate(() => ['KeyL', 'KeyA', 'KeyN'].every((m) => document.querySelector(`.kp-banphim [data-ma="${m}"]`).classList.contains('is-nhan')));
+    await p.keyboard.press('Backspace');
+    check('gõ phím thật: phím trong cảnh lún xuống, chữ hiện trên màn hình, Backspace xóa một chữ', nhan && await p.evaluate(() => document.querySelector('.kp-go').textContent) === 'la', { nhan, st: await st() });
+    await toiChang(1);
+    const o = await p.evaluate(() => { const r = document.querySelector('.kp-banphim [data-ma="KeyM"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await p.mouse.click(o[0], o[1]);
+    check('bấm chuột vào phím M trong cảnh: chữ m hiện trên màn hình', (await st()).chu === 'lam', await st());
+    await toiChang(0);
+    await p.evaluate(() => document.querySelector('[data-nguon]').click());
+    const tat = await p.evaluate(() => ({ may: document.querySelector('.kp-tg').dataset.may, nut: document.querySelector('[data-nguon]').textContent }));
+    await p.keyboard.type('x');
+    check('nút Tắt máy: màn hình tắt, nút đổi thành Bật máy, gõ phím không ra chữ', tat.may === 'tat' && tat.nut === 'Bật máy' && (await st()).chu === 'lam', tat);
+    await p.evaluate(() => document.querySelector('[data-nguon]').click()); await may('chay');
+    await toiChang(2);
+    const dung = await p.waitForFunction(() => EduKhamPhaApp.song.state().quat === 0, { timeout: 8000 }).then(() => true, () => false);
+    check('chặng Mở nắp: máy đã tắt, quạt chậm dần rồi dừng', (await st()).dien === false && dung, await st());
+    const hdd = await p.evaluate(() => { const r = document.querySelector('[data-g="nguon"]').firstElementChild.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await p.mouse.click(hdd[0], hdd[1]);
+    check('bấm vào bộ nguồn trong cảnh: tới chặng Card đồ họa và bộ nguồn', await p.waitForFunction(() => document.querySelector('.kp-c.is-on').id === 'kpC7', { timeout: 8000 }).then(() => true, () => false));
+    await toiChang(5);
+    const ram = await p.evaluate(() => { const b = document.querySelector('[data-ngat]'), t = document.querySelector('[data-thu]'), o = []; for (let i = 0; i < 4; i++) { o.push([t.dataset.tt || 'day', t.querySelector('p').textContent]); b.click(); } return o; });
+    check('ngắt điện thử: RAM trống, SSD còn; có điện lại vẫn phải mở tệp', ram.map((x) => x[0]).join() === 'day,trong,lai,day' && /RAM trống, SSD vẫn giữ/.test(ram[1][1]) && /mở lại tệp/.test(ram[2][1]), ram);
+    await toiChang(10); await may('chay');
+    await p.evaluate(() => document.querySelector('.kp-c.is-on [data-go-a]').click());
+    const giua = await p.waitForFunction(() => document.querySelector('.kp-cham-ten').textContent === 'RAM' && document.querySelector('.kp-cham-ma').textContent, { timeout: 12000 }).then((h) => h.jsonValue(), () => '');
+    const cuoi = await p.waitForFunction(() => document.querySelector('.kp-man').classList.contains('co-chu') && !EduKhamPhaApp.song.state().tu, { timeout: 12000 }).then(() => true, () => false);
+    const thay = await p.evaluate(() => { const a = document.querySelector('.kp-chuA').getBoundingClientRect(), t = document.querySelector('.kp-c.is-on .kp-the').getBoundingClientRect(); return { a: a.left, the: t.right, w: a.width }; });
+    check('nút Gõ phím A: khối cam tự chạy, ở RAM mang mã 97, tới màn hình thì chữ a hiện và không bị thẻ chữ che', giua === '97' && cuoi && thay.w > 0 && thay.a > thay.the, { giua, cuoi, thay });
+    check('cảnh sống: không lỗi JS, không gọi Firebase', !p.errors.length && ![...p.external].some((h) => FIREBASE.test(h)), p.errors);
+    await p.closeAll();
+  }
+  // ── Máy đặt "giảm chuyển động": đứng yên nhưng đủ nội dung ──
+  {
+    const p = await page({ width: 1366, height: 650 });
+    await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await p.goto(base + 'kham-pha-may-tinh.html', { waitUntil: 'networkidle0' });
+    await p.waitForFunction(() => document.querySelector('.kp-tg').dataset.may === 'chay', { timeout: 5000 });
+    await den(p, 9);
+    const r = await p.evaluate(() => ({ chay: document.getAnimations().filter((a) => a.playState === 'running').length, kq: getComputedStyle(document.querySelector('.kp-lenh small:last-child')).opacity }));
+    check('giảm chuyển động: không hoạt ảnh nào chạy, thanh ghi vẫn hiện kết quả', r.chay === 0 && r.kq === '1', r);
+    await p.closeAll();
+  }
+
   // ── Điện thoại ──
   {
     const p = await page({ width: 390, height: 780 });

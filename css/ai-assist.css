@@ -25,7 +25,7 @@
 .ai-box li { margin: 2px 0; }
 .ai-box.is-loading { color: var(--ai-muted); display: flex; align-items: center; gap: 8px; }
 .ai-box.is-err { border-color: color-mix(in srgb, var(--ai-bad) 45%, var(--ai-bd)); }
-.ai-foot { margin: 6px 0 0 !important; font-size: .76rem; color: var(--ai-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ai-foot { margin: 6px 0 0 !important; font-size: max(12px, .76rem); color: var(--ai-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .ai-link { border: 0; background: none; padding: 0; color: var(--ai-c); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .ai-spin { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--ai-bd); border-top-color: var(--ai-c); animation: ai-spin .8s linear infinite; flex: none; }
 @keyframes ai-spin { to { transform: rotate(360deg); } }

@@ -125,7 +125,7 @@
     .folio,
     .fallback__kicker {
       font-family: var(--mono);
-      font-size: 0.66rem;
+      font-size: max(12px, 0.66rem);
       font-weight: 500;
       letter-spacing: 0.15em;
       line-height: 1.45;
@@ -191,7 +191,7 @@
       background: rgba(244, 236, 219, 0.92);
       box-shadow: 0 8px 24px rgba(59, 38, 22, 0.08);
       font-family: var(--mono);
-      font-size: 0.61rem;
+      font-size: max(12px, 0.61rem);
       letter-spacing: 0.12em;
       line-height: 1.45;
       text-transform: uppercase;
@@ -308,7 +308,7 @@
       padding: 0 19px;
       border-radius: 999px;
       font-family: var(--mono);
-      font-size: 0.65rem;
+      font-size: max(12px, 0.65rem);
       letter-spacing: 0.12em;
       text-transform: uppercase;
     }
@@ -536,11 +536,12 @@
       inset: 0;
       z-index: 14;
       display: grid;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto minmax(max-content, 1fr) auto;
       gap: 28px;
       padding: 48px;
       overflow: auto;
       background: var(--paper);
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .webgl-ready .static-fallback {
@@ -578,7 +579,8 @@
       grid-template-columns: repeat(7, minmax(140px, 1fr));
       align-items: end;
       gap: 12px;
-      min-width: 1050px;
+      min-width: 0;
+      overflow-x: auto; /* chỉ hàng sách cuộn ngang, đầu và chân trang luôn vừa màn */
       padding: 28px 0;
     }
 
@@ -623,7 +625,7 @@
 
     .fallback-book span {
       font-family: var(--mono);
-      font-size: 0.58rem;
+      font-size: max(12px, 0.58rem);
       letter-spacing: 0.13em;
       text-transform: uppercase;
     }
@@ -643,7 +645,7 @@
       padding-top: 16px;
       border-top: 1px solid var(--rule);
       color: var(--ink-soft);
-      font-size: 0.78rem;
+      font-size: max(12px, 0.78rem);
       line-height: 1.5;
     }
 
@@ -685,7 +687,7 @@
     .loading p {
       margin: 0;
       font-family: var(--mono);
-      font-size: 0.63rem;
+      font-size: max(12px, 0.63rem);
       letter-spacing: 0.14em;
       text-transform: uppercase;
     }
@@ -789,7 +791,7 @@
       }
 
       .issue {
-        font-size: 0.56rem;
+        font-size: max(12px, 0.56rem);
       }
 
       .hero-word {
@@ -816,7 +818,7 @@
       .selection__note {
         display: -webkit-box;
         overflow: hidden;
-        font-size: 0.78rem;
+        font-size: max(12px, 0.78rem);
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
       }
@@ -950,7 +952,7 @@
 
     .counter {
       padding: 0;
-      font-size: 0.58rem;
+      font-size: max(12px, 0.58rem);
     }
 
     .browse-actions {
@@ -1187,7 +1189,7 @@
     .editorial-identity span,
     .editorial-index span {
       color: var(--ink-soft);
-      font-size: 0.58rem;
+      font-size: max(12px, 0.58rem);
       font-weight: 500;
       letter-spacing: 0.15em;
       line-height: 1.5;
@@ -1242,7 +1244,7 @@
       max-width: 420px;
       margin-top: 10px;
       color: var(--ink-soft);
-      font-size: 0.75rem;
+      font-size: max(12px, 0.75rem);
       letter-spacing: 0.01em;
       line-height: 1.45;
       transition: color 520ms var(--ease-out);
@@ -1309,7 +1311,7 @@
 
     .microcopy {
       display: block;
-      font-size: 0.53rem;
+      font-size: 12px;
       letter-spacing: 0.14em;
       transition: color 520ms var(--ease-out);
     }
@@ -1353,7 +1355,7 @@
     }
 
     .meta-list dd {
-      font-size: 0.75rem;
+      font-size: max(12px, 0.75rem);
       line-height: 1.45;
     }
 
@@ -1454,7 +1456,7 @@
 
     .page-status span {
       color: var(--ink-soft);
-      font-size: 0.53rem;
+      font-size: 12px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
     }

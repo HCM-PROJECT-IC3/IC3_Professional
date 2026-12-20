@@ -124,7 +124,7 @@ export function WrongbookPage() {
           {data.byBox.map((n, i) => (
             <div key={i} role="listitem" className="rounded-lg border p-3 text-center">
               <p className="text-xl font-semibold tabular-nums">{n}</p>
-              <p className="text-[11px] leading-tight text-muted-foreground">
+              <p className="text-[12px] leading-tight text-muted-foreground">
                 Hộp {i + 1}
                 <span className="hidden sm:inline"> · {BOX_LABEL[i + 1]}</span>
               </p>

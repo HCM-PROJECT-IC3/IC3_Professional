@@ -211,6 +211,20 @@ export default async function ({ base, page, check, sleep, shot }) {
       btns: [...document.querySelectorAll('.sidebar-actions button')].filter(vis).map((b) => b.innerText.trim()) };
   });
   check('Giáo viên: chỉ 1 nút "Nhập lịch của tôi từ Excel" (không menu 1 mục, không Xuất PDF / Tuần mới)', tv.menus === 0 && tv.btns.length === 1 && /Nhập lịch của tôi từ Excel/.test(tv.btns[0]), tv);
+  // Đổi tuần: bảng trượt vào từ đúng phía; vẽ lại cùng tuần thì đứng yên; giảm chuyển động thì tắt
+  const truot = async () => t.evaluate(async () => {
+    const goc = Element.prototype.animate, ra = []; Element.prototype.animate = function (k, o) { if (this.id === 'dashMatrixBody') ra.push(k[0].transform); return goc.call(this, k, o); };
+    const s = document.getElementById('weekSelect'), cho = () => new Promise((r) => setTimeout(r, 700));
+    const toi = async (v) => { if (![...s.options].some((o) => o.value === v)) s.add(new Option(v, v)); s.value = v; s.dispatchEvent(new Event('change')); await cho(); };
+    await toi('2026-12-21'); ra.length = 0; await toi('2026-12-28'); await toi('2026-12-21');
+    document.getElementById('onlyMissingChk').dispatchEvent(new Event('change')); await cho();
+    Element.prototype.animate = goc; return ra;
+  });
+  const tr = await truot();
+  check('Đổi tuần: tuần sau vào từ phải, tuần trước từ trái, lọc cùng tuần không trượt', tr.join() === 'translateX(48px),translateX(-48px)', tr);
+  await t.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  const tat = await truot();
+  check('Đổi tuần: bật giảm chuyển động thì không trượt', !tat.length, tat);
   check('Lịch giảng dạy (giáo viên): không lỗi JS', !t.errors.length, t.errors);
   await t.closeAll();
 }

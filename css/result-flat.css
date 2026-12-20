@@ -79,7 +79,7 @@
 #result .rc-bt small { font-size: .8rem; font-weight: 500; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── Nhãn nhóm xám, giống "Huy hiệu của em" ở trang chủ ── */
-#result .rc-cap { margin: 1.1rem 0 .45rem; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-sub, #53606e); }
+#result .rc-cap { margin: 1.1rem 0 .45rem; font-size: max(12px, .78rem); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-sub, #53606e); }
 #result .review-list { margin: 0; max-height: 260px; border: 1px solid var(--glass-line, #d9d6ce); border-radius: 6px; }
 #result .review-list:empty { display: none; }
 #result .rc-cap:has(+ .review-list:empty) { display: none; }

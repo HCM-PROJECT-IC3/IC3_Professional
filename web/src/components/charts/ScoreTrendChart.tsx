@@ -78,7 +78,7 @@ export function ScoreTrendChart({ points, pass }: { points: TrendPoint[]; pass: 
         {[0, 50, 100].map((v) => (
           <g key={v}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth="1" />
-            <text x={PAD.l - 6} y={y(v) + 4} textAnchor="end" fontSize="11" fill="var(--muted-foreground)">
+            <text x={PAD.l - 6} y={y(v) + 4} textAnchor="end" fontSize="12" fill="var(--muted-foreground)">
               {v}%
             </text>
           </g>
@@ -86,25 +86,27 @@ export function ScoreTrendChart({ points, pass }: { points: TrendPoint[]; pass: 
         {/* mức đạt */}
         <line x1={PAD.l} x2={W - PAD.r} y1={y(pass)} y2={y(pass)} stroke="var(--muted-foreground)" strokeWidth="1" strokeDasharray="4 4" />
         {/* nhãn mức đạt nằm ở lề trục y (không chồng lên đường/điểm) */}
-        <text x={PAD.l - 6} y={y(pass) + 4} textAnchor="end" fontSize="11" fontWeight="600" fill="var(--foreground)">
+        <text x={PAD.l - 6} y={y(pass) + 4} textAnchor="end" fontSize="12" fontWeight="600" fill="var(--foreground)">
           {pass}%
         </text>
         {/* trục x: bài đầu & cuối */}
         {n > 1 && (
           <>
-            <text x={x(0)} y={H - 5} fontSize="11" fill="var(--muted-foreground)">
+            <text x={x(0)} y={H - 5} fontSize="12" fill="var(--muted-foreground)">
               {fmtDate(points[0].at)}
             </text>
-            <text x={x(n - 1)} y={H - 5} textAnchor="end" fontSize="11" fill="var(--muted-foreground)">
+            <text x={x(n - 1)} y={H - 5} textAnchor="end" fontSize="12" fill="var(--muted-foreground)">
               {fmtDate(points[n - 1].at)}
             </text>
           </>
         )}
         {h && <line x1={x(hover!)} x2={x(hover!)} y1={PAD.t} y2={H - PAD.b} stroke="var(--muted-foreground)" strokeWidth="1" />}
-        <path d={path} fill="none" stroke="var(--chart-1)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={path} pathLength={1} className="ve-duong" fill="none" stroke="var(--chart-1)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         {points.map((p, i) => (
           <circle
             key={i}
+            className="cham-hien"
+            style={{ animationDelay: `${n > 1 ? Math.round((i / (n - 1)) * 800) : 0}ms` }}
             cx={x(i)}
             cy={y(p.score)}
             r={hover === i ? 5.5 : 4}

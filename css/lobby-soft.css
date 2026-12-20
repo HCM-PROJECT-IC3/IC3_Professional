@@ -211,7 +211,7 @@ body.needs-school-code #lobby .lobby-card > .lobby-col-1,
 body.needs-school-code #lobby .lobby-card > .lobby-col-2,
 body.needs-school-code #lobby .lobby-card > .lobby-col-3 { display: none !important; }
 #lobby .lobby-card > .lobby-gate { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; justify-content: center;
-  padding: 1.4rem 1.2rem; border-radius: 16px; background: var(--glass, #fff); box-shadow: 0 0 0 1px color-mix(in srgb, var(--glass-line, #dbe3ee) 70%, transparent), 0 8px 24px rgba(15, 40, 80, .08); }
+  padding: 1.4rem 1.2rem; border-radius: 16px; background: var(--glass, #fff); box-shadow: 0 0 0 1px color-mix(in srgb, var(--glass-line, #dbe3ee) 70%, transparent), 0 8px 24px rgba(16,24,40,.08); }
 #lobby .lobby-card > .lobby-gate[hidden] { display: none; }
 .gate-box { width: 100%; max-width: 30rem; display: flex; flex-direction: column; align-items: center; gap: .55rem; text-align: center; }
 .gate-intro, .gate-form { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
@@ -282,7 +282,7 @@ body.needs-school-code #lobby .lobby-card > .lobby-col-3 { display: none !import
 .code-summary { transition: background-color .4s ease, box-shadow .4s ease; }
 .code-summary.is-welcome { background: #e6f5ec; box-shadow: inset 0 0 0 1px #9fd5b4; }
 .code-summary.is-welcome .code-summary-text b::before { content: "\2713"; display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; margin-right: .35rem;
-  border-radius: 50%; background: #1f8a4c; color: #fff; font-size: .75rem; vertical-align: .1em; animation: gate-pop .35s ease; }
+  border-radius: 50%; background: #1f8a4c; color: #fff; font-size: max(12px, .75rem); vertical-align: .1em; animation: gate-pop .35s ease; }
 [data-theme="dark"] .code-summary.is-welcome { background: rgba(60, 170, 100, .16); box-shadow: inset 0 0 0 1px rgba(110, 200, 140, .4); }
 @keyframes gate-pop { 0% { transform: scale(.3); } 70% { transform: scale(1.15); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {

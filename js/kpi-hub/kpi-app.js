@@ -262,10 +262,27 @@
   // ── Thẻ Phòng Dự án ──
   let team = '', onlyIssue = false;
   /** Biểu đồ cột 1 dãy số, số ghi ngay trên cột. null = tháng chưa đủ file nguồn. */
+  // Cột chạy từ chiều cao lần vẽ trước tới chiều cao mới: đổi một số là thấy tháng nào lên, tháng nào xuống.
+  const cotCu = new Map();
+  let choChay = false;
+  function chayCot() {
+    if (choChay) return;
+    choChay = true;
+    requestAnimationFrame(() => {
+      choChay = false;
+      const dung = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll('.kh-bars[data-ten]').forEach((b) => {
+        const cot = [...b.querySelectorAll('i')], moi = cot.map((i) => parseFloat(i.style.height) || 0), cu = cotCu.get(b.dataset.ten) || [];
+        cotCu.set(b.dataset.ten, moi);
+        if (!dung) cot.forEach((i, k) => { const tu = cu[k] || 0; if (tu !== moi[k]) i.animate([{ height: tu + 'px' }, { height: moi[k] + 'px' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.3,1)' }); });
+      });
+    });
+  }
   function bars(title, data, key, unit, max) {
+    chayCot();
     const top = max || Math.max(1, ...data.map((d) => d[key] || 0));
     const say = (d) => (d[key] == null ? 'chưa đủ số liệu' : fmt(d[key]) + unit);
-    return `<section class="panel kh-chart"><div class="panel-b"><h3>${title}</h3><div class="kh-bars" role="img" aria-label="${esc(`${title}: ${data.map((d) => `tháng ${d.month} ${say(d)}`).join(', ')}`)}">
+    return `<section class="panel kh-chart"><div class="panel-b"><h3>${title}</h3><div class="kh-bars" data-ten="${esc(title)}" role="img" aria-label="${esc(`${title}: ${data.map((d) => `tháng ${d.month} ${say(d)}`).join(', ')}`)}">
       ${data.map((d) => `<div title="Tháng ${d.month}: ${say(d)}${d.total ? `, ${d.total} nhân sự` : ''}">${d[key] == null ? '–' : fmt(d[key])}<i style="height:${d[key] ? Math.max(3, Math.round((d[key] / top) * 104)) : 0}px"></i></div>`).join('')}</div>
       <div class="kh-axis" aria-hidden="true">${data.map((d) => `<span>T${d.month}</span>`).join('')}</div></div></section>`;
   }

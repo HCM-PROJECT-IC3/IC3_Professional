@@ -59,9 +59,11 @@
       mid: dark ? '#f2b632' : '#b7791f', bad: dark ? '#ff7a6e' : '#c62f25', soft: dark ? '#7f8fd9' : '#7c8bd6',
     };
   }
+  // Dữ liệu đổi (đổi bộ lọc, tải xong) thì cột/đường chạy ra; chỉ đổi sáng/tối thì vẽ lại ngay, không chạy.
+  let coChay = false;
   function baseOptions(t, extra) {
     return Object.assign({
-      responsive: true, maintainAspectRatio: false, animation: false,
+      responsive: true, maintainAspectRatio: false, animation: coChay ? { duration: 450, easing: 'easeOutCubic' } : false,
       plugins: { legend: { display: false }, tooltip: { displayColors: false } },
     }, extra);
   }
@@ -99,6 +101,7 @@
   let last = null;
   /** @param {Object} p { filteredResults, examHistories, filteredStudents } */
   function renderAll(p) {
+    coChay = p !== last && !global.matchMedia('(prefers-reduced-motion: reduce)').matches;
     last = p;
     destroyAll();
 

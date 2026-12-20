@@ -191,12 +191,12 @@ p, li, label, td, th {
   height: 30px;
   padding: 0 8px;
   border-radius: 8px;
-  font-size: .72rem;
+  font-size: max(12px, .72rem);
   gap: 4px;
   box-shadow: none;
 }
 .option-btn .q-image-zoom-thumb-icon {
-  font-size: .78rem;
+  font-size: max(12px, .78rem);
 }
 .option-btn .q-image-zoom-thumb-label {
   white-space: nowrap;
@@ -265,3 +265,6 @@ p, li, label, td, th {
 
 /* Chỉ hiển thị biểu tượng kính lúp, không hiển thị chữ "Phóng to". */
 .q-image-zoom-thumb-label { display: none !important; }
+
+/* <small> không tụt dưới 12px (xem css/motion.css) */
+:where(small) { font-size: max(12px, .8333em); }

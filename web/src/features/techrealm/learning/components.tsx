@@ -135,7 +135,7 @@ export function CourseTree({ course, status, cfg, onPick, selected }: { course: 
                       <span className="min-w-0 flex-1 truncate">{label}</span>
                       {n.kind === 'gate' && <Badge tone="neutral">Kiểm tra</Badge>}
                       {s.best != null && <span className="font-mono text-xs tabular-nums">{s.best}%</span>}
-                      {s.reason === 'teacher' && <span className="text-[11px]">thầy cô khoá</span>}
+                      {s.reason === 'teacher' && <span className="text-[12px]">thầy cô khoá</span>}
                     </button>
                   </li>
                 );
@@ -188,9 +188,9 @@ export function LessonDrawer({ course, pick, status, progress, cfg, onClose }: {
           {s.state === 'locked' && missing.length > 0 && <p className="mt-2 text-muted-foreground">Cần đạt trước: {missing.map((m) => `Bài ${m.n}`).join(', ')}.</p>}
           {p ? (
             <dl className="mt-3 grid grid-cols-3 gap-2">
-              <div className="rounded-md bg-muted p-2"><dt className="text-[11px] text-muted-foreground">Cao nhất</dt><dd className="font-mono font-semibold">{p.best}%</dd></div>
-              <div className="rounded-md bg-muted p-2"><dt className="text-[11px] text-muted-foreground">Số lần</dt><dd className="font-mono font-semibold">{p.attempts}</dd></div>
-              <div className="rounded-md bg-muted p-2"><dt className="text-[11px] text-muted-foreground">Thời gian</dt><dd className="font-mono font-semibold">{fmtTime(p.timeSec)}</dd></div>
+              <div className="rounded-md bg-muted p-2"><dt className="text-[12px] text-muted-foreground">Cao nhất</dt><dd className="font-mono font-semibold">{p.best}%</dd></div>
+              <div className="rounded-md bg-muted p-2"><dt className="text-[12px] text-muted-foreground">Số lần</dt><dd className="font-mono font-semibold">{p.attempts}</dd></div>
+              <div className="rounded-md bg-muted p-2"><dt className="text-[12px] text-muted-foreground">Thời gian</dt><dd className="font-mono font-semibold">{fmtTime(p.timeSec)}</dd></div>
             </dl>
           ) : (
             <p className="mt-2 text-muted-foreground">Em chưa làm bài này.</p>

@@ -30,10 +30,10 @@ table.kh-year th:first-child,table.kh-year td:first-child{text-align:left;min-wi
 .kh-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .kh-chart h3{font-size:14px;margin-bottom:12px}
 .kh-bars{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid var(--line-2)}
-.kh-bars div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.kh-bars div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .kh-bars i{display:block;width:min(24px,80%);background:var(--brand);border-radius:4px 4px 0 0;margin-top:3px}
 .kh-bars div:hover i{background:var(--brand-hover)}
-.kh-axis{display:flex;gap:2px;font-size:11px;color:var(--ink-3);padding-top:4px}
+.kh-axis{display:flex;gap:2px;font-size:12px;color:var(--ink-3);padding-top:4px}
 .kh-axis span{flex:1;text-align:center}
 .kh-issues{display:flex;flex-wrap:wrap;gap:5px}
 .kh-list{display:flex;flex-direction:column;gap:10px}
@@ -97,7 +97,7 @@ table.kh-year th:first-child,table.kh-year td:first-child{text-align:left;min-wi
 @media (max-width:860px){
   .kh-tiles,.kh-item-row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kh-paper{padding:22px 18px}
-  .kh-bars div{font-size:9.5px;letter-spacing:-.03em}
+  .kh-bars div{font-size:12px;letter-spacing:-.03em}
   .panel-h{flex-wrap:wrap}
   .kg-rules dl{grid-template-columns:minmax(0,1fr);gap:2px}
   .kg-rules dd{margin-bottom:8px}

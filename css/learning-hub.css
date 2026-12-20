@@ -5,7 +5,7 @@
 .lh-open { position: relative; }
 .lh-badge {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px;
-  border-radius: 999px; background: var(--red); color: #fff; font-size: .72rem; font-weight: 800;
+  border-radius: 999px; background: var(--red); color: #fff; font-size: max(12px, .72rem); font-weight: 800;
 }
 .lh-badge[hidden] { display: none; }
 
@@ -27,14 +27,14 @@
   font: inherit; font-weight: 800; font-size: .86rem; color: var(--muted);
 }
 .lh-tabs button.is-active { background: var(--card); color: var(--purple-ink); box-shadow: var(--shadow); }
-.lh-tab-badge:not(:empty) { background: var(--red); color: #fff; border-radius: 999px; padding: 0 .45rem; font-size: .7rem; }
+.lh-tab-badge:not(:empty) { background: var(--red); color: #fff; border-radius: 999px; padding: 0 .45rem; font-size: max(12px, .7rem); }
 
 .lh-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin-bottom: 1rem; }
 .lh-kpis-3 { grid-template-columns: repeat(3, 1fr); }
 .lh-kpi { padding: .8rem .9rem; border-radius: 14px; background: var(--card2); border: 1.5px solid var(--border); }
 .lh-kpi b { display: block; font-size: 1.55rem; font-weight: 900; color: var(--text); line-height: 1.15; }
 .lh-kpi b small { font-size: .8rem; font-weight: 700; color: var(--muted); }
-.lh-kpi span { font-size: .74rem; font-weight: 700; color: var(--muted); }
+.lh-kpi span { font-size: max(12px, .74rem); font-weight: 700; color: var(--muted); }
 .lh-kpi.is-good { background: var(--green-lt); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
 .lh-kpi.is-good b { color: var(--green); }
 .lh-kpi.is-warn { background: var(--yellow-lt); border-color: color-mix(in srgb, var(--yellow) 35%, transparent); }
@@ -47,7 +47,7 @@
 .lh-spark-line { fill: none; stroke: var(--purple); stroke-width: 2.5; stroke-linejoin: round; }
 .lh-spark-area { fill: color-mix(in srgb, var(--purple) 12%, transparent); }
 .lh-spark-pass { stroke: var(--green); stroke-dasharray: 5 5; stroke-width: 1.2; }
-.lh-spark-label { fill: var(--green); font-size: 11px; font-weight: 800; }
+.lh-spark-label { fill: var(--green); font-size: 12px; font-weight: 800; }
 .lh-spark circle { stroke: var(--card); stroke-width: 2; }
 .lh-spark circle.is-pass { fill: var(--teal); }
 .lh-spark circle.is-fail { fill: var(--red); }
@@ -59,7 +59,7 @@
 .lh-tip.is-good > i { background: var(--green-lt); color: var(--green); }
 .lh-tip > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .lh-tip b { font-size: .9rem; color: var(--text); }
-.lh-tip span { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.lh-tip span { font-size: max(12px, .78rem); color: var(--muted); font-weight: 600; }
 
 .lh-btn {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: .35rem; padding: .5rem .9rem; border-radius: 10px;
@@ -68,7 +68,7 @@
 .lh-btn:hover:not(:disabled) { filter: brightness(1.1); }
 .lh-btn:disabled { opacity: .45; cursor: not-allowed; }
 .lh-btn-ghost { background: var(--card2); color: var(--text); border: 1.5px solid var(--border); }
-.lh-btn-sm { padding: .35rem .65rem; font-size: .75rem; }
+.lh-btn-sm { padding: .35rem .65rem; font-size: max(12px, .75rem); }
 
 .lh-note { font-size: .8rem; color: var(--muted); font-weight: 600; margin: 0 0 .7rem; line-height: 1.5; }
 .lh-note i { color: var(--purple-ink); }
@@ -80,7 +80,7 @@
 .lh-topic.is-great { border-left-color: var(--green); }
 .lh-topic-main { flex: 1; min-width: 0; }
 .lh-topic-name { font-weight: 800; font-size: .9rem; color: var(--text); }
-.lh-topic-meta { font-size: .74rem; color: var(--muted); font-weight: 600; margin: .15rem 0 .4rem; }
+.lh-topic-meta { font-size: max(12px, .74rem); color: var(--muted); font-weight: 600; margin: .15rem 0 .4rem; }
 .lh-up { color: var(--green); } .lh-down { color: var(--red); }
 .lh-bar { height: 7px; border-radius: 999px; background: var(--card2); overflow: hidden; }
 .lh-bar i { display: block; height: 100%; border-radius: inherit; background: var(--purple); }
@@ -89,7 +89,7 @@
 .lh-topic.is-great .lh-bar i { background: var(--green); }
 .lh-topic-side { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
 .lh-topic-side > b { font-size: 1.15rem; font-weight: 900; color: var(--text); }
-.lh-chip { font-size: .68rem; font-weight: 800; padding: .1rem .5rem; border-radius: 999px; background: var(--card2); color: var(--muted); }
+.lh-chip { font-size: max(12px, .68rem); font-weight: 800; padding: .1rem .5rem; border-radius: 999px; background: var(--card2); color: var(--muted); }
 .lh-topic.is-bad .lh-chip { background: var(--red-lt); color: var(--red); }
 .lh-topic.is-great .lh-chip { background: var(--green-lt); color: var(--green); }
 
@@ -102,8 +102,8 @@
 .lh-leit i.on { background: var(--teal); }
 .lh-book-main { flex: 1; min-width: 0; }
 .lh-book-q { font-size: .86rem; font-weight: 700; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.lh-book-meta { font-size: .72rem; color: var(--muted); font-weight: 600; margin-top: .15rem; }
-.lh-due { flex-shrink: 0; font-size: .72rem; font-weight: 800; color: var(--muted); }
+.lh-book-meta { font-size: max(12px, .72rem); color: var(--muted); font-weight: 600; margin-top: .15rem; }
+.lh-due { flex-shrink: 0; font-size: max(12px, .72rem); font-weight: 800; color: var(--muted); }
 .lh-book li.is-due .lh-due { color: var(--red); }
 .lh-icon { flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--card2); color: var(--muted); cursor: pointer; }
 .lh-icon:hover { color: var(--green); border-color: var(--green); }
@@ -111,13 +111,13 @@
 .lh-empty { text-align: center; padding: 2.2rem 1rem; color: var(--muted); }
 .lh-empty i { font-size: 2.2rem; color: var(--teal); opacity: .7; }
 .lh-empty p { max-width: 440px; margin: .8rem auto 0; font-weight: 600; line-height: 1.6; }
-.lh-foot { margin: .8rem 0 0; font-size: .72rem; color: var(--muted); font-weight: 600; text-align: center; }
+.lh-foot { margin: .8rem 0 0; font-size: max(12px, .72rem); color: var(--muted); font-weight: 600; text-align: center; }
 
 @media (max-width: 640px) {
   .lh-box { padding: 1rem; }
   .lh-kpis, .lh-kpis-3 { grid-template-columns: repeat(2, 1fr); }
   .lh-student { max-width: none; flex: 1 1 100%; order: 3; }
-  .lh-tabs button { font-size: .78rem; padding: .5rem; }
+  .lh-tabs button { font-size: max(12px, .78rem); padding: .5rem; }
   .lh-tip { flex-wrap: wrap; }
   .lh-topic { flex-wrap: wrap; }
   .lh-topic-side { flex-direction: row; align-items: center; width: 100%; justify-content: flex-end; }
@@ -145,15 +145,15 @@
 .lh-fc-list { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; font-weight: 600; color: var(--text); }
 .lh-fc-list b { color: var(--green); }
 .lh-fc-list b.is-f { color: var(--red); }
-.lh-fc-label { font-size: .78rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: .04em; margin-bottom: .4rem; }
+.lh-fc-label { font-size: max(12px, .78rem); font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: .04em; margin-bottom: .4rem; }
 .lh-fc-expl { margin-top: .8rem; padding: .6rem .8rem; border-radius: 12px; background: var(--yellow-lt); font-size: .86rem; line-height: 1.5; color: var(--text); }
 .lh-fc-expl i { color: var(--yellow); }
-.lh-fc-hint { position: absolute; left: 0; right: 0; bottom: .8rem; text-align: center; font-size: .78rem; font-weight: 700; color: var(--muted); }
+.lh-fc-hint { position: absolute; left: 0; right: 0; bottom: .8rem; text-align: center; font-size: max(12px, .78rem); font-weight: 700; color: var(--muted); }
 .lh-fc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
 .lh-fc-actions .lh-btn { justify-content: center; padding: .75rem; font-size: .92rem; }
 .lh-btn-again { background: var(--red); }
 .lh-btn-ok { background: var(--green); }
-.lh-fc-actions kbd { font: 700 .7rem ui-monospace, Consolas, monospace; background: rgba(255,255,255,.25); padding: 0 .35rem; border-radius: 4px; }
+.lh-fc-actions kbd { font: 700 max(12px, .7rem) ui-monospace, Consolas, monospace; background: rgba(255,255,255,.25); padding: 0 .35rem; border-radius: 4px; }
 
 /* ── Mục tiêu tuần ── */
 .lh-goal-picks { display: flex; gap: .45rem; flex-wrap: wrap; }
@@ -167,10 +167,10 @@
 .lh-goal.is-done .lh-goal-bar i { background: var(--green); }
 .lh-goal.is-done .lh-goal-count { color: var(--green); }
 .lh-goal .lh-note { margin-bottom: .2rem; }
-.lh-goal-edit summary { cursor: pointer; font-size: .76rem; font-weight: 800; color: var(--muted); margin-top: .3rem; }
+.lh-goal-edit summary { cursor: pointer; font-size: max(12px, .76rem); font-weight: 800; color: var(--muted); margin-top: .3rem; }
 .lh-goal-edit .lh-goal-picks { margin-top: .5rem; }
 /* Tiến độ tuần nhỏ ngay trên nút "Góc học tập" ở sảnh */
-.lh-open-goal { display: inline-flex; align-items: center; gap: .35rem; margin-left: .6rem; font-size: .72rem; font-weight: 800; color: var(--muted); }
+.lh-open-goal { display: inline-flex; align-items: center; gap: .35rem; margin-left: .6rem; font-size: max(12px, .72rem); font-weight: 800; color: var(--muted); }
 .lh-open-goal[hidden] { display: none; }
 .lh-open-goal b { display: block; width: 46px; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
 .lh-open-goal b i { display: block; height: 100%; background: var(--teal); }
@@ -184,7 +184,7 @@
 .lh-step { display: flex; align-items: center; gap: .7rem; padding: .55rem .75rem; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card); }
 .lh-step-dot {
   flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-  font-size: .78rem; font-weight: 900; background: var(--card2); color: var(--muted); border: 2px solid var(--border);
+  font-size: max(12px, .78rem); font-weight: 900; background: var(--card2); color: var(--muted); border: 2px solid var(--border);
 }
 .lh-step-main { flex: 1; min-width: 0; }
 .lh-step-name { font-weight: 800; font-size: .86rem; color: var(--text); }

@@ -10,8 +10,8 @@
 .sp-btn:focus-visible, .sp-wrap.is-open .sp-btn { outline: none; border-color: var(--purple, #2f40b2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple, #2f40b2) 20%, transparent); }
 .sp-btn:disabled { opacity: .6; cursor: not-allowed; }
 .sp-val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp-val small { display: block; font-size: .68rem; font-weight: 700; color: var(--muted, #667085); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
-.sp-caret { flex: none; font-size: .7rem; color: var(--muted, #667085); transition: transform .15s; }
+.sp-val small { display: block; font-size: max(12px, .68rem); font-weight: 700; color: var(--muted, #667085); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+.sp-caret { flex: none; font-size: max(12px, .7rem); color: var(--muted, #667085); transition: transform .15s; }
 .sp-wrap.is-open .sp-caret { transform: rotate(180deg); }
 .sp-pop {
   position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; min-width: 100%; width: max(100%, min(460px, 92vw));
@@ -26,7 +26,7 @@
 .sp-search[hidden] { display: none; }
 .sp-list { max-height: min(360px, 55vh); overflow-y: auto; padding: .3rem 0; outline: none; }
 .sp-group {
-  position: sticky; top: -.3rem; z-index: 1; padding: .5rem .85rem .25rem; font-size: .7rem; font-weight: 800;
+  position: sticky; top: -.3rem; z-index: 1; padding: .5rem .85rem .25rem; font-size: max(12px, .7rem); font-weight: 800;
   text-transform: uppercase; letter-spacing: .02em; color: var(--muted, #667085); background: var(--surface, #fff);
 }
 .sp-opt { padding: .5rem .85rem; font-size: .88rem; line-height: 1.35; cursor: pointer; }

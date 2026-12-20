@@ -224,7 +224,7 @@ body {
   -webkit-text-fill-color: transparent;
   animation: none;
 }
-.lobby-stat-lbl { font-size: .7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px }
+.lobby-stat-lbl { font-size: max(12px, .7rem); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px }
 
 /* Right panel — form (giờ là panel DUY NHẤT trong #lobby, chiếm
    toàn bộ chiều rộng, tự canh giữa cả ngang lẫn dọc) */
@@ -319,7 +319,7 @@ body {
    thi") — thay cho .lobby-card-title đã bỏ, giúp form có bố cục rõ ràng
    theo 2 bước thay vì 1 danh sách phẳng 6 field liền nhau. */
 .form-section-label {
-  font-size: .72rem;
+  font-size: max(12px, .72rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: .5px;
@@ -352,7 +352,7 @@ body {
 }
 .form-group label {
   display: block;
-  font-size: .76rem;
+  font-size: max(12px, .76rem);
   font-weight: 700;
   color: var(--purple);
   margin-bottom: .2rem;
@@ -363,7 +363,7 @@ body {
 .form-group label .label-hint {
   color: var(--muted);
   font-weight: 500;
-  font-size: .68rem;
+  font-size: max(12px, .68rem);
   letter-spacing: 0;
 }
 /* Ô nhập/dropdown kiểu neumorphism LÕM XUỐNG (pressed) — không viền cứng,
@@ -475,7 +475,7 @@ body {
   background: var(--neu-surface);
   color: var(--muted);
   font-family: 'Baloo 2', sans-serif;
-  font-size: .74rem;
+  font-size: max(12px, .74rem);
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
@@ -485,7 +485,7 @@ body {
 .mt-mode-btn:hover { color: var(--purple) }
 /* Nút "Kiểm tra" bị khoá khi chọn bộ "Theo Tên bài" (câu củng cố chỉ để luyện) — xem applyBaiLock() */
 .mt-mode-btn:disabled { opacity: .45; cursor: not-allowed; color: var(--muted); }
-.exam-lock-note { margin: .4rem 0 0; font-size: .78rem; color: var(--muted); line-height: 1.4; }
+.exam-lock-note { margin: .4rem 0 0; font-size: max(12px, .78rem); color: var(--muted); line-height: 1.4; }
 .exam-lock-note[hidden] { display: none; }
 .exam-lock-note i { color: var(--purple); margin-right: .2rem; }
 .mt-mode-btn.is-active {
@@ -534,7 +534,7 @@ body {
 
 /* Minitest meta chips */
 .minitest-meta { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: .3rem }
-.meta-breakdown { font-size: .78rem; font-weight: 600; color: var(--muted) }
+.meta-breakdown { font-size: max(12px, .78rem); font-weight: 600; color: var(--muted) }
 .chip {
   font-size: .8rem;
   font-weight: 700;
@@ -728,7 +728,7 @@ body {
   transition: background-color .2s ease, color .2s ease;
 }
 .sidebar-toggle-btn:hover { background: var(--purple-lt); color: var(--purple) }
-.sidebar-toggle-icon { display: inline-block; font-size: .7rem; line-height: 1 }
+.sidebar-toggle-icon { display: inline-block; font-size: max(12px, .7rem); line-height: 1 }
 .sidebar-toggle-icon::before { content: '‹'; }
 .sidebar.collapsed + .sidebar-toggle-btn .sidebar-toggle-icon::before { content: '›'; }
 
@@ -738,7 +738,7 @@ body {
 .sidebar.collapsed .legend,
 .sidebar.collapsed .btn-back-lobby-label { display: none }
 .sidebar.collapsed .q-grid { grid-template-columns: 1fr }
-.sidebar.collapsed .q-btn { font-size: .74rem }
+.sidebar.collapsed .q-btn { font-size: max(12px, .74rem) }
 .sidebar.collapsed .btn-back-lobby { padding: .6rem .3rem }
 
 /* Question grid buttons */
@@ -778,7 +778,7 @@ body {
   content: '⚑';
   position: absolute;
   top: -5px; right: -5px;
-  font-size: .6rem;
+  font-size: max(12px, .6rem);
   color: var(--yellow);
   background: #fff;
   border-radius: 50%;
@@ -790,7 +790,7 @@ body {
 
 /* Legend */
 .legend { margin-top: .75rem; padding-top: .75rem; border-top: 2px solid var(--border); display: flex; flex-direction: column; gap: .35rem }
-.legend-item { display: flex; align-items: center; gap: .5rem; font-size: .75rem; color: var(--muted); font-weight: 600 }
+.legend-item { display: flex; align-items: center; gap: .5rem; font-size: max(12px, .75rem); color: var(--muted); font-weight: 600 }
 .legend-dot { width: 12px; height: 12px; border-radius: 4px; border: 2px solid; flex-shrink: 0 }
 .legend-dot.answered { border-color: var(--teal); background: var(--teal-lt) }
 .legend-dot.flagged  { border-color: var(--yellow); background: var(--yellow-lt) }
@@ -808,7 +808,7 @@ body {
   background: var(--card2);
   color: var(--text);
   font-weight: 700;
-  font-size: .78rem;
+  font-size: max(12px, .78rem);
   cursor: pointer;
   transition: border-color .15s, color .15s, background .15s;
 }
@@ -954,7 +954,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: .35rem;
-  font-size: .78rem;
+  font-size: max(12px, .78rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: .6px;
@@ -993,7 +993,7 @@ body {
 }
 /* CSS vars for inline SVG from image_svg field */
 .img-illus .th { font-size: 13px; font-weight: 700; font-family: 'Baloo 2', sans-serif; }
-.img-illus .ts { font-size: 11px; font-family: 'Baloo 2', sans-serif; }
+.img-illus .ts { font-size: 12px; font-family: 'Baloo 2', sans-serif; }
 .img-caption { font-size: .8rem; color: var(--muted); margin-top: .4rem; font-weight: 700 }
 /* Ảnh thật do người dùng tải lên (qua image-manager.html) */
 .img-illus-custom {
@@ -1231,7 +1231,7 @@ body {
 .matching-container { display:flex; gap:1.5rem; align-items:flex-start }
 .matching-col { flex:1; display:flex; flex-direction:column; gap:.5rem }
 .matching-col-title {
-  font-size: .78rem;
+  font-size: max(12px, .78rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: .6px;
@@ -1283,7 +1283,7 @@ body {
   flex-shrink: 0;
   width: 22px; height: 22px; border-radius: 50%;
   background: var(--purple-lt); color: var(--purple);
-  font-size: .72rem; font-weight: 800;
+  font-size: max(12px, .72rem); font-weight: 800;
   display: flex; align-items: center; justify-content: center;
 }
 .match-row .match-drop-slot {
@@ -1291,7 +1291,7 @@ body {
   margin-left: 0;
   min-height: 40px; padding: .4rem .6rem;
 }
-.match-row .match-drop-slot.empty-hint::before { content: '[ Kéo đáp án vào ]'; font-size: .78rem }
+.match-row .match-drop-slot.empty-hint::before { content: '[ Kéo đáp án vào ]'; font-size: max(12px, .78rem) }
 .match-row .match-drop-slot .slot-content {
   padding-top: 0; padding-right: 1.3rem; font-size: .82rem; color: var(--purple);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -1379,7 +1379,7 @@ body {
   flex-shrink: 0;
   width: 22px; height: 22px; border-radius: 50%;
   background: var(--purple-lt); color: var(--purple);
-  font-size: .72rem; font-weight: 800;
+  font-size: max(12px, .72rem); font-weight: 800;
   display: flex; align-items: center; justify-content: center;
 }
 .match2col-item.linked .match2col-num,
@@ -1388,7 +1388,7 @@ body {
 .match2col-text { flex: 1; min-width: 0 }
 .match2col-cap {
   flex-shrink: 0;
-  font-size: .68rem; font-weight: 800;
+  font-size: max(12px, .68rem); font-weight: 800;
   color: var(--muted);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1415,7 +1415,7 @@ body {
 @media (max-width: 640px) {
   .match2col-wrap { gap: 1.1rem }
   .match2col-item { padding: .55rem .6rem; font-size: .9rem; min-height: 42px; gap: .4rem }
-  .match2col-num { width: 19px; height: 19px; font-size: .65rem }
+  .match2col-num { width: 19px; height: 19px; font-size: max(12px, .65rem) }
 }
 
 /* ── Vùng bấm trực tiếp trên ảnh (câu nối cột dùng q.regions) ── */
@@ -1453,7 +1453,7 @@ body {
   text-align: center; margin-top: .5rem;
 }
 .match-region-extra-hint {
-  font-size: .72rem; font-weight: 800; color: var(--muted);
+  font-size: max(12px, .72rem); font-weight: 800; color: var(--muted);
   text-transform: uppercase; letter-spacing: .5px;
   margin: .8rem 0 .35rem;
 }
@@ -1519,7 +1519,7 @@ body {
 .match-drop-slot.drag-over { border-color:var(--purple); background:var(--purple-lt) }
 .match-drop-slot.filled   { border-style:solid; border-color:var(--purple); background:var(--purple-lt) }
 .match-drop-slot .slot-label {
-  font-size: .7rem; font-weight:800; color:var(--muted); text-transform:uppercase;
+  font-size: max(12px, .7rem); font-weight:800; color:var(--muted); text-transform:uppercase;
   letter-spacing:.4px; position:absolute; top:4px; left:10px; opacity:.7;
 }
 .match-drop-slot .slot-content { font-size:.9rem; font-weight:700; color:var(--purple); padding-top:.9rem; width:100% }
@@ -1536,7 +1536,7 @@ body {
 
 /* Drag pool */
 .drag-pool-title {
-  font-size: .72rem; font-weight: 800; color: var(--muted);
+  font-size: max(12px, .72rem); font-weight: 800; color: var(--muted);
   text-transform: uppercase; letter-spacing: .5px; margin-bottom: .35rem;
 }
 .drag-pool {
@@ -2115,7 +2115,7 @@ body {
   font-weight: 700;
   margin-bottom: .2rem;
 }
-.result-stat-lbl { font-size:.75rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px }
+.result-stat-lbl { font-size:max(12px, .75rem); font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px }
 .result-stat.correct   .result-stat-val { color: var(--teal) }
 .result-stat.incorrect .result-stat-val { color: var(--red) }
 .result-stat.skipped   .result-stat-val { color: var(--yellow) }
@@ -2136,7 +2136,7 @@ body {
   font-weight: 600;
 }
 .review-item:last-child { border-bottom: none }
-.review-item .ri-num  { font-family:'Space Mono',monospace; font-size:.78rem; color:var(--muted); min-width:2.5ch }
+.review-item .ri-num  { font-family:'Space Mono',monospace; font-size:max(12px, .78rem); color:var(--muted); min-width:2.5ch }
 .review-item .ri-icon { font-size:1.1rem }
 .review-item .ri-text { flex:1; color:var(--text) }
 .review-item.correct   .ri-icon { color: var(--teal) }
@@ -2249,7 +2249,7 @@ body {
 .records-table { width:100%; border-collapse:collapse; font-size:.85rem }
 .records-table th {
   text-align:left; padding:.65rem .75rem;
-  font-size:.75rem; font-weight:800;
+  font-size:max(12px, .75rem); font-weight:800;
   text-transform:uppercase; letter-spacing:.6px;
   color: var(--purple);
   border-bottom: 2px solid var(--border);
@@ -2326,7 +2326,7 @@ body {
   .lobby-left { padding: .3rem .6rem .9rem }
   .lobby-tagline { font-size: .85rem; margin-bottom: .8rem }
   .lobby-right { padding: .3rem 1rem 1rem }
-  .view-toggle-btn { font-size: .74rem; padding: .5rem .85rem }
+  .view-toggle-btn { font-size: max(12px, .74rem); padding: .5rem .85rem }
 
   /* form-row collapses to single column */
   .form-row { grid-template-columns: 1fr }
@@ -2428,7 +2428,7 @@ body {
   .lobby-tagline { font-size: .82rem }
   .topbar { padding: .6rem .85rem; gap: .5rem }
   .topbar-brand { font-size: .95rem }
-  .btn-submit-top { font-size: .78rem; padding: .42rem .85rem }
+  .btn-submit-top { font-size: max(12px, .78rem); padding: .42rem .85rem }
   .q-card { padding: 1rem .85rem }
   .q-badge { width: 38px; height: 38px; border-radius: 12px; font-size: .8rem }
   .q-text { font-size: 1rem }
@@ -2456,7 +2456,7 @@ body {
 .switch-account-link:hover { border-color: var(--purple); color: var(--purple) }
 
 .roster-status {
-  font-size: .78rem; font-weight: 600; color: var(--muted);
+  font-size: max(12px, .78rem); font-weight: 600; color: var(--muted);
   margin-top: .4rem; min-height: 1em;
   transition: color .2s ease;
   animation: fieldRise .35s ease both;
@@ -2582,7 +2582,7 @@ body {
   color: #f4eee6;
   font-family: 'Baloo 2', sans-serif;
   font-weight: 700;
-  font-size: .78rem;
+  font-size: max(12px, .78rem);
   cursor: pointer;
   transition: var(--transition);
   white-space: nowrap;
@@ -2687,7 +2687,7 @@ body {
 .game-zone-hint {
   margin-top: 4px;
   margin-bottom: .8rem;
-  font-size: .7rem;
+  font-size: max(12px, .7rem);
   color: var(--muted);
   text-align: center;
   min-height: 1.2em;
@@ -2716,7 +2716,7 @@ body {
 }
 .game-zone-progress {
   display: inline-block;
-  font-size: .78rem;
+  font-size: max(12px, .78rem);
   font-weight: 700;
   color: var(--purple, #7c8bff);
   background: rgba(124,139,255,.14);
@@ -2728,7 +2728,7 @@ body {
 .game-zone-unlocked { padding: 20px 22px 26px; }
 .game-hub-kicker {
   text-align: center;
-  font-size: .7rem;
+  font-size: max(12px, .7rem);
   font-weight: 800;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -2778,14 +2778,14 @@ body {
 .game-zone-tile-desc {
   font-family: 'Inter', sans-serif;
   font-weight: 400;
-  font-size: .72rem;
+  font-size: max(12px, .72rem);
   line-height: 1.35;
   color: rgba(244,238,230,.68);
 }
 .game-zone-tile-tag {
   margin-top: 4px;
   font-family: 'Inter', sans-serif;
-  font-size: .66rem;
+  font-size: max(12px, .66rem);
   font-weight: 700;
   padding: 2px 10px;
   border-radius: 999px;
@@ -2845,7 +2845,7 @@ body {
   align-items: center;
   gap: .6rem;
   cursor: pointer;
-  font-size: .78rem;
+  font-size: max(12px, .78rem);
   font-weight: 400;
   line-height: 1.45;
   color: var(--text);
@@ -2940,7 +2940,7 @@ body {
   z-index: 3;
   pointer-events: none;
   font-family: 'Baloo 2', sans-serif;
-  font-size: .64rem;
+  font-size: max(12px, .64rem);
   font-weight: 600;
   color: rgba(148,155,178,.4);
   white-space: nowrap;
@@ -3094,8 +3094,8 @@ body {
 }
 .custom-exam-banner > i { font-size: 1.3rem; color: var(--purple) }
 .custom-exam-banner b { display: block; font-size: .95rem }
-.custom-exam-banner span { font-size: .78rem; color: var(--muted); font-weight: 600 }
-.custom-exam-due { margin-top: .25rem; font-size: .78rem; font-weight: 800; color: var(--teal) }
+.custom-exam-banner span { font-size: max(12px, .78rem); color: var(--muted); font-weight: 600 }
+.custom-exam-due { margin-top: .25rem; font-size: max(12px, .78rem); font-weight: 800; color: var(--teal) }
 .custom-exam-due.is-late { color: var(--red) }
 
 /* ── Nút "Đấu trường" ở sảnh (js/arena/arena-entry.js → arena.html) ── */
@@ -3123,7 +3123,7 @@ a.arena-open {
 .step-num {
   flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
   background: var(--purple); color: #fff; font-size: 1rem; font-weight: 900;
-  box-shadow: 0 3px 10px rgba(47,64,178,.35);
+  box-shadow: 0 3px 10px rgba(16,24,40,0.18);
 }
 .step-done {
   margin-left: auto; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center;
@@ -3152,7 +3152,7 @@ a.arena-open {
 .lobby-card .mt-mode-btn.is-active,
 .lobby-card #mtModeToggle .mt-mode-btn.is-active {
   background: var(--purple); color: #fff;
-  box-shadow: 0 4px 14px rgba(47,64,178,.4), inset 0 0 0 2px rgba(255,255,255,.25);
+  box-shadow: 0 4px 14px rgba(16,24,40,0.18), inset 0 0 0 2px rgba(255,255,255,.25);
 }
 .lobby-card #mtModeToggle { grid-template-columns: repeat(auto-fit, minmax(7.4rem, 1fr)); gap: .55rem; }
 .lobby-card #mtModeToggle .mt-mode-btn { min-height: 3.6rem; font-size: .9rem; }
@@ -3165,7 +3165,7 @@ a.arena-open {
 }
 #examModeToggle .mt-mode-btn i { grid-row: 1 / span 2; font-size: 1.5rem; }
 #examModeToggle .mt-mode-btn b { font-size: 1.1rem; line-height: 1.1; }
-#examModeToggle .mt-mode-btn small { font-size: .78rem; font-weight: 600; opacity: .85; }
+#examModeToggle .mt-mode-btn small { font-size: max(12px, .78rem); font-weight: 600; opacity: .85; }
 .lobby-card .minitest-meta .chip { font-size: .85rem; }
 
 /* Nút Bắt đầu: hành động chính, to nhất */
@@ -3188,7 +3188,7 @@ a.arena-open {
   .lobby-card .form-row { grid-template-columns: 1fr; }
   #examModeToggle .mt-mode-btn { padding: .65rem .6rem; }
   #examModeToggle .mt-mode-btn i { font-size: 1.2rem; }
-  .lobby-extras > .btn-secondary { font-size: .78rem; }
+  .lobby-extras > .btn-secondary { font-size: max(12px, .78rem); }
 }
 /* Gọn chiều cao để nút Bắt đầu thấy được không cần cuộn trên màn 1366×768 trở lên */
 .lobby-card #mtModeToggle { grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); }
@@ -3287,7 +3287,7 @@ a.arena-open {
     display: block; margin-top: 1rem; padding: .9rem 1rem; border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--purple) 9%, var(--neu-surface)); border: 1.5px dashed color-mix(in srgb, var(--purple) 35%, var(--border));
   }
-  .ls-head { font-size: .78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .ls-head { font-size: max(12px, .78rem); font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
   .ls-head i { color: var(--purple); }
   .ls-title { display: block; margin: .3rem 0 .45rem; font-size: 1.12rem; line-height: 1.3; color: var(--text); }
   .ls-meta { display: flex; flex-wrap: wrap; gap: .35rem; }
@@ -3315,7 +3315,7 @@ a.arena-open {
 @media (min-width: 960px) and (max-width: 1099px) {
   .lobby-card { column-gap: 1.6rem; padding: 1.1rem 1.2rem; }
   .lobby-col-3 { padding-left: 1.6rem; margin-left: -.8rem; }
-  .lobby-card #mtModeToggle .mt-mode-btn { font-size: .74rem; }
+  .lobby-card #mtModeToggle .mt-mode-btn { font-size: max(12px, .74rem); }
 }
 /* Chế độ Kiểm tra: cột 3 đã có ô thời gian + cam kết (đủ cho biết chế độ/số phút) → ẩn tóm tắt để 2 cột không lệch */
 .lobby-card.is-test-mode .lobby-summary { display: none; }
@@ -3432,7 +3432,7 @@ a.arena-open {
 .exam-countdown .xc-text { flex: 1; min-width: 0; }
 .exam-countdown .xc-main b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .exam-countdown .xc-main span, .exam-countdown .xc-sub { color: var(--muted); font-weight: 600; }
-.exam-countdown .xc-sub { font-size: .78rem; }
+.exam-countdown .xc-sub { font-size: max(12px, .78rem); }
 .exam-countdown.is-unset .xc-text { cursor: pointer; }
 .exam-countdown.is-near .xc-main b { color: var(--red); }
 .exam-countdown .xc-edit {
@@ -3448,7 +3448,7 @@ a.arena-open {
 .lobby-extras > .exam-mission[hidden] { display: none; }
 .exam-mission .xm-ico { color: var(--purple); font-size: 1.05rem; flex-shrink: 0; }
 .exam-mission .xm-text { flex: 1; min-width: 0; }
-.exam-mission .xm-head { font-size: .78rem; font-weight: 700; color: var(--muted); }
+.exam-mission .xm-head { font-size: max(12px, .78rem); font-weight: 700; color: var(--muted); }
 .exam-mission .xm-head span { color: var(--purple); }
 .exam-mission .xm-main { font-weight: 800; overflow-wrap: anywhere; }
 .exam-mission .xm-sub { font-size: .8rem; color: var(--muted); font-weight: 600; }
@@ -3630,7 +3630,7 @@ html body .result-score { font-size: 2.15rem; }
 .lobby-next button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .lobby-next button i { grid-row: span 2; font-size: 1rem; }
 .lobby-next button span { color: var(--text, inherit); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lobby-next button small { color: var(--muted, #8892b0); font-size: .76rem; }
+.lobby-next button small { color: var(--muted, #8892b0); font-size: max(12px, .76rem); }
 
 
 /* Emoji trong chữ vẽ dạng nét một màu (theo màu chữ) thay vì hình 3D bóng của Windows — tránh vẻ "mẫu AI". */

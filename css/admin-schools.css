@@ -14,7 +14,7 @@
 }
 .kpi-card > i { font-size: 1.3rem; color: var(--blue) }
 .kpi-value { font-size: 1.4rem; font-weight: 800; line-height: 1.1 }
-.kpi-label { font-size: .75rem; color: var(--muted); font-weight: 700 }
+.kpi-label { font-size: max(12px, .75rem); color: var(--muted); font-weight: 700 }
 
 .page-hint { font-size: .82rem; color: var(--muted); margin: 0 0 1rem }
 
@@ -26,7 +26,7 @@
 .schools-table th:nth-child(2), .schools-table td:nth-child(2) { min-width: 0; white-space: nowrap }
 .schools-table td.school-name { font-weight: 800 }
 .schools-table td.num { text-align: right; font-variant-numeric: tabular-nums }
-.schools-table code { font-size: .75rem; color: var(--muted) }
+.schools-table code { font-size: max(12px, .75rem); color: var(--muted) }
 .schools-table tr.is-inactive td { opacity: .6 }
 .schools-table tr.is-inactive td:last-child, .schools-table tr.is-inactive td:nth-child(4) { opacity: 1 }
 

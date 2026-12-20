@@ -568,6 +568,7 @@ window.EDU_ALLOWED_ROLES = ['admin'];
       applyLocal(uid, patch);
       persist([uid]);
       renderAll();
+      if (window.EduVuaLuu) EduVuaLuu(document.querySelector(`#userRows tr[data-uid="${CSS.escape(uid)}"]`));
     } catch (err) {
       btn.disabled = false;
       toast('Lỗi: ' + (window.eduErrorText ? eduErrorText(err) : err.message));
@@ -870,7 +871,7 @@ window.EDU_ALLOWED_ROLES = ['admin'];
       closeEditor(true);
       renderAll();
       const flash = document.querySelector(`#userRows tr[data-uid="${CSS.escape(uid)}"]`);
-      if (flash) flash.classList.add('is-saved');
+      if (window.EduVuaLuu) EduVuaLuu(flash);
       toast(`Đã lưu ${teacherName}` + (losers.length ? ` · chuyển ${stolen.length} lớp từ giáo viên khác` : ''));
     } catch (err) {
       if (classesWritten || addCls.length || rmCls.length) invalidateLookups(); // lỗi giữa chừng khi ghi lớp: lần tải sau đọc lại cho chắc

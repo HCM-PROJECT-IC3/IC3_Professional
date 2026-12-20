@@ -73,6 +73,14 @@ export default async function ({ base, page, check, shot }) {
   check('file tải về: KPI 1 tháng 9 = 0, có link, vẫn là .xlsm', !!out && out.v === 0 && /THANG%2009\/KPI_1\.xlsx/.test(out.l) && /macroEnabled/i.test(out.type), out);
   await click(p, '[data-v=score]');
   check('điểm năm: hiện có 40, đạt chỉ tiêu 100', /^40Điểm năm nếu không điền thêm/.test((await text(p, '.kh-tiles')).replace(/ /g, ' ')) && (await text(p, '#ksPlan')) === '100', await text(p, '.kh-tiles'));
+  // Cột biểu đồ: số đổi thì cột chạy, vẽ lại với số cũ thì đứng yên, giảm chuyển động thì tắt
+  const cot = await p.evaluate(async () => {
+    const goc = Element.prototype.animate; let n = 0; Element.prototype.animate = function (...a) { if (this.closest('.kh-bars')) n++; return goc.apply(this, a); };
+    const khung = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const ve = async (sc) => { const A = window.EduKpiApp, d = document.createElement('div'); n = 0; d.innerHTML = A.bars('Thử cột', [{ month: 1, score: sc }, { month: 2, score: 50 }], 'score', '', 100); document.body.append(d); await khung(); d.remove(); return n; };
+    const r = [await ve(40), await ve(40), await ve(90)]; Element.prototype.animate = goc; return r;
+  });
+  check('biểu đồ: lần đầu 2 cột mọc lên, số không đổi thì đứng yên, đổi 1 số thì chỉ 1 cột chạy', cot.join() === '2,0,1', cot);
   await p.click('[data-plan="10"]'); await p.keyboard.type('79'); await p.keyboard.press('Tab'); await wait(200);
   check('giả định dưới ngưỡng: KPI đó mất hết điểm', (await text(p, '#ksPlan')) === '40', await text(p, '#ksPlan'));
   check('soát lỗi: nêu tháng 9 chưa điền', /KPI 1, T9 ?Chưa điền kết quả/.test(await text(p, '#view')));

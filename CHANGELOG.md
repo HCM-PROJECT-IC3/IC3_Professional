@@ -23,6 +23,85 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 20/12/2026 — Cả dự án: chữ nhỏ nhất 12px, bỏ bóng ánh tím
+
+- **Chữ**: mọi quy tắc chữ dưới 12px ở các trang lên 12px (nhiều nhất ở Lịch giảng dạy, Nghỉ phép, Quản lý câu hỏi, Social Media, Kệ sách). Phần in ra giấy giữ cỡ cũ.
+- **Bóng**: `--shadow` và `--shadow-lg` trong `css/theme.css` về xám trung tính, gọn hơn; trước ngả tím và loang 20–40px ở 11 trang quản lý.
+- **Social Media**: tên chứng chỉ hiện đủ, trước bị cắt bằng dấu ba chấm.
+- **Kệ sách**: trên điện thoại, lúc kệ 3D đang dựng thì đầu và chân trang không còn bị cắt mép phải.
+- **Màn bên trong** (hộp thoại, bản đồ Đấu trường, bảng phân tích giáo viên): thẻ `<small>` không còn tụt dưới 12px, bỏ nốt bóng ánh tím của nút và thẻ.
+- **App 2.0 và TechRealm** (`web/`, đã dựng lại `app/`): chữ 10px và 11px lên 12px.
+- **Trang làm việc có chuyển động báo việc vừa xảy ra**: KPI Hub, cột biểu đồ chạy từ số cũ tới số mới; Lịch giảng dạy, đổi tuần thì bảng trượt vào từ phía tuần đó;
+  Sổ đầu bài, tiết vừa ghi có nét bút tích dấu Đã ghi. Dưới nửa giây, vẽ lại thì đứng yên, tắt khi máy bật giảm chuyển động.
+- **App 2.0**: đường điểm vẽ dần từ bài cũ tới bài mới, thanh tiến độ (cả ở TechRealm) chạy tới mức của em khi mở trang.
+- **Trang quản lý** (tài khoản, trường, danh sách khoá/lớp/học sinh, câu hỏi và hình ảnh): lưu xong thì dòng vừa lưu được quét một vệt bút dạ quang.
+  Tổng quan điều phối: biểu đồ chạy ra khi đổi bộ lọc, đổi sáng/tối thì đứng yên. Bộ e2e mới: `quan-ly`.
+- Không đổi dữ liệu hay cách lưu. **Firebase: 0 lượt thêm.**
+
+## 19/12/2026 (5) — Bộ đề của tôi: thẻ là tập đề giấy
+
+- **Trang giáo viên** (`ic3-dashboard.html`): mỗi bộ đề là một tập giấy có gáy, ghim bấm và mấy tờ ló bên dưới. Rê chuột hoặc Tab tới thì bìa hé mở.
+  Bỏ quầng tím dưới thẻ và bóng sáng quanh nút, ở chế độ tối nhìn như nút phát sáng. Nút Bắt đầu làm bài chữ 14px, nền xanh đậm hơn.
+- Cách lưu bộ đề, link và số lượt giữ nguyên. **Firebase: 0 lượt thêm.**
+
+## 19/12/2026 (4) — Đấu Boss, Chim Vượt Ải, Phòng Thủ Dữ Liệu
+
+- **Đấu Boss** (`battle-quiz.html`, trước tên Battle Quiz): trận đấu trên một màn hình máy tính, câu hỏi trên tờ giấy. Trả lời đúng thì đĩa dữ liệu
+  bay sang boss (đúng liên tiếp tối đa 3 đĩa), sai thì boss lao tới. Màn chọn có dãy 12 boss: đã hạ, đang chờ, chưa gặp chỉ thấy bóng.
+- **Chim Vượt Ải** (`mario-flappy.html`): đồi, mây trôi nhanh chậm khác nhau, cột gỗ, chim vỗ cánh, rơi lông khi va cột, cờ đích bay.
+  Thẻ độ khó vẽ đúng khe hở của mức đó.
+- **Phòng Thủ Dữ Liệu** (`pz-defense.html`): bàn chơi là một bo mạch chủ có đường mạch đồng và cổng mạng; khay lá chắn nền sáng, chữ 14px trở lên.
+- **Thế Giới Khối** (`the-gioi-khoi.html`): bảng, thanh đồ và nút bằng gỗ cạnh vuông, chữ lớn hơn; phía sau có mây khối và đồi trôi theo bước đi.
+- **Sửa lỗi**: Phòng Thủ khi cầm dọc điện thoại hiện trang trống, lời nhắc xoay máy bị ẩn theo bàn chơi. Bảng báo của Chim Vượt Ải chữ chồng lên nhau.
+  Đấu Boss bấm Chơi lại giữa lượt thì trận cũ vẫn chạy phía sau.
+- Luật chơi, điểm, XP và kỷ lục đã lưu giữ nguyên. **Firebase: 0 lượt.** Bỏ `js/game-backdrop.js` và `css/game-backdrop.css` (không trang nào dùng nữa).
+- Kiểm thử: bộ e2e `minigames` thêm phần ba trò này.
+
+## 19/12/2026 (3) — Thám Tử Mạng và Trí Nhớ Thiết Bị: bàn điều tra, bàn chơi bài
+
+- **Thám Tử Mạng** (`cyber-detective.html`, trước tên Cyber Detective): rút hồ sơ từ ngăn tủ, mở phong bì trên bảng ghim, chọn nghi phạm bằng ảnh.
+  Lúc kết luận, dây đỏ chạy từ vật chứng quan trọng tới nghi phạm em chọn rồi con dấu đóng xuống. Kết luận sai thì chỉ ra thủ phạm thật.
+  Hồ sơ giải đúng có dấu "Đã phá" (mất khi tải lại trang). 6 vụ án và cách chấm điểm giữ nguyên, lời văn gọi "em".
+- **Trí Nhớ Thiết Bị** (`memory-game.html`): năm hộp bài có ảnh thật thò ra ngoài, bài được chia từng lá, cặp đúng bay về chồng bài của em
+  kèm một câu công dụng. Lá bài tự chọn cỡ to nhất mà cả bàn vẫn nằm trong một màn. Chia xong mới tính giờ.
+- **Sửa lỗi nội dung**: tấm ảnh ghi "Ổ cứng di động" thật ra là ổ đĩa quang rời. Đã sửa nhãn.
+- **Sửa lỗi**: bấm Chơi lại hay Đổi chủ đề ngay sau khi lật sai thì hẹn giờ của ván cũ còn chạy sang ván mới. Nay ván cũ bị bỏ hẳn.
+- Đặt "giảm chuyển động" thì tắt hết chuyển động. **Firebase: 0 lượt.** Không thêm thư viện, không thêm ảnh; hai trang bỏ nạp 3 tệp không dùng nữa.
+- Kiểm thử: bộ e2e `minigames` thêm phần hai trò này. Bộ `so-dau-bai-diem-danh` hết báo lỗi giả khi chạy vào cuối tuần.
+
+## 19/12/2026 (2) — Máy Tính Ảo: làm việc với tệp như trên máy thật
+
+- Trò `computer-simulator.html` trước là một thẻ công cụ tối màu, tên tiếng Anh. Nay là **một màn hình máy tính**: cửa sổ quản lý tệp, cây thư mục,
+  thanh địa chỉ, thanh tác vụ có đồng hồ thật. Vừa một màn 1366×650, chữ to hơn, nền sáng viền đậm.
+- **Thao tác như máy thật**: kéo tệp thả vào thư mục để di chuyển, giữ Ctrl để sao chép; bấm chuột phải; phím F2, Delete, Enter, Backspace.
+  Nút trên thanh công cụ vẫn làm được mọi việc (dùng trên điện thoại).
+- **Thùng rác**: tệp xoá nằm trong Thùng rác và khôi phục về chỗ cũ được. Trước đây xoá là mất hẳn.
+- Chuyển động: tệp bay tới đúng nơi đến, mục mới hiện lên, Thùng rác có giấy khi có tệp. Đặt "giảm chuyển động" thì tắt hết.
+- Trùng tên trong một thư mục thì máy báo, không tạo hai mục cùng tên. Đặt tên bằng Enter hay bấm ra ngoài chỉ chốt một lần; Esc là bỏ hẳn.
+- 5 nhiệm vụ, cách chấm điểm và điểm gửi Đấu trường giữ nguyên. **Firebase: 0 lượt.** Không thêm thư viện, không thêm ảnh.
+- Kiểm thử: `node js/__tests__/computer-simulator.test.js`; bộ e2e `minigames` thêm phần Máy Tính Ảo.
+
+## 19/12/2026 — Khám phá máy tính: góc phòng máy thật, máy bật tắt được, gõ phím được
+
+- **Sửa lỗi nội dung**: ở chặng 11 và 12, thẻ chữ che nửa màn hình nên chữ hiện ra mà em không thấy. Camera lùi lại, màn hình nằm trọn bên phải thẻ.
+  Các nhãn CPU, Chip ROM, SSD, Card đồ họa, Tầng 2, Tầng 3 không còn bị linh kiện che.
+- **Sửa lỗi hiển thị**: đồ vật nằm sát dưới thanh đầu trang bị khuyết một phần trên Chrome (nền thanh đặc 100% làm Chrome tính sai vùng bị che). Đã so từng điểm ảnh ở 16 chặng, 3 cỡ màn.
+- **Cảnh giống phòng máy hơn**: tường, sàn, cửa sổ, bàn có chân, ổ cắm, bảng nội quy, đồng hồ treo tường chạy giờ thật, bảng trắng có chân đứng.
+  Bàn phím đủ hàng phím và chữ; chuột bo tròn; dây cáp nối bàn phím, chuột, màn hình vào mặt sau thân máy (cổng USB, âm thanh, quạt hút, khe card, ổ cắm nguồn);
+  bo mạch có đường mạch, tụ, chip, chữ in; bó dây nguồn nhiều màu; ổ HDD mở nắp thấy đĩa và tay đọc.
+- **Chuyển động có nội dung**: máy khởi động với các dòng kiểm tra phần cứng; tắt máy trước khi mở nắp, quạt chậm dần rồi dừng; nắp hông trượt về sau rồi mới nhấc ra;
+  dữ liệu chạy trên bus; đĩa HDD quay, tay đọc quét; vòng lệnh chạy thử phép cộng 5 và 3 qua CU, ALU, thanh ghi; dây cáp đổi màu cam theo khối cam.
+- **Em làm được**: gõ bàn phím thật (hoặc bấm phím trong cảnh) thì phím lún xuống và chữ hiện trên màn hình; nút Bật máy, Tắt máy;
+  bấm vào linh kiện ở chặng Mở nắp để tới chặng của nó; nút Gõ phím A cho khối cam tự chạy; chặng RAM có **Thử ngắt điện** (RAM trống, SSD còn, phải mở lại tệp).
+  Chữ em gõ không lưu, không gửi đi đâu.
+- Máy đặt "giảm chuyển động": cảnh đứng yên, nội dung vẫn đủ. Tab ẩn thì mọi chuyển động dừng.
+- **Tốc độ**: chi tiết nhiều hơn nhưng vật ngoài tầm nhìn và ruột máy lúc nắp đóng không vẽ. Đo 3 lần, màn 1366×650, CPU làm chậm 4 lần: 47 đến 52 khung hình/giây (bản trước 55 đến 58).
+  Đo trên một máy phát triển, chưa đo ở phòng máy thật.
+- Mã: cảnh ở `js/kham-pha/kp-canh.js`, chuyển động và tương tác ở `js/kham-pha/kp-song.js`; `js/canh3d.js` thêm hai tuỳ chọn `lia` (nghiêng theo chuột) và `loc` (bỏ vẽ vật ngoài tầm nhìn),
+  Tham quan phòng của Đấu trường không bật nên giữ nguyên.
+- **Firebase / Apps Script: 0 lượt đọc, 0 lượt ghi** (không đổi). Không thư viện ngoài, không thêm ảnh.
+- Kiểm thử: `kp-core.test.js` thêm nguồn điện, nắp hông, gõ chữ, lọc vật; bộ e2e `kham-pha` thêm 10 kiểm tra cho phần tương tác và giảm chuyển động.
+
 ## 18/12/2026 (3) — Khám phá máy tính: giống máy thật hơn, cấu trúc phân tầng, tháo lắp PC và laptop bằng ảnh thật
 
 - **Cảnh 3D giống máy thật hơn**: RAM có chip nhớ và chân mạ vàng; tản nhiệt dạng tháp có lá tản, 3 ống đồng, quạt bên hông;

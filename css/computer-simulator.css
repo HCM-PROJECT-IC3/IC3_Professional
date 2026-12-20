@@ -1,242 +1,151 @@
 /* ════════════════════════════════════════════════════════════
-   css/computer-simulator.css — Mini-game "Computer Simulator".
-   Cùng design token / "look" tối màu như css/cyber-detective.css,
-   css/battle-quiz.css (radial navy background, Baloo 2, thẻ bo
-   tròn). Trang computer-simulator.html được nhúng qua modal, xem
-   js/computer-simulator-modal.js.
+   css/computer-simulator.css — trò Máy Tính Ảo (computer-simulator.html): một màn hình máy tính có cửa sổ
+   quản lý tệp, thanh tác vụ, Thùng rác. Màu phẳng, viền đậm (đọc được trên màn phòng máy 1366×768),
+   vừa một màn; không gradient, không phát sáng. Nhúng qua js/game-modal.js và Đấu trường.
    ════════════════════════════════════════════════════════════ */
-
 * { box-sizing: border-box; }
-
+[hidden] { display: none !important; }
 html, body.cs-body { height: 100%; }
-body.cs-body {
-  margin: 0;
-  font-family: 'Baloo 2', sans-serif;
-  background: #12152b;
-  color: #f4eee6;
-  padding: 14px;
-  overflow-y: auto;
-}
+body.cs-body { margin: 0; overflow: hidden; background: #27313d; color: #1f2a37; font: 500 15px/1.4 Inter, system-ui, sans-serif; }
+.cs-body button, .cs-body input { font: inherit; }
+.cs-wrap { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 1180px; height: 100vh; height: 100dvh; margin: 0 auto; padding: 10px 14px 0; }
 
-.cs-wrap {
-  width: 100%;
-  max-width: 780px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  position: relative;
-  min-height: calc(100vh - 28px);
-}
+/* ── Phiếu việc ── */
+.cs-topbar { display: flex; align-items: center; gap: 18px; padding-right: 52px; color: #ffffff; }
+.cs-header { flex: none; max-width: 250px; }
+.cs-title { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
+.cs-subtitle { font-size: .93rem; color: #d5dde6; }
+.cs-mission-box { flex: 1; padding: 8px 14px; border-left: 6px solid #f2c14e; background: #fff8e3; color: #1f2a37; font-size: 1rem; line-height: 1.45; }
+.cs-mission-box:empty { visibility: hidden; }
+.cs-restart-btn { flex: none; min-height: 40px; padding: 6px 14px; border: 2px solid #9fb0c2; border-radius: 6px; background: transparent; color: #ffffff; font-weight: 700 !important; cursor: pointer; }
+.cs-restart-btn:hover { background: #3a4757; }
 
-/* ── Topbar ── */
-.cs-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.cs-title {
-  font-weight: 800;
-  font-size: 1.15rem;
-  letter-spacing: .02em;
-  color: #f4eee6;
-}
-.cs-subtitle { font-size: .78rem; color: #b7bdd6; margin-top: 2px; }
-.cs-restart-btn {
-  background: rgba(255,255,255,.08);
-  border: 1px solid rgba(255,255,255,.16);
-  color: #f4eee6;
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: .78rem;
-  cursor: pointer;
-}
-.cs-restart-btn:hover { background: rgba(255,255,255,.16); }
+/* ── Màn hình: viền máy, hình nền, cổ chân đế ── */
+.cs-monitor { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border: 14px solid #12161b; border-radius: 10px; background: #3a7bbf; overflow: hidden; }
+.cs-desktop { flex: 1; min-height: 0; display: flex; padding: 14px 18px; }
+.cs-neck { flex: none; width: 150px; height: 16px; margin: -10px auto 0; background: #12161b; }
 
-/* ── Mô tả nhiệm vụ ── */
-.cs-mission-box {
-  background: rgba(124,139,255,.1);
-  border: 1px solid rgba(124,139,255,.25);
-  border-radius: 14px;
-  padding: 10px 14px;
-  font-size: .82rem;
-  line-height: 1.5;
-  color: #dfe3f5;
-}
-
-/* ── Explorer ── */
-.cs-explorer {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background: rgba(255,255,255,.04);
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 16px;
-  overflow: hidden;
-  min-height: 320px;
-}
-.cs-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 10px;
-  border-bottom: 1px solid rgba(255,255,255,.08);
-}
-.cs-tool-btn {
-  background: rgba(255,255,255,.07);
-  border: 1px solid rgba(255,255,255,.14);
-  color: #f4eee6;
-  border-radius: 10px;
-  padding: 7px 11px;
-  font-family: 'Baloo 2', sans-serif;
-  font-size: .74rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: .15s;
-  white-space: nowrap;
-}
-.cs-tool-btn:hover:not(:disabled) { background: rgba(255,255,255,.14); }
-.cs-tool-btn:disabled { opacity: .35; cursor: not-allowed; }
-.cs-tool-btn-danger:hover:not(:disabled) { background: rgba(240,72,62,.25); border-color: #f0483e; }
-.cs-search-input {
-  margin-left: auto;
-  background: rgba(0,0,0,.25);
-  border: 1px solid rgba(255,255,255,.14);
-  color: #f4eee6;
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-family: 'Baloo 2', sans-serif;
-  font-size: .74rem;
-  min-width: 160px;
-}
-.cs-search-input:focus { outline: none; border-color: #66e0d0; }
-
-.cs-breadcrumb { padding: 8px 12px; font-size: .74rem; color: #9aa1c2; display: flex; align-items: center; flex-wrap: wrap; }
-.cs-breadcrumb-item { cursor: pointer; padding: 2px 4px; border-radius: 6px; }
-.cs-breadcrumb-item:hover { background: rgba(255,255,255,.08); color: #f4eee6; }
-.cs-breadcrumb-sep { margin: 0 2px; opacity: .5; }
-
-.cs-search-results { padding: 0 12px; }
-.cs-search-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: rgba(255,255,255,.05);
-  margin-bottom: 4px;
-  font-size: .76rem;
-}
-.cs-search-icon { flex: 0 0 auto; }
+/* ── Cửa sổ ── */
+.cs-window { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 2px solid #1f2a37; background: #ffffff; }
+.cs-winbar { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 2px solid #1f2a37; background: #e3ecf3; font-weight: 700; }
+.cs-winbar span { flex: 1; }
+.cs-winbar i { width: 13px; height: 13px; border: 2px solid #1f2a37; }
+.cs-winbar i:nth-of-type(1) { height: 2px; border-width: 0 0 2px; }
+.cs-winbar i:nth-of-type(3) { border-radius: 50%; background: #c8402f; }
+.cs-toolbar { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 10px; border-bottom: 1px solid #b6c2ce; background: #f6f8fa; }
+.cs-tool-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 11px; border: 1.5px solid #8593a3; border-radius: 5px; background: #ffffff; color: #1f2a37; font-weight: 600 !important; cursor: pointer; white-space: nowrap; }
+.cs-tool-btn:hover:not(:disabled) { border-color: #2f6fb3; background: #e7f0f9; }
+.cs-tool-btn:disabled { border-color: #ccd5de; color: #75818e; cursor: default; }
+.cs-tool-btn-danger:hover:not(:disabled) { border-color: #b23a2a; background: #fbe6e2; }
+.cs-address { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #b6c2ce; }
+.cs-up { width: 36px; height: 36px; flex: none; padding: 6px; border: 1.5px solid #8593a3; border-radius: 5px; background: #ffffff; color: #1f2a37; cursor: pointer; }
+.cs-up:disabled { border-color: #ccd5de; color: #a5b0bb; cursor: default; }
+.cs-up svg { display: block; }
+.cs-breadcrumb { flex: 1; min-width: 0; min-height: 36px; display: flex; flex-wrap: wrap; align-items: center; padding: 2px 8px; border: 1.5px solid #8593a3; border-radius: 5px; }
+.cs-breadcrumb-item { padding: 3px 6px; border: 0; border-radius: 4px; background: none; color: #1f2a37; cursor: pointer; }
+.cs-breadcrumb-item:hover { background: #e7f0f9; }
+.cs-breadcrumb-sep { color: #5d6b7a; }
+.cs-search-input { width: 210px; min-height: 36px; padding: 4px 10px; border: 1.5px solid #8593a3; border-radius: 5px; background: #ffffff; color: #1f2a37; }
+.cs-search-input::placeholder { color: #5d6b7a; }
+.cs-search-results { flex: none; max-height: 40%; overflow: auto; background: #fff8e3; }
+.cs-search-results:empty { display: none; }
+.cs-search-row { display: flex; align-items: center; gap: 10px; padding: 5px 12px; border-bottom: 1px solid #e3d7ac; }
+.cs-search-icon { width: 24px; flex: none; }
+.cs-search-icon svg { display: block; }
 .cs-search-name { font-weight: 700; }
-.cs-search-path { flex: 1; color: #8890b3; font-size: .68rem; text-align: right; margin-right: 6px; }
-.cs-search-del-btn { background: none; border: none; cursor: pointer; font-size: .85rem; opacity: .8; }
-.cs-search-del-btn:hover { opacity: 1; }
-.cs-search-empty { color: #7f88ab; font-size: .74rem; padding: 6px 8px; font-style: italic; }
+.cs-search-path { flex: 1; color: #4b5866; }
+.cs-search-del-btn { min-height: 34px; padding: 3px 12px; border: 1.5px solid #b23a2a; border-radius: 5px; background: #ffffff; color: #9b2d1f; font-weight: 700 !important; cursor: pointer; }
+.cs-search-empty { padding: 8px 12px; }
 
-.cs-content {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 8px;
-  padding: 14px;
-  align-content: start;
-}
-.cs-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 6px;
-  border-radius: 10px;
-  cursor: pointer;
-  border: 2px solid transparent;
-  text-align: center;
-}
-.cs-item:hover { background: rgba(255,255,255,.06); }
-.cs-item.is-selected { background: rgba(102,224,208,.14); border-color: #66e0d0; }
-.cs-item.is-editing { background: rgba(255,255,255,.06); }
-.cs-item-icon { font-size: 1.7rem; }
-.cs-item-name { font-size: .68rem; word-break: break-word; line-height: 1.3; max-width: 84px; }
-.cs-rename-input {
-  width: 100%;
-  background: rgba(0,0,0,.35);
-  border: 1px solid #66e0d0;
-  color: #f4eee6;
-  border-radius: 6px;
-  padding: 3px 5px;
-  font-size: .68rem;
-  font-family: 'Baloo 2', sans-serif;
-  text-align: center;
-}
+.cs-panes { flex: 1; min-height: 0; display: flex; }
+.cs-tree { width: 220px; flex: none; display: flex; flex-direction: column; justify-content: space-between; overflow: auto; border-right: 1px solid #b6c2ce; background: #f6f8fa; padding: 8px 6px; }
+.cs-tree-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 3px 8px; border: 2px solid transparent; border-radius: 5px; background: none; color: #1f2a37; text-align: left; cursor: pointer; }
+.cs-tree-row svg, .cs-picker-row svg { width: 22px; flex: none; }
+.cs-tree-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-tree-row:hover { background: #e7f0f9; }
+.cs-tree-row.is-open { background: #d3e5f5; font-weight: 700; }
+.cs-bin { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; border: 2px solid transparent; border-radius: 6px; background: none; color: #1f2a37; cursor: pointer; }
+.cs-bin svg { width: 32px; overflow: visible; }
+.cs-bin:hover, .cs-bin.is-open { background: #d3e5f5; }
+.cs-bin-paper { opacity: 0; transform: translateY(10px); transition: transform .25s, opacity .1s; }
+.cs-bin.has-items .cs-bin-paper { opacity: 1; transform: none; }
 
-/* ── Nộp kết quả ── */
-.cs-submit-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.cs-feedback { font-size: .78rem; flex: 1; min-width: 200px; }
-.cs-feedback.is-wrong { color: #ff9d8f; }
+.cs-content { flex: 1; min-width: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; align-content: start; padding: 12px; }
+.cs-empty { grid-column: 1 / -1; margin: 24px 0; text-align: center; color: #4b5866; }
+.cs-item { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 5px; border: 2px solid transparent; border-radius: 6px; text-align: center; cursor: pointer; user-select: none; }
+.cs-item:hover { background: #eef4fa; }
+.cs-item.is-selected { border-color: #2f6fb3; background: #d3e5f5; outline: none; }
+.cs-item.is-dragging { opacity: .45; }
+.is-drop { border-color: #15803d !important; background: #dcf2e3 !important; }
+.cs-item-icon { width: 52px; height: 50px; display: flex; align-items: center; justify-content: center; }
+.cs-item-icon svg, .cs-ghost svg { width: 100%; height: 100%; }
+.cs-item-name { max-width: 100%; overflow-wrap: anywhere; line-height: 1.25; }
+.cs-rename-input { width: 100%; padding: 3px 5px; border: 2px solid #2f6fb3; border-radius: 3px; background: #ffffff; color: #1f2a37; text-align: center; }
+.cs-item.is-new .cs-item-icon { animation: cs-hien .28s ease-out; }
+@keyframes cs-hien { from { transform: translateY(-14px) scale(.7); } 70% { transform: translateY(2px) scale(1.06); } }
+.cs-ghost { position: fixed; z-index: 30; pointer-events: none; }
+.cs-status { flex: none; display: flex; justify-content: space-between; gap: 12px; padding: 4px 12px; border-top: 1px solid #b6c2ce; background: #f6f8fa; font-size: .93rem; color: #3d4a59; }
 
-.cs-btn {
-  border: none;
-  border-radius: 999px;
-  padding: 10px 22px;
-  font-family: 'Baloo 2', sans-serif;
-  font-weight: 700;
-  font-size: .86rem;
-  cursor: pointer;
-  transition: .15s;
+/* ── Thanh tác vụ ── */
+.cs-taskbar { flex: none; display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 6px 14px; background: #1f2a37; color: #ffffff; }
+.cs-feedback { flex: 1; font-size: 1rem; }
+.cs-feedback.is-wrong { padding: 4px 10px; border-left: 5px solid #c8402f; background: #fbe6e2; color: #7d2317; }
+.cs-clock { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cs-btn { min-height: 42px; padding: 7px 18px; border: 2px solid transparent; border-radius: 6px; font-weight: 700 !important; cursor: pointer; }
+.cs-btn-primary { background: #15803d; color: #ffffff; }
+.cs-btn-primary:hover:not(:disabled) { background: #126a33; }
+.cs-btn-primary:disabled { background: #c9d3dd; color: #4b5866; cursor: default; }
+.cs-btn-secondary { border-color: #8593a3; background: #ffffff; color: #1f2a37; }
+
+/* ── Hộp thoại ── */
+.cs-overlay { position: absolute; inset: 0; z-index: 5; display: flex; padding: 14px; background: #3a7bbf; overflow: auto; }
+#csPickerOverlay, #csResultOverlay { background: rgba(18, 22, 27, .55); }
+.cs-dialog { width: 100%; max-width: 500px; margin: auto; border: 2px solid #1f2a37; background: #ffffff; animation: cs-mo .18s ease-out; }
+@keyframes cs-mo { from { transform: translateY(14px) scale(.97); } }
+.cs-dialog-body { padding: 14px 16px 16px; }
+.cs-overlay-desc { margin: 0 0 12px; line-height: 1.55; white-space: pre-line; }
+.cs-overlay-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.cs-mission-list { border: 1.5px solid #8593a3; }
+.cs-mission-btn { display: block; width: 100%; min-height: 46px; padding: 8px 14px; border: 0; border-bottom: 1px solid #b6c2ce; background: #ffffff; color: #1f2a37; font-weight: 600 !important; text-align: left; cursor: pointer; }
+.cs-mission-btn:last-child { border-bottom: 0; }
+.cs-mission-btn:hover { background: #d3e5f5; }
+.cs-picker-tree { max-height: 260px; margin-bottom: 14px; padding: 6px; overflow: auto; border: 1.5px solid #8593a3; }
+.cs-picker-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; border: 0; border-radius: 4px; background: none; color: #1f2a37; text-align: left; cursor: pointer; }
+.cs-picker-row:hover:not(:disabled) { background: #e7f0f9; }
+.cs-picker-row.is-chosen { background: #d3e5f5; font-weight: 700; }
+.cs-picker-row:disabled { opacity: .45; cursor: default; }
+
+/* ── Bấm chuột phải ── */
+.cs-menu { position: fixed; z-index: 20; min-width: 200px; padding: 4px; border: 2px solid #1f2a37; background: #ffffff; }
+.cs-menu button { display: flex; justify-content: space-between; gap: 20px; width: 100%; min-height: 36px; padding: 5px 10px; border: 0; background: none; color: #1f2a37; text-align: left; cursor: pointer; }
+.cs-menu button:hover, .cs-menu button:focus { background: #d3e5f5; outline: none; }
+.cs-menu small { color: #4b5866; font-size: .9rem; }
+
+.cs-body :is(button, input):focus-visible { outline: 3px solid #e8a317; outline-offset: 1px; }
+
+@media (max-width: 760px) {
+  .cs-wrap { gap: 6px; padding: 6px 6px 0; }
+  .cs-topbar { flex-wrap: wrap; gap: 6px 10px; }
+  .cs-header { flex: 1; max-width: none; }
+  .cs-mission-box { order: 3; flex: 1 0 100%; margin-right: -52px; padding: 6px 10px; }
+  .cs-mission-box:empty { display: none; }
+  .cs-monitor { border-width: 6px; }
+  .cs-desktop { padding: 0; }
+  .cs-tool-btn { padding: 4px 9px; }
+  .cs-address { flex-wrap: wrap; }
+  .cs-search-input { width: 100%; font-size: 16px; }
+  .cs-panes { flex-direction: column; }
+  .cs-tree { width: auto; padding: 4px 6px; border-right: 0; border-bottom: 1px solid #b6c2ce; }
+  #csTree { display: none; }
+  .cs-bin svg { width: 22px; }
+  .cs-content { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .cs-tip { display: none; }
+  .cs-taskbar { flex-wrap: wrap; gap: 6px 10px; padding: 6px 10px; }
+  .cs-feedback { flex: 1 0 100%; }
+  .cs-feedback:empty { display: none; }
+  .cs-btn { flex: 1; }
 }
-.cs-btn-primary { background: #8fa4ff; color: #0e1024; }
-.cs-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
-.cs-btn-primary:disabled { opacity: .4; cursor: not-allowed; }
-.cs-btn-secondary { background: rgba(255,255,255,.08); color: #f4eee6; border: 1px solid rgba(255,255,255,.16); }
-.cs-btn-secondary:hover { background: rgba(255,255,255,.16); }
-
-/* ── Overlay dùng chung ── */
-.cs-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(10,12,26,.94);
-  border-radius: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 5;
-  overflow-y: auto;
+@media (prefers-reduced-motion: reduce) {
+  .cs-item.is-new .cs-item-icon, .cs-dialog { animation: none; }
+  .cs-bin-paper { transition: none; }
 }
-.cs-overlay[hidden] { display: none; }
-.cs-overlay-card { max-width: 460px; width: 100%; text-align: center; }
-.cs-overlay-icon { font-size: 2.6rem; margin-bottom: 8px; }
-.cs-overlay-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
-.cs-overlay-desc { font-size: .8rem; color: #b7bdd6; line-height: 1.55; margin-bottom: 16px; white-space: pre-line; }
-.cs-overlay-actions-row { display: flex; gap: 8px; }
-.cs-overlay-actions-row .cs-btn { flex: 1; }
-.cs-mission-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
-.cs-mission-btn {
-  background: rgba(255,255,255,.06);
-  border: 2px solid rgba(255,255,255,.12);
-  color: #f4eee6;
-  border-radius: 12px;
-  padding: 10px 12px;
-  font-family: 'Baloo 2', sans-serif;
-  font-size: .78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: .15s;
-}
-.cs-mission-btn:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.3); }
-
-.cs-picker-tree { max-height: 260px; overflow-y: auto; text-align: left; margin-bottom: 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 8px; }
-.cs-picker-row { padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: .8rem; }
-.cs-picker-row:hover:not(.is-disabled) { background: rgba(255,255,255,.08); }
-.cs-picker-row.is-chosen { background: rgba(102,224,208,.18); font-weight: 700; }
-.cs-picker-row.is-disabled { opacity: .3; cursor: not-allowed; }
-
-@media (max-width: 560px) {
-  .cs-content { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
-  .cs-search-input { margin-left: 0; width: 100%; }
-}
-
-/* Icon thư mục/tệp (Font Awesome) — màu như File Explorer, thay emoji */
-.cs-item-icon .fa-folder, .cs-search-icon .fa-folder { color: #d9a531; }
-.cs-item-icon .fa-file-lines, .cs-search-icon .fa-file-lines { color: #5b7ba6; }
-.cs-overlay-icon .fa-trophy { color: #c99a1a; }

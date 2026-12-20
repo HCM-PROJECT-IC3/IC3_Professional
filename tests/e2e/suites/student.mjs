@@ -81,4 +81,25 @@ export default async function ({ base, page, check, shot }) {
   check('máy mới → màn hình trống + Vào luyện tập', /Máy này chưa có bài làm nào/.test(await mainText(p)));
   check('không lỗi JavaScript', p.errors.length === 0, p.errors);
   await p.closeAll();
+
+  // Biểu đồ điểm: nét vẽ dần, dừng giữa chừng thì đường chưa trọn và chấm cuối chưa hiện; xong thì liền nét. Giảm chuyển động thì hiện ngay.
+  const c = await page();
+  await seed(c, base, data);
+  await openApp(c, base, '#/');
+  await c.waitForSelector('.ve-duong');
+  const tai = (ms) => c.evaluate((t) => {
+    const d = document.querySelector('.ve-duong'), ch = [...document.querySelectorAll('.cham-hien')];
+    ['ve-duong', 'cham-hien', 'thanh-chay'].forEach((k) => document.querySelectorAll('.' + k).forEach((e) => { e.style.animationPlayState = 'paused'; e.style.animationName = 'none'; e.getBoundingClientRect(); e.style.animationName = ''; e.getAnimations().forEach((a) => { a.currentTime = t; }); }));
+    const b = document.querySelector('.thanh-chay');
+    return { con: parseFloat(getComputedStyle(d).strokeDashoffset), dau: getComputedStyle(ch[0]).opacity, cuoi: getComputedStyle(ch.at(-1)).opacity, thanh: b ? new DOMMatrix(getComputedStyle(b).transform).a : null };
+  }, ms);
+  const giua = await tai(250);
+  await shot(c, 'student-dang-ve.png', { fullPage: false });
+  const xong = await tai(2000);
+  check('Biểu đồ điểm: vẽ từ bài cũ tới bài mới, thanh tiến độ chạy từ 0', giua.con > 0.5 && giua.con < 0.9 && giua.dau === '1' && giua.cuoi === '0' && giua.thanh > 0 && giua.thanh < 1, giua);
+  check('Biểu đồ điểm: vẽ xong thì liền nét, đủ chấm', xong.con === 0 && xong.cuoi === '1' && xong.thanh === 1, xong);
+  await c.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  const tat = await c.evaluate(() => ['.ve-duong', '.cham-hien', '.thanh-chay'].map((q) => getComputedStyle(document.querySelector(q)).animationName));
+  check('Biểu đồ điểm: giảm chuyển động thì hiện ngay', tat.every((x) => x === 'none'), tat);
+  await c.closeAll();
 }

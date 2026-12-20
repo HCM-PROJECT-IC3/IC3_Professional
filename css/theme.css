@@ -77,8 +77,8 @@
   --gap-sm: .6rem;
   --gap-md: 1.2rem;
   --gap-lg: 2rem;
-  --shadow:    0 4px 20px rgba(47,64,178,.10);
-  --shadow-lg: 0 10px 40px rgba(47,64,178,.16);
+  --shadow:    0 1px 2px rgba(16,24,40,.10);
+  --shadow-lg: 0 8px 24px rgba(16,24,40,.18);
 
   /* 10/2026: bỏ nền loang pastel + chữ gradient + bóng phát sáng.
      Giữ tên biến để các trang cũ không vỡ, chỉ đổi giá trị về phẳng, 1 màu. */
@@ -157,8 +157,8 @@
   --green-lt:  rgba(33,179,107,.12);
   --orange-lt: rgba(255,138,61,.15);
   --blue-lt:   rgba(46,140,240,.15);
-  --shadow:    0 4px 24px rgba(0,0,0,.4);
-  --shadow-lg: 0 8px 40px rgba(0,0,0,.5);
+  --shadow:    0 1px 2px rgba(0,0,0,.5);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.5);
   --lobby-bg:  var(--bg);
   --lobby-blob1: rgba(58,78,210,.28);
   --lobby-blob2: rgba(23,179,163,.2);
@@ -200,7 +200,7 @@
   gap: .4rem;
   padding: .38rem .85rem;
   border-radius: 999px;
-  font-size: .74rem;
+  font-size: max(12px, .74rem);
   font-weight: 800;
   letter-spacing: .2px;
   color: var(--purple-ink);
@@ -319,3 +319,6 @@
 
 /* Emoji trong chữ vẽ dạng nét một màu (theo màu chữ) thay vì hình 3D bóng của Windows — tránh vẻ "mẫu AI". */
 html, html *, html *::before, html *::after { font-variant-emoji: text !important; }
+
+/* <small> không tụt dưới 12px (xem css/motion.css) */
+:where(small) { font-size: max(12px, .8333em); }

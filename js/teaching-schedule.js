@@ -928,6 +928,12 @@
         });
       });
       tbody.innerHTML = rowsHtml.join('');
+      // Đổi tuần: bảng trượt vào từ phía của tuần đó (tuần sau từ phải, tuần trước từ trái). Vẽ lại cùng tuần thì đứng yên.
+      const tuanCu = state.tuanDaVe, tuanMoi = state.currentWeekKey;
+      state.tuanDaVe = tuanMoi;
+      if (tuanCu && tuanMoi && tuanCu !== tuanMoi && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        tbody.animate([{ transform: `translateX(${tuanMoi > tuanCu ? 48 : -48}px)`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.7,.3,1)' });
+      }
       tbody.querySelectorAll('[data-edit-sched]').forEach((b) => b.addEventListener('click', () => openSchedModal(b.dataset.editSched)));
       tbody.querySelectorAll('[data-pdf-sched]').forEach((b) => b.addEventListener('click', () => exportTeacherPdf(b.dataset.pdfSched)));
       tbody.querySelectorAll('[data-congtac-sched]').forEach((b) => b.addEventListener('click', () => openCongTacModalFor(b.dataset.congtacSched)));

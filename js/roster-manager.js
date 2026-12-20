@@ -171,7 +171,10 @@
   /** Sau khi GHI thành công: đọc lại đúng bản ghi đó. Đọc lại lỗi (mạng) thì báo rõ là ĐÃ LƯU — trước đây chung 1 try
    *  với lệnh ghi nên báo như lưu thất bại, người dùng bấm Lưu lần nữa → ghi trùng. */
   async function refreshSaved(key, repo, id) {
-    try { await syncOne(key, repo, id); } catch (err) {
+    try {
+      await syncOne(key, repo, id);
+      if (id && window.EduVuaLuu) EduVuaLuu(document.querySelector(`tr[data-id="${CSS.escape(id)}"]`));
+    } catch (err) {
       console.warn('[Quản lý lớp] Đã lưu nhưng chưa đọc lại được', key, id, err);
       toast('Đã lưu. Chưa hiện được bản mới trên bảng (mạng chập chờn) — bấm "Tải lại" sau, KHÔNG cần lưu lại.');
     }
@@ -548,7 +551,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
     }
     tbody.innerHTML = state.courses.map((c) => {
       const classCount = state.classes.filter((cl) => cl.courseId === c.id).length;
-      return `<tr>
+      return `<tr data-id="${esc(c.id)}">
         <td>${esc(c.name)}</td>
         <td>${esc(COURSE_LEVEL_LABEL[c.level] || c.level || '—')}</td>
         <td>${classCount}</td>
@@ -646,7 +649,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
     tbody.innerHTML = state.classes.map((cl) => {
       const course = state.courses.find((c) => c.id === cl.courseId);
       const studentCount = state.students.filter((s) => s.classId === cl.id).length;
-      return `<tr>
+      return `<tr data-id="${esc(cl.id)}">
         <td>${esc(cl.name)}</td>
         <td>${esc(cl.school || '—')}</td>
         <td>${esc(course ? course.name : '—')}</td>
@@ -869,7 +872,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
     }
     tbody.innerHTML = filtered.slice(0, studentShown).map((s) => {
       const statusOk = s.status === 'active';
-      return `<tr>
+      return `<tr data-id="${esc(s.id)}">
         <td>${esc(s.mssv || '—')}</td>
         <td>${esc(s.name)}</td>
         <td>${esc(s.school || '—')}</td>

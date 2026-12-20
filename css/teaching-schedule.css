@@ -92,7 +92,7 @@ body {
 }
 .info-btn:hover { opacity: 1 }
 .whoami {
-  font-size: .78rem; color: var(--text); font-weight: 700;
+  font-size: max(12px, .78rem); color: var(--text); font-weight: 700;
   background: var(--card2); border: 1.5px solid var(--border);
   padding: .4rem .8rem; border-radius: 999px;
 }
@@ -100,7 +100,7 @@ body {
 .whoami-avatar {
   width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto;
   display: flex; align-items: center; justify-content: center;
-  background: var(--purple); color: #fff; font-weight: 800; font-size: .75rem;
+  background: var(--purple); color: #fff; font-weight: 800; font-size: max(12px, .75rem);
   overflow: hidden;
 }
 .whoami-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50% }
@@ -154,11 +154,11 @@ body {
 .btn-secondary:hover { background: var(--teal); color: #fff; box-shadow: var(--glow-teal); transform: translateY(-1px) }
 .btn-danger-text {
   background: none; border: none; color: var(--red);
-  font-weight: 800; font-size: .78rem; cursor: pointer; white-space: nowrap;
+  font-weight: 800; font-size: max(12px, .78rem); cursor: pointer; white-space: nowrap;
 }
 .btn-edit-text {
   background: none; border: none; color: var(--purple-ink);
-  font-weight: 800; font-size: .78rem; cursor: pointer; margin-right: .8rem; white-space: nowrap;
+  font-weight: 800; font-size: max(12px, .78rem); cursor: pointer; margin-right: .8rem; white-space: nowrap;
 }
 
 /* Bỏ khoảng đệm trên lớn (2rem) vì admin/điều phối không còn khối banner
@@ -238,7 +238,7 @@ table {
 }
 th, td { padding: .75rem .85rem; text-align: left; font-size: .82rem; border-bottom: 1px solid var(--border); vertical-align: middle }
 th {
-  background: var(--card2); font-weight: 800; font-size: .68rem; letter-spacing: .04em;
+  background: var(--card2); font-weight: 800; font-size: max(12px, .68rem); letter-spacing: .04em;
   text-transform: uppercase; color: var(--muted); white-space: nowrap;
   position: sticky; top: 0; z-index: 1;
 }
@@ -254,7 +254,7 @@ tbody tr:hover { background: var(--purple-lt) }
 tr:last-child td { border-bottom: none }
 .empty-cell { text-align: center; color: var(--muted); padding: 1.6rem !important }
 
-.badge { display: inline-flex; padding: .25rem .65rem; border-radius: 999px; font-size: .68rem; font-weight: 800; white-space: nowrap }
+.badge { display: inline-flex; padding: .25rem .65rem; border-radius: 999px; font-size: max(12px, .68rem); font-weight: 800; white-space: nowrap }
 .badge.active   { background: var(--green-lt); color: var(--green) }
 .badge.inactive { background: var(--red-lt);   color: var(--red) }
 
@@ -288,7 +288,7 @@ tr:last-child td { border-bottom: none }
 .modal-body { padding: 1.2rem 1.4rem; overflow-y: auto; display: flex; flex-direction: column; gap: .9rem }
 .modal-footer { display: flex; justify-content: flex-end; gap: .7rem; padding: 1rem 1.4rem; border-top: 1px solid var(--border) }
 .form-group { display: flex; flex-direction: column; gap: .35rem }
-.form-group label { font-size: .78rem; font-weight: 800; color: var(--muted) }
+.form-group label { font-size: max(12px, .78rem); font-weight: 800; color: var(--muted) }
 .form-group .form-input { width: 100% }
 .form-row { display: flex; gap: .8rem; flex-wrap: wrap }
 .form-row .form-group { flex: 1; min-width: 160px }
@@ -315,7 +315,7 @@ tr:last-child td { border-bottom: none }
   transition: var(--transition);
 }
 .import-stat b { display: block; font-size: 1.3rem; font-weight: 800; color: var(--text) }
-.import-stat span { font-size: .68rem; color: var(--muted); font-weight: 700 }
+.import-stat span { font-size: max(12px, .68rem); color: var(--muted); font-weight: 700 }
 .import-stat.ok   { background: var(--green-lt); border-color: rgba(33,179,107,.3) }
 .import-stat.ok b { color: var(--green) }
 .import-stat.warn { background: var(--yellow-lt); border-color: rgba(246,167,35,.35) }
@@ -333,14 +333,14 @@ tr:last-child td { border-bottom: none }
 .import-skipped-list li {
   background: var(--yellow-lt); border: 1px solid rgba(246,167,35,.3);
   border-radius: var(--radius-sm); padding: .5rem .7rem;
-  font-size: .76rem; line-height: 1.5; color: var(--text);
+  font-size: max(12px, .76rem); line-height: 1.5; color: var(--text);
 }
 .import-skipped-list li b { color: var(--yellow) }
 .import-skipped-list li.is-error { background: var(--red-lt); border-color: rgba(229,62,62,.3) }
 .import-skipped-list li.is-error b { color: var(--red) }
 
 /* Sheet bỏ qua — gọn trong <details>, sheet mẫu/hướng dẫn không chiếm chỗ. */
-.import-skipped { margin-top: .6rem; font-size: .78rem; color: var(--muted) }
+.import-skipped { margin-top: .6rem; font-size: max(12px, .78rem); color: var(--muted) }
 .import-skipped summary { cursor: pointer; font-weight: 700; padding: .2rem 0 }
 .import-skipped summary b { color: var(--yellow) }
 
@@ -353,7 +353,7 @@ tr:last-child td { border-bottom: none }
 .import-weeks-actions { display: flex; gap: .6rem }
 .link-btn {
   background: none; border: none; padding: 0; cursor: pointer;
-  font: inherit; font-size: .74rem; font-weight: 700; color: var(--blue, #3b5bdb);
+  font: inherit; font-size: max(12px, .74rem); font-weight: 700; color: var(--blue, #3b5bdb);
 }
 .link-btn:hover { text-decoration: underline }
 .import-week-list {
@@ -367,9 +367,9 @@ tr:last-child td { border-bottom: none }
 }
 .import-week-item:hover { background: var(--card2) }
 .import-week-label { flex: 1; font-weight: 600; min-width: 0 }
-.import-week-meta { color: var(--muted); font-size: .72rem }
+.import-week-meta { color: var(--muted); font-size: max(12px, .72rem) }
 .import-week-badge {
-  font-size: .66rem; font-weight: 800; padding: .1rem .45rem; border-radius: 999px;
+  font-size: max(12px, .66rem); font-weight: 800; padding: .1rem .45rem; border-radius: 999px;
   background: var(--card2); color: var(--muted);
 }
 .import-week-badge.is-new { background: var(--green-lt); color: var(--green) }
@@ -385,7 +385,7 @@ tr:last-child td { border-bottom: none }
 .import-conflict-head b { color: var(--yellow) }
 .import-conflict-toggle {
   display: flex; align-items: center; gap: .45rem; margin-top: .45rem;
-  font-size: .78rem; font-weight: 700; color: var(--text); cursor: pointer;
+  font-size: max(12px, .78rem); font-weight: 700; color: var(--text); cursor: pointer;
 }
 .import-conflict .import-skipped-list li { background: var(--card) }
 
@@ -402,7 +402,7 @@ tr:last-child td { border-bottom: none }
      CẮT MẤT nút thứ 3 nếu không cho tự co/wrap ở đây) — hạ cỡ chữ/đệm và
      cho phép xuống dòng khi thật sự không đủ chỗ. */
   .tabs { flex-wrap: wrap; justify-content: center; width: 100% }
-  .tab-btn { padding: .5rem .85rem; font-size: .78rem }
+  .tab-btn { padding: .5rem .85rem; font-size: max(12px, .78rem) }
 }
 
 /* Ẩn cưỡng bức theo role (js/teaching-schedule.js → applyRoleUI()) — dùng
@@ -432,7 +432,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
    kiếm (căn thẳng đáy với ô nhập liệu qua .weekly-topbar-row > .chk-missing). */
 .chk-missing {
   display: inline-flex; align-items: center; gap: .4rem;
-  font-size: .78rem; font-weight: 700; color: var(--muted);
+  font-size: max(12px, .78rem); font-weight: 700; color: var(--muted);
   white-space: nowrap; cursor: pointer; user-select: none;
 }
 .chk-missing input { cursor: pointer; accent-color: var(--purple) }
@@ -479,7 +479,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .teacher-avatar img, .dash-matrix-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50% }
 .teacher-card-title { min-width: 0 }
 .teacher-card-name { font-weight: 800; font-size: 1.02rem; line-height: 1.3 }
-.teacher-card-code { font-size: .76rem; color: var(--muted); font-weight: 700 }
+.teacher-card-code { font-size: max(12px, .76rem); color: var(--muted); font-weight: 700 }
 
 /* Lưới lịch trong tuần — 2 CỘT CỐ ĐỊNH Sáng/Chiều, mỗi Thứ 1 hàng, luôn
    đủ 2 ô mỗi hàng (ô trống hiện "—" mờ, xem scheduleChipCell()) nên 2 cột
@@ -488,7 +488,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
    dài thẻ vẫn tỉ lệ thuận với độ bận của từng giáo viên. */
 .tc-chip-head {
   display: grid; grid-template-columns: 1fr 1fr; gap: .4rem;
-  font-size: .62rem; font-weight: 800; color: var(--muted);
+  font-size: max(12px, .62rem); font-weight: 800; color: var(--muted);
   text-transform: uppercase; letter-spacing: .04em; padding: 0 .15rem;
 }
 .tc-chip-list { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem }
@@ -499,13 +499,13 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   font-size: .85rem; font-weight: 700; line-height: 1.4;
 }
 .tc-chip { color: #fff }
-.tc-chip b { font-size: .68rem; font-weight: 800; text-transform: uppercase; opacity: .9 }
+.tc-chip b { font-size: max(12px, .68rem); font-weight: 800; text-transform: uppercase; opacity: .9 }
 /* Cấu trúc nhiều dòng bên trong chip — GIỐNG HỆT ô trong tab "TKB lớp"
    (Mã lớp đậm/Trường nhạt xếp dưới) để nhìn 1 lần là nhận ra ngay 2 nơi
    cùng 1 kiểu trình bày, không cần đối chiếu qua lại. */
-.tc-chip-title { font-size: .68rem; font-weight: 800; text-transform: uppercase; opacity: .9 }
+.tc-chip-title { font-size: max(12px, .68rem); font-weight: 800; text-transform: uppercase; opacity: .9 }
 .tc-chip-lop { font-size: .88rem; font-weight: 800; line-height: 1.25 }
-.tc-chip-truong { font-size: .7rem; font-weight: 500; opacity: .85; line-height: 1.25 }
+.tc-chip-truong { font-size: max(12px, .7rem); font-weight: 500; opacity: .85; line-height: 1.25 }
 .tc-chip.main    { background: var(--teal) }
 .tc-chip.sub     { background: var(--purple) }
 .tc-chip.online  { background: var(--green) }
@@ -523,9 +523,9 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   color: var(--muted); background: var(--card2); border: 1px dashed var(--border);
   flex-direction: row; align-items: center;
 }
-.tc-empty-note { font-size: .78rem; color: var(--muted); font-style: italic }
+.tc-empty-note { font-size: max(12px, .78rem); color: var(--muted); font-style: italic }
 
-.teacher-card-stats { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .76rem; color: var(--muted) }
+.teacher-card-stats { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: max(12px, .76rem); color: var(--muted) }
 .teacher-card-stats b { color: var(--text); font-size: .84rem }
 
 /* flex-wrap: wrap — thêm nút "Phiếu công tác" (chữ dài hơn hẳn 2 nút
@@ -542,7 +542,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 }
 .view-toggle-btn {
   background: none; border: none; font-family: inherit; font-weight: 800;
-  font-size: .78rem; color: var(--muted); padding: .45rem .9rem; cursor: pointer;
+  font-size: max(12px, .78rem); color: var(--muted); padding: .45rem .9rem; cursor: pointer;
   border-radius: 999px; transition: var(--transition); white-space: nowrap;
 }
 .view-toggle-btn:hover { color: var(--text) }
@@ -581,7 +581,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
    xuất ra (js/export/teaching-schedule-pdf.js), thay cho nền xám trung
    tính mặc định trước đây — đồng bộ nhận diện màu xuyên suốt web/PDF. */
 .dash-matrix th {
-  background: #E36C09; font-weight: 800; font-size: .72rem; letter-spacing: .03em;
+  background: #E36C09; font-weight: 800; font-size: max(12px, .72rem); letter-spacing: .03em;
   text-transform: uppercase; color: #fff; text-align: center; white-space: nowrap;
   position: sticky; top: 0; z-index: 2;
 }
@@ -663,7 +663,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.05rem;
   line-height: 1.3; color: var(--text); overflow-wrap: break-word;
 }
-.dash-matrix-code { font-size: .78rem; color: var(--muted); font-weight: 700; margin-top: .15rem }
+.dash-matrix-code { font-size: max(12px, .78rem); color: var(--muted); font-weight: 700; margin-top: .15rem }
 .dash-matrix-name-actions { display: flex; flex-direction: column; gap: .25rem; flex-shrink: 0 }
 .dash-name-action-btn {
   background: var(--card2); border: none; cursor: pointer; padding: .35rem .4rem;
@@ -679,7 +679,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   display: block; font-family: 'Baloo 2', sans-serif; font-weight: 700;
   font-size: 1.15rem; color: var(--text); line-height: 1.2;
 }
-.dash-matrix-stat-card span { font-size: .68rem; font-weight: 700; color: var(--muted) }
+.dash-matrix-stat-card span { font-size: max(12px, .68rem); font-weight: 700; color: var(--muted) }
 .dash-matrix-stat-card.stat-main { background: var(--teal-lt) }
 .dash-matrix-stat-card.stat-main b { color: var(--teal) }
 .dash-matrix-stat-card.stat-sub { background: var(--purple-lt) }
@@ -689,7 +689,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
    khai báo riêng ở đây nữa — dùng chung nền tint cả hàng (.dash-row-sess-*
    ở đầu file) để nhất quán màu giữa cột "Buổi" và các ô Thứ trong CÙNG 1
    hàng, tránh 2 nơi khai báo nền dễ lệch màu nhau. */
-.dash-matrix-buoi-cell { font-weight: 800; font-size: .74rem; white-space: nowrap }
+.dash-matrix-buoi-cell { font-weight: 800; font-size: max(12px, .74rem); white-space: nowrap }
 .dash-matrix-buoi-cell.dash-sess-morning   { color: #ED7D31 }
 .dash-matrix-buoi-cell.dash-sess-afternoon { color: #375623 }
 /* min-width TĂNG (158→186px) — chip giờ hiện NGUYÊN VĂN tên loại hình đầy
@@ -708,7 +708,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   .dash-matrix th, .dash-matrix td { padding: .45rem .45rem }
   .dash-matrix-avatar { width: 36px; height: 36px; font-size: .8rem }
   .dash-matrix-name { font-size: .92rem }
-  .dash-chip, .dash-chip-off { font-size: .7rem; padding: .35rem .35rem }
+  .dash-chip, .dash-chip-off { font-size: max(12px, .7rem); padding: .35rem .35rem }
 }
 
 /* Cột "hôm nay" (chỉ khi tuần đang xem CHỨA ngày hôm nay) — viền dưới +
@@ -735,7 +735,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   display: inline-flex; align-items: center; justify-content: center;
   width: 100%; box-sizing: border-box; min-width: 0;
   padding: .4rem .5rem; border-radius: 8px;
-  font-size: .76rem; font-weight: 800; line-height: 1.3;
+  font-size: max(12px, .76rem); font-weight: 800; line-height: 1.3;
   white-space: normal; word-break: break-word; text-align: center;
 }
 .dash-chip { color: #fff }
@@ -795,7 +795,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
    ngang hàng nhau (trước đây ô tìm kiếm không có nhãn phía trên nên bị
    lệch thấp hơn so với ô chọn tuần). */
 .sidebar-group { display: flex; flex-direction: column; gap: .3rem }
-.sidebar-group label { font-size: .7rem; font-weight: 800; color: var(--muted) }
+.sidebar-group label { font-size: max(12px, .7rem); font-weight: 800; color: var(--muted) }
 .sidebar-group .form-input { width: auto; min-width: 170px }
 /* Ô tìm kiếm rộng hơn hẳn để đọc trọn placeholder, không bị cắt chữ. */
 #weeklyFiltersWrap #teacherSearch { min-width: 280px; flex: none }
@@ -841,13 +841,13 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
    nhãn dù ngắn dài khác nhau, tránh cảm giác "lệch" khi nhãn ngắn/dài xen kẽ. */
 .sched-grid td.sched-row-label {
   background: var(--card2); font-weight: 800; color: var(--muted);
-  white-space: nowrap; text-align: left; font-size: .74rem;
+  white-space: nowrap; text-align: left; font-size: max(12px, .74rem);
 }
 /* Cột "Buổi" (SÁNG/CHIỀU, rowspan 7) — tô màu + CHỮ ĐỨNG (viết dọc) như
    trong file Excel gốc, giúp phân định rõ khối Sáng/Chiều dù bảng dài
    phải cuộn qua nhiều Thứ. */
 .sched-grid td.sched-buoi-label {
-  text-align: center; font-weight: 800; font-size: .78rem; letter-spacing: .05em;
+  text-align: center; font-weight: 800; font-size: max(12px, .78rem); letter-spacing: .05em;
   writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg);
   padding: .8rem .4rem;
 }
@@ -855,7 +855,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .sched-grid td.sched-buoi-label.afternoon { background: var(--green-lt);  color: var(--green) }
 .sched-grid tr.sched-session-start td { border-top: 2px solid var(--border) }
 .sched-grid select.sched-type, .sched-grid input.sched-loc {
-  width: 100%; box-sizing: border-box; font-family: inherit; font-size: .78rem;
+  width: 100%; box-sizing: border-box; font-family: inherit; font-size: max(12px, .78rem);
   height: 34px; padding: 0 .5rem; border-radius: 6px; border: 1.5px solid var(--border);
   background: var(--card); color: var(--text);
 }
@@ -868,7 +868,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .sched-grid td.sched-period-cell { text-align: center; padding: .3rem !important }
 .sched-grid input.sched-period {
   width: 100%; box-sizing: border-box; text-align: center;
-  font-family: inherit; font-size: .78rem; font-weight: 700; color: var(--text);
+  font-family: inherit; font-size: max(12px, .78rem); font-weight: 700; color: var(--text);
   height: 32px; padding: 0 .3rem; border-radius: 6px; border: 1.5px solid var(--border);
   background: var(--card);
 }
@@ -878,7 +878,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .sched-grid input.sched-period::placeholder { color: var(--border) }
 /* Gợi ý trong hộp Sửa lịch (xem paintSchedHints()): số tiết/ngày dưới nhãn Thứ,
    ô tiết đã gõ lớp tô nhẹ, buổi có lớp mà chưa chọn Loại hình viền đỏ. */
-.sched-grid th .sched-day-count { display: block; font-size: .68rem; font-weight: 700; color: var(--purple-ink); min-height: 1em }
+.sched-grid th .sched-day-count { display: block; font-size: max(12px, .68rem); font-weight: 700; color: var(--purple-ink); min-height: 1em }
 .sched-grid input.sched-period.has-value { background: var(--purple-lt); border-color: var(--purple) }
 .sched-grid select.sched-type.is-missing { border-color: var(--red); background: var(--red-lt) }
 /* Chế độ "chỉ xem" (giáo viên) — làm mờ nhẹ + đổi con trỏ để rõ ràng đây
@@ -907,7 +907,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   background: var(--card2); border: 1px solid var(--border); overflow: hidden;
 }
 .wk-progress-fill { height: 100%; background: var(--gradient-hero); border-radius: 999px; transition: width .3s ease }
-.wk-progress-label { font-size: .78rem; font-weight: 700; color: var(--muted); white-space: nowrap }
+.wk-progress-label { font-size: max(12px, .78rem); font-weight: 700; color: var(--muted); white-space: nowrap }
 .wk-progress-label b { color: var(--text) }
 .wk-progress-warn { color: #a97a00 !important }
 
@@ -960,7 +960,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   transition: background .15s ease, border-color .15s ease;
 }
 .day-card-session-label {
-  font-size: .68rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .03em;
+  font-size: max(12px, .68rem); font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .03em;
 }
 .day-card-session.sess-main    { background: var(--teal-lt);   border-color: rgba(23,179,163,.35) }
 .day-card-session.sess-sub     { background: var(--purple-lt); border-color: rgba(47,64,178,.35) }
@@ -977,7 +977,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 /* Ô nhập luôn nền TRẮNG/tối (--card, không phải --card2) để nổi rõ trên
    khối buổi đã được tô màu phía sau, tránh 2 lớp nền trùng màu khó phân biệt. */
 .day-card select.my-week-type, .day-card input.my-week-loc {
-  width: 100%; font-family: inherit; font-size: .78rem;
+  width: 100%; font-family: inherit; font-size: max(12px, .78rem);
   padding: .5rem .6rem; border-radius: 8px; border: 1.5px solid var(--border);
   background: var(--card); color: var(--text);
 }
@@ -987,7 +987,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 /* Tiết 1-5: gõ THẲNG mã lớp đang dạy (để trống = không dạy tiết đó) —
    nhãn T1..T5 cố định phía trên từng ô, viền tô đậm khi đã có lớp
    (.has-value, xem renderMyWeekCards()) để dễ liếc thấy tiết nào đã điền. */
-.periods-caption { font-size: .68rem; color: var(--muted); margin-top: .1rem }
+.periods-caption { font-size: max(12px, .68rem); color: var(--muted); margin-top: .1rem }
 .day-card-periods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem }
 .period-cell {
   display: flex; flex-direction: column; align-items: center; gap: .3rem;
@@ -997,10 +997,10 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   transition: border-color .15s ease, background .15s ease;
 }
 .period-cell.has-value { border-color: var(--purple); background: var(--purple-lt) }
-.period-num { font-size: .64rem; font-weight: 800; color: var(--muted); white-space: nowrap }
+.period-num { font-size: max(12px, .64rem); font-weight: 800; color: var(--muted); white-space: nowrap }
 .period-cell input {
   width: 100%; min-width: 0; box-sizing: border-box; text-align: center; font-family: inherit;
-  font-size: .78rem; font-weight: 700; color: var(--text);
+  font-size: max(12px, .78rem); font-weight: 700; color: var(--text);
   padding: .32rem .1rem; border-radius: 6px; border: 1.5px solid var(--border); background: var(--card);
 }
 .period-cell input:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-lt) }
@@ -1044,7 +1044,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   .dash-matrix-buoi-cell, .dash-matrix th:nth-child(2) { left: 132px; min-width: 48px }
   .dash-matrix-cell { min-width: 110px }
   .dash-matrix th, .dash-matrix td { padding: .38rem .35rem }
-  .dash-chip, .dash-chip-off { font-size: .66rem; padding: .3rem .3rem }
+  .dash-chip, .dash-chip-off { font-size: max(12px, .66rem); padding: .3rem .3rem }
 }
 
 /* ══════════════════════════════════════════════
@@ -1085,12 +1085,12 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
    .tt-level-badge bên dưới để đối chiếu nhanh. */
 .tt-legend {
   display: flex; flex-wrap: wrap; align-items: center; gap: .9rem;
-  margin-bottom: .7rem; font-size: .76rem; color: var(--muted); font-weight: 700;
+  margin-bottom: .7rem; font-size: max(12px, .76rem); color: var(--muted); font-weight: 700;
 }
 .tt-legend-item { display: inline-flex; align-items: center; gap: .35rem }
 .tt-legend-warn { color: #a97a00 }
 .tt-break-row td.tt-break-label {
-  background: var(--card2); color: var(--muted); font-weight: 700; font-size: .76rem;
+  background: var(--card2); color: var(--muted); font-weight: 700; font-size: max(12px, .76rem);
   padding: .35rem;
 }
 /* Ranh giới rõ ràng giữa khối SÁNG và khối CHIỀU — trước đây 2 khối nối
@@ -1132,7 +1132,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 /* Ô "Trường" — nhạt/nhỏ hơn hẳn ô "Mã lớp" để mắt vẫn ưu tiên đọc mã lớp
    trước (thông tin chính), trường là chú thích phụ thêm. */
 .tt-input-truong {
-  font-size: .68rem; font-weight: 600; color: var(--muted); padding: .3rem .3rem;
+  font-size: max(12px, .68rem); font-weight: 600; color: var(--muted); padding: .3rem .3rem;
   background: transparent; border-style: dashed; border-color: var(--border);
 }
 .tt-input-truong:focus { background: var(--card) }
@@ -1144,7 +1144,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .tt-level-badge-slot:empty { display: none }
 .tt-level-badge {
   display: inline-flex; align-items: center; flex-shrink: 0;
-  font-size: .6rem; font-weight: 800; letter-spacing: .02em;
+  font-size: max(12px, .6rem); font-weight: 800; letter-spacing: .02em;
   padding: .15rem .35rem; border-radius: 999px; white-space: nowrap;
   cursor: default;
 }
@@ -1167,7 +1167,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
    cấu hình khung THCS 45’ trong khi cột chung đang hiện giờ Tiểu học
    35’ của Thứ 2) — hiện ngay trong ô, không phụ thuộc cột dùng chung. */
 .tt-cell-own-time {
-  font-size: .64rem; font-weight: 800; color: var(--purple-ink);
+  font-size: max(12px, .64rem); font-weight: 800; color: var(--purple-ink);
   background: var(--purple-lt); border-radius: 5px; padding: .1rem .3rem;
   align-self: center;
 }
@@ -1185,7 +1185,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 }
 .pt-day-tab:hover { border-color: var(--purple) }
 .pt-day-tab-active { background: var(--purple); border-color: var(--purple); color: #fff }
-.pt-copy-all-btn { margin-top: 1rem; font-size: .78rem }
+.pt-copy-all-btn { margin-top: 1rem; font-size: max(12px, .78rem) }
 
 /* Hàng tham số TỰ SINH giờ tiết (giờ vào/số phút mỗi tiết/chuyển tiết/
    nghỉ giải lao) — mỗi trường quy định giờ vào và giờ ra chơi khác nhau
@@ -1196,19 +1196,19 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
    generatePeriodTimes() ở js/models/teaching-timetable.model.js). */
 .pt-gen-row { display: flex; gap: .6rem; flex-wrap: wrap }
 .pt-gen-field { display: flex; flex-direction: column; gap: .2rem; flex: 1; min-width: 110px }
-.pt-gen-field span { font-size: .7rem; font-weight: 700; color: var(--muted) }
+.pt-gen-field span { font-size: max(12px, .7rem); font-weight: 700; color: var(--muted) }
 .pt-gen-field .form-input { width: 100%; box-sizing: border-box }
 
 /* Mỗi buổi (Sáng/Chiều) có nút preset RIÊNG — CỐ TÌNH không gộp 1 hàng
    nút chung áp cho cả 2 buổi, vì giáo viên dạy Sáng Tiểu học/Chiều THCS
    (hoặc ngược lại) rất phổ biến, áp chung sẽ làm sai buổi kia. */
 .pt-preset-row { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .3rem }
-.pt-preset-btn { font-size: .74rem; padding: .35rem .7rem }
+.pt-preset-btn { font-size: max(12px, .74rem); padding: .35rem .7rem }
 .pt-cols { display: flex; gap: 1rem; flex-wrap: wrap }
 .pt-col { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: .5rem }
 .pt-col-title { font-weight: 800; font-size: .85rem }
 .pt-row { display: flex; align-items: center; gap: .4rem }
-.pt-row-num { font-size: .74rem; font-weight: 700; color: var(--muted); width: 52px; flex-shrink: 0 }
+.pt-row-num { font-size: max(12px, .74rem); font-weight: 700; color: var(--muted); width: 52px; flex-shrink: 0 }
 .pt-row .form-input { flex: 1; min-width: 0 }
 .pt-remove-btn {
   background: none; border: none; color: var(--red); font-weight: 800; cursor: pointer;
@@ -1249,11 +1249,11 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   border-radius: 8px; border: 1.5px solid rgba(246,167,35,.35); background: var(--yellow-lt);
 }
 .tt-import-check-row b { color: var(--text) }
-.tt-import-errors-details { font-size: .76rem; color: var(--muted) }
+.tt-import-errors-details { font-size: max(12px, .76rem); color: var(--muted) }
 .tt-import-errors-details summary { cursor: pointer; font-weight: 700 }
 .tt-import-errors-text {
   width: 100%; min-height: 90px; margin-top: .5rem; font-family: 'JetBrains Mono', 'Consolas', monospace;
-  font-size: .74rem; padding: .6rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+  font-size: max(12px, .74rem); padding: .6rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
   background: var(--card2); color: var(--text); resize: vertical;
 }
 
@@ -1304,7 +1304,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   padding: .6rem .75rem; border-bottom: 1px solid var(--border); text-align: center; font-size: .82rem;
 }
 .report-pivot thead th {
-  background: var(--card2); font-weight: 800; font-size: .7rem; letter-spacing: .03em;
+  background: var(--card2); font-weight: 800; font-size: max(12px, .7rem); letter-spacing: .03em;
   text-transform: uppercase; color: var(--muted); white-space: nowrap;
   position: sticky; top: 0;
 }
@@ -1342,14 +1342,14 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   .dash-matrix-buoi-cell, .dash-matrix th:nth-child(2) { left: 108px; min-width: 40px }
   .dash-matrix-cell { min-width: 92px }
   .dash-matrix th, .dash-matrix td { padding: .32rem .28rem }
-  .dash-chip, .dash-chip-off { font-size: .6rem; padding: .26rem .26rem }
-  .dash-matrix-avatar { width: 30px; height: 30px; font-size: .7rem }
+  .dash-chip, .dash-chip-off { font-size: max(12px, .6rem); padding: .26rem .26rem }
+  .dash-matrix-avatar { width: 30px; height: 30px; font-size: max(12px, .7rem) }
 
   .tt-grid { min-width: 620px }
   .tt-cell { min-width: 82px !important }
-  .tt-grid th, .tt-grid td { padding: .35rem .3rem; font-size: .74rem }
-  .tt-input { font-size: .74rem; padding: .32rem .25rem }
-  .tt-input-truong { font-size: .62rem }
+  .tt-grid th, .tt-grid td { padding: .35rem .3rem; font-size: max(12px, .74rem) }
+  .tt-input { font-size: max(12px, .74rem); padding: .32rem .25rem }
+  .tt-input-truong { font-size: max(12px, .62rem) }
 
   table { min-width: 460px }
   .report-pivot { min-width: 460px }
@@ -1371,7 +1371,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .week-nav-today { padding: 0 .7rem; white-space: nowrap }
 .week-nav-btn:hover:not(:disabled), .week-nav-today:hover:not(:disabled) { border-color: var(--purple); color: var(--purple-ink) }
 .week-nav-btn:disabled, .week-nav-today:disabled { opacity: .4; cursor: default }
-.search-count { font-size: .7rem; color: var(--muted); font-weight: 600; min-height: 1em }
+.search-count { font-size: max(12px, .7rem); color: var(--muted); font-weight: 600; min-height: 1em }
 
 /* ---- Tab "Nghỉ phép" (js/teaching-schedule-leave.js) ---- */
 .lv-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 1rem; align-items: start }
@@ -1380,12 +1380,12 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .lv-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .6rem }
 .lv-head h3 { margin: 0; font-size: 1.02rem; display: flex; gap: .45rem; align-items: center }
 .lv-head .form-input { width: auto }
-.lv-tag { font-size: .72rem; font-weight: 800; color: var(--purple-ink); background: var(--purple-lt); padding: .15rem .6rem; border-radius: 999px }
+.lv-tag { font-size: max(12px, .72rem); font-weight: 800; color: var(--purple-ink); background: var(--purple-lt); padding: .15rem .6rem; border-radius: 999px }
 .lv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .8rem }
-.lv-grid label { display: flex; flex-direction: column; gap: .25rem; font-size: .74rem; font-weight: 800; color: var(--muted) }
+.lv-grid label { display: flex; flex-direction: column; gap: .25rem; font-size: max(12px, .74rem); font-weight: 800; color: var(--muted) }
 .lv-grid .span2 { grid-column: span 2 }
 .lv-grid label.lv-check { flex-direction: row; align-items: center; gap: .45rem; padding-top: 1.2rem }
-.lv-sub { font-size: .74rem; font-weight: 800; color: var(--muted); margin: .9rem 0 .4rem }
+.lv-sub { font-size: max(12px, .74rem); font-weight: 800; color: var(--muted); margin: .9rem 0 .4rem }
 .lv-trow { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 5.2rem auto minmax(0, 1fr) 5.2rem 4.8rem; gap: .4rem; align-items: center;
   padding: .3rem .45rem; border-radius: var(--radius-sm); margin-bottom: .2rem }
 .lv-trow:not(.on) .form-input { opacity: .35 }
@@ -1397,7 +1397,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .lv-summary { margin: .9rem 0 .2rem }
 .lv-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem }
 .lv-stats > div { background: var(--card2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .5rem .7rem }
-.lv-stats span { display: block; font-size: .7rem; font-weight: 800; color: var(--muted) }
+.lv-stats span { display: block; font-size: max(12px, .7rem); font-weight: 800; color: var(--muted) }
 .lv-stats b { font-size: 1.05rem }
 .lv-affect { margin-top: .6rem; background: var(--yellow-lt); border: 1px solid var(--yellow); border-radius: var(--radius-sm); padding: .55rem .75rem; font-size: .84rem }
 .lv-affect ul { margin: .3rem 0 0; padding-left: 1.1rem }
@@ -1405,12 +1405,12 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .lv-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem }
 .lv-sign { display: block; width: 100%; max-width: 360px; height: 120px; border: 1px dashed var(--border); border-radius: var(--radius-sm); background: #fff; touch-action: none; cursor: crosshair; margin-bottom: .4rem }
 .lv-statrow { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .5rem }
-.lv-chip { font-size: .74rem; background: var(--card2); border: 1px solid var(--border); border-radius: 999px; padding: .15rem .6rem }
+.lv-chip { font-size: max(12px, .74rem); background: var(--card2); border: 1px solid var(--border); border-radius: 999px; padding: .15rem .6rem }
 .lv-chip.strong { background: var(--green-lt); border-color: var(--green) }
 .lv-history { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow: auto }
 .lv-history li { display: grid; grid-template-columns: 1fr auto; gap: .3rem .5rem; padding: .55rem 0; border-bottom: 1px solid var(--border); font-size: .84rem }
 .lv-history li .lv-muted { margin: .1rem 0 0 }
-.lv-history .lv-st { width: auto; font-size: .78rem; padding: .2rem .4rem }
+.lv-history .lv-st { width: auto; font-size: max(12px, .78rem); padding: .2rem .4rem }
 .lv-acts { grid-column: span 2; display: flex; gap: .25rem }
 .lv-acts .btn { padding: .3rem .55rem }
 .lv-preview { width: 100%; height: 80vh; border: 0; border-radius: var(--radius-sm) }
@@ -1428,7 +1428,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   background: repeating-linear-gradient(135deg, transparent 0 6px, var(--card2) 6px 12px);
   border-style: dashed; color: var(--muted); cursor: not-allowed; font-weight: 700; text-align: center;
 }
-.sched-grid input.sched-period.is-off::placeholder { color: var(--muted); opacity: 1; font-size: .78rem }
+.sched-grid input.sched-period.is-off::placeholder { color: var(--muted); opacity: 1; font-size: max(12px, .78rem) }
 /* Thanh chuyển nhanh theo trường, trên bảng sửa */
 .sched-quick {
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .75rem;
@@ -1438,7 +1438,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .sched-quick[hidden] { display: none }
 .sched-quick .sq-label { align-self: center; font-weight: 800; font-size: .86rem; color: var(--text) }
 .sched-quick .sq-label i { margin-right: .3rem; color: var(--purple) }
-.sched-quick .sq-field { display: flex; flex-direction: column; gap: .15rem; font-size: .72rem; font-weight: 700; color: var(--muted) }
+.sched-quick .sq-field { display: flex; flex-direction: column; gap: .15rem; font-size: max(12px, .72rem); font-weight: 700; color: var(--muted) }
 .sched-quick select { min-height: 36px; padding: 0 .55rem; border: 1px solid var(--border, rgba(0,0,0,.18)); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: .86rem; max-width: 16rem }
 .sched-quick .btn-sm { min-height: 36px; padding: 0 .9rem }
 .sched-quick .sq-msg { flex: 1 1 14rem; align-self: center; font-size: .82rem; font-weight: 600; color: var(--text) }
@@ -1449,8 +1449,8 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .tt-cell-inner.tt-cell-off { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 2.6rem;
   border: 1.5px dashed var(--border); border-radius: 8px; background: var(--card2); color: var(--text); text-align: center }
 .tt-cell-inner.tt-cell-off b { font-size: .86rem }
-.tt-cell-inner.tt-cell-off span { font-size: .68rem; color: var(--muted); font-weight: 600 }
+.tt-cell-inner.tt-cell-off span { font-size: max(12px, .68rem); color: var(--muted); font-weight: 600 }
 
 /* Chú thích 1 dòng dưới ma trận Tổng quan */
-.dash-note { margin: .5rem .2rem 0; font-size: .78rem; color: var(--muted); display: flex; align-items: center; gap: .4rem; flex-wrap: wrap }
+.dash-note { margin: .5rem .2rem 0; font-size: max(12px, .78rem); color: var(--muted); display: flex; align-items: center; gap: .4rem; flex-wrap: wrap }
 .dash-note .dash-chip { display: inline-block; width: auto; padding: 1px 10px }

@@ -41,7 +41,7 @@
     display: flex; align-items: center; gap: .45rem; white-space: nowrap;
   }
   header h1 span.tag {
-    font-size: .68rem; font-weight: 800; color: var(--muted);
+    font-size: max(12px, .68rem); font-weight: 800; color: var(--muted);
     background: var(--card2); border: 1px solid var(--border);
     padding: .15rem .5rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em;
   }
@@ -74,7 +74,7 @@
     font-family: inherit;
   }
   .mt-group-label {
-    font-size: .68rem; font-weight: 800; color: var(--muted); text-transform: uppercase;
+    font-size: max(12px, .68rem); font-weight: 800; color: var(--muted); text-transform: uppercase;
     letter-spacing: .06em; margin: 1rem 0 .4rem;
   }
   .q-item {
@@ -85,12 +85,12 @@
   .q-item.active { background: var(--purple-lt); border-color: var(--purple); }
   .q-item .qi-idx {
     flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--card2);
-    color: var(--muted); font-size: .68rem; font-weight: 800; display: flex; align-items: center;
+    color: var(--muted); font-size: max(12px, .68rem); font-weight: 800; display: flex; align-items: center;
     justify-content: center; margin-top: .05rem;
   }
   .q-item.active .qi-idx { background: var(--purple); color: #fff; }
-  .q-item .qi-text { font-size: .76rem; line-height: 1.35; color: var(--text); }
-  .q-item .qi-meta { font-size: .66rem; color: var(--muted); margin-top: .15rem; }
+  .q-item .qi-text { font-size: max(12px, .76rem); line-height: 1.35; color: var(--text); }
+  .q-item .qi-meta { font-size: max(12px, .66rem); color: var(--muted); margin-top: .15rem; }
   .q-item.dirty .qi-text::after { content: " ●"; color: var(--orange); }
   .empty-hint {
     color: var(--muted); font-size: .8rem; text-align: center; padding: 2rem 1rem; line-height: 1.6;
@@ -104,7 +104,7 @@
   .editor-toolbar .qtext {
     font-weight: 700; font-size: .85rem; flex: 1 1 300px; min-width: 200px;
   }
-  .width-slider-wrap { display: flex; align-items: center; gap: .5rem; font-size: .74rem; color: var(--muted); font-weight: 700; }
+  .width-slider-wrap { display: flex; align-items: center; gap: .5rem; font-size: max(12px, .74rem); color: var(--muted); font-weight: 700; }
   .width-slider-wrap input[type=range] { width: 110px; }
   .editor-canvas-wrap {
     padding: 1.5rem; display: flex; justify-content: center;
@@ -136,7 +136,7 @@
   .hotspot-area .area-label {
     /* Nằm TRONG góc trên-trái của vùng — đặt phía trên (top âm) thì vùng sát mép ảnh bị khung cắt mất nhãn */
     position: absolute; top: 2px; left: 2px; background: var(--text); color: #fff; opacity: .9;
-    font-size: .64rem; line-height: 1.3; font-weight: 800; padding: .1rem .4rem; border-radius: 5px; white-space: nowrap;
+    font-size: max(12px, .64rem); line-height: 1.3; font-weight: 800; padding: .1rem .4rem; border-radius: 5px; white-space: nowrap;
     pointer-events: none;
   }
   .hotspot-area.selected .area-label { background: var(--purple); }
@@ -146,13 +146,13 @@
     cursor: nwse-resize;
   }
   .editor-hint {
-    text-align: center; font-size: .74rem; color: var(--muted); padding: 0 1.5rem 1.25rem;
+    text-align: center; font-size: max(12px, .74rem); color: var(--muted); padding: 0 1.5rem 1.25rem;
   }
 
   /* ── Right: properties ── */
-  .panel-title { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: .75rem; }
+  .panel-title { font-size: max(12px, .78rem); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: .75rem; }
   .field { margin-bottom: .85rem; }
-  .field label { display: block; font-size: .72rem; font-weight: 700; color: var(--muted); margin-bottom: .3rem; }
+  .field label { display: block; font-size: max(12px, .72rem); font-weight: 700; color: var(--muted); margin-bottom: .3rem; }
   .field input[type=number], .field select, .field input[type=text] {
     width: 100%; padding: .5rem .6rem; border-radius: 8px; border: 1.5px solid var(--border);
     font-size: .82rem; font-family: inherit; background: var(--surface); color: var(--text);
@@ -161,27 +161,27 @@
   .toggle-row { display: flex; gap: .5rem; margin-bottom: .85rem; }
   .toggle-btn {
     flex: 1; padding: .5rem; border-radius: 8px; border: 1.5px solid var(--border); background: var(--card2);
-    font-weight: 800; font-size: .74rem; cursor: pointer; text-align: center; color: var(--muted);
+    font-weight: 800; font-size: max(12px, .74rem); cursor: pointer; text-align: center; color: var(--muted);
   }
   .toggle-btn.on-correct.active { background: var(--teal-lt); border-color: var(--teal); color: var(--teal); }
   .toggle-btn.on-distractor.active { background: var(--orange-lt); border-color: var(--orange); color: var(--orange); }
   .area-list { margin-top: .5rem; }
   .area-row {
     display: flex; align-items: center; gap: .5rem; padding: .45rem .55rem; border-radius: 8px;
-    border: 1.5px solid var(--border); margin-bottom: .4rem; cursor: pointer; font-size: .74rem;
+    border: 1.5px solid var(--border); margin-bottom: .4rem; cursor: pointer; font-size: max(12px, .74rem);
   }
   .area-row:hover { border-color: var(--purple); }
   .area-row.selected { border-color: var(--purple); background: var(--purple-lt); }
   .area-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
   .area-row .area-id { font-weight: 800; font-family: monospace; }
-  .area-row .area-flag { margin-left: auto; font-size: .64rem; font-weight: 800; padding: .1rem .4rem; border-radius: 999px; }
+  .area-row .area-flag { margin-left: auto; font-size: max(12px, .64rem); font-weight: 800; padding: .1rem .4rem; border-radius: 999px; }
   .area-row .area-flag.correct { background: var(--teal-lt); color: var(--teal); }
   .area-row .area-flag.distractor { background: var(--orange-lt); color: var(--orange); }
   .area-row .del-btn { border: none; background: none; color: var(--muted); cursor: pointer; font-size: .85rem; padding: .1rem .3rem; }
   .area-row .del-btn:hover { color: var(--red); }
   hr.sep { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
   .kbd { font-family: monospace; background: var(--card2); border: 1px solid var(--border); border-radius: 4px; padding: 0 .3rem; }
-  .note { font-size: .72rem; color: var(--muted); line-height: 1.6; }
+  .note { font-size: max(12px, .72rem); color: var(--muted); line-height: 1.6; }
   .toast {
     position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%);
     background: var(--text); color: #fff; padding: .6rem 1.1rem; border-radius: 999px;
@@ -200,9 +200,9 @@
   }
 
   /* Lọc câu có cảnh báo · cảnh báo vùng bấm · số bộ dùng chung câu (hotspot-editor.html § issuesOf) */
-  .q-filter { display: flex; align-items: center; gap: .4rem; margin: -.25rem 0 .6rem; font-size: .75rem; color: var(--muted); cursor: pointer; }
+  .q-filter { display: flex; align-items: center; gap: .4rem; margin: -.25rem 0 .6rem; font-size: max(12px, .75rem); color: var(--muted); cursor: pointer; }
   .qi-warn { color: var(--red); font-weight: 700; }
-  .hs-issues { margin-bottom: .75rem; padding: .55rem .7rem; border-radius: 8px; background: var(--red-lt); color: var(--red); font-size: .78rem; }
+  .hs-issues { margin-bottom: .75rem; padding: .55rem .7rem; border-radius: 8px; background: var(--red-lt); color: var(--red); font-size: max(12px, .78rem); }
   .hs-issues ul { margin: .3rem 0 0 1rem; padding: 0; }
   .hs-copies { margin-bottom: .75rem; }
   #levelSelect { max-width: 15rem; }

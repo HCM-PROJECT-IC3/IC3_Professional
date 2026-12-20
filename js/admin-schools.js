@@ -115,6 +115,7 @@
         saveList(allSchools);
         logSchoolChange('update_info', id, { fields: changed });
         toast('Đã lưu thông tin trường');
+        if (window.EduVuaLuu) EduVuaLuu(tr);
       } catch (err) {
         toast('Lỗi: ' + (window.eduErrorText ? eduErrorText(err) : err.message));
       } finally {
@@ -133,6 +134,7 @@
         cur.status = status;
         saveList(allSchools);
         render();
+        if (window.EduVuaLuu) EduVuaLuu(document.querySelector(`tr[data-id="${CSS.escape(id)}"]`));
         toast(status === 'inactive' ? 'Đã chuyển trường sang Ngừng' : 'Trường hoạt động trở lại');
       } catch (err) {
         e.target.value = cur.status || 'active';

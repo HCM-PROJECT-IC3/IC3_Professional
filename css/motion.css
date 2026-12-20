@@ -166,3 +166,16 @@ body.mo-page-exit {
 @media (prefers-reduced-motion: reduce) { .mo-ripple { display: none !important; } }
 /* Ô số câu trong bài làm: không bao giờ có vòng gợn sóng */
 #exam .q-grid .mo-ripple { display: none !important; }
+
+/* Thẻ <small> của trình duyệt co chữ còn 83%, hay tụt dưới 12px. :where để mọi quy tắc riêng vẫn thắng. */
+:where(small) { font-size: max(12px, .8333em); }
+
+/* Vệt bút dạ quang trên dòng vừa lưu (EduVuaLuu trong js/motion.js): quét từ trái sang, dừng một nhịp rồi rút đi. Một màu đặc. */
+.vua-luu { --da-quang: #fff0a3; background-image: linear-gradient(var(--da-quang), var(--da-quang)) !important; background-repeat: no-repeat !important; background-size: 0 100%; animation: vua-luu 1.6s ease-in-out; }
+[data-theme="dark"] .vua-luu { --da-quang: #4d4520; }
+@keyframes vua-luu {
+  0% { background-size: 0 100%; background-position: 0 0; }
+  25%, 70% { background-size: 100% 100%; background-position: 0 0; }
+  71% { background-size: 100% 100%; background-position: 100% 0; }
+  100% { background-size: 0 100%; background-position: 100% 0; }
+}
