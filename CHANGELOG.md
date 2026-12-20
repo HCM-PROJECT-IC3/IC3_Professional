@@ -27,6 +27,7 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
 
 - Từ 18/12 bản dựng `ic3-professional` bị chặn vì tệp `GhiBangTuan.gs` của Sổ đầu bài. Nay cho phép riêng tệp này;
   mọi tệp `.gs` khác vẫn bị chặn.
+- Thêm khối `previews` vào `wrangler.jsonc` để Cloudflare dựng được bản xem thử cho nhánh khác `main`.
 
 ## 20/12/2026 (3) — Sân trường: dựng bằng 3D thật
 
