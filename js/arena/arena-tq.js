@@ -6,7 +6,8 @@
          kieu 'xem'  xem lại khi đang ở trong phòng: cuối chỉ có Ở lại phòng
          kieu 'khoa' xem trước phòng chưa mở: cuối nói còn mấy trận nữa thì mở
      EduArenaTq.co(id)                   phòng này có tham quan không
-   Cảnh dựng bằng khối CSS 3D (mặt phẳng một màu, viền mảnh: không gradient mượt, không ảnh, không phát sáng).
+   Máy có WebGL thật: phòng dựng bằng 3D (js/arena/san3d/s3-phong.js, nạp khi cần), nhãn và thẻ chữ vẫn là của file này.
+   Máy yếu, tắt 3D, hoặc trong lúc tải: khối CSS 3D (mặt phẳng một màu, viền mảnh: không gradient mượt, không phát sáng).
    Mỗi chặng là một đoạn cao đúng một màn; vị trí cuộn quyết định camera (EduArenaTqCore.camAt), chữ cuộn theo.
    Giảm chuyển động: camera nhảy thẳng tới chỗ, không trôi. 0 mạng, 0 Firebase (chỉ ghi "đã xem" vào hồ sơ trên máy).
    ============================================================ */
@@ -220,7 +221,19 @@
       onKhung: (f) => { thanh.style.transform = `scaleX(${n > 1 ? Math.min(1, f / (n - 1)) : 1})`; },
     });
     cuon.focus({ preventScroll: true });
+    dung3(id, kieu);
     return true;
+  }
+  /** Thay khối CSS bằng phòng 3D thật khi tải xong; lỗi hoặc máy chậm thì giữ bản CSS. */
+  function dung3(id, kieu) {
+    const SAN = global.EduArenaSan, me = T, canh = me.d.querySelector('.tq-canh'), tg = me.d.querySelector('.tq-tg'), BC = global.EduArenaBanCore;
+    if (!SAN || !SAN.tai3D || !SAN.co3D() || !BC) return;
+    const ctx = ctxOf(id, kieu), vung = ctx.vung && ctx.vung.length ? ctx.vung : TQ.VUNG;
+    SAN.tai3D(['nen', 'nguoi', 'cay', 'canh', 'anh', 'phong']).then((S3) => (T !== me ? null : S3.phong({
+      khung: canh, id, ctx, vung, canh: SAN.canhNay(), yen: C3.reduced(), cam: () => me.m.cam(), P: () => me.m.P(),
+      tam: () => [tg.offsetLeft / (canh.clientWidth || 1), tg.offsetTop / (canh.clientHeight || 1)],
+      sanSang: () => canh.classList.add('is-3d'), cham: () => { canh.classList.remove('is-3d'); me.p3 = null; },
+    }))).then((p) => { if (!p) return; if (T !== me) p.dung(); else me.p3 = p; }).catch((e) => console.warn('[Tham quan phòng 3D]', e && e.message));
   }
   function bam(e) {
     if (!T) return;
@@ -233,6 +246,7 @@
   function dongNgay() {
     if (!T) return;
     T.m.dung();
+    if (T.p3) T.p3.dung();
     if (T.d.open) { if (T.d.close) T.d.close(); else T.d.removeAttribute('open'); }
     T.d.innerHTML = '';
     document.documentElement.classList.remove('tq-mo');
@@ -245,5 +259,5 @@
     if (xong) xong(kq === 'vao' ? 'vao' : 've');
   }
 
-  global.EduArenaTq = { mo, co, dong, state: () => (T ? { id: T.id, kieu: T.kieu, ds: T.ds, k: T.m.k(), f: T.m.f(), cam: T.m.cam(), muc: T.m.muc() } : null) };
+  global.EduArenaTq = { mo, co, dong, state: () => (T ? { id: T.id, kieu: T.kieu, ds: T.ds, k: T.m.k(), f: T.m.f(), cam: T.m.cam(), muc: T.m.muc(), ba: !!T.p3 } : null) };
 })(window);

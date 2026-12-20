@@ -45,12 +45,16 @@
     return urls.get(key);
   }
   const coverHref = (mode) => href(`c|${mode}|${id()}`, () => `<svg viewBox="-1100 0 3200 600">${ART.cover(mode, id())}</svg>`);
-  const bannerHref = (t, vb) => href(`b|${t}|${vb || ''}`, () => ART.banner(t, vb));
+  const veHref = (t, vb) => href(`b|${t}|${vb || ''}`, () => ART.banner(t, vb));
+  // Tranh chủ đề và địa danh: ảnh chụp từ cảnh 3D (scripts/chup-tranh-tran.mjs); hỏng ảnh thì dùng tranh vẽ
+  const cu = new Map(), hong = (src, ve) => { cu.set(src.split('#')[0], ve); return src; };
+  document.addEventListener('error', (e) => { const i = e.target; if (!i || i.tagName !== 'IMG') return; const ve = cu.get(i.getAttribute('src')); if (ve) i.src = ve(); }, true);
+  const bannerHref = (t, vb) => hong(`img/tran3d/dip-${t}.webp`, () => veHref(t, vb || WIDE));
   const img = (src, cls) => `<img class="${cls}" src="${src}" alt="" decoding="async" draggable="false">`;
   const WIDE = '-900 246 2800 284'; // dải ngang: lấy cả hai bên; khung hẹp hơn thì trình duyệt tự cắt về giữa
   const bannerHtml = (t, cls, vb) => img(bannerHref(t || id(), vb || WIDE), cls || 'vn-pic');
   const MODE_VB = { heist: '-60 210 1120 290', speed: '-60 250 1120 290', survival: '-60 250 1120 290', spell: '-60 236 1120 290', moon: '-60 0 1120 290', boss: '-60 200 1120 290' };
-  const modeImg = (mode) => img(href(`m|${mode}`, () => `<svg viewBox="${MODE_VB[mode]}" preserveAspectRatio="xMidYMid slice">${ART.cover(mode, 'lang')}</svg>`), 'vn-pic');
+  const modeImg = (mode) => img(hong(`img/tran3d/the-${mode}.webp`, () => href(`m|${mode}`, () => `<svg viewBox="${MODE_VB[mode]}" preserveAspectRatio="xMidYMid slice">${ART.cover(mode, 'lang')}</svg>`)), 'vn-pic');
 
   // ── Hình chạy ngang 1 khung (khung phải overflow hidden, position khác static) ──
   /** o: { w: rộng px, bottom | top: px, ms, delay, rise: px bay lên dần khi đi ngang }. Chỉ transform → không vẽ lại cảnh phía sau. */
