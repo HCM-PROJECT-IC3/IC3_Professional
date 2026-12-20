@@ -61,7 +61,8 @@ t('tranh Sân trường: mọi cảnh vẽ được, không gradient, không NaN
   }
   assert.strictEqual(A.bg('san'), cu, 'không truyền cảnh → tranh như cũ');
   assert(A.bg('san', null, { mua: 'xuan', buoi: 'sang', troi: 'nang', dip: 'tet' }).includes('CHÚC MỪNG NĂM MỚI'));
-  assert(A.bg('san', null, { mua: 'he', buoi: 'toi', troi: 'nang', dip: '' }).includes('opacity=".42"'));
+  const dem = A.lop('san', { tin: true }, { mua: 'he', buoi: 'toi', troi: 'nang', dip: '' }).nen;
+  assert(!dem.includes('#e8c47c') && dem.includes('#f2c765') && !dem.includes('<!--'), 'đêm: tường tối đi, đèn trong phòng giữ nguyên màu sáng');
   assert.notStrictEqual(A.bg('san', null, { mua: 'thu', buoi: 'sang', troi: 'nang', dip: '' }), A.bg('san', null, { mua: 'he', buoi: 'sang', troi: 'nang', dip: '' }), 'lá cây đổi theo mùa');
 });
 t('lịch sự kiện cả năm: đang vào dịp + sự kiện kế tiếp, đếm ngược đúng ngày', () => {

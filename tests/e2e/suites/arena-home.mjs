@@ -80,7 +80,7 @@ export default async function (ctx) {
   await sleep(4500); // pháo giấy + số đếm xong
   check('end: tới màn kết quả', await p.evaluate(() => !document.getElementById('arEnd').hidden));
   await look('end', '#arEnd');
-  const pod = await p.evaluate(() => [...document.querySelectorAll('#arPodium .ar-pod')].map((e) => { const a = e.querySelector('.ar-pod-lv svg').getBoundingClientRect(), b = e.querySelector('.ar-pod-block').getBoundingClientRect(), t = e.querySelector('.np-tears'); return Math.abs(a.bottom - b.top) < 24 && !(t && t.getClientRects().length); }));
+  const pod = await p.evaluate(() => [...document.querySelectorAll('#arPodium .ar-pod')].map((e) => { const a = e.querySelector('.ar-pod-lv :is(svg, img)').getBoundingClientRect(), b = e.querySelector('.ar-pod-block').getBoundingClientRect(), t = e.querySelector('.np-tears'); return Math.abs(a.bottom - b.top) < 24 && !(t && t.getClientRects().length); }));
   check('end: 3 nhân vật đứng trên bục, không ai khóc', pod.length === 3 && pod.every(Boolean), pod);
   await p.evaluate(() => document.querySelector('.ar-flash').scrollIntoView({ block: 'center' })); await sleep(400);
   await ctx.shot(p, 'home-flash.png', { fullPage: false });

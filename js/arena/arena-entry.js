@@ -65,7 +65,6 @@
   //    (css/arena-san, js/arena/arena-san-art.js PHONG), trời theo buổi và thời tiết, cây theo mùa (EduSeason).
   //    Phòng cần đến có mũi tên vàng, em đứng trước cửa phòng đó. Mảng phẳng, viền mảnh, không gradient, không chạy mãi.
   const PH = { lop: [38, '#c8402f'], tin: [76, '#2f7fc4'], tv: [134, '#3f9a62'], tt: [172, '#8a4f9e'], bt: [104, '#7a4e36'] };
-  const LA = { xuan: '#6fae55', he: '#d8402f', thu: '#d1a93a', dong: '#c4572f' };
 
   // ── Trang trí theo sự kiện trong năm (16/12/2026, EduSeason.lich): băng rôn, cờ dây, đèn, hoa, tuyết...
   //    Mảng phẳng, viền mảnh, đứng yên (không chạy mãi). Trả { troi: vẽ trước dãy lớp (trăng, pháo hoa, diều), truoc: vẽ trước mặt }.
@@ -101,16 +100,17 @@
     if (sk === 'trungthu' && (dem || c.buoi === 'chieu')) troi += `<circle cx="165" cy="8" r="6" fill="${dem ? '#ffe08a' : '#fff3c8'}"/>`; // trăng rằm: chiều tối mới lên
     if ((sk === 'tetduong' || sk === 'tet') && (dem || sk === 'tetduong')) troi += phao(34, 6, 4.5, '#ffd23f') + phao(152, 5, 4, '#ff6b5e') + phao(186, 8, 3.2, '#7fd1ff');
     if (sk === 'he') troi += `<path d="M150 3l4 4-4 4-4-4z" fill="#ff8a3d"${VIEN}/><path d="M150 11q-2 4 1 7t0 7" stroke="#6b5a4a" stroke-width=".35"/>`;
-    // dây trang trí dọc mép mái
-    if (sk === 'giangsinh') truoc += `<path d="M18 12h176l.8 1.4H17.2z" fill="#fff"/>` + denDay(dem);
-    else if (/^(quockhanh|thongnhat|bacho|doan)$/.test(sk)) truoc += coDay(['#da251d', '#ffd23f']);
-    else if (/^(khaigiang|thieunhi|tetduong)$/.test(sk)) truoc += coDay(['#e8453c', '#ffd23f', '#4aa3e0', '#55b56f']);
+    // dây trang trí dọc mép mái hiên (các hình dưới vẽ theo mốc y=19.4, hạ xuống mép hiên mới ở y=28)
+    const hien = (v) => `<g transform="translate(0 8.4)">${v}</g>`;
+    if (sk === 'giangsinh') truoc += `<path d="M17 11h166l1.600 2H15.400z" fill="#fff"/>` + hien(denDay(dem));
+    else if (/^(quockhanh|thongnhat|bacho|doan)$/.test(sk)) truoc += hien(coDay(['#da251d', '#ffd23f']));
+    else if (/^(khaigiang|thieunhi|tetduong)$/.test(sk)) truoc += hien(coDay(['#e8453c', '#ffd23f', '#4aa3e0', '#55b56f']));
     // băng rôn giữa tầng trên
     const chu = BANG[sk] && BANG[sk](nam);
     // biển dựng trên nóc mái (2 chân) — không bao giờ trùng mũi tên vàng chỉ phòng cần đến ở tầng dưới
     if (chu) troi += `<path d="M76 10v3M124 10v3" stroke="#6b4a3c" stroke-width="1"/><rect x="64" y="1.6" width="72" height="8.6" rx="1" fill="#c8302a"${VIEN}/><text x="100" y="7.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="4.3" font-weight="700" fill="#ffd23f">${chu}</text>`;
-    if (sk === 'tet') truoc += [26, 57, 115, 153, 190].map((x) => `<path d="M${x} 19.4v2" stroke="#6b5a4a" stroke-width=".35"/><ellipse cx="${x}" cy="24.4" rx="2.3" ry="2.8" fill="#e0302a"${VIEN}/><path d="M${x - 1.3} 21.5h2.6M${x - 1.3} 27.3h2.6" stroke="#ffd23f" stroke-width=".7"/><path d="M${x} 27.4v2.4" stroke="#ffd23f" stroke-width=".5"/>`).join('');
-    if (sk === 'trungthu') truoc += [[26, 25, '#e8453c'], [115, 25, '#ffd23f'], [153, 25, '#e8453c']].map(([x, y, f]) => `<path d="M${x} 19.4v2" stroke="#6b5a4a" stroke-width=".35"/>` + sao5(x, y, 3.4, f, 1)).join('')
+    if (sk === 'tet') truoc += hien([19, 57, 115, 153, 191].map((x) => `<path d="M${x} 19.4v2" stroke="#6b5a4a" stroke-width=".35"/><ellipse cx="${x}" cy="24.4" rx="2.3" ry="2.8" fill="#e0302a"${VIEN}/><path d="M${x - 1.3} 21.5h2.6M${x - 1.3} 27.3h2.6" stroke="#ffd23f" stroke-width=".7"/><path d="M${x} 27.4v2.4" stroke="#ffd23f" stroke-width=".5"/>`).join(''));
+    if (sk === 'trungthu') truoc += hien([[19, 25, '#e8453c'], [115, 25, '#ffd23f'], [153, 25, '#e8453c']].map(([x, y, f]) => `<path d="M${x} 19.4v2" stroke="#6b5a4a" stroke-width=".35"/>` + sao5(x, y, 3.4, f, 1)).join(''))
       + `<path d="M24 60l6-9" stroke="#7a4e36" stroke-width=".6"/>` + sao5(30, 50, 3, '#ffd23f', 1);
     if (sk === 'giangsinh') {
       truoc += `<path d="M16 48l-7 9h4l-6 8h5l-7 9h22l-7-9h5l-6-8h4z" fill="#2f7a4a"${VIEN}/><path d="M14.5 74h3v2h-3z" fill="#6b4a3c"/>`
@@ -236,23 +236,28 @@
       const mc = dem ? '#3a4a68' : xam ? '#8fa0aa' : '#e6edf0';
       v += [[40, 7, 1], [130, 5, 1.2]].map(([x, y, k]) => `<path d="M${x} ${y + 4}q-1-4 4-4 2-4 7-3 4-3 8 1 5-1 6 3 4 0 4 3z" transform="scale(${k}) translate(${x * (1 / k - 1)} 0)" fill="${mc}"/>`).join('');
     }
-    v += tt.troi;
-    // cây phượng bên trái, màu lá theo mùa (Tết: hoa đào hồng)
-    const la = sk === 'tet' ? '#f29bb8' : LA[c.mua] || LA.he;
-    v += `<path d="M9 52q1-9-1-17l3 0q2 8 1 17z" fill="#6b4a3c"/><path d="M-6 30q-3-8 5-10 2-8 11-7 8-3 12 4 7 1 6 8 2 7-6 8-6 4-14 1-8 3-14-4z" fill="${la}" stroke="#4a3a30" stroke-width=".8"/>`;
-    // mái, tường hai tầng, cửa tầng trên
-    v += `<path d="M18 12h176l5 7H13z" fill="#c8472f" stroke="#4a3a30" stroke-width=".8"/>` + R(16, 19, 180, 32, '#e6c98c', 1) + R(16, 19, 180, 12, '#cfab69', 1);
-    for (let k = 0; k < 9; k++) if (k !== 4) v += R(22 + k * 20, 21.5, 7, 8, dem && k % 3 !== 1 ? '#ffd96b' : '#8e5442');
-    // tầng trệt: biển phòng màu, cửa, sảnh giữa
+    // sau trường: đồi xa, lũy tre, hàng cau (ngả màu trời)
+    const xaM = dem ? '#2a4050' : xam ? '#93a6a4' : '#a9cdbd', lang = dem ? '#2c4a48' : xam ? '#7f9a86' : '#86b58a';
+    v += `<path d="M0 16q22-9 44-5 18-8 38-1 24-6 46 2 26-8 72 1v42H0z" fill="${xaM}"/>`
+      + [52, 58, 144, 150].map((x, i) => `<path d="M${x} 16V${5 + (i % 2) * 2}" stroke="${lang}" stroke-width=".7"/><path d="M${x} ${5 + (i % 2) * 2}q-5-3-6 2q3-2 6-2q-4 1-4 5q2-4 4-5q4 1 4 5q-1-4-4-5q5-3 6 2q-3-2-6-2q0-4 2-5q-3 1-2 5z" fill="${lang}"/>`).join('');
+    v += tt.troi; // trăng, diều, băng rôn trên nóc: trước đồi, sau mái
+    // một dãy lớp cấp bốn: mái ngói, tường vôi vàng, chân tường nâu, cửa chớp xanh (khớp js/arena/arena-san-art.js)
+    v += `<path d="M18 12h164l14 16H4z" fill="#b5553a"/><path d="M14.500 16h171M11 20h178M7.500 24h185" stroke="#8d3f2c" stroke-width=".5"/><path d="M17 11h166v1.800H17z" fill="#d9c6a0"/><path d="M4 27.200h192v1.800H4z" fill="#8d4a34"/>` + R(8, 29, 184, 22, '#e8c47c') + R(8, 29, 184, 2.600, '#c9a45f') + R(8, 46, 184, 5, '#b67c55');
+    // tầng trệt: biển phòng màu, cửa sổ hai cánh chớp, cửa ra vào, lối thông ở giữa
     Object.keys(PH).forEach((id) => {
       if (id === 'bt') return;
       const [x, mau] = PH[id];
-      v += R(x - 14, 33, 28, 6, mau, 1) + R(x - 4, 41, 8, 10, '#8e5442', 1) + R(x - 13, 41, 7, 6, dem ? '#ffd96b' : '#eadcc0', 1);
+      v += R(x - 13, 33, 26, 5.500, mau) + `<path d="M${x - 12} 34h24v3.500h-24z" fill="none" stroke="#fff6dc" stroke-width=".4"/>` + R(x - 4, 41, 8, 10, '#4c8a77') + `<path d="M${x} 41v10" stroke="#2f5d50" stroke-width=".5"/>`
+        + R(x - 11.500, 41, 5, 6, dem ? '#ffd96b' : '#5b4a3c') + R(x - 13.500, 40.800, 2, 6.400, '#4c8a77') + R(x - 6.500, 40.800, 2, 6.400, '#4c8a77');
     });
-    v += `<path d="M98 51v-9q6-4 12 0v9z" fill="#5b3d33" stroke="#4a3a30" stroke-width=".8"/>`;
+    v += [10, 56, 93, 114, 152, 188].map((x) => R(x, 29, 2, 22, '#f2dca4')).join('');
+    v += R(97, 34, 15, 17, dem ? '#33504a' : '#a9c48a') + `<path d="M97 34h15l-2.500 2.500h-10zM97 34l2.500 2.500v13l-2.500 1.500zM112 34l-2.500 2.500v13l2.500 1.500z" fill="#a5834c"/>`;
     // mặt sân, cột cờ
-    v += R(0, 51, 200, 25, dem ? '#7d7466' : '#b9aa95') + `<path d="M0 51.5h200" stroke="#9c8d79" stroke-width=".8"/>`
+    v += R(0, 51, 200, 25, dem ? '#7d7466' : '#b9aa95') + R(4, 50.400, 192, 2.200, '#b9654a') + R(4, 52.600, 192, 1, '#d8b478')
       + `<path d="M118 70V36" stroke="#a9b4bd" stroke-width="1.2"/><path d="M118.6 36.5h9l-1 5h-8z" fill="#da251d"/>`;
+    // cây bàng tán xếp tầng (Tết: cành đào) ở góc trái, bóng đổ trên sân
+    const la = sk === 'tet' ? '#f29bb8' : { xuan: '#7ab653', he: '#4f8a3d', thu: '#c19a3a', dong: '#b4502c' }[c.mua] || '#4f8a3d';
+    v += (dem || xam ? '' : '<ellipse cx="28" cy="61" rx="20" ry="3" fill="#3a2a1e" opacity=".16"/>') + `<path d="M6 60q1.500-14 .6-40h2q0 26 2.400 40z" fill="#7d6250"/><path d="M-16 24q4-5 12-4 4-4 12-3 8-3 14 1 8-1 10 5-6 4-13 2-6 4-13 1-7 3-13 0-5 1-9-2z" fill="${la}"/><path d="M-10 15q4-5 11-4 5-4 12-1 8-1 10 4-5 4-11 2-5 3-11 1-6 2-11-2z" fill="${la}"/><path d="M-3 8q4-5 11-4 7 0 8 4-5 3-10 2-5 1-9-2z" fill="${la}"/><path d="M-12 21q6-3 14-2M-4 12.500q6-3 13-1.500M2 6.500q4-2 8-1" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.200"/>`;
     if (xam) v += `<path d="M30 30l-2 6M70 22l-2 6M110 28l-2 6M150 24l-2 6M180 34l-2 6M50 56l-2 6M160 60l-2 6" stroke="#e9f2f6" stroke-width=".7" opacity=".8"/>`;
     if (dem) v += R(0, 0, 200, 76, '#0d1a33').replace('/>', ' opacity=".18"/>');
     v += tt.truoc; // sau lớp phủ đêm: đèn, băng rôn vẫn sáng rõ buổi tối
@@ -263,6 +268,21 @@
         + `<path d="M${x - 4} ${y - 8}h8l-4 5z" fill="#ffd23f" stroke="#4a3a30" stroke-width=".7"/>`;
     }
     return `<svg viewBox="0 0 200 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${v}</svg>`;
+  }
+  // ── Ảnh sân chụp từ cảnh 3D của Đấu trường (img/san-truong, tạo bằng scripts/chup-tranh-san.mjs): mỗi lần mở trang tải đúng 1 ảnh, khoảng 50 KB.
+  //    Ảnh 2:1 bám đáy khung; PA: tâm biển phòng theo khung 200 × 76, đo bằng chính máy quay lúc chụp. Không tải được ảnh thì vẽ canhNho.
+  const PA = { lop: 19.2, tin: 56.8, tv: 143.2, tt: 180.8, bt: 85 };
+  const anhSan = (c, sk) => { const b = c.buoi === 'trua' ? 'sang' : c.buoi; return 'img/san-truong/' + (BANG[sk] ? `sk-${sk}-${b}` : `${c.mua}-${b}${/mua|phun|may/.test(c.troi) ? '-xam' : ''}`) + '.webp'; };
+  function chiPhong(dich) {
+    if (!dich) return '';
+    const x = PA[dich], y = dich === 'bt' ? 33 : 28.500, r = dich === 'bt' ? 8 : 10.600;
+    return `<svg class="ls-chi" viewBox="0 0 200 76" aria-hidden="true" focusable="false"><rect x="${x - r}" y="${y}" width="${r * 2}" height="${dich === 'bt' ? 12 : 4.600}" fill="none" stroke="#ffd23f" stroke-width="1"/><path d="M${x - 4} ${y - 7.500}h8l-4 5z" fill="#ffd23f" stroke="#4a3a30" stroke-width=".6"/></svg>`;
+  }
+  /** Nhân vật của em: ảnh chụp 3D lưu trên máy (Đấu trường ghi khi em đổi đồ), hoặc ảnh sẵn cho bộ đồng phục; đồ khác thì dùng hình vẽ. */
+  function hinhEm(look, BC, B) {
+    const k = BC.pack(look), sach = look.dau === 'khong' && look.tay === 'khong' && look.da !== 'd' && look.mat !== 'ram' && look.ao === (['bob', 'bim', 'duoi', 'dai'].includes(look.toc) ? 'vay' : 'dongphuc');
+    try { const a = JSON.parse(localStorage.getItem('arena_em_anh') || 'null'); if (a && a.k === k && /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(a.a)) return `<img src="${a.a}" alt="">`; } catch (e) { /* ảnh hỏng: dùng cách dưới */ }
+    return sach ? `<img src="img/san-truong/em-${look.toc}-${look.da}-${look.mat}.webp" alt="">` : B.svg(look, { that: true });
   }
   function san() {
     const BC = global.EduArenaBanCore, B = global.EduArenaBan, col = document.querySelector('.lobby-col-more');
@@ -284,14 +304,18 @@
     a.className = 'ls-san';
     a.href = 'arena.html';
     // Em đứng trước cửa phòng cần đến (hết việc thì đứng giữa sân); vị trí theo % chiều ngang khung tranh
-    const xEm = dich ? PH[dich][0] + 17 : 92; // đứng cạnh cửa, không che biển phòng và mũi tên
-    a.innerHTML = `<span class="ls-canh" aria-hidden="true" style="--troi:${troiNoi(c || { buoi: 'sang', troi: 'nang' })}"><span class="ls-canh-in">${canhNho(c, dich, sk, nam)}<span class="ls-em" style="left:${(xEm / 2).toFixed(1)}%">${B.svg(BC.lookOf(p, ten || 'Em'))}</span></span></span>`
+    const xEm = dich ? PA[dich] + (PA[dich] > 160 ? -17 : 17) : 92; // đứng cạnh cửa, không che biển phòng và mũi tên
+    const cs = c || { mua: 'he', buoi: 'sang', troi: 'nang' }, look = BC.lookOf(p, ten || 'Em');
+    a.innerHTML = `<span class="ls-canh" aria-hidden="true" style="--troi:${troiNoi(c || { buoi: 'sang', troi: 'nang' })}"><img class="ls-anh" src="${anhSan(cs, sk)}" width="1040" height="520" alt="" decoding="async"><span class="ls-canh-in">${chiPhong(dich)}<span class="ls-em" style="left:${(xEm / 2).toFixed(1)}%">${hinhEm(look, BC, B)}</span></span></span>`
       + `<span class="ls-chu"><b>Sân trường</b></span>${theSuKien(L)}<span class="ls-di">Vào sân</span>`;
     // Việc cần làm chỉ còn ở tên nút (đọc màn hình / rê chuột) — trên trang chỉ có tranh: em đứng trước phòng cần đến
     const skS = L && (L.nay || L.toi);
     const skTxt = skS ? ` · ${skS.ten}${skS.con > 0 ? ` (còn ${skS.con} ngày)` : skS.con === 0 ? ' (hôm nay)' : ''}: ${skS.loi}` : '';
     a.title = (nv.phong ? `Vào Sân trường · Việc của em: ${nv.viec}` : 'Vào Sân trường: Lớp học, Phòng Tin học, Thư viện, Phòng Truyền thống') + skTxt;
     a.setAttribute('aria-label', a.title);
+    const anh = a.querySelector('.ls-anh'), emA = a.querySelector('.ls-em img');
+    anh.onerror = () => { const k = a.querySelector('.ls-canh-in'); anh.remove(); const chi = k.querySelector('.ls-chi'); if (chi) chi.remove(); k.insertAdjacentHTML('afterbegin', canhNho(c, dich, sk, nam)); k.querySelector('.ls-em').style.left = (dich ? PH[dich][0] + 17 : 92) / 2 + '%'; };
+    if (emA) emA.onerror = () => { emA.parentNode.innerHTML = B.svg(look, { that: true }); };
     col.prepend(a);
     batRoi(sk, c);
   }

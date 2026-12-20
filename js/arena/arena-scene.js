@@ -88,6 +88,24 @@
     fit();
     snapshot(G);
     watchFps(S);
+    len3D(G);
+  }
+  /** Máy có card hình: nền là ảnh chụp từ cảnh 3D (img/tran3d), người và vật vẽ 3D (js/arena/san3d/s3-tran.js). Vị trí, lời thoại, điểm vẫn do file này giữ.
+      Không tải được hoặc máy không có 3D: hiện lại tranh vẽ. */
+  function len3D(G) {
+    const me = S, SAN = global.EduArenaSan, BAN = global.EduArenaBan;
+    if (!SAN || !SAN.tai3D || !SAN.co3D || !SAN.co3D()) return;
+    const anh = new Image(), ve = () => { if (S === me) me.el.classList.remove('is-3d', 'is-cho3'); };
+    const doi = new Promise((xong, hong) => { anh.onload = xong; anh.onerror = () => hong(new Error('thiếu ảnh nền')); });
+    anh.className = 'ar-sc-nen3'; anh.alt = ''; anh.src = `img/tran3d/${G.mode}.webp`;
+    me.world.insertBefore(anh, me.layer); me.el.classList.add('is-3d', 'is-cho3');
+    G.players.forEach((p) => { const s = me.sp[p.id], hinh = s && LV && LV.san(p.face) && LV.mini(p.face); if (hinh && G.mode !== 'moon') s.el.querySelector('.ar-sc-tag').insertAdjacentHTML('afterbegin', `<i class="ar-sc-hieu" aria-hidden="true">${hinh}</i>`); if (s && G.mode === 'tug') s.el.classList.add('is-doi-' + p.team); });
+    Promise.all([SAN.tai3D(['nen', 'nguoi', 'anh', 'tran']), doi]).then(([S3]) => {
+      if (S !== me) return;
+      me.d3 = S3.tran(me, G, { em: BAN && BAN.em ? BAN.em() : null, yen: reduced(), dip: VN.theme && VN.theme() && { id: VN.theme().id, ten: VN.theme().name } });
+      me.world.insertBefore(me.d3.cv, me.layer);
+      requestAnimationFrame(() => requestAnimationFrame(() => me.el.classList.remove('is-cho3')));
+    }).catch((e) => { console.warn('[Trận đấu 3D]', e && e.message); ve(); });
   }
   /** Máy phòng học đời cũ: đo thử 2 giây đầu trận, dưới 24 khung/giây thì tắt chuyển động nền (nhân vật vẫn động).
       Nhớ tới khi đóng thẻ trình duyệt. Đo 2 lượt để một cú khựng lúc mới mở không bị tính nhầm. */
@@ -114,6 +132,8 @@
     if (!S) return;
     S.timers.forEach(clearInterval);
     if (S.ro) S.ro.disconnect();
+    if (S.d3) S.d3.bo();
+    S.el.classList.remove('is-3d', 'is-cho3');
     S = null;
   }
   const lookOf = (name) => { let h = 7; for (const ch of String(name || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 8; };
@@ -137,7 +157,7 @@
   function place(s, x, y, ms) {
     if (Math.abs(x - s.x) > 2 && ms) s.el.classList.toggle('is-left', x < s.x);
     const moving = ms && (Math.abs(x - s.x) > 4 || Math.abs(y - s.y) > 4);
-    s.x = x; s.y = y;
+    s.x = x; s.y = y; s.ms = ms && !reduced() ? ms : 0;
     s.el.style.transition = ms && !reduced() ? `transform ${ms}ms cubic-bezier(.45,.05,.35,1)` : 'none';
     s.el.style.transform = `translate(${x}px, ${y}px)`;
     s.el.style.zIndex = String(Math.round(y));
@@ -199,6 +219,8 @@
   const PASS = { race: 76, fish: 176, goal: 166 }; // chỗ chạy: lề đường, mặt ao, vạch khung thành
   function drama(kind) {
     if (!S) return;
+    if (S.d3) { S.d3.qua(); return; }
+    if (S.el.classList.contains('is-3d')) return;
     const sky = S.mode === 'moon' || S.mode === 'boss';
     const name = kind === 'rong' || sky ? 'rong' : '';
     const f = name ? { w: 330, air: true } : VN.flyer();
@@ -257,6 +279,7 @@
     ball.innerHTML = A.extra ? A.extra.ball() : '⚽';
     S.fx.appendChild(ball);
     const x0 = s.x + 18, y0 = s.y - 8;
+    if (S.d3) S.d3.sut(s, end, goal);
     ball.animate([
       { transform: `translate(${x0}px, ${y0}px) scale(1.1) rotate(0)` },
       { transform: `translate(${(x0 + end[0]) / 2}px, ${Math.min(y0, end[1]) - 50}px) scale(.85) rotate(360deg)`, offset: .55 },
@@ -499,6 +522,7 @@
     float(s, `+${kg} kg`, 'up');
     if (reduced() || !S.fish) return;
     const f = S.fish[Math.floor(Math.random() * S.fish.length)];
+    if (S.d3) { S.d3.ca(s, S.fish.indexOf(f)); return; }
     const fly = f.el.cloneNode(true);
     fly.className = 'ar-sc-fish is-catch';
     S.fx.appendChild(fly);

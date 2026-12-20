@@ -141,7 +141,7 @@
     coLai();
     return {
       den(k) { o.cuon.scrollTo({ top: keo(k, 0, o.ds.length - 1) * o.cuon.clientHeight, behavior: reduced() ? 'auto' : 'smooth' }); },
-      coLai, f: () => S.f, fv: () => S.fv, k: () => S.k, cam: () => S.cam, muc: () => S.muc,
+      coLai, f: () => S.f, fv: () => S.fv, k: () => S.k, cam: () => S.cam, muc: () => S.muc, P: () => S.P,
       dung() { cancelAnimationFrame(S.raf); o.cuon.removeEventListener('scroll', scrollFn); global.removeEventListener('resize', coLai); global.removeEventListener('pointermove', liaFn); },
     };
   }

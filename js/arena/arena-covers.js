@@ -73,9 +73,10 @@
 
   let seq = 0;
   /** Cảnh + lớp nhân vật → 1 <svg> duy nhất, id đổi tên riêng cho thẻ này. */
-  function cover(mode) {
+  function cover(mode, veLai) {
     const c = COVERS[mode];
     if (!c) return '';
+    if (mode !== 'board' && !veLai) return `<img class="cv-anh" data-cv="${mode}" src="img/tran3d/the-${mode}.webp" alt="" decoding="async" draggable="false">`; // ảnh chụp từ cảnh 3D (scripts/chup-tranh-tran.mjs)
     const cast = `<g class="cv-cast"${c.dy ? ` transform="translate(0 ${c.dy})"` : ''}>${c.art()}</g></svg>`;
     const pre = `cv${++seq}-`;
     let s = VN && mode !== 'board'
@@ -105,6 +106,8 @@
     });
   }
 
+  // Không tải được ảnh: vẽ lại tranh cũ
+  document.addEventListener('error', (e) => { const i = e.target; if (i && i.tagName === 'IMG' && i.dataset.cv && i.parentNode) i.outerHTML = cover(i.dataset.cv, true); }, true);
   global.EduArenaCovers = { paint, cover };
   document.addEventListener('arena:canh', () => paint());
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => paint());
