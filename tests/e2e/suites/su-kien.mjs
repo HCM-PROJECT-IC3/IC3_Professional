@@ -11,7 +11,7 @@ export default async function ({ base, page, check, shot }) {
     return {
       id: sk?.dataset.sk || '', label: sk?.querySelector('.ls-sk-chu small')?.textContent || '', ten: sk?.querySelector('.ls-sk-chu b')?.textContent || '',
       dem: sk?.querySelector('.ls-sk-dem')?.textContent.replace(/\s+/g, ' ').trim() || '', nen: document.getElementById('lobby').dataset.skNen || '',
-      bad: /NaN|undefined/.test(svg), banner: (svg.match(/<text[^>]*>([^<]*)</) || [])[1] || '',
+      bad: /NaN|undefined/.test(svg) || !document.querySelector('#lobbySan .ls-anh')?.naturalWidth, banner: (document.querySelector('#lobbySan .ls-anh')?.src.match(/sk-(\w+)-/) || [])[1] || '', // ảnh sân 3D đã treo băng rôn của dịp đó
       san: r(document.getElementById('lobbySan')), card: r(sk), canh: r(document.querySelector('#lobbySan .ls-canh')), di: r(document.querySelector('#lobbySan .ls-di')),
       chu: r(document.querySelector('#lobbySan .ls-chu')),
       small: sk ? [...sk.querySelectorAll('small, span, b')].filter((x) => x.offsetParent && parseFloat(getComputedStyle(x).fontSize) < 14 && x.textContent.trim()).map((x) => x.textContent) : [],
@@ -39,7 +39,7 @@ export default async function ({ base, page, check, shot }) {
     await p.waitForSelector('#lobbySan');
     const s = await doc(p);
     check(`${ngay}: thẻ ${id} "${label}" ${dem || '(không đếm)'}, nền ${nen || 'thường'}, băng rôn ${banner || '—'}`,
-      s.id === id && s.label === label && s.dem === dem && s.nen === nen && s.banner === banner && !s.bad && s.title.includes(s.ten), s);
+      s.id === id && s.label === label && s.dem === dem && s.nen === nen && s.banner === (banner ? id : '') && !s.bad && s.title.includes(s.ten), s);
     check(`${ngay} 1528px: thẻ sự kiện nằm gọn trong dải, không đè tranh / chữ "Sân trường" / nút "Vào sân"; chữ ≥14px; 4 ô dưới vừa màn`,
       s.card && s.card.l >= s.san.l && s.card.r <= s.san.r && !overlap(s.card, s.canh) && !overlap(s.card, s.di) && !overlap(s.card, s.chu)
         && s.canh.h > 40 && !s.small.length && !s.scrollX && s.extras.b <= s.vh + 1, s);
