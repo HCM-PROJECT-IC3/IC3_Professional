@@ -7,6 +7,7 @@
 .c3-m svg { display: block; width: 100%; height: 100%; }
 .c3-m.c3-nguoi { box-shadow: none; }
 .c3-g.is-sang > .c3-f, .c3-m.c3-g.is-sang { box-shadow: inset 0 0 0 2px #f2b233; }
+.c3-o.is-ngoai, .c3-m.is-ngoai, .c3-nhan.is-ngoai { visibility: hidden; } /* ngoài tầm nhìn: không vẽ, vẫn giữ chỗ */
 /* Nhãn: chân nhãn đúng điểm (x, y, z) rồi mới thu nhỏ */
 .c3-nhan { transform-origin: 0 0; padding: 10px 26px; border: 4px solid #1f2a37; border-radius: 10px; background: #ffd96b; color: #1f2a37; font: 700 50px/1.2 Inter, system-ui, sans-serif; white-space: nowrap; opacity: 0; transition: opacity .25s; }
 .c3-nhan.is-sang { opacity: 1; }

@@ -64,7 +64,7 @@ export function Meter({
         aria-valuenow={value}
         className={cn('w-full overflow-hidden rounded-full bg-muted', size === 'sm' ? 'h-1.5' : 'h-2')}
       >
-        <div className={cn('h-full rounded-full transition-[width] duration-700 ease-out', fill)} style={{ width: `${pct}%` }} />
+        <div className={cn('thanh-chay h-full rounded-full transition-[width] duration-700 ease-out', fill)} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -80,9 +80,9 @@ export function ElementBars({ values, compact }: { values: Record<ElementId, num
           <span className={cn('text-sm font-semibold', e.text)}>{e.name}</span>
           <div className="min-w-0">
             <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`Linh căn ${e.name} — ${e.plain}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={values[e.id] ?? undefined} aria-valuetext={values[e.id] === null ? 'chưa đánh giá' : undefined}>
-              <div className={cn('h-full rounded-full transition-[width] duration-700 ease-out', e.bar)} style={{ width: `${values[e.id] ?? 0}%` }} />
+              <div className={cn('thanh-chay h-full rounded-full transition-[width] duration-700 ease-out', e.bar)} style={{ width: `${values[e.id] ?? 0}%` }} />
             </div>
-            {!compact && <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{e.plain}</p>}
+            {!compact && <p className="mt-0.5 truncate text-[12px] text-muted-foreground">{e.plain}</p>}
           </div>
           <span className="text-right font-mono text-xs tabular-nums" title={values[e.id] === null ? 'Chưa đánh giá' : undefined}>{values[e.id] ?? '—'}</span>
         </li>
@@ -102,7 +102,7 @@ export function StatTile({ icon: Icon, label, value, hint, tone = 'primary' }: {
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="font-mono text-lg font-semibold leading-tight tabular-nums">{value}</p>
-        {hint && <p className="truncate text-[11px] text-muted-foreground">{hint}</p>}
+        {hint && <p className="truncate text-[12px] text-muted-foreground">{hint}</p>}
       </div>
     </div>
   );
@@ -146,7 +146,7 @@ export function TrPageHeader({ title, plain, description, actions }: { title: st
 
 /* ── Nhãn phẩm cấp ── */
 export function RarityTag({ rarity }: { rarity: Rarity }) {
-  return <span className={cn('inline-flex rounded border px-1.5 py-px text-[11px] font-medium', RARITY[rarity].cls)}>{RARITY[rarity].name}</span>;
+  return <span className={cn('inline-flex rounded border px-1.5 py-px text-[12px] font-medium', RARITY[rarity].cls)}>{RARITY[rarity].name}</span>;
 }
 
 /* ── Ghi chú khoá ── */

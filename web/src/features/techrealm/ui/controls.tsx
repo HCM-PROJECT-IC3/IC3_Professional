@@ -36,7 +36,7 @@ export function Tabs<T extends string>({ items, value, onChange, label, classNam
             )}
           >
             {t.label}
-            {t.count !== undefined && <span className="rounded bg-muted px-1.5 font-mono text-[11px] tabular-nums">{t.count}</span>}
+            {t.count !== undefined && <span className="rounded bg-muted px-1.5 font-mono text-[12px] tabular-nums">{t.count}</span>}
           </button>
         );
       })}

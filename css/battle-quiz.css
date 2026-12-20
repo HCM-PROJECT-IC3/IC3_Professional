@@ -1,270 +1,114 @@
 /* ════════════════════════════════════════════════════════════
-   css/battle-quiz.css — Mini-game "Battle Quiz" (Player vs AI).
-   Cùng design token / "look" tối màu như css/pz-defense.css,
-   css/memory-game.css (radial navy background,
-   Baloo 2, thẻ bo tròn). Trang battle-quiz.html được nhúng qua
-   modal, xem js/battle-quiz-modal.js.
+   css/battle-quiz.css: trò Đấu Boss. Trận đấu diễn ra trên một màn hình máy tính, câu hỏi nằm trên tờ giấy bên dưới.
+   Màu phẳng, viền rõ; vừa một màn 1366x650. Nhúng qua js/game-modal.js và Đấu trường.
    ════════════════════════════════════════════════════════════ */
-
 * { box-sizing: border-box; }
-
+[hidden] { display: none !important; }
 html, body.bq-body { height: 100%; }
-body.bq-body {
-  margin: 0;
-  font-family: 'Baloo 2', sans-serif;
-  background: #151933;
-  color: #f4eee6;
-  padding: 14px;
-  overflow: hidden;
-}
+body.bq-body { margin: 0; color: #1f2a37; font: 500 16px/1.4 Inter, system-ui, sans-serif; overflow: hidden; }
+.bq-body button { font: inherit; cursor: pointer; }
+.bq-body button:focus-visible { outline: 3px solid #0b57c2; outline-offset: 2px; }
+.bq-wrap { position: relative; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 10px; padding: 10px 18px 14px; background: #dfe6ea; }
 
-.bq-wrap {
-  width: 100%;
-  height: 100%;
-  max-width: 860px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  position: relative; /* mốc cho .bq-overlay che toàn màn */
-}
+.bq-topbar { flex: none; display: flex; align-items: center; gap: 14px; padding-right: 50px; }
+.bq-header { flex: 1; min-width: 0; }
+.bq-title { font-size: 1.3rem; font-weight: 800; line-height: 1.25; }
+.bq-subtitle { font-size: .95rem; }
+.bq-hud { display: flex; align-items: center; gap: 16px; }
+.bq-hud-chip { white-space: nowrap; } .bq-hud-chip span { display: inline-block; font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.bq-restart-btn, .bq-btn { min-height: 42px; padding: 4px 14px; border: 2px solid #1f2a37; border-radius: 6px; background: #fff; color: #1f2a37; font-weight: 700 !important; }
+.bq-restart-btn:hover, .bq-btn:hover { background: #fff0c2; }
+.bq-btn-primary { background: #1e6b3a; color: #fff; } .bq-btn-primary:hover { background: #17552e; }
 
-/* ── Topbar ── */
-.bq-topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-.bq-title {
-  font-weight: 800;
-  font-size: 1.15rem;
-  letter-spacing: .02em;
-  color: #e8ecff;
-}
-.bq-subtitle { font-size: .72rem; color: #b7bdd6; margin-top: 2px; max-width: 480px; line-height: 1.4; }
+/* ── Màn hình trận đấu ── */
+.bq-arena { position: relative; flex: 0 0 clamp(150px, 34vh, 260px); width: min(100%, 980px); margin: 0 auto; display: flex; justify-content: space-between; padding: 12px 26px 0; background: #3a7bbf; border: 12px solid #171b20; border-radius: 10px; overflow: hidden; }
+.bq-arena::before { content: ''; position: absolute; inset: auto 0 0; height: 24%; background: #2a5d94; border-top: 3px solid #1c4672; }
+.bq-fighter { position: relative; width: 42%; display: flex; flex-direction: column; align-items: flex-start; }
+.bq-fighter-enemy { align-items: flex-end; text-align: right; }
+.bq-fighter-info { width: 100%; color: #fff; }
+.bq-fighter-name { font-weight: 800; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bq-hp-text { position: absolute; top: 0; right: 0; font-weight: 800; font-variant-numeric: tabular-nums; } .bq-fighter-enemy .bq-hp-text { right: auto; left: 0; }
+.bq-fighter-name { padding-right: 76px; } .bq-fighter-enemy .bq-fighter-name { padding: 0 0 0 76px; }
+.bq-hpbar { position: relative; height: 16px; margin-top: 2px; border: 2px solid #171b20; background: #171b20; }
+.bq-hpbar::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #171b20 calc(10% - 2px) 10%); } /* 10 vạch pin */
+.bq-hpbar-fill { height: 100%; background: #5fd08a; transition: width .35s ease .25s; }
+.bq-hpbar-fill-enemy { margin-left: auto; background: #f0663e; }
+.bq-fighter-avatar { position: absolute; bottom: 8px; left: 34%; height: calc(100% - 62px); aspect-ratio: 1; animation: bqTho 2.2s ease-in-out infinite; }
+.bq-fighter-enemy .bq-fighter-avatar { left: auto; right: 34%; animation-delay: -.9s; }
+.bq-fighter-avatar > * { display: block; width: 100%; height: 100%; object-fit: contain; }
+@keyframes bqTho { 50% { transform: translateY(-5px); } }
+.bq-fighter-avatar.bq-hit { animation: bqTrung .38s ease-out var(--cho, 0s); }
+@keyframes bqTrung { 20% { transform: translateX(var(--day, 16px)) rotate(var(--ngh, 9deg)); filter: brightness(1.9); } 60% { transform: translateX(calc(var(--day, 16px) * -.4)); } }
+.bq-fighter-player .bq-fighter-avatar { --day: -16px; --ngh: -9deg; }
+.bq-fighter-avatar.bq-lao { animation: bqLao .5s cubic-bezier(.5,0,.3,1); z-index: 2; }
+@keyframes bqLao { 25% { transform: translateX(22px); } 60% { transform: translateX(-190px) scale(1.12) rotate(-8deg); } }
+.bq-fighter-avatar.bq-guc { animation: bqGuc .8s ease-in .28s forwards; }
+@keyframes bqGuc { 20% { transform: translateX(14px) rotate(8deg); filter: brightness(1.9); } 60% { transform: rotate(88deg); filter: none; opacity: 1; } 100% { transform: rotate(88deg) translateX(46px); opacity: 0; } }
+.bq-floater-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.bq-dan { position: absolute; width: 30px; height: 30px; margin: -15px; background: #ffd54a; border: 2px solid #171b20; border-radius: 4px; } /* đĩa dữ liệu */
+.bq-dan::before { content: ''; position: absolute; inset: 0 6px auto; height: 9px; background: #171b20; } .bq-dan::after { content: ''; position: absolute; inset: auto 5px 0; height: 11px; background: #fff; }
+.bq-floater { position: absolute; transform: translateX(-50%); padding: 1px 10px; border: 2px solid #171b20; border-radius: 4px; background: #fff; color: #b3261e; font-weight: 800; white-space: nowrap; animation: bqNoi 1s ease-out .2s backwards; }
+@keyframes bqNoi { from { opacity: 0; transform: translateX(-50%) translateY(16px); } 20% { opacity: 1; } 75% { opacity: 1; } to { opacity: 0; transform: translateX(-50%) translateY(-22px); } }
 
-.bq-hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bq-hud-chip {
-  background: rgba(255,255,255,.08);
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: .78rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.bq-restart-btn {
-  background: rgba(255,255,255,.08);
-  border: 1px solid rgba(255,255,255,.16);
-  color: #f4eee6;
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: .78rem;
-  cursor: pointer;
-  transition: .15s;
-}
-.bq-restart-btn:hover { background: rgba(255,255,255,.16); }
+/* ── Tờ câu hỏi ── */
+.bq-question-panel { flex: 1; min-height: 0; width: min(100%, 980px); margin: 0 auto; overflow: auto; padding: 0 22px 16px; background: #fffdf5; border: 2px solid #1f2a37; box-shadow: 5px 6px 0 #aab6bf; }
+.bq-timerbar { position: sticky; top: 0; z-index: 1; height: 10px; margin: 0 -22px 12px; background: #d9dcd3; border-bottom: 2px solid #1f2a37; }
+.bq-timerbar-fill { height: 100%; width: 100%; background: #2f6fb3; transition: width .1s linear; } .bq-timerbar-fill.bq-timer-low { background: #d13b24; }
+.bq-question-text { font-size: 1.15rem; font-weight: 700; line-height: 1.45; margin-bottom: 12px; }
+.bq-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; counter-reset: cau; }
+.bq-option-btn { display: flex; gap: 12px; align-items: baseline; min-height: 50px; padding: 10px 14px; text-align: left; background: #fff; color: #1f2a37; border: 2px solid #78858f; border-radius: 4px; }
+.bq-option-btn::before { counter-increment: cau; content: counter(cau, upper-alpha); flex: none; font-weight: 800; color: #2f6fb3; }
+.bq-option-btn:hover:not(:disabled) { border-color: #1f2a37; background: #eaf2fa; }
+.bq-option-btn:disabled { cursor: default; color: #1f2a37; }
+.bq-option-btn.bq-correct { background: #d3efd9; border-color: #1e7a3c; } .bq-option-btn.bq-correct::before { color: #1e7a3c; }
+.bq-option-btn.bq-wrong { background: #fadcd6; border-color: #b3261e; animation: bqLac .3s; } .bq-option-btn.bq-wrong::before { color: #b3261e; }
+@keyframes bqLac { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
-/* ── Arena: 2 fighter + VS ── */
-.bq-arena {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: rgba(255,255,255,.04);
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 18px;
-  padding: 16px;
-}
-.bq-fighter { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
-.bq-fighter-enemy { flex-direction: row-reverse; text-align: right; }
-.bq-fighter-avatar {
-  flex: 0 0 auto;
-  width: 64px; height: 64px;
-  border-radius: 50%;
-  background: rgba(255,255,255,.06);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 2rem;
-  overflow: hidden;
-  border: 2px solid rgba(255,255,255,.14);
-  transition: transform .15s;
-}
-.bq-fighter-avatar.bq-hit { animation: bqShake .35s; }
-.bq-enemy-img { width: 100%; height: 100%; object-fit: cover; }
-.bq-fighter-info { flex: 1; min-width: 0; }
-.bq-fighter-info-right { display: flex; flex-direction: column; align-items: flex-end; }
-.bq-fighter-name { font-weight: 700; font-size: .82rem; margin-bottom: 4px; }
-.bq-hpbar { width: 100%; height: 12px; border-radius: 999px; background: rgba(0,0,0,.35); overflow: hidden; }
-.bq-hpbar-fill {
-  height: 100%;
-  width: 100%;
-  background: #2fbf71;
-  border-radius: 999px;
-  transition: width .35s ease;
-}
-.bq-hpbar-fill-enemy { background: #f0603e; }
-.bq-hp-text { font-size: .68rem; color: #b7bdd6; margin-top: 2px; }
-.bq-vs {
-  flex: 0 0 auto;
-  font-weight: 800;
-  font-size: 1rem;
-  color: #ffcf80;
-  opacity: .8;
-}
-.bq-floater-layer { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
-.bq-floater {
-  position: absolute;
-  font-weight: 800;
-  font-size: 1.1rem;
-  animation: bqFloatUp 1s ease-out forwards;
-}
-.bq-floater-dmg { color: #ff8a3d; }
-.bq-floater-heal { color: #4fd67a; }
+/* ── Màn chọn chủ đề, kết quả, kỷ lục ── */
+.bq-overlay { position: absolute; inset: 0; z-index: 5; display: flex; padding: 14px; background: #dfe6ea; overflow: auto; }
+.bq-overlay-card { width: min(100%, 480px); margin: auto; padding: 22px 26px; background: #fffdf5; border: 2px solid #1f2a37; box-shadow: 7px 8px 0 #aab6bf; animation: bqDat .3s cubic-bezier(.2,.8,.3,1); }
+#bqTopicOverlay .bq-overlay-card { width: min(100%, 900px); }
+@keyframes bqDat { from { opacity: 0; transform: translateY(30px); } }
+.bq-overlay-title { font-size: 1.35rem; font-weight: 800; margin: 0 0 6px; }
+.bq-overlay-desc { white-space: pre-line; margin-bottom: 16px; }
+.bq-overlay-icon img { display: block; height: 110px; margin: 0 auto 8px; } .bq-overlay-icon.is-thang img { transform: rotate(86deg); opacity: .55; }
+.bq-overlay-actions { display: flex; gap: 10px; margin-top: 14px; } .bq-overlay-actions .bq-btn { flex: 1; }
+.bq-enemy-preview { display: flex; align-items: center; gap: 22px; padding: 10px 20px; background: #3a7bbf; color: #fff; border: 8px solid #171b20; border-radius: 8px; }
+.bq-enemy-preview-img { width: 128px; height: 128px; object-fit: contain; animation: bqTho 2.2s ease-in-out infinite; }
+.bq-enemy-preview-name { font-size: 1.5rem; font-weight: 800; line-height: 1.25; }
+.bq-day { list-style: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin: 12px 0 18px; padding: 0; } /* dãy 12 đối thủ */
+.bq-day li { position: relative; aspect-ratio: 1; padding: 4px; background: #fff; border: 2px solid #78858f; border-radius: 4px; }
+.bq-day img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(0); opacity: .22; } /* chưa gặp: chỉ thấy bóng */
+.bq-day .is-nay { border-color: #1f2a37; background: #ffe9a8; } .bq-day .is-nay img { filter: none; opacity: 1; }
+.bq-day .is-ha { background: #d3efd9; border-color: #1e7a3c; } .bq-day .is-ha img { filter: none; opacity: .55; }
+.bq-day .is-ha::after { content: ''; position: absolute; left: 6%; right: 6%; top: 50%; height: 3px; background: #1e7a3c; rotate: -35deg; }
+.bq-topic-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.bq-topic-btn { min-height: 54px; padding: 6px 12px; background: #fff; color: #1f2a37; border: 2px solid #1f2a37; border-radius: 4px; font-weight: 700 !important; line-height: 1.25 !important; }
+.bq-topic-btn:hover { background: #fff0c2; } .bq-topic-btn.bq-topic-random { background: #1e6b3a; color: #fff; } .bq-topic-btn.bq-topic-random:hover { background: #17552e; }
+.bq-book-note { margin: 0; padding: 10px 14px; border-left: 5px solid #2f6fb3; background: #e6f0f9; } .bq-book-note a { color: #0b4f96; font-weight: 700; }
 
-@keyframes bqShake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  75% { transform: translateX(6px); }
-}
-@keyframes bqFloatUp {
-  0% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(-40px); }
-}
+.bq-leaderboard-list { max-height: 330px; overflow: auto; }
+.bq-leaderboard-row { display: flex; align-items: baseline; gap: 12px; padding: 8px 4px; border-bottom: 1px solid #b9c9dd; }
+.bq-leaderboard-rank { width: 24px; font-weight: 800; } .bq-leaderboard-top3 .bq-leaderboard-rank { color: #b3261e; }
+.bq-leaderboard-name { flex: 1; min-width: 0; font-weight: 700; } .bq-leaderboard-meta { display: block; font-size: .92rem; font-weight: 500; }
+.bq-leaderboard-score { font-weight: 800; font-size: 1.1rem; }
 
-/* ── Question panel ── */
-.bq-question-panel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: rgba(255,255,255,.04);
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 18px;
-  padding: 16px;
-  overflow-y: auto;
+@media (max-width: 700px) {
+  .bq-wrap { padding: 8px 10px 10px; gap: 8px; }
+  .bq-topbar { flex-wrap: wrap; gap: 4px 10px; } .bq-header { flex: 1 0 100%; } .bq-title { font-size: 1.15rem; } .bq-subtitle { display: none; }
+  .bq-hud { flex-wrap: wrap; gap: 6px 12px; width: 100%; } .bq-hud-chip { font-size: .95rem; } .bq-restart-btn { flex: 1; min-height: 38px; padding: 2px 8px; white-space: nowrap; }
+  .bq-arena { flex-basis: 168px; border-width: 7px; padding: 8px 12px 0; } .bq-fighter { width: 47%; } .bq-fighter-name { font-size: 14px; }
+  .bq-fighter-player .bq-fighter-name { padding-right: 64px; } .bq-fighter-enemy .bq-fighter-name { padding: 0; } .bq-hp-text { font-size: 14px; } .bq-fighter-enemy .bq-hp-text { top: 42px; }
+  .bq-fighter-avatar { left: 14%; height: calc(100% - 66px); } .bq-fighter-enemy .bq-fighter-avatar { right: 8%; }
+  @keyframes bqLao { 25% { transform: translateX(12px); } 60% { transform: translateX(-100px) scale(1.12) rotate(-8deg); } }
+  .bq-question-panel { padding: 0 14px 14px; } .bq-timerbar { margin: 0 -14px 10px; } .bq-question-text { font-size: 1.08rem; }
+  .bq-options { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .bq-overlay { padding: 12px 10px; } .bq-overlay-card { padding: 16px 14px; }
+  .bq-enemy-preview { gap: 12px; padding: 8px 10px; } .bq-enemy-preview-img { width: 84px; height: 84px; } .bq-enemy-preview-name { font-size: 1.15rem; }
+  .bq-day { grid-template-columns: repeat(6, minmax(0, 1fr)); } .bq-topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #bqTopicOverlay .bq-overlay-title { padding-right: 46px; }
 }
-.bq-timerbar { height: 6px; border-radius: 999px; background: rgba(0,0,0,.35); overflow: hidden; flex: 0 0 auto; }
-.bq-timerbar-fill {
-  height: 100%;
-  width: 100%;
-  background: #66e0d0;
-  border-radius: 999px;
-  transition: width .1s linear;
-}
-.bq-timerbar-fill.bq-timer-low { background: #f0603e; }
-.bq-question-text { font-size: .98rem; font-weight: 700; line-height: 1.5; }
-.bq-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-.bq-option-btn {
-  background: rgba(255,255,255,.06);
-  border: 2px solid rgba(255,255,255,.12);
-  color: #f4eee6;
-  border-radius: 12px;
-  padding: 12px 14px;
-  font-family: 'Baloo 2', sans-serif;
-  font-size: .84rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: .15s;
-}
-.bq-option-btn:hover:not(:disabled) { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); transform: translateY(-1px); }
-.bq-option-btn:disabled { cursor: default; }
-.bq-option-btn.bq-correct { background: rgba(79,214,122,.22); border-color: #4fd67a; }
-.bq-option-btn.bq-wrong { background: rgba(240,72,62,.22); border-color: #f0483e; }
+@media (prefers-reduced-motion: reduce) { .bq-wrap *, .bq-wrap *::before { animation: none !important; transition: none !important; } .bq-fighter-avatar.bq-guc { opacity: 0; } }
 
-/* ── Overlay dùng chung (chọn chủ đề / kết quả) ── */
-.bq-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(10,12,26,.92);
-  border-radius: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 5;
-}
-.bq-overlay[hidden] { display: none; }
-.bq-overlay:not([hidden]) .bq-overlay-card { animation: eduOverlayPop .38s cubic-bezier(.34,1.56,.64,1); }
-@keyframes eduOverlayPop {
-  0%   { opacity: 0; transform: scale(.75) translateY(10px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-.bq-overlay-card { max-width: 440px; text-align: center; }
-.bq-overlay-icon { font-size: 2.6rem; margin-bottom: 8px; }
-.bq-overlay-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; }
-.bq-overlay-desc { font-size: .82rem; color: #b7bdd6; line-height: 1.5; margin-bottom: 16px; white-space: pre-line; }
-.bq-enemy-preview {
-  display: flex; align-items: center; gap: 12px; text-align: left;
-  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
-  border-radius: 12px; padding: 10px 14px; margin-bottom: 16px;
-}
-.bq-enemy-preview-img { width: 52px; height: 52px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
-.bq-enemy-preview-info { flex: 1; min-width: 0; }
-.bq-enemy-preview-rank { font-family: 'Space Mono', monospace; font-size: .62rem; color: #ffd166; font-weight: 700; text-transform: uppercase; }
-.bq-enemy-preview-name { font-weight: 800; font-size: .9rem; color: #f4eee6; margin-top: 2px; }
-.bq-enemy-preview-hp { font-size: .72rem; color: #b7bdd6; margin-top: 2px; }
-.bq-topic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.bq-topic-btn {
-  background: rgba(255,255,255,.06);
-  border: 2px solid rgba(255,255,255,.12);
-  color: #f4eee6;
-  border-radius: 12px;
-  padding: 10px 8px;
-  font-family: 'Baloo 2', sans-serif;
-  font-size: .76rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: .15s;
-}
-.bq-topic-btn:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3); }
-.bq-topic-btn.bq-topic-random { grid-column: 1 / -1; background: rgba(124,139,255,.18); border-color: #7c8bff; }
-
-.bq-btn {
-  border: none;
-  border-radius: 999px;
-  padding: 10px 22px;
-  font-family: 'Baloo 2', sans-serif;
-  font-weight: 700;
-  font-size: .86rem;
-  cursor: pointer;
-  transition: .15s;
-}
-.bq-btn-primary { background: #8fa4ff; color: #0e1024; }
-.bq-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.bq-btn:not(.bq-btn-primary) { background: rgba(255,255,255,.1); color: #f4eee6; border: 1px solid rgba(255,255,255,.18); }
-.bq-btn:not(.bq-btn-primary):hover { background: rgba(255,255,255,.18); }
-.bq-overlay-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-
-.bq-leaderboard-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; max-height: 320px; overflow-y: auto; text-align: left; }
-.bq-leaderboard-row {
-  display: flex; align-items: center; gap: 10px;
-  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
-  border-radius: 10px; padding: 8px 12px;
-}
-.bq-leaderboard-row.bq-leaderboard-top3 { background: rgba(255,209,102,.14); border-color: rgba(255,209,102,.4); }
-.bq-leaderboard-rank { font-family: 'Space Mono', monospace; font-weight: 800; width: 26px; flex-shrink: 0; color: #ffd166; }
-.bq-leaderboard-name { flex: 1; min-width: 0; font-weight: 700; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bq-leaderboard-meta { font-size: .68rem; color: #b7bdd6; }
-.bq-leaderboard-score { font-family: 'Space Mono', monospace; font-weight: 800; color: #66e0d0; flex-shrink: 0; }
-.bq-leaderboard-empty, .bq-leaderboard-error { font-size: .8rem; color: #b7bdd6; text-align: center; padding: 12px 0; }
-
-@media (max-width: 560px) {
-  .bq-fighter-avatar { width: 48px; height: 48px; font-size: 1.5rem; }
-  .bq-question-text { font-size: .88rem; }
-  .bq-topic-grid { grid-template-columns: 1fr; }
-}
-
-/* 12/12/2026: khung trận và khung câu hỏi nền đặc (trước là kính trong suốt: chữ đáp án đè lên hình
-   lâu đài, khó đọc trên màn phòng máy nhìn từ xa). Đáp án luôn 2 cột cho 4 lựa chọn, điện thoại 1 cột. */
-.bq-arena, .bq-question-panel { background: #262130; border: 2px solid #4a4258; }
-.bq-option-btn { background: #342d40; border-color: #5c536c; color: #fbf7f1; font-size: .9rem; }
-.bq-option-btn:hover:not(:disabled) { background: #3f3750; border-color: #9a8fb0; }
-.bq-option-btn.bq-correct { background: #1f4a31; border-color: #4fd67a; }
-.bq-option-btn.bq-wrong { background: #4f2321; border-color: #f0483e; }
-.bq-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 600px) { .bq-options { grid-template-columns: 1fr; } }
-.bq-book-note { margin: .6rem 0 0; padding: .55rem .75rem; border-left: 3px solid #66e0d0; background: #1d3a3a; border-radius: 6px; font-size: .84rem; text-align: left; color: #e8fffb; }
-.bq-book-note a { color: #9ff3e6; font-weight: 700; }
-/* Màn chọn chủ đề / kết quả: thẻ nền đặc ở giữa, phần trận phía sau không lộ qua chữ. */
-.bq-overlay { background: rgba(10,12,26,.97); }
-.bq-overlay-card { background: #1e1a2b; border: 2px solid #4a4258; border-radius: 16px; padding: 20px 22px; }
-.bq-overlay-desc { color: #d6d9ea; font-size: .88rem; }
+/* Bảng kết quả rung khi thua: không để thanh cuộn ngang nháy lên */
+html { overflow-x: clip; }

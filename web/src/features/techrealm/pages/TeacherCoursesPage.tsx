@@ -173,7 +173,7 @@ export function TeacherCoursesPage() {
                   <Button className="w-full" onClick={make} disabled={!configured.length}><Link2 /> Tạo link</Button>
                   {link && (
                     <div className="mt-3 space-y-2">
-                      <textarea readOnly value={link} rows={3} aria-label="Link lớp học" className="w-full rounded-md border bg-background p-2 font-mono text-[11px]" onFocus={(e) => e.currentTarget.select()} />
+                      <textarea readOnly value={link} rows={3} aria-label="Link lớp học" className="w-full rounded-md border bg-background p-2 font-mono text-[12px]" onFocus={(e) => e.currentTarget.select()} />
                       <Button variant="outline" size="sm" className="w-full" onClick={copy}>{copied ? <><Check /> Đã chép</> : <><Copy /> Chép link</>}</Button>
                       <p className="text-xs text-muted-foreground">Học sinh mở link 1 lần trên máy, lộ trình được nhớ trên máy đó. Sửa cấu hình thì tạo link mới.</p>
                     </div>

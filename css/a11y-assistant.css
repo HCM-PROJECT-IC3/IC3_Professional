@@ -13,7 +13,7 @@
      trang thường — không được che/nổi trên các hộp thoại quan trọng đó. */
   z-index: 150; width: 56px; height: 56px; border-radius: 50%;
   background: var(--purple, #2f40b2); color: #fff; border: none; cursor: grab;
-  font-size: 1.2rem; box-shadow: var(--shadow-lg, 0 10px 30px rgba(47,64,178,.35));
+  font-size: 1.2rem; box-shadow: var(--shadow-lg, 0 10px 30px rgba(16,24,40,0.18));
   display: flex; align-items: center; justify-content: center;
   transition: transform .15s ease, background .15s ease;
   touch-action: none; /* để pointermove kéo-thả hoạt động mượt trên cảm ứng, không cuộn trang */
@@ -23,7 +23,7 @@
 .a11y-fab.is-open { background: var(--text, #1b2036) }
 /* Đang kéo — bỏ hiệu ứng hover/transition để bám chuột mượt, đổi con trỏ
    báo đang giữ, tắt tạm click nổi (đã xử lý ở JS qua dragMoved). */
-.a11y-fab.is-dragging { cursor: grabbing; transition: none; box-shadow: var(--shadow, 0 4px 20px rgba(47,64,178,.10)) }
+.a11y-fab.is-dragging { cursor: grabbing; transition: none; box-shadow: var(--shadow, 0 4px 20px rgba(16,24,40,0.1)) }
 
 /* Gọn hơn bản đầu (360×480) để đỡ che nội dung phía dưới/bên cạnh — vẫn
    đủ chỗ đọc tin nhắn + bấm gợi ý. Có thể đóng nhanh bằng bấm ra ngoài
@@ -78,7 +78,7 @@
 .a11y-chips { display: flex; flex-wrap: wrap; gap: .4rem; padding: .7rem 1rem 0; background: var(--card2, #f6f8fe) }
 .a11y-chip {
   border: 1px solid var(--border, #e1e6f4); cursor: pointer; background: var(--surface, #fff); color: var(--text, #1b2036);
-  font-size: .7rem; padding: .38rem .65rem; border-radius: 999px;
+  font-size: max(12px, .7rem); padding: .38rem .65rem; border-radius: 999px;
 }
 .a11y-chip:hover { background: var(--purple-lt, #eef0f9); border-color: var(--purple, #2f40b2) }
 

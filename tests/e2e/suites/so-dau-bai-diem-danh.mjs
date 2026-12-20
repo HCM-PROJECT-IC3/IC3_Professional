@@ -91,6 +91,8 @@ export default async function (ctx) {
   check('Xác nhận đã xem: bỏ dấu tự động; ghi rồi thì hết nút Ghi tự động', cuoiTuan || (!xn.auto && !xn.con), xn);
   // Đổi sang TKB mới "từ tuần hiện tại": tuần trước vẫn giữ TKB cũ, tuần này theo TKB mới
   await p.evaluate(() => localStorage.setItem('sodaubai_ui', JSON.stringify({ view: 'tkb' })));
+  // Bảng TKB chỉ có thứ 2–6: chạy bài kiểm tra vào cuối tuần thì dời tiết về thứ 2 để có ô mà sửa
+  if (cuoiTuan) await p.evaluate(() => { const b = JSON.parse(localStorage.getItem('sodaubai_v1')); b.tkb.forEach((t) => { t.dow = 2; }); localStorage.setItem('sodaubai_v1', JSON.stringify(b)); });
   await p.reload({ waitUntil: 'networkidle0' });
   await sleep(2400);
   const doi = await p.evaluate(async () => {
@@ -234,4 +236,36 @@ export async function diemDanh({ base, page, check, sleep, shot }) {
     const url = await p.evaluate(() => { let u = ''; window.open = (x) => { u = x; return null; }; document.querySelector('#ddTodayList [data-auto]').click(); return u; });
     check('Bấm "Ghi sổ tự động" ở Hôm nay: mở Sổ đầu bài với ?auto=1 (ghi luôn, không qua khung nhập)', url === 'so-dau-bai.html?auto=1', url);
   }
+
+  // ── Ghi tay 1 tiết, đồng hồ trang ghim vào thứ Tư 16/12/2026 nên chạy ngày nào cũng kiểm thật: dấu "Đã ghi" tích bằng nét bút ──
+  const g = await page({ width: 1366, height: 800 });
+  await stubAuth(g, base, { uid: 'gv9', role: 'teacher', approved: true, name: 'Cô Thử Nghiệm', schools: ['TH Thử Nghiệm'] });
+  await g.evaluateOnNewDocument(() => {
+    const D = Date, lech = new D(2026, 11, 16, 9, 0, 0).getTime() - D.now();
+    window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + lech); } static now() { return D.now() + lech; } };
+  });
+  await g.goto(base + 'lib/fonts/fonts.css');
+  await g.evaluate(() => {
+    localStorage.setItem('sodaubai_v1', JSON.stringify({ v: 1, settings: { ubnd: '', school: 'TH Thử Nghiệm', year: '2026-2027', reportTitle: '', teacher: 'Cô Thử Nghiệm', toTruong: '', pht: '', week1: '2026-09-07', periods: { 'Sáng': 5, 'Chiều': 4 }, days: [2, 3, 4, 5, 6], absentAlert: 3 },
+      programs: [{ id: 'QT', name: 'Tin học quốc tế' }], classes: ['3.1', '3.2'], students: {}, srcSchool: {}, ppct: {},
+      tkb: [{ dow: 4, buoi: 'Sáng', tiet: 1, cls: '3.1', prog: 'QT' }, { dow: 4, buoi: 'Sáng', tiet: 2, cls: '3.2', prog: 'QT' }], entries: [] }));
+    localStorage.setItem('sodaubai_ui', JSON.stringify({ view: 'home' }));
+  });
+  await g.goto(base + 'so-dau-bai.html', { waitUntil: 'domcontentloaded' });
+  await g.waitForSelector('.lesson.todo [data-act="write"]', { timeout: 15000 });
+  const ghi = () => g.evaluate(async () => {
+    document.querySelector('.lesson.todo [data-act="write"]').click();
+    const o = document.querySelector('#drawer [name="lesson"]'); o.value = 'Bài thử'; o.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('#dSave').click(); await Promise.resolve();
+    const v = [...document.querySelectorAll('.vua-ghi')], d = v[0] && v[0].querySelector('path');
+    return { daGhi: document.querySelectorAll('.done-mark').length, moi: v.length, ten: d ? getComputedStyle(d).animationName : '', du: !!d && d.getTotalLength() <= parseFloat(getComputedStyle(d).strokeDasharray) };
+  });
+  const b1 = await ghi();
+  check('Ghi sổ: tiết vừa ghi được tích bằng nét bút, nét vẽ trọn dấu', b1.daGhi === 1 && b1.moi === 1 && b1.ten === 'net-but' && b1.du, b1);
+  await sleep(250); await shot(g, 'so-net-but.png', { fullPage: false });
+  await g.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  const b2 = await ghi();
+  check('Ghi sổ: ghi tiết thứ hai thì tiết trước không tích lại; giảm chuyển động thì tắt', b2.daGhi === 2 && b2.moi === 1 && b2.ten === 'none', b2);
+  check('Ghi sổ: không lỗi JavaScript', !g.errors.length, g.errors);
+  await g.closeAll();
 }

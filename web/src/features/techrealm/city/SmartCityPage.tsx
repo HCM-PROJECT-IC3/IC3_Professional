@@ -97,7 +97,7 @@ export default function SmartCityPage() {
                 return (
                   <button key={k} type="button" role="gridcell" onClick={() => onTile(x, y)}
                     aria-label={water ? `Ô ${x + 1}-${y + 1}: sông` : b ? `Ô ${x + 1}-${y + 1}: ${T[b].name}${off ? ', mất điện' : ''}` : `Ô ${x + 1}-${y + 1}: trống`}
-                    className={cn('grid aspect-square place-items-center rounded-md border text-[10px] leading-tight transition-colors',
+                    className={cn('grid aspect-square place-items-center rounded-md border text-[12px] leading-tight transition-colors',
                       water ? 'cursor-not-allowed border-transparent bg-el-thuy/20' : b ? 'bg-card hover:bg-muted' : 'border-dashed bg-muted/40 hover:bg-accent',
                       off && 'border-2 border-destructive', tool === 'pha' && b && 'hover:border-destructive')}>
                     {Icon && <span className="flex flex-col items-center gap-0.5"><Icon className={cn('size-5', off ? 'text-destructive' : b === 'nhiet-dien' || b === 'nha-may' ? 'text-el-hoa' : b === 'cong-vien' ? 'text-el-moc' : 'text-primary')} aria-hidden /><span className="hidden px-0.5 text-center sm:block">{short(T[b].name)}</span></span>}
@@ -121,8 +121,8 @@ export default function SmartCityPage() {
                       {u.unlocked ? <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden /> : <Lock className="mt-0.5 size-5 shrink-0" aria-hidden />}
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium">{d.name}</span>
-                        <span className="block font-mono text-[11px] tabular-nums">{d.cost} xu · {sign(d.energy)} MW · MT {sign(d.env)}</span>
-                        {!u.unlocked && <span className="mt-0.5 block text-[11px]">Mở khi: {u.label}{u.progress ? ` (${u.progress[0]}/${u.progress[1]})` : ''}</span>}
+                        <span className="block font-mono text-[12px] tabular-nums">{d.cost} xu · {sign(d.energy)} MW · MT {sign(d.env)}</span>
+                        {!u.unlocked && <span className="mt-0.5 block text-[12px]">Mở khi: {u.label}{u.progress ? ` (${u.progress[0]}/${u.progress[1]})` : ''}</span>}
                       </span>
                     </button>
                   </li>
@@ -141,10 +141,10 @@ export default function SmartCityPage() {
         <div className="min-w-0 space-y-5">
           <Panel variant="feature" title="Ngân sách" icon={Coins}>
             <dl className="grid grid-cols-2 gap-2 text-sm">
-              <div className="rounded-md bg-muted p-2"><dt className="text-[11px] text-muted-foreground">Tiền</dt><dd className="font-mono font-semibold tabular-nums">{city.money}</dd></div>
-              <div className="rounded-md bg-muted p-2"><dt className="text-[11px] text-muted-foreground">Mỗi năm</dt><dd className={cn('font-mono font-semibold tabular-nums', sim.net < 0 && 'text-destructive')}>{sign(sim.net)}</dd></div>
-              <div className="rounded-md bg-muted p-2"><dt className="text-[11px] text-muted-foreground"><Users className="inline size-3" aria-hidden /> Dân số</dt><dd className="font-mono font-semibold tabular-nums">{sim.population}</dd></div>
-              <div className="rounded-md bg-muted p-2"><dt className="text-[11px] text-muted-foreground"><Zap className="inline size-3" aria-hidden /> Điện</dt><dd className="font-mono font-semibold tabular-nums">{sim.supply}/{sim.demand} MW</dd></div>
+              <div className="rounded-md bg-muted p-2"><dt className="text-[12px] text-muted-foreground">Tiền</dt><dd className="font-mono font-semibold tabular-nums">{city.money}</dd></div>
+              <div className="rounded-md bg-muted p-2"><dt className="text-[12px] text-muted-foreground">Mỗi năm</dt><dd className={cn('font-mono font-semibold tabular-nums', sim.net < 0 && 'text-destructive')}>{sign(sim.net)}</dd></div>
+              <div className="rounded-md bg-muted p-2"><dt className="text-[12px] text-muted-foreground"><Users className="inline size-3" aria-hidden /> Dân số</dt><dd className="font-mono font-semibold tabular-nums">{sim.population}</dd></div>
+              <div className="rounded-md bg-muted p-2"><dt className="text-[12px] text-muted-foreground"><Zap className="inline size-3" aria-hidden /> Điện</dt><dd className="font-mono font-semibold tabular-nums">{sim.supply}/{sim.demand} MW</dd></div>
             </dl>
             <Button className="mt-3 w-full" onClick={() => act({ type: 'next-year' }, `Sang năm ${city.year + 1}: ${sign(sim.net)} xu.`)}><CalendarClock /> Qua một năm</Button>
           </Panel>

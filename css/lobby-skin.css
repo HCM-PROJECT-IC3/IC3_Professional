@@ -48,7 +48,7 @@
 /* Kết quả của em: nhóm thứ 2 của thanh trái, ngay dưới menu (kiểu thanh bên macOS: tiêu đề nhóm chữ nhỏ màu xám,
    không đóng khung) — trước đây đẩy xuống đáy cùng robot, để lại khoảng trống lớn giữa thanh */
 .lobby-me { margin-top: .9rem; padding: .9rem .7rem 0; border-top: 1px solid var(--glass-line); }
-.lobby-me h2 { margin: 0 0 .5rem; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-sub); }
+.lobby-me h2 { margin: 0 0 .5rem; font-size: max(12px, .72rem); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-sub); }
 .lobby-me p { margin: 0; font-size: .82rem; line-height: 1.4; color: var(--sky-sub); }
 .lobby-me dl { margin: 0; display: grid; gap: .1rem; }
 .lobby-me dl div { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem 0; font-size: .85rem; }
@@ -78,7 +78,7 @@
 .lobby-domains-mark i:nth-child(2) { background: var(--ic-green); }
 .lobby-domains-mark i:nth-child(3) { background: var(--ic-orange); }
 [data-theme="dark"] .lobby-domains-mark i { mix-blend-mode: screen; opacity: .85; }
-@media (min-width: 760px) and (max-width: 1250px) { .lobby-domains li[style] { font-size: .78rem; } .lobby-domains { gap: .3rem .8rem; } }
+@media (min-width: 760px) and (max-width: 1250px) { .lobby-domains li[style] { font-size: max(12px, .78rem); } .lobby-domains { gap: .3rem .8rem; } }
 
 /* Dành cho thầy cô: 1 nút ở tiêu đề, bấm mới mở danh sách */
 .lobby-staff { position: relative; flex: none; margin-right: 3.6rem; }
@@ -89,7 +89,7 @@
 .lobby-staff-label::-webkit-details-marker { display: none; }
 .lobby-staff-label:hover { box-shadow: 0 0 0 1px var(--ic-blue); }
 .lobby-staff-label:focus-visible { outline: 3px solid var(--ic-blue); outline-offset: 2px; }
-.lobby-staff-chev { font-size: .7rem; transition: transform .15s; }
+.lobby-staff-chev { font-size: max(12px, .7rem); transition: transform .15s; }
 .lobby-staff[open] .lobby-staff-chev { transform: rotate(180deg); }
 .lobby-staff-links {
   position: absolute; top: calc(100% + .4rem); right: 0; z-index: 40; width: max-content; max-width: min(300px, 84vw); padding: .4rem; display: grid; gap: .15rem;
@@ -185,7 +185,7 @@
   .lobby-hello b { flex: none; font: 700 1.2rem/1.25 Inter, system-ui, sans-serif; color: var(--sky-ink); letter-spacing: -.01em; }
   .lobby-hello span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86rem; font-weight: 500; color: var(--sky-sub); }
   .lobby-domains { flex: 0 0 auto; flex-wrap: nowrap; gap: .3rem .9rem; }
-  .lobby-domains li { font-size: .78rem; font-weight: 600; }
+  .lobby-domains li { font-size: max(12px, .78rem); font-weight: 600; }
   .lobby-domains-mark { display: none !important; } /* 3 chấm màu cạnh từng mục là đủ */
 }
 /* Màn rộng vừa: nhường chỗ cho lời chào (tên + lớp quan trọng hơn chú thích 3 mảng) */
@@ -194,7 +194,7 @@
 
 /* Thanh trái: nhóm "Kết quả của em" */
 .lobby-me { overflow-y: auto; min-height: 0; }
-.lobby-me h3 { margin: .9rem 0 .35rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-sub); }
+.lobby-me h3 { margin: .9rem 0 .35rem; font-size: max(12px, .72rem); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-sub); }
 .lobby-me dl div + div { border-top: 1px solid var(--glass-line); }
 .lobby-me .lm-recent { margin: 0; padding: 0; list-style: none; display: grid; gap: .1rem; }
 .lobby-me .lm-recent li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .4rem; padding: .3rem .1rem; font-size: .82rem; }
@@ -205,7 +205,7 @@
 .lobby-me .lm-s.is-low { color: #b45309; }
 [data-theme="dark"] .lobby-me .lm-s.is-ok { color: var(--ic-green); }
 [data-theme="dark"] .lobby-me .lm-s.is-low { color: var(--ic-orange); }
-.lobby-me .lm-recent small { grid-column: 1 / -1; font-size: .72rem; color: var(--sky-sub); }
+.lobby-me .lm-recent small { grid-column: 1 / -1; font-size: max(12px, .72rem); color: var(--sky-sub); }
 .lobby-me .lm-due, .lobby-me .lm-all {
   display: flex; align-items: center; gap: .45rem; width: 100%; margin-top: .55rem; padding: .4rem .55rem; border-radius: 8px; cursor: pointer;
   font: 600 .8rem/1.3 Inter, system-ui, sans-serif; text-align: left;
@@ -223,21 +223,21 @@
 .lobby-card .roster-status .roster-retry { margin-left: .25rem; }
 .lobby-card .roster-status.is-error { color: #b42318; animation: none; }
 [data-theme="dark"] .lobby-card .roster-status.is-error { color: #ff8a80; }
-.roster-retry { padding: .15rem .6rem; border-radius: 7px; border: 1px solid var(--glass-line); background: var(--card, #fff); color: var(--sky-ink); font: 600 .78rem/1.4 Inter, system-ui, sans-serif; cursor: pointer; }
+.roster-retry { padding: .15rem .6rem; border-radius: 7px; border: 1px solid var(--glass-line); background: var(--card, #fff); color: var(--sky-ink); font: 600 max(12px, .78rem)/1.4 Inter, system-ui, sans-serif; cursor: pointer; }
 .roster-retry:hover { border-color: var(--ic-blue); }
 
 /* ---- Thanh trái lấp đầy (11/2026): Huy hiệu của em + menu thầy cô ở đáy (mở trong thanh, không che bước 3) ---- */
 .lobby-badges { margin-top: .6rem; padding: .8rem .7rem 0; border-top: 1px solid var(--glass-line); }
-.lobby-badges h2 { margin: 0 0 .55rem; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-sub); display: flex; justify-content: space-between; }
+.lobby-badges h2 { margin: 0 0 .55rem; font-size: max(12px, .72rem); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-sub); display: flex; justify-content: space-between; }
 .lobby-badges h2 small { letter-spacing: 0; color: var(--sky-ink); }
 .lobby-badges ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
 .lobby-badges li { position: relative; display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .45rem .15rem .4rem; border-radius: 10px;
-  text-align: center; font-size: .66rem; line-height: 1.15; font-weight: 700; color: var(--sky-sub); background: color-mix(in srgb, var(--sky-ink) 5%, transparent); }
+  text-align: center; font-size: max(12px, .66rem); line-height: 1.15; font-weight: 700; color: var(--sky-sub); background: color-mix(in srgb, var(--sky-ink) 5%, transparent); }
 .lobby-badges li i { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; font-size: .9rem; color: var(--sky-sub);
   background: color-mix(in srgb, var(--sky-ink) 8%, transparent); }
 .lobby-badges li.is-on { color: var(--sky-ink); }
 .lobby-badges li.is-on i { background: var(--bc); color: #fff; }
-.lobby-badges li em { position: absolute; top: .2rem; right: .25rem; font-style: normal; font-size: .6rem; color: var(--sky-sub); }
+.lobby-badges li em { position: absolute; top: .2rem; right: .25rem; font-style: normal; font-size: max(12px, .6rem); color: var(--sky-sub); }
 .lobby-badges li.is-new i { animation: lobby-badge-pop .6s ease-out 2; }
 @keyframes lobby-badge-pop { 50% { transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .lobby-badges li.is-new i { animation: none; } }
@@ -263,10 +263,10 @@
 .lobby-badges h2 { margin-bottom: .5rem; }
 .lobby-badges ul { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem; }
 .lobby-badges li { padding: 0; background: none; border-radius: 50%; aspect-ratio: 1; display: grid; place-items: center; }
-.lobby-badges li i { width: 100%; height: auto; aspect-ratio: 1; max-width: 1.75rem; font-size: .72rem; }
+.lobby-badges li i { width: 100%; height: auto; aspect-ratio: 1; max-width: 1.75rem; font-size: max(12px, .72rem); }
 .lobby-badges li:not(.is-on) i { opacity: .55; }
 .lobby-badges li span, .lobby-badges li em { display: none; }
-.lobby-goal { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .2rem .45rem; margin-top: .6rem; font-size: .74rem; color: var(--sky-sub); }
+.lobby-goal { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .2rem .45rem; margin-top: .6rem; font-size: max(12px, .74rem); color: var(--sky-sub); }
 .lobby-goal .lg-t { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lobby-goal .lg-t b { color: var(--sky-ink); }
 .lobby-goal .lg-t.is-done { color: var(--ic-green); font-weight: 700; }

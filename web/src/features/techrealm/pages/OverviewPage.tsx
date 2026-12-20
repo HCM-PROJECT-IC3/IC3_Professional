@@ -52,9 +52,9 @@ function Hero() {
                 <span className="font-mono tabular-nums">{p.exp.toLocaleString('vi-VN')}/{to.toLocaleString('vi-VN')}</span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-white/12" role="progressbar" aria-label={`Công huân tới ${next.name}`} aria-valuemin={0} aria-valuemax={to} aria-valuenow={p.exp}>
-                <div className="h-full rounded-full bg-gold-night transition-[width] duration-700 ease-out" style={{ width: `${Math.min(100, (p.exp / to) * 100)}%` }} />
+                <div className="thanh-chay h-full rounded-full bg-gold-night transition-[width] duration-700 ease-out" style={{ width: `${Math.min(100, (p.exp / to) * 100)}%` }} />
               </div>
-              {p.pendingExp > 0 && <p className="mt-1.5 text-[11px] text-night-foreground/70">+{p.pendingExp} công huân đang chờ duyệt</p>}
+              {p.pendingExp > 0 && <p className="mt-1.5 text-[12px] text-night-foreground/70">+{p.pendingExp} công huân đang chờ duyệt</p>}
             </div>
           )}
         </div>

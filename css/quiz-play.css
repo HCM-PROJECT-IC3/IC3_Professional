@@ -204,7 +204,7 @@
 #exam .legend--counts .legend-item {
   display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .3rem;
   min-width: 0;
-  color: var(--text); font-weight: 600; font-size: .7rem; line-height: 1.25;
+  color: var(--text); font-weight: 600; font-size: max(12px, .7rem); line-height: 1.25;
 }
 #exam .legend--counts .legend-item b { font-size: 1.05rem; font-weight: 900; }
 #exam .legend--counts .legend-item span { grid-column: 1 / -1; color: var(--muted); white-space: nowrap; }
@@ -671,7 +671,7 @@ body:not(.kid-mode) #exam .option-btn.selected .option-marker {
 @media (min-width: 1025px) and (min-height: 481px), (min-width: 721px) and (orientation: landscape) and (min-height: 481px) {
   #exam .sidebar.collapsed { width: 78px; min-width: 78px; padding: .55rem .4rem; }
   #exam .sidebar.collapsed .q-grid { grid-template-columns: repeat(2, 1fr); gap: .3rem; padding: .15rem; }
-  #exam .sidebar.collapsed .q-btn { aspect-ratio: auto; height: 28px; font-size: .72rem; border-width: 1.5px; border-radius: 5px; }
+  #exam .sidebar.collapsed .q-btn { aspect-ratio: auto; height: 28px; font-size: max(12px, .72rem); border-width: 1.5px; border-radius: 5px; }
   #exam .sidebar.collapsed .q-btn.active { box-shadow: none; outline: 2px solid var(--pick-ink); outline-offset: 1px; }
   #exam .sidebar.collapsed .q-btn.flagged::after { top: -3px; right: -3px; width: 8px; height: 8px; border-width: 1.5px; }
   #exam .sidebar.collapsed .q-btn:is(.checked-ok, .checked-bad)::before { right: -4px; bottom: -4px; width: 12px; height: 12px; font-size: 7px; border-width: 1.5px; }
@@ -1139,7 +1139,7 @@ html body #exam .q-card.fit-t .kid-listen { padding: .2rem .7rem; font-size: .85
 #exam #q-body.is-locked :is(.option-btn, .tf-btn, .list-opt-btn, .drag-chip) { cursor: not-allowed; }
 
 /* Nút Nộp bài: nhãn nhỏ "còn N" câu chưa làm (js/quiz-engine.js § updateSidebar) */
-#exam .btn-submit-top .submit-left { margin-left: .35rem; padding: .05rem .45rem; border-radius: 6px; background: rgba(255, 255, 255, .25); font-size: .72rem; font-weight: 700; }
+#exam .btn-submit-top .submit-left { margin-left: .35rem; padding: .05rem .45rem; border-radius: 6px; background: rgba(255, 255, 255, .25); font-size: max(12px, .72rem); font-weight: 700; }
 #exam .btn-submit-top .submit-left[hidden] { display: none; }
 
 

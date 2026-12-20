@@ -221,8 +221,8 @@ dialog::backdrop{background:rgba(12,16,14,.42)}
 .roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:300px;overflow-y:auto;padding:2px}
 .stu{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:7px 10px;font-size:13px;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center;line-height:1.3}
 .stu:hover{border-color:var(--line-2)}
-.stu .no{color:var(--ink-3);font-size:11px;min-width:16px;font-variant-numeric:tabular-nums}
-.stu .st{margin-left:auto;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px}
+.stu .no{color:var(--ink-3);font-size:12px;min-width:16px;font-variant-numeric:tabular-nums}
+.stu .st{margin-left:auto;font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px}
 .stu.P{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
 .stu.P .st{background:var(--amber);color:var(--surface)}
 .stu.K{background:var(--red-soft);border-color:var(--red);color:var(--red)}
@@ -231,7 +231,7 @@ dialog::backdrop{background:rgba(12,16,14,.42)}
 details.more summary{cursor:pointer;color:var(--ink-2);font-size:14px;font-weight:500;list-style:none;display:flex;align-items:center;gap:6px}
 details.more summary::-webkit-details-marker{display:none}
 details.more[open] summary svg{transform:rotate(90deg)}
-kbd{font:inherit;font-size:11px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--ink-3)}
+kbd{font:inherit;font-size:12px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--ink-3)}
 
 /* ===== Modal ===== */
 .modal{width:min(520px,calc(100vw - 32px));border-radius:16px;background:var(--surface);box-shadow:var(--shadow-lg)}
@@ -293,7 +293,7 @@ kbd{font:inherit;font-size:11px;border:1px solid var(--line-2);border-bottom-wid
   .crumb .crumb-date{display:none}
   .lesson.click .act{display:none}
   .lesson.click .when::after{content:"✓ Đã ghi";margin-left:auto;color:var(--green);font-size:13px;font-weight:500}
-  .bottomnav button{flex:1;min-width:50px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--ink-3);padding:6px 2px;border-radius:10px;cursor:pointer}
+  .bottomnav button{flex:1;min-width:50px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--ink-3);padding:6px 2px;border-radius:10px;cursor:pointer}
   .bottomnav button.on{color:var(--brand)}
   .lesson{grid-template-columns:auto minmax(0,1fr);gap:10px 12px}
   .lesson .when{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}
@@ -345,7 +345,7 @@ table.wk-gen td,table.wk-gen th{padding:8px 10px;font-size:13px}
 /* ---- Gọn hơn (11/2026): gợi ý thiết lập 1 dòng, số tiết dưới mỗi ngày, ngày trống có việc để bấm ---- */
 .setup-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
 .setup-strip .ss-t{font-size:13px;color:var(--ink-2);font-weight:600}
-.day .dc{display:block;margin-top:3px;font-size:11px;color:var(--ink-3);font-weight:600}
+.day .dc{display:block;margin-top:3px;font-size:12px;color:var(--ink-3);font-weight:600}
 .day.done .dc{color:var(--green)}
 .day.miss .dc{color:var(--amber)}
 .empty-day{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px}
@@ -375,3 +375,11 @@ html, html *, html *::before, html *::after { font-variant-emoji: text !importan
 .dd-host[hidden]{display:none}
 .dd-frame{flex:1;width:100%;border:0;min-height:calc(100vh - 64px);background:transparent}
 @media (max-width:900px){.dd-host,.dd-frame{min-height:calc(100vh - 128px)}}
+
+/* <small> không tụt dưới 12px (xem css/motion.css) */
+:where(small) { font-size: max(12px, .8333em); }
+
+/* Nét bút tích dấu "Đã ghi" ở tiết vừa ghi (nét dài 19,8) */
+.vua-ghi svg path{stroke-dasharray:20;animation:net-but .45s .12s ease-out both}
+@keyframes net-but{from{stroke-dashoffset:20}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.vua-ghi svg path{animation:none}}

@@ -50,7 +50,7 @@
     { id: 'sword', name: 'Kiếm Silic', desc: 'Đánh bọ mã độc mạnh ×3', need: { 7: 2, 4: 1 }, ok: () => !S.sword, give: () => { S.sword = true; } },
     { id: 'p3', name: 'Cuốc đồng', desc: 'Đào được Pha lê dữ liệu', need: { 8: 3, 4: 2 }, ok: () => S.tool < 3, give: () => { S.tool = 3; } },
     { id: 'heal', name: 'Bánh mì năng lượng', desc: 'Hồi 2 tim', need: { 4: 1, 7: 1 }, ok: () => S.hp < MAX_HP, give: () => { S.hp = Math.min(MAX_HP, S.hp + 2); } },
-    { id: 'core', name: 'Lõi Bảo Mật', desc: 'Hoàn thành — bảo vệ thế giới khỏi mã độc', need: { 9: 3, 8: 3, 7: 3 }, give: () => win() },
+    { id: 'core', name: 'Lõi Bảo Mật', desc: 'Hoàn thành, bảo vệ thế giới khỏi mã độc', need: { 9: 3, 8: 3, 7: 3 }, give: () => win() },
   ];
   const MALWARE = ['trojan', 'spyware', 'adware', 'phishing', 'ransom', 'botnet', 'rootkit', 'logicbomb'];
   const MAL_NAME = { trojan: 'Trojan', spyware: 'Phần mềm gián điệp', adware: 'Phần mềm quảng cáo', phishing: 'Lừa đảo', ransom: 'Mã độc tống tiền', botnet: 'Botnet', rootkit: 'Rootkit', logicbomb: 'Bom logic' };
@@ -177,8 +177,8 @@
     const night = inCyc >= DAY_SEC;
     if (night !== S.night) {
       S.night = night;
-      if (night) toast('Trời tối — bọ mã độc đang tới. Xây chỗ trú hoặc chuẩn bị kiếm!');
-      else { S.mobs.forEach((m) => puff(m.x, m.y)); S.mobs = []; S.hp = Math.min(MAX_HP, S.hp + 2); toast(`Trời sáng — Ngày ${day}. Bọ mã độc đã tan, hồi 2 tim.`); sfx('sparkle'); }
+      if (night) toast('Trời tối, bọ mã độc đang tới. Xây chỗ trú hoặc chuẩn bị kiếm.');
+      else { S.mobs.forEach((m) => puff(m.x, m.y)); S.mobs = []; S.hp = Math.min(MAX_HP, S.hp + 2); toast(`Trời sáng, ngày ${day}. Bọ mã độc đã tan, hồi 2 tim.`); sfx('sparkle'); }
     }
     if (day > DAYS) return lose('Hết 3 ngày mà chưa chế tạo được Lõi Bảo Mật.');
     S.day = day;
@@ -285,11 +285,11 @@
   // ── Câu hỏi khi đào quặng ──
   function ask(x, y, id) {
     const b = B[id];
-    if (!QS.length) { set(x, y, 0); add(b.drop, 1); S.ores++; S.score += Math.round(b.pts / 2); toast('Chưa tải được câu hỏi — quặng được tặng, điểm một nửa.'); return; }
+    if (!QS.length) { set(x, y, 0); add(b.drop, 1); S.ores++; S.score += Math.round(b.pts / 2); toast('Chưa tải được câu hỏi, quặng được tặng, điểm một nửa.'); return; }
     const q = QS[qi++ % QS.length];
     const opts = shuffle(q.options);
     S.paused = true; mouse.down = false;
-    modal(`<div class="ore-tag"><i style="background:${ITEM[b.drop].c}"></i>${esc(b.name)} — trả lời đúng để lấy quặng</div>
+    modal(`<div class="ore-tag"><i style="background:${ITEM[b.drop].c}"></i>${esc(b.name)}: trả lời đúng để lấy quặng</div>
       <p class="q">${esc(q.question || q.text || '')}</p>
       <div class="opts">${opts.map((o, i) => `<button type="button" data-i="${i}">${esc(o)}</button>`).join('')}</div>
       <p class="note" id="tgkQNote"></p>`);
@@ -305,7 +305,7 @@
         $('tgkQNote').textContent = `Chính xác! +1 ${ITEM[b.drop].name}, +${b.pts} điểm.`;
       } else {
         btn.classList.add('no'); set(x, y, 11); sfx('wrong');
-        $('tgkQNote').innerHTML = `Chưa đúng — quặng vỡ thành đá.${q.explanation ? ' ' + esc(q.explanation) : ''}`;
+        $('tgkQNote').innerHTML = `Chưa đúng, quặng vỡ thành đá.${q.explanation ? ' ' + esc(q.explanation) : ''}`;
       }
       if (window.EduMiniArena) window.EduMiniArena.live(points());
       setTimeout(() => { closeModal(); S.paused = false; hud(); }, ok ? 900 : 2200);
@@ -329,7 +329,7 @@
     if (Math.hypot(m.x - p.x, m.y - p.y) > 2.8) return toast('Lại gần hơn để đánh.');
     m.hp -= (S.sword ? 3 : 1) * TOOLS[S.tool].dmg; m.hit = .2; m.vy = -5; m.x += Math.sign(m.x - p.x) * .6;
     sfx('critical');
-    if (m.hp <= 0) { S.mobs = S.mobs.filter((x) => x !== m); S.kills++; S.score += 25; puff(m.x, m.y); toast(`Đã chặn ${MAL_NAME[m.kind]}! +25`); }
+    if (m.hp <= 0) { S.mobs = S.mobs.filter((x) => x !== m); S.kills++; S.score += 25; puff(m.x, m.y); toast(`Đã chặn ${MAL_NAME[m.kind]}, +25`); }
   }
   function puff(x, y) { S.fx.push({ x, y, t: .35 }); }
 
@@ -353,7 +353,7 @@
         });
       }
     } catch (e) { /* ghi XP là phụ */ }
-    modal(`<h3>${winFlag ? '<i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Đã chế tạo Lõi Bảo Mật!' : 'Ván kết thúc'}</h3>
+    modal(`<h3>${winFlag ? '<i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Đã chế tạo Lõi Bảo Mật' : 'Ván kết thúc'}</h3>
       <p class="note" style="margin-top:0">${esc(why)}</p>
       <div class="rec"><span>Điểm</span><b>${pts}</b></div>
       <div class="rec"><span>Câu đúng</span><b>${S.qOk}/${S.qAll}</b></div>
@@ -380,6 +380,25 @@
     if (t > cyc - 8) return '#f2b98a';
     return '#16203d';
   }
+  // Cảnh xa xếp bằng ô vuông: mây tự trôi, đồi trôi chậm hơn người chơi
+  const giamDong = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function canhXa(c, vw, vh) {
+    const o = 24, troi = giamDong ? 0 : performance.now() / 90;
+    g.fillStyle = S.night ? '#4a5578' : '#ffffff';
+    for (let i = 0; i < 6; i++) {
+      const vong = vw + 300, x = ((i * 310 + troi - c.x * 0.1) % vong + vong) % vong - 160, y = 70 + (i * 53) % 110;
+      g.fillRect(x, y, o * 5, o); g.fillRect(x + o, y - o, o * 2.5, o);
+    }
+    [[0.2, 0.46, S.night ? '#27304d' : '#9cc9ae', 5], [0.4, 0.56, S.night ? '#222a42' : '#7fb58c', 3]].forEach(([nhanh, cao, mau, buoc]) => {
+      g.fillStyle = mau;
+      const dau = Math.floor(c.x * nhanh / o) - 1;
+      for (let k = dau; k * o - c.x * nhanh < vw; k++) {
+        const h = Math.round(Math.sin(k / buoc) * 2.4 + Math.sin(k / (buoc * 2.7)) * 2.6) * o;
+        g.fillRect(Math.floor(k * o - c.x * nhanh), vh * cao - h, o + 1, vh);
+      }
+    });
+  }
+
   function draw() {
     const vw = cv.width / dpr, vh = cv.height / dpr, c = cam();
     g.fillStyle = skyColor(); g.fillRect(0, 0, vw, vh);
@@ -387,6 +406,7 @@
     const cyc = DAY_SEC + NIGHT_SEC, ph = (S.t % cyc) / (S.night ? NIGHT_SEC : DAY_SEC) - (S.night ? DAY_SEC / NIGHT_SEC : 0);
     g.fillStyle = S.night ? '#e8ecff' : '#ffd84d';
     g.fillRect(vw * (.1 + .8 * Math.max(0, Math.min(1, ph))) - 22, 70 + Math.abs(ph - .5) * 60, 44, 44);
+    canhXa(c, vw, vh);
 
     const x0 = Math.floor(c.x / T), y0 = Math.floor(c.y / T), x1 = Math.ceil((c.x + vw) / T), y1 = Math.ceil((c.y + vh) / T);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -447,7 +467,7 @@
   function bar() {
     const list = slotList();
     if (S.sel >= list.length) S.sel = 0;
-    $('tgkBar').innerHTML = list.map((it, i) => `<div class="slot${i === S.sel ? ' on' : ''}" data-s="${i}" title="${esc(ITEM[it.id].name)}${B[it.id] && B[it.id].place ? ' — đặt được' : ''}">
+    $('tgkBar').innerHTML = list.map((it, i) => `<div class="slot${i === S.sel ? ' on' : ''}" data-s="${i}" title="${esc(ITEM[it.id].name)}${B[it.id] && B[it.id].place ? ', đặt được' : ''}">
       <small>${i + 1}</small><i class="sw" style="background:${ITEM[it.id].c}"></i><b>${it.n}</b></div>`).join('');
   }
   function hud() {
@@ -479,7 +499,7 @@
         <li><b>Đào:</b> giữ chuột trái vào khối gần mình. <b>Đặt khối:</b> chuột phải (chọn khối ở thanh dưới, phím 1–7).</li>
         <li><b>Quặng:</b> Silic → Đồng → Pha lê, càng sâu càng quý. Đào xong phải <b>trả lời đúng 1 câu IC3</b> mới lấy được.</li>
         <li><b>Chế tạo (C):</b> gỗ → ván → cuốc gỗ → cuốc đá → cuốc đồng. Kiếm Silic đánh mạnh gấp 3.</li>
-        <li><b>Ban đêm:</b> bọ mã độc kéo tới — bấm vào chúng để đánh, hoặc xây tường chặn lại.</li>
+        <li><b>Ban đêm:</b> bọ mã độc kéo tới, bấm vào chúng để đánh, hoặc xây tường chặn lại.</li>
       </ul>
       <button type="button" class="btn pri" id="tgkGo"><i class="fa-solid fa-play" aria-hidden="true"></i> ${QS.length ? 'Bắt đầu' : 'Đang tải câu hỏi…'}</button></div>`);
     const go = $('tgkGo');

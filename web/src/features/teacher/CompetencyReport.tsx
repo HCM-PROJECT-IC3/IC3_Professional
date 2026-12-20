@@ -36,7 +36,7 @@ function Bar({ value, label }: { value: number | null; label: string }) {
   return (
     <div className="grid grid-cols-[9rem_minmax(0,1fr)_2.5rem] items-center gap-2 text-sm">
       <span className="truncate">{label}</span>
-      <span className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}><span className={cn('block h-full rounded-full', v >= 70 ? 'bg-step-2' : v >= 50 ? 'bg-primary' : 'bg-destructive')} style={{ width: `${v}%` }} /></span>
+      <span className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}><span className={cn('thanh-chay block h-full rounded-full', v >= 70 ? 'bg-step-2' : v >= 50 ? 'bg-primary' : 'bg-destructive')} style={{ width: `${v}%` }} /></span>
       <span className="text-right font-mono text-xs tabular-nums">{value ?? '—'}</span>
     </div>
   );
@@ -58,8 +58,8 @@ function StudentPanel({ s, catalog, onClose }: { s: StudentRow; catalog: Catalog
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="rounded-md bg-muted p-3"><p className="text-xs text-muted-foreground">Điểm trung bình</p><p className="font-mono text-lg font-semibold">{s.avg ?? '—'}</p></div>
         <div className="rounded-md bg-muted p-3"><p className="text-xs text-muted-foreground">Cao nhất</p><p className="font-mono text-lg font-semibold">{s.best ?? '—'}</p></div>
-        <div className="rounded-md bg-muted p-3"><p className="text-xs text-muted-foreground">Tổng EXP · Cảnh giới</p><p className="text-sm">Chưa bật</p><p className="text-[11px] text-muted-foreground">Cần mã học tập (GĐ4)</p></div>
-        <div className="rounded-md bg-muted p-3"><p className="text-xs text-muted-foreground">Sản phẩm đã tạo</p><p className="text-sm">Chưa có dữ liệu</p><p className="text-[11px] text-muted-foreground">Bách Công Phường (GĐ7)</p></div>
+        <div className="rounded-md bg-muted p-3"><p className="text-xs text-muted-foreground">Tổng EXP · Cảnh giới</p><p className="text-sm">Chưa bật</p><p className="text-[12px] text-muted-foreground">Cần mã học tập (GĐ4)</p></div>
+        <div className="rounded-md bg-muted p-3"><p className="text-xs text-muted-foreground">Sản phẩm đã tạo</p><p className="text-sm">Chưa có dữ liệu</p><p className="text-[12px] text-muted-foreground">Bách Công Phường (GĐ7)</p></div>
       </div>
       <section>
         <h3 className="text-sm font-semibold">Tỷ lệ hoàn thành bài học</h3>

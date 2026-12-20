@@ -26,14 +26,14 @@ export function ClassAverageBars({ rows, pass }: { rows: ClassAvg[]; pass: numbe
         >
           <span className="min-w-0">
             <span className="block truncate text-sm font-medium">{r.name}</span>
-            {r.sub && <span className="block truncate text-[11px] leading-tight text-muted-foreground">{r.sub}</span>}
+            {r.sub && <span className="block truncate text-[12px] leading-tight text-muted-foreground">{r.sub}</span>}
           </span>
           <div className="relative h-5 rounded-r-[4px] bg-muted">
-            <div className="absolute inset-y-0 left-0 rounded-r-[4px] bg-chart-1" style={{ width: `${Math.max(1, r.avg)}%` }} />
+            <div className="thanh-chay absolute inset-y-0 left-0 rounded-r-[4px] bg-chart-1" style={{ width: `${Math.max(1, r.avg)}%` }} />
             <div className="absolute inset-y-[-3px] w-px bg-muted-foreground/70" style={{ left: `${pass}%` }} aria-hidden />
           </div>
           <span className="text-right text-sm tabular-nums">
-            {r.avg}%<span className="block text-[11px] leading-none text-muted-foreground">{r.count} bài</span>
+            {r.avg}%<span className="block text-[12px] leading-none text-muted-foreground">{r.count} bài</span>
           </span>
         </div>
       ))}

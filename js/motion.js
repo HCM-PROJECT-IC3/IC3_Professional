@@ -277,4 +277,18 @@
   } else {
     initRescanObserver();
   }
+
+  /* Dòng (hoặc thẻ) vừa lưu: quét một vệt bút dạ quang để thấy ngay chỗ nào mới đổi giữa bảng dài.
+     Gọi SAU khi đã lưu xong và vẽ lại bảng. Không có phần tử thì bỏ qua. */
+  window.EduVuaLuu = function (el) {
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.classList.remove('vua-luu');
+    void el.offsetWidth;
+    el.classList.add('vua-luu');
+    el.addEventListener('animationend', function xong(e) {
+      if (e.animationName !== 'vua-luu') return;
+      el.classList.remove('vua-luu');
+      el.removeEventListener('animationend', xong);
+    });
+  };
 })();

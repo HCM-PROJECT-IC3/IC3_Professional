@@ -106,9 +106,10 @@ function renderCards() {
   track.innerHTML = sets.map(set => `
     <div class="carousel-item" data-id="${set.id}">
       <div class="quiz-card" data-id="${set.id}" data-type="${set.type}">
-        <div class="card-cover" style="background:${coverColor(set.coverGradient)};">
-          <div class="cover-pattern"></div>
-          <div class="cover-icon-wrap" style="color:${set.iconColor || '#5B8DEF'};">${renderDeckIcon(set)}</div>
+        <div class="card-cover">
+          <div class="cover-front" style="background:${coverColor(set.coverGradient)};">
+            <div class="cover-icon-wrap" style="color:${set.iconColor || '#5B8DEF'};">${renderDeckIcon(set)}</div>
+          </div>
         </div>
         <div class="card-body">
           <div class="card-header">

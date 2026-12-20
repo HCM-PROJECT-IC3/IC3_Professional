@@ -13,9 +13,8 @@
 <link rel="stylesheet" href="lib/fontawesome/css/fa.min.css">
 </head>
 
-<body class="pz-body" data-backdrop="farm">
+<body class="pz-body">
 <link rel="stylesheet" href="css/theme-toggle-quick.css">
-<link rel="stylesheet" href="css/game-backdrop.css">
 <button type="button" class="theme-toggle-quick" id="themeToggleQuick" title="Chuyển đổi sáng/tối"></button>
 <script src="js/theme-toggle-quick.js"></script>
 
@@ -24,26 +23,26 @@
   <div class="pz-wrap">
     <div class="pz-topbar">
       <div class="pz-header">
-        <div class="pz-title"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Phòng Thủ Dữ Liệu</div>
-        <div class="pz-subtitle">Bấm gói Dữ liệu để nhận, đặt lá chắn chặn mã độc. Mỗi hàng có 1 lần sao lưu khẩn cứu nguy.</div>
+        <h1 class="pz-title" style="margin:0">Phòng Thủ Dữ Liệu</h1>
+        <div class="pz-subtitle">Bấm gói dữ liệu để nhận, rồi đặt lá chắn lên bo mạch để chặn mã độc.</div>
       </div>
 
       <div class="pz-stats">
         <div class="pz-stat">
-          <div class="pz-stat-label"><i class="fa-solid fa-database" aria-hidden="true"></i> Dữ liệu</div>
+          <div class="pz-stat-label">Dữ liệu</div>
           <div class="pz-stat-value" id="pzData">0</div>
         </div>
         <div class="pz-stat">
-          <div class="pz-stat-label"><i class="fa-solid fa-water" aria-hidden="true"></i> Đợt tấn công</div>
+          <div class="pz-stat-label">Đợt tấn công</div>
           <div class="pz-stat-value" id="pzWave">0/0</div>
         </div>
         <div class="pz-stat pz-stat-wide">
-          <div class="pz-stat-label"><i class="fa-solid fa-server" aria-hidden="true"></i> Máu Server</div>
+          <div class="pz-stat-label">Máy chủ</div>
           <div class="pz-hp-bar"><div class="pz-hp-fill" id="pzHpFill"></div></div>
         </div>
       </div>
 
-      <button type="button" class="pz-btn pz-restart-btn" id="pzRestartBtn"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Chơi lại</button>
+      <button type="button" class="pz-btn pz-restart-btn" id="pzRestartBtn">Chơi lại</button>
     </div>
 
     <div class="pz-main">
@@ -58,7 +57,7 @@
 
         <!-- Bảng nâng cấp khi bấm lá chắn đã đặt — js/pz-defense.js renderUpgradePanel(). -->
         <div class="pz-upgrade-panel" id="pzUpgradePanel" hidden>
-          <button type="button" class="pz-upgrade-close" id="pzUpgradeCloseBtn">✕</button>
+          <button type="button" class="pz-upgrade-close" id="pzUpgradeCloseBtn" aria-label="Đóng">×</button>
           <div class="pz-upgrade-name" id="pzUpgradeName"></div>
           <div class="pz-upgrade-level" id="pzUpgradeLevel"></div>
           <div class="pz-upgrade-hpbar"><div class="pz-upgrade-hpfill" id="pzUpgradeHpFill"></div></div>
@@ -73,7 +72,7 @@
             <div class="pz-overlay-title" id="pzOverlayTitle">Hoàn thành</div>
             <div class="pz-overlay-sub" id="pzOverlaySub"></div>
             <div class="pz-overlay-stats" id="pzOverlayStats"></div>
-            <button type="button" class="pz-btn pz-btn-primary" id="pzOverlayRestartBtn"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Chơi lại</button>
+            <button type="button" class="pz-btn pz-btn-primary" id="pzOverlayRestartBtn">Chơi lại</button>
           </div>
         </div>
       </div>
@@ -84,20 +83,21 @@
          Render danh sách bằng JS trong js/pz-defense.js § buildLoadoutUI. -->
     <div class="pz-loadout-overlay" id="pzLoadoutOverlay">
       <div class="pz-loadout-card">
-        <div class="pz-loadout-title"><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i> Chọn đội hình phòng thủ</div>
-        <div class="pz-loadout-sub">Chọn đúng <strong>7</strong> linh vật mang vào trận. Đã chọn: <span id="pzLoadoutCount">0</span>/7</div>
+        <div class="pz-loadout-title">Khay lá chắn</div>
+        <div class="pz-loadout-sub">Chọn 7 lá chắn mang vào trận. Đã chọn <b><span id="pzLoadoutCount">0</span>/7</b></div>
         <div class="pz-loadout-grid" id="pzLoadoutGrid"><!-- render bằng JS --></div>
-        <button type="button" class="pz-btn pz-btn-primary" id="pzLoadoutStartBtn" disabled><i class="fa-solid fa-play" aria-hidden="true"></i> Bắt đầu</button>
+        <button type="button" class="pz-btn pz-btn-primary" id="pzLoadoutStartBtn" disabled>Bắt đầu</button>
       </div>
     </div>
 
-    <!-- Gợi ý xoay ngang cho điện thoại đang cầm dọc: bàn chơi cần bề
-         ngang để hiển thị đủ 5 hàng, xem quy tắc hiện/ẩn trong
-         css/pz-defense.css (chỉ khi màn hình hẹp + đứng dọc). -->
-    <div class="pz-rotate-hint" id="pzRotateHint">
-      <div class="pz-rotate-icon">📱↻</div>
-      <div class="pz-rotate-text">Xoay ngang màn hình để chơi thoải mái hơn</div>
-    </div>
+  </div>
+
+  <!-- Gợi ý xoay ngang cho điện thoại đang cầm dọc: bàn chơi cần bề
+       ngang để hiển thị đủ 5 hàng, xem quy tắc hiện/ẩn trong
+       css/pz-defense.css (chỉ khi màn hình hẹp + đứng dọc). -->
+  <div class="pz-rotate-hint" id="pzRotateHint">
+    <div class="pz-rotate-icon"></div>
+    <div class="pz-rotate-text">Em xoay ngang điện thoại để chơi</div>
   </div>
 
   <!-- XP / nhiệm vụ ngày / huy hiệu tính hoàn toàn trên máy (js/gamification.js) —
@@ -109,8 +109,6 @@
   <script src="js/minigame-arena-bridge.js"></script>
   <script src="js/pz-defense.js"></script>
 <script src="js/motion.js"></script>
-<script src="js/name-picker/np-art.js"></script>
-<script src="js/game-backdrop.js"></script>
 </body>
 
 </html>

@@ -542,6 +542,8 @@ function attBadge(it) {
   if (!a) return `<a class="tag warn att-go" href="diem-danh.html" data-cls="${esc(it.cls)}" data-school="${esc((S.srcSchool || {})[it.cls] || S.settings.school || '')}" data-date="${esc(it.date)}" title="Mở điểm danh lớp này (sổ lớp của Điều phối) — vắng tự điền vào sổ">Chưa điểm danh</a>`;
   return `<span class="tag ok" title="Lấy từ sổ lớp của Điều phối, mở Ghi sổ là vắng tự điền">Đã điểm danh · ${a.absent.length ? `vắng ${a.absent.length}` : 'đủ sĩ số'}</span>`;
 }
+// Tiết vừa ghi: dấu "Đã ghi" được tích bằng nét bút ở lần vẽ kế tiếp, để thấy ngay tiết nào mới vào sổ
+const VUA_GHI = new Set();
 function lessonCard(it, { comment = false } = {}) {
   if (it.label) return `<div class="lesson label"><div class="when"><b>Tiết ${it.tiet}</b><span>${it.buoi}</span></div><div>${esc(it.label)}</div></div>`;
   const i = CARDS.push(it) - 1, e = it.entry;
@@ -562,7 +564,7 @@ function lessonCard(it, { comment = false } = {}) {
       <div class="sub">${e.off ? '' : `<span>Tiết PPCT ${esc(e.ppct)}</span>`}${e.auto ? '<span class="tag brand">Tự động</span>' : ''}${prog}${it.extra ? '<span>Ngoài TKB</span>' : ''}
         ${e.off ? '' : abs.length ? `<span style="color:var(--amber)">Vắng ${abs.length}: ${esc(absentText(e))}</span>` : '<span>Đủ sĩ số</span>'}</div>
       ${comment && commentText(e) ? `<div class="cmt">${esc(commentText(e))}</div>` : ''}</div>
-    <div class="act">${!e.off && it.date === today() ? `<button type="button" class="btn" data-act="pick" title="Mở Gọi tên: bỏ qua bạn vắng, câu hỏi theo bài này">${ic('mega')}Gọi tên</button>` : ''}<span class="done-mark">${ic('check')}Đã ghi</span></div></article>`;
+    <div class="act">${!e.off && it.date === today() ? `<button type="button" class="btn" data-act="pick" title="Mở Gọi tên: bỏ qua bạn vắng, câu hỏi theo bài này">${ic('mega')}Gọi tên</button>` : ''}<span class="done-mark${VUA_GHI.has(e.id) ? ' vua-ghi' : ''}">${ic('check')}Đã ghi</span></div></article>`;
 }
 
 /* =========================================================
@@ -649,7 +651,7 @@ function autoWrite(items) {
   const todo = autoCandidates(items).sort((x, y) => slotOrder(x) - slotOrder(y)), added = [];
   for (const it of todo) { const e = autoEntry(it); if (e) { S.entries.push(e); added.push(e); } } // đẩy ngay để tiết sau của cùng lớp lấy PPCT kế tiếp
   if (!added.length) return toast('Chưa tiết nào đủ dữ liệu (cần bài trong sổ lớp hoặc PPCT) — ghi tay các tiết còn lại');
-  save(); render();
+  save(); added.forEach(e => VUA_GHI.add(e.id)); render(); VUA_GHI.clear();
   const abs = added.reduce((n, e) => n + e.absent.length, 0);
   toast(`Đã ghi tự động ${added.length} tiết (${abs} lượt vắng). Xem lại ở khung “Nhận xét cần xem lại”.`, { label: 'Hoàn tác', fn: () => { S.entries = S.entries.filter(e => !added.includes(e)); save(); render(); } });
 }
@@ -984,7 +986,7 @@ function openEntry(src) {
     if (!S.classes.includes(c.cls)) S.classes.push(c.cls), S.classes.sort(cmpClass);
     const i = S.entries.findIndex(x => x.id === e.id);
     i >= 0 ? (S.entries[i] = e) : S.entries.push(e);
-    save(); $('#drawer').close(); render();
+    save(); $('#drawer').close(); VUA_GHI.add(e.id); render(); VUA_GHI.clear();
     // Lớp 2 tiết/buổi: mở tiếp tiết còn lại của buổi, giữ danh sách vắng Điểm danh gửi sang
     const next = off ? null : weekItems(weekOf(c.date)).find(it => it.cls === c.cls && it.date === c.date && !it.entry);
     toast(off ? `Đã đánh dấu nghỉ – lớp ${c.cls}` : `Đã lưu tiết dạy lớp ${c.cls}`,

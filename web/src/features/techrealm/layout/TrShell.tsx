@@ -29,7 +29,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <img src={ART.logo} alt="" className="size-7" />
         <span className="leading-tight">
           <span className="block text-sm font-semibold">TechRealm</span>
-          <span className="block text-[11px] text-muted-foreground">Học · Tu luyện · Thực hành</span>
+          <span className="block text-[12px] text-muted-foreground">Học · Tu luyện · Thực hành</span>
         </span>
       </Link>
       <nav aria-label="TechRealm" className="flex-1 overflow-y-auto px-3 py-2">
@@ -50,7 +50,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 <it.icon className="size-4 shrink-0" aria-hidden />
                 <span className="min-w-0 leading-tight">
                   <span className="block truncate text-sm font-medium">{it.label}</span>
-                  <span className="block truncate text-[11px] opacity-75">{it.plain}</span>
+                  <span className="block truncate text-[12px] opacity-75">{it.plain}</span>
                 </span>
               </NavLink>
             </li>
@@ -121,7 +121,7 @@ function NotificationPanel({ open, onClose, items, setItems }: { open: boolean; 
                         {!n.read && <span className="size-1.5 rounded-full bg-primary" aria-label="chưa đọc" />}
                       </span>
                       <span className="mt-0.5 block text-sm text-muted-foreground">{n.body}</span>
-                      <span className="mt-1 block text-[11px] text-muted-foreground">{n.when}</span>
+                      <span className="mt-1 block text-[12px] text-muted-foreground">{n.when}</span>
                     </span>
                   </button>
                 </li>
@@ -213,7 +213,7 @@ function Header({ onMenu, onBell, unread }: { onMenu: () => void; onBell: () => 
         <Button variant="ghost" size="icon" onClick={onBell} aria-label={`Thông báo, ${unread} chưa đọc`} className="relative">
           <Bell />
           {unread > 0 && (
-            <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 font-mono text-[10px] leading-4 text-white">{unread}</span>
+            <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 font-mono text-[12px] leading-4 text-white">{unread}</span>
           )}
         </Button>
         <ProfileMenu />

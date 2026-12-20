@@ -42,7 +42,7 @@ body {
 .whoami-avatar {
   width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto;
   display: flex; align-items: center; justify-content: center;
-  background: var(--purple); color: #fff; font-weight: 800; font-size: .75rem;
+  background: var(--purple); color: #fff; font-weight: 800; font-size: max(12px, .75rem);
   overflow: hidden;
 }
 .whoami-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50% }
@@ -96,7 +96,7 @@ body {
   margin-bottom: 1.4rem;
 }
 .filter-item { display: flex; flex-direction: column; gap: .3rem; min-width: 150px; flex: 1 }
-.filter-item label { font-size: .7rem; font-weight: 800; text-transform: uppercase; color: var(--muted) }
+.filter-item label { font-size: max(12px, .7rem); font-weight: 800; text-transform: uppercase; color: var(--muted) }
 .filter-item select {
   font-family: inherit;
   font-size: .82rem;
@@ -140,7 +140,7 @@ body {
 .kpi-card.kpi-warn { border-color: rgba(240,72,62,.3) }
 .kpi-icon { font-size: 1.3rem; margin-bottom: .4rem; display: inline-block; animation: iconBob 3s ease-in-out infinite }
 @keyframes iconBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }
-.kpi-label { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .02em }
+.kpi-label { font-size: max(12px, .72rem); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .02em }
 .kpi-value { font-size: 1.6rem; font-weight: 800; margin-top: .25rem }
 .kpi-warn .kpi-value { color: var(--red) }
 
@@ -171,7 +171,7 @@ body {
 
 /* ---- Heatmap (tự vẽ bằng DOM, không cần plugin Chart.js) ---- */
 #chartHeatmap { height: auto; overflow-x: auto }
-.heatmap-table { border-collapse: collapse; width: 100%; font-size: .72rem }
+.heatmap-table { border-collapse: collapse; width: 100%; font-size: max(12px, .72rem) }
 .heatmap-table th, .heatmap-table td { padding: .45rem .55rem; text-align: center; border: 1px solid var(--border); white-space: nowrap }
 .heatmap-table th { background: var(--card2); font-weight: 800; color: var(--muted) }
 .heatmap-table th:first-child, .heatmap-table td:first-child { text-align: left; font-weight: 700; position: sticky; left: 0; background: var(--card) }
@@ -203,7 +203,7 @@ body {
   background: var(--card);
 }
 .progress-ring-value { position: relative; font-weight: 800; font-size: 1rem }
-.progress-ring-label { font-size: .72rem; font-weight: 700; color: var(--muted); text-align: center }
+.progress-ring-label { font-size: max(12px, .72rem); font-weight: 700; color: var(--muted); text-align: center }
 
 /* ---- Watchlists ---- */
 .watchlists-grid {
@@ -220,19 +220,19 @@ body {
   min-width: 0;
 }
 .watchlist-title { font-size: .85rem; font-weight: 800; margin-bottom: .7rem; display: flex; align-items: center; gap: .4rem }
-.watchlist-count { font-size: .7rem; font-weight: 800; color: var(--muted) }
+.watchlist-count { font-size: max(12px, .7rem); font-weight: 800; color: var(--muted) }
 .watchlist-list { list-style: none; display: flex; flex-direction: column; gap: .5rem; max-height: 260px; overflow-y: auto }
 .watchlist-item {
   display: flex; align-items: center; justify-content: space-between; gap: .6rem;
   font-size: .8rem; padding: .5rem .6rem; border-radius: 8px; background: var(--card2);
 }
 .watchlist-item .name { font-weight: 700 }
-.watchlist-item .meta { font-size: .72rem; color: var(--muted) }
+.watchlist-item .meta { font-size: max(12px, .72rem); color: var(--muted) }
 .watchlist-item .score-chip {
-  font-weight: 800; font-size: .72rem; padding: .15rem .55rem; border-radius: 999px;
+  font-weight: 800; font-size: max(12px, .72rem); padding: .15rem .55rem; border-radius: 999px;
 }
 .watchlist-empty { color: var(--muted); font-size: .8rem; padding: .6rem 0 }
-.watchlist-more { font-size: .72rem; color: var(--muted); margin-top: .5rem; text-align: center }
+.watchlist-more { font-size: max(12px, .72rem); color: var(--muted); margin-top: .5rem; text-align: center }
 
 .toast {
   position: fixed;
@@ -311,7 +311,7 @@ body {
 #studentTable td:nth-child(3),
 #studentTable td:nth-child(4),
 #studentTable td:nth-child(6) { white-space: nowrap }
-#studentTable th { background: var(--card2); font-weight: 800; font-size: .7rem; text-transform: uppercase; color: var(--muted) }
+#studentTable th { background: var(--card2); font-weight: 800; font-size: max(12px, .7rem); text-transform: uppercase; color: var(--muted) }
 #studentTable tr:last-child td { border-bottom: none }
 #studentTable tbody tr:hover { background: var(--card2) }
 .student-empty-cell { text-align: center; color: var(--muted); padding: 1.8rem !important }
@@ -320,7 +320,7 @@ body {
   width: 32px; height: 32px; border-radius: 50%;
   background: var(--purple-lt); color: var(--purple-ink);
   display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: .76rem; overflow: hidden; flex-shrink: 0;
+  font-weight: 800; font-size: max(12px, .76rem); overflow: hidden; flex-shrink: 0;
 }
 .avatar-cell img { width: 100%; height: 100%; object-fit: cover }
 
@@ -329,7 +329,7 @@ body {
    thuốc tròn, nhìn xấu và khó đọc — để text co giãn theo bề rộng cột thay
    vì luôn giữ 1 dòng, tràn ra thì bảng tự cuộn ngang (.table-scroll đã có
    overflow-x: auto) thay vì rớt dòng trong badge. */
-.badge { display: inline-flex; padding: .25rem .65rem; border-radius: 999px; font-size: .68rem; font-weight: 800; white-space: nowrap }
+.badge { display: inline-flex; padding: .25rem .65rem; border-radius: 999px; font-size: max(12px, .68rem); font-weight: 800; white-space: nowrap }
 .badge.active   { background: var(--green-lt); color: var(--green) }
 .badge.inactive { background: var(--red-lt);   color: var(--red) }
 
@@ -343,11 +343,11 @@ body {
   overflow: hidden; display: inline-block; vertical-align: middle; margin-right: .4rem;
 }
 .progress-mini-fill { height: 100%; background: var(--purple); border-radius: 999px }
-.progress-mini-label { font-size: .72rem; color: var(--muted); font-weight: 700 }
+.progress-mini-label { font-size: max(12px, .72rem); color: var(--muted); font-weight: 700 }
 
 .row-view-btn {
   border: none; background: var(--purple-lt); color: var(--purple-ink);
-  font-weight: 800; font-size: .75rem; padding: .4rem .8rem;
+  font-weight: 800; font-size: max(12px, .75rem); padding: .4rem .8rem;
   border-radius: 999px; cursor: pointer; transition: var(--transition);
   white-space: nowrap; /* "Xem chi tiết" từng bị rớt dòng thành "Xem chi"/"tiết" khi cột hẹp */
 }
@@ -388,7 +388,7 @@ body {
 .detail-drawer-toggle-btn {
   flex-shrink: 0; display: flex; align-items: center; gap: .35rem;
   background: var(--card2); border: 1px solid var(--border); color: var(--text);
-  font-weight: 700; font-size: .74rem; padding: .45rem .8rem;
+  font-weight: 700; font-size: max(12px, .74rem); padding: .45rem .8rem;
   border-radius: 999px; cursor: pointer; transition: var(--transition);
   white-space: nowrap;
 }
@@ -403,7 +403,7 @@ body {
 .detail-drawer-avatar img { width: 100%; height: 100%; object-fit: cover }
 .detail-drawer-title { flex: 1; min-width: 0 }
 .detail-drawer-title h3 { font-size: 1rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.detail-drawer-meta { font-size: .78rem; color: var(--muted); font-weight: 700 }
+.detail-drawer-meta { font-size: max(12px, .78rem); color: var(--muted); font-weight: 700 }
 
 .detail-drawer-body {
   flex: 1; overflow-y: auto; padding: 1.2rem 1.4rem; display: flex; flex-direction: column; gap: 1.2rem;
@@ -417,19 +417,19 @@ body {
 .detail-drawer:not(.is-sidebar) .detail-kpi-value { font-size: 1.4rem }
 .detail-kpi { background: var(--card2); border-radius: var(--radius-sm); padding: .7rem .5rem; text-align: center }
 .detail-kpi-value { font-size: 1.05rem; font-weight: 800; color: var(--purple-ink) }
-.detail-kpi-label { font-size: .66rem; color: var(--muted); font-weight: 700; text-transform: uppercase; margin-top: .2rem }
+.detail-kpi-label { font-size: max(12px, .66rem); color: var(--muted); font-weight: 700; text-transform: uppercase; margin-top: .2rem }
 
 .detail-section-title { font-size: .82rem; font-weight: 800; margin-bottom: .6rem; display: flex; align-items: center; gap: .4rem }
 
-.detail-history-table { width: 100%; border-collapse: collapse; font-size: .78rem }
+.detail-history-table { width: 100%; border-collapse: collapse; font-size: max(12px, .78rem) }
 .detail-history-table th, .detail-history-table td {
   padding: .5rem .5rem; text-align: left; border-bottom: 1px solid var(--border);
 }
-.detail-history-table th { color: var(--muted); font-weight: 800; font-size: .66rem; text-transform: uppercase }
+.detail-history-table th { color: var(--muted); font-weight: 800; font-size: max(12px, .66rem); text-transform: uppercase }
 .detail-history-table tr:last-child td { border-bottom: none }
 
 .detail-empty-note {
-  font-size: .78rem; color: var(--muted); background: var(--card2);
+  font-size: max(12px, .78rem); color: var(--muted); background: var(--card2);
   border-radius: var(--radius-sm); padding: .8rem .9rem; line-height: 1.5;
 }
 
@@ -504,7 +504,7 @@ body {
   color: #f4eee6;
   font-family: 'Baloo 2', sans-serif;
   font-weight: 700;
-  font-size: .78rem;
+  font-size: max(12px, .78rem);
   cursor: pointer;
   transition: var(--transition);
   white-space: nowrap;
@@ -552,7 +552,7 @@ body {
 /* ── Thi đua lớp theo tuần (teacher-dashboard) ── */
 .race-present-btn {
   margin-left: auto; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--border);
-  background: var(--card2); color: var(--text); font: inherit; font-size: .72rem; font-weight: 800; cursor: pointer;
+  background: var(--card2); color: var(--text); font: inherit; font-size: max(12px, .72rem); font-weight: 800; cursor: pointer;
 }
 .race-present-btn:hover { border-color: var(--purple); color: var(--purple-ink); }
 .race-overlay {
@@ -576,7 +576,7 @@ body {
 .race-bar { grid-area: bar; height: .9em; border-radius: 999px; background: var(--card2); overflow: hidden; }
 .race-bar i { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--purple); animation: race-grow .9s ease-out; }
 .race-pts { grid-area: pts; text-align: right; font-weight: 900; color: var(--purple-ink); }
-.race-meta { grid-area: meta; font-size: .6em; font-weight: 700; color: var(--muted); }
+.race-meta { grid-area: meta; font-size: max(12px, .6em); font-weight: 700; color: var(--muted); }
 @keyframes race-grow { from { width: 0; } }
 @media (prefers-reduced-motion: reduce) { .race-bar i { animation: none; } }
 @media (max-width: 560px) {
@@ -590,7 +590,7 @@ body {
 .race-overlay h2 { padding: 0 3.2rem; }
 
 /* Hạng 1–3 ở "Đua top lớp" (teacher-dashboard) — ô số tô màu, thay huy chương emoji */
-.td-rank { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; font-size: .8em; color: #fff; margin-right: .2em; }
+.td-rank { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; font-size: max(12px, .8em); color: #fff; margin-right: .2em; }
 .td-rank.r1 { background: #b8860b; }
 .td-rank.r2 { background: #7d8790; }
 .td-rank.r3 { background: #a0522d; }
@@ -599,13 +599,13 @@ body {
 .school-compare-card { margin-bottom: 1.4rem }
 .school-compare-table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .84rem }
 .school-compare-table th, .school-compare-table td { padding: .6rem .7rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap }
-.school-compare-table th { background: var(--card2); font-size: .72rem; font-weight: 800; text-transform: uppercase; color: var(--muted) }
+.school-compare-table th { background: var(--card2); font-size: max(12px, .72rem); font-weight: 800; text-transform: uppercase; color: var(--muted) }
 .school-compare-table td.num, .school-compare-table th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums }
 .school-compare-table tr:last-child td { border-bottom: none }
-.school-compare-note { font-size: .74rem; color: var(--muted); margin-top: .6rem }
+.school-compare-note { font-size: max(12px, .74rem); color: var(--muted); margin-top: .6rem }
 
 /* Dashboard giáo viên: chú thích dưới lưới "Tiến bộ / Sa sút / Bài nộp cần xem lại" */
-.watchlist-note { margin: .6rem 0 1.4rem; font-size: .74rem; color: var(--muted); line-height: 1.5; }
+.watchlist-note { margin: .6rem 0 1.4rem; font-size: max(12px, .74rem); color: var(--muted); line-height: 1.5; }
 .watchlist-note[hidden] { display: none; }
 /* Tên ở trên, mô tả dài ở dưới, chip điểm bên phải (thẻ Tiến bộ / Sa sút / Bài nộp cần xem lại) */
 .wl-stack .watchlist-item { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name chip" "meta chip"; gap: .1rem .6rem; }
@@ -624,8 +624,8 @@ body {
 .kpi-card.kpi-warn:hover { border-color: rgba(240,72,62,.3); }
 .kpi-icon { animation: none; color: var(--muted); font-size: 1.1rem; }
 .kpi-warn .kpi-icon { color: var(--red); }
-.kpi-sub { font-size: .74rem; color: var(--muted); margin-top: .15rem; }
-.chart-card-title small { font-weight: 500; color: var(--muted); margin-left: .35rem; font-size: .74rem; }
+.kpi-sub { font-size: max(12px, .74rem); color: var(--muted); margin-top: .15rem; }
+.chart-card-title small { font-weight: 500; color: var(--muted); margin-left: .35rem; font-size: max(12px, .74rem); }
 /* 1 nguồn dữ liệu lỗi: báo riêng + nút thử lại đúng nguồn đó (js/coordinator/dashboard.js retryPart) */
 .partial-note { margin: 0 0 1rem; display: grid; gap: .5rem; }
 .partial-note[hidden] { display: none; }

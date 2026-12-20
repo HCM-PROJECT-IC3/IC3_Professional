@@ -109,7 +109,6 @@ body {
   display: flex; align-items: center; justify-content: center;
   padding: 5px;
   box-sizing: border-box;
-  box-shadow: 4px 4px 10px rgba(99,102,241,0.2), -2px -2px 8px rgba(255,255,255,0.5);
   flex-shrink: 0;
 }
 .sidebar-logo .logo-icon-img {
@@ -126,7 +125,7 @@ body {
 }
 .sidebar-logo .logo-text span {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-muted);
   font-family: 'Nunito', sans-serif;
@@ -182,7 +181,7 @@ body {
   margin: 10px 14px 4px;
   padding-top: 10px;
   border-top: 1px solid var(--border-color, rgba(148,163,184,.25));
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: .5px;
@@ -217,7 +216,7 @@ body {
 .user-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50% }
 .user-info { font-size: 12px; }
 .user-info strong { display: block; font-weight: 800; color: var(--text-primary); }
-.user-info span { color: var(--text-muted); font-size: 11px; }
+.user-info span { color: var(--text-muted); font-size: 12px; }
 
 /* ========================================
    MAIN LAYOUT
@@ -400,12 +399,9 @@ body {
   font-family: 'Nunito', sans-serif;
   font-weight: 800; font-size: 14px;
   cursor: pointer;
-  box-shadow: 5px 5px 12px rgba(47,64,178,0.4), -3px -3px 10px rgba(255,255,255,0.5);
   transition: var(--transition);
   white-space: nowrap;
 }
-.btn-create:hover { transform: translateY(-2px); box-shadow: 7px 7px 16px rgba(47,64,178,0.45), -4px -4px 12px rgba(255,255,255,0.55); background: #4f46e5; }
-.btn-create:active { transform: translateY(0); box-shadow: inset 3px 3px 8px rgba(49,46,129,0.5); }
 /* Nút phụ cạnh "Soạn đề mới" — viền, không nền đậm */
 .btn-create.btn-create-ghost { background: transparent; color: var(--purple-ink); border: 2px solid var(--accent-purple); box-shadow: none; }
 .btn-create.btn-create-ghost:hover { background: var(--accent-purple); color: #fff; box-shadow: none; }
@@ -586,12 +582,6 @@ body {
    trong js/dashboard.js) — con trỏ tay để gợi ý bấm được, thẻ chính giữa
    giữ con trỏ mặc định vì đã có nút "Bắt đầu làm bài" làm CTA chính. */
 .carousel-item:not(.is-active) { cursor: pointer; }
-/* Thẻ chính nổi bật hẳn khỏi mặt phẳng — đổ thêm 1 lớp bóng tím thương
-   hiệu mờ phía dưới, đúng cảm giác "xịn xò" của carousel coverflow thay
-   vì chỉ phóng to đơn thuần. */
-.carousel-item.is-active .quiz-card {
-  box-shadow: var(--shadow-card-hover), 0 22px 40px -18px rgba(108,92,231,0.45);
-}
 @media (prefers-reduced-motion: reduce) {
   .carousel-item { transition: none; }
   .carousel-track { scroll-behavior: auto; }
@@ -873,16 +863,6 @@ body {
   overflow: hidden;
 }
 
-.card-cover .cover-pattern {
-  display: none; /* 11/2026: bỏ hoạ tiết chấm bi phủ lên bìa */
-  position: absolute; inset: 0;
-  opacity: 0.32;
-  background-image: radial-gradient(circle at 20% 78%, rgba(255,255,255,0.85) 2px, transparent 2px),
-                    radial-gradient(circle at 82% 22%, rgba(255,255,255,0.85) 2px, transparent 2px),
-                    radial-gradient(circle at 50% 50%, rgba(31,41,55,0.05) 1px, transparent 1px);
-  background-size: 26px 26px, 26px 26px, 13px 13px;
-}
-
 /* Icon chip: ảnh vuông bo góc cắt từ hình minh hoạ 7 chủ đề IC3 gốc
    (img/deck-icon-*.png), viền trắng nổi khối — cho bộ đề mặc định.
    Với bộ đề tự tạo (emoji) thì hiển thị trong khung tròn trắng. */
@@ -893,7 +873,6 @@ body {
   border-radius: 22px;
   background: rgba(255,255,255,0.85);
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 6px 6px 16px rgba(31,41,55,0.16), -3px -3px 10px rgba(255,255,255,0.55);
   overflow: hidden;
   border: 3px solid rgba(255,255,255,0.9);
 }
@@ -930,11 +909,10 @@ body {
 .badge {
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
   flex-shrink: 0;
-  box-shadow: 2px 2px 5px rgba(31,41,55,0.08);
 }
 .badge-elementary { background: var(--tag-elementary-bg); color: var(--tag-elementary-text); }
 .badge-middle { background: var(--tag-middle-bg); color: var(--tag-middle-text); }
@@ -963,18 +941,17 @@ body {
   flex: 1;
   min-width: 0;
   padding: 10px;
-  background: #10b981;
+  background: #1e7a3c;
   color: white;
   border: none; border-radius: 12px;
   font-family: 'Nunito', sans-serif;
   font-weight: 800; font-size: 13px;
   cursor: pointer;
-  box-shadow: 4px 4px 10px rgba(5,150,105,0.4), -2px -2px 8px rgba(255,255,255,0.4);
   transition: var(--transition);
   display: flex; align-items: center; justify-content: center; gap: 6px;
 }
-.btn-play:hover { transform: translateY(-2px); box-shadow: 6px 6px 14px rgba(5,150,105,0.45), -3px -3px 10px rgba(255,255,255,0.45); }
-.btn-play:active { transform: translateY(0); box-shadow: inset 3px 3px 8px rgba(4,120,87,0.5); }
+.btn-play:hover { background: #17612f; }
+.btn-play:active { translate: 0 1px; }
 
 .btn-manage {
   padding: 10px 14px;
@@ -1050,7 +1027,7 @@ body {
 }
 .report-filter-item { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
 .report-filter-item label {
-  font-size: 11px; font-weight: 800; color: var(--text-muted);
+  font-size: 12px; font-weight: 800; color: var(--text-muted);
   text-transform: uppercase; letter-spacing: 0.5px;
 }
 .report-filter-item select {
@@ -1149,7 +1126,7 @@ body {
   padding: 6px 12px;
   color: var(--red, #f0483e);
   font-weight: 800;
-  font-size: .78rem;
+  font-size: max(12px, .78rem);
   font-family: inherit;
   cursor: pointer;
   transition: background .15s ease, color .15s ease;
@@ -1259,7 +1236,7 @@ tr:hover td { background: var(--sidebar-active-bg); }
   transition: var(--transition);
   box-shadow: 2px 2px 5px rgba(163,177,198,0.5), -1px -1px 3px rgba(255,255,255,0.7);
 }
-.toggle-switch.on::after { transform: translateX(20px); background: var(--accent-purple); box-shadow: 2px 2px 6px rgba(47,64,178,0.5); }
+.toggle-switch.on::after { transform: translateX(20px); background: var(--accent-purple); box-shadow: 2px 2px 6px rgba(16,24,40,0.18); }
 
 /* ========================================
    MODAL
@@ -1398,7 +1375,7 @@ tr:hover td { background: var(--sidebar-active-bg); }
 }
 .progress-info { flex: 1; }
 .progress-name { font-weight: 800; font-size: 13px; }
-.progress-meta { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.progress-meta { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 .progress-score { font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 16px; }
 
 /* ========================================
@@ -1467,7 +1444,7 @@ tr:hover td { background: var(--sidebar-active-bg); }
 .section-title-lg { font-family: 'Baloo 2', cursive; font-size: 22px; font-weight: 800; margin-bottom: 24px; }
 .settings-row-col { flex-direction: column; align-items: flex-start; gap: 8px; }
 .settings-note { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin: -6px 0 8px; }
-.settings-note code { font-size: 11.5px; }
+.settings-note code { font-size: 12px; }
 .settings-chip {
   flex-shrink: 0; padding: 2px 10px; border-radius: 999px;
   background: var(--accent-purple-light); color: var(--purple-ink);
@@ -1555,6 +1532,27 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 /* Biểu tượng bìa bộ đề: nét phẳng thay emoji màu, không đổ bóng */
 .cover-icon-wrap .cover-icon-emoji { filter: none; }
 .cover-icon-wrap .cover-icon-emoji i { font-size: 28px; color: currentColor; }
+
+/* ══ Thẻ bộ đề = một tập đề giấy (19/12/2026): bìa màu có gáy và hai ghim bấm, mấy tờ giấy ló bên dưới.
+   Rê chuột hoặc Tab tới thì bìa hé mở, thấy trang giấy kẻ dòng bên trong. Màu đặc, không bóng mờ. ══ */
+.quiz-card {
+  --vien: #39435f; --giay: #fffdf6; --ke: #cfd8ea;
+  overflow: visible; border: 2px solid var(--vien); border-radius: 4px 10px 10px 4px;
+  box-shadow: 4px 4px 0 -1px var(--giay), 4px 4px 0 1px var(--vien), 8px 8px 0 -1px var(--giay), 8px 8px 0 1px var(--vien);
+}
+[data-theme="dark"] .quiz-card { --vien: #7c88ab; --giay: #c9cfdd; --ke: #a3adc4; }
+.quiz-card:hover { transform: none; box-shadow: 4px 4px 0 -1px var(--giay), 4px 4px 0 1px var(--vien), 8px 8px 0 -1px var(--giay), 8px 8px 0 1px var(--vien); }
+.card-cover { height: 132px; overflow: visible; background: repeating-linear-gradient(var(--giay) 0 17px, var(--ke) 17px 18px); border-bottom: 2px solid var(--vien); border-radius: 2px 8px 0 0; perspective: 900px; }
+.cover-front { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 2px 8px 0 0; transform-origin: left center; transition: transform .45s cubic-bezier(.3,.8,.4,1); }
+.cover-front::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 18px; background: #39435f; border-radius: 2px 0 0 0; }
+.cover-front::after { content: ''; position: absolute; left: 7px; top: 28px; width: 4px; height: 20px; background: #d5dae6; box-shadow: 0 54px 0 #d5dae6; }
+.cover-front .cover-icon-wrap, .cover-front .cover-icon-wrap:has(.cover-icon-emoji) { margin-left: 18px; width: 88px; height: 72px; border: 2px solid #39435f; border-radius: 4px; background: #fffdf6; }
+.btn-play, .btn-manage { border-radius: 6px; font-size: 14px; }
+.card-stats .stat-item { font-size: 13px; }
+.card-cover + .card-body .badge { border-radius: 4px; font-size: 12px; }
+@media (hover: hover) { .carousel-item.is-active .quiz-card:hover .cover-front { transform: rotateY(-32deg); } }
+.carousel-item.is-active .quiz-card:focus-within .cover-front { transform: rotateY(-32deg); }
+@media (prefers-reduced-motion: reduce) { .cover-front { transition: none; } .quiz-card { animation: none; } }
 
 /* Emoji trong chữ vẽ dạng nét một màu (theo màu chữ) thay vì hình 3D bóng của Windows — tránh vẻ "mẫu AI". */
 html, html *, html *::before, html *::after { font-variant-emoji: text !important; }

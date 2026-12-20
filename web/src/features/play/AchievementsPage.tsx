@@ -130,7 +130,7 @@ export function AchievementsPage() {
               <li key={p.id} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_2.5rem] items-center gap-3">
                 <span className="truncate text-sm">{p.name}</span>
                 <span className="h-2.5 rounded-r-[4px] bg-muted">
-                  <span className="block h-full rounded-r-[4px] bg-chart-1" style={{ width: `${(p.n / maxPlays) * 100}%` }} />
+                  <span className="thanh-chay block h-full rounded-r-[4px] bg-chart-1" style={{ width: `${(p.n / maxPlays) * 100}%` }} />
                 </span>
                 <span className="text-right text-sm tabular-nums">{p.n}</span>
               </li>

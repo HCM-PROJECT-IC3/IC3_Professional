@@ -28,7 +28,7 @@
 }
 .review-item:hover { background: var(--card2); }
 .review-item .ri-caret {
-  font-size: .75rem; color: var(--muted);
+  font-size: max(12px, .75rem); color: var(--muted);
   transition: transform .15s ease;
 }
 .review-item.open .ri-caret { transform: rotate(180deg); }
@@ -62,7 +62,7 @@
 .rd-opt-wrong { border-color: var(--red); background: rgba(239,71,111,.08); color: var(--text); }
 .rd-opt-wrong .rd-opt-mark { color: var(--red); }
 .rd-opt-tag {
-  margin-left: auto; font-size: .72rem; font-weight: 800;
+  margin-left: auto; font-size: max(12px, .72rem); font-weight: 800;
   color: var(--muted); text-transform: uppercase; letter-spacing: .3px;
 }
 
@@ -110,7 +110,7 @@
 .rd-hotspot-correct { border-color: var(--teal); background: rgba(6,214,160,.15); }
 .rd-hotspot-wrong   { border-color: var(--red);  background: rgba(239,71,111,.15); }
 .rd-hotspot-legend {
-  display: flex; gap: 1rem; font-size: .78rem; color: var(--muted);
+  display: flex; gap: 1rem; font-size: max(12px, .78rem); color: var(--muted);
   margin-bottom: .5rem;
 }
 .rd-legend-dot {

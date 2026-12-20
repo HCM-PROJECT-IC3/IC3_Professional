@@ -73,7 +73,7 @@ table {
    xuống dòng trong ô thay vì bị cắt/che bởi ô kế bên; vertical-align top
    vì các ô "Trường được xem"/"Mã NV" có nội dung cao hơn (select + nút). */
 th, td { padding: .8rem .9rem; text-align: left; font-size: .85rem; border-bottom: 1px solid var(--border); white-space: normal; vertical-align: top; word-break: break-word }
-th { background: var(--card2); font-weight: 800; font-size: .75rem; text-transform: uppercase; color: var(--muted); white-space: nowrap }
+th { background: var(--card2); font-weight: 800; font-size: max(12px, .75rem); text-transform: uppercase; color: var(--muted); white-space: nowrap }
 tr:last-child td { border-bottom: none }
 
 select {
@@ -87,7 +87,7 @@ select {
   min-width: 150px;
 }
 
-.badge { display: inline-flex; padding: .25rem .65rem; border-radius: 999px; font-size: .68rem; font-weight: 800; white-space: nowrap }
+.badge { display: inline-flex; padding: .25rem .65rem; border-radius: 999px; font-size: max(12px, .68rem); font-weight: 800; white-space: nowrap }
 .badge.admin   { background: #ffe5b0; color: #a97a00 }
 .badge.teacher { background: var(--purple-lt); color: var(--purple-ink) }
 .badge.student { background: var(--teal-lt);   color: var(--teal) }
@@ -102,7 +102,7 @@ select {
   border: none;
   border-radius: 999px;
   padding: .35rem .75rem;
-  font-size: .72rem;
+  font-size: max(12px, .72rem);
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
@@ -137,7 +137,7 @@ select {
   display: flex; align-items: center; gap: .9rem; flex-wrap: wrap;
   margin-bottom: 1.2rem;
 }
-.import-toolbar-hint { font-size: .78rem; color: var(--muted); flex: 1; min-width: 220px }
+.import-toolbar-hint { font-size: max(12px, .78rem); color: var(--muted); flex: 1; min-width: 220px }
 .empty-cell { text-align: center; color: var(--muted); padding: 1.6rem !important }
 
 /* ---- Modal (dùng cho "Nhập giáo viên từ Excel") ---- */
@@ -171,7 +171,7 @@ select {
 }
 .import-hint b { color: var(--text) }
 .import-hint code {
-  font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: .76rem;
+  font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: max(12px, .76rem);
   background: var(--card); padding: .1rem .35rem; border-radius: 5px; color: var(--purple-ink);
 }
 .import-summary { display: flex; gap: .6rem; flex-wrap: wrap }
@@ -181,7 +181,7 @@ select {
   transition: var(--transition);
 }
 .import-stat b { display: block; font-size: 1.3rem; font-weight: 800; color: var(--text) }
-.import-stat span { font-size: .68rem; color: var(--muted); font-weight: 700 }
+.import-stat span { font-size: max(12px, .68rem); color: var(--muted); font-weight: 700 }
 .import-stat.ok   { background: var(--green-lt); border-color: rgba(33,179,107,.3) }
 .import-stat.ok b { color: var(--green) }
 .import-stat.warn { background: var(--yellow-lt); border-color: rgba(246,167,35,.35) }
@@ -214,9 +214,9 @@ select {
 }
 .au-search:focus-within { border-color: var(--purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple) 18%, transparent) }
 .au-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: .88rem }
-.au-search kbd { font: 600 .68rem/1 ui-monospace, Consolas, monospace; color: var(--muted); border: 1px solid var(--border); border-radius: 5px; padding: .2rem .38rem }
+.au-search kbd { font: 600 max(12px, .68rem)/1 ui-monospace, Consolas, monospace; color: var(--muted); border: 1px solid var(--border); border-radius: 5px; padding: .2rem .38rem }
 .au-search:focus-within kbd { display: none }
-.au-status { font-size: .78rem; color: var(--muted); font-weight: 600 }
+.au-status { font-size: max(12px, .78rem); color: var(--muted); font-weight: 600 }
 .au-refresh {
   margin-left: auto; display: inline-flex; align-items: center; gap: .35rem; height: 2.1rem; padding: 0 .8rem;
   border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
@@ -229,38 +229,36 @@ select {
   display: inline-flex; align-items: center; gap: .4rem; border: 1px solid transparent; background: transparent;
   color: var(--muted); font: inherit; font-size: .8rem; font-weight: 700; padding: .3rem .7rem; border-radius: 7px; cursor: pointer;
 }
-.au-tabs button span { font-size: .7rem; font-weight: 700; color: var(--muted); background: var(--card2); border-radius: 5px; padding: .05rem .38rem; min-width: 1.4rem; text-align: center }
+.au-tabs button span { font-size: max(12px, .7rem); font-weight: 700; color: var(--muted); background: var(--card2); border-radius: 5px; padding: .05rem .38rem; min-width: 1.4rem; text-align: center }
 .au-tabs button:hover { color: var(--text); background: var(--card2) }
 .au-tabs button[aria-selected="true"] { color: var(--text); background: var(--card); border-color: var(--border); box-shadow: 0 1px 2px rgba(16,24,40,.06) }
 .au-tabs button.is-alert span { background: var(--yellow-lt); color: #a46a00 }
 
-.au-table th { position: sticky; top: 0; z-index: 1; font-size: .7rem; letter-spacing: .02em; padding: .6rem .9rem }
+.au-table th { position: sticky; top: 0; z-index: 1; font-size: max(12px, .7rem); letter-spacing: .02em; padding: .6rem .9rem }
 .au-table td { padding: .62rem .9rem; vertical-align: middle; font-size: .84rem }
 .au-table tbody tr { transition: background .15s }
 .au-table tbody tr:hover { background: var(--card2) }
-.au-table tbody tr.is-saved { animation: au-saved 1.6s ease-out }
-@keyframes au-saved { from { background: color-mix(in srgb, var(--green) 18%, transparent) } to { background: transparent } }
 .au-who b { display: block; font-weight: 700; white-space: nowrap }
-.au-who small { display: block; color: var(--muted); font-size: .76rem; white-space: nowrap }
+.au-who small { display: block; color: var(--muted); font-size: max(12px, .76rem); white-space: nowrap }
 .au-table .badge + .badge { margin-left: .3rem }
 .au-chip {
   display: inline-block; max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;
-  font-size: .74rem; font-weight: 600; color: var(--text); background: var(--card2); border: 1px solid var(--border);
+  font-size: max(12px, .74rem); font-weight: 600; color: var(--text); background: var(--card2); border: 1px solid var(--border);
   border-radius: 6px; padding: .12rem .45rem; margin: .1rem .25rem .1rem 0;
 }
 .au-chip.is-cls { font-variant-numeric: tabular-nums }
 .au-chip.au-more { color: var(--muted); cursor: help }
-.au-none { font-size: .76rem; color: var(--muted); font-style: italic }
+.au-none { font-size: max(12px, .76rem); color: var(--muted); font-style: italic }
 .au-dash { color: var(--muted); opacity: .6 }
-.au-code { font: 600 .76rem ui-monospace, Consolas, monospace; color: var(--purple-ink); background: var(--purple-lt); border-radius: 5px; padding: .12rem .4rem }
+.au-code { font: 600 max(12px, .76rem) ui-monospace, Consolas, monospace; color: var(--purple-ink); background: var(--purple-lt); border-radius: 5px; padding: .12rem .4rem }
 .au-act { white-space: nowrap; text-align: right; width: 1% }
 .au-act > * { vertical-align: middle }
-.au-warn { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 700; color: #a46a00; margin-right: .5rem; cursor: help }
+.au-warn { display: inline-flex; align-items: center; gap: .3rem; font-size: max(12px, .72rem); font-weight: 700; color: #a46a00; margin-right: .5rem; cursor: help }
 [data-theme="dark"] .au-warn, [data-theme="dark"] .au-tabs button.is-alert span { color: #f7c75a }
 .au-warn b { font-weight: 700; opacity: .8 }
 .au-edit {
   display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--border); background: var(--card);
-  color: var(--text); font: inherit; font-size: .76rem; font-weight: 700; padding: .3rem .65rem; border-radius: 7px; cursor: pointer; margin-left: .35rem;
+  color: var(--text); font: inherit; font-size: max(12px, .76rem); font-weight: 700; padding: .3rem .65rem; border-radius: 7px; cursor: pointer; margin-left: .35rem;
 }
 .au-edit:hover, .au-edit:focus-visible { border-color: var(--purple); color: var(--purple-ink) }
 .approveBtn { border-radius: 7px }
@@ -283,28 +281,28 @@ body.au-locked { overflow: hidden }
 .au-dh { display: flex; align-items: flex-start; gap: .8rem; padding: 1rem 1.2rem .8rem; border-bottom: 1px solid var(--border) }
 .au-dh > div { flex: 1; min-width: 0 }
 .au-dh h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.3 }
-.au-dh p { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere }
+.au-dh p { font-size: max(12px, .78rem); color: var(--muted); overflow-wrap: anywhere }
 .au-x { flex: none; width: 30px; height: 30px; border-radius: 8px; border: 0; background: var(--card2); color: var(--muted); cursor: pointer; font-size: .95rem }
 .au-x:hover { color: var(--text) }
 .au-db { flex: 1; overflow-y: auto; padding: .4rem 1.2rem 1rem; overscroll-behavior: contain }
-.au-note { margin: .7rem 0 0; font-size: .78rem; color: #a46a00; background: var(--yellow-lt); border-radius: 8px; padding: .55rem .7rem }
+.au-note { margin: .7rem 0 0; font-size: max(12px, .78rem); color: #a46a00; background: var(--yellow-lt); border-radius: 8px; padding: .55rem .7rem }
 [data-theme="dark"] .au-note { color: #f7c75a; background: color-mix(in srgb, var(--yellow) 14%, transparent) }
 .au-sec { padding: .9rem 0; border-bottom: 1px solid var(--border) }
 .au-sec:last-child { border-bottom: 0 }
 .au-sec[hidden] { display: none }
-.au-lbl { display: block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: .45rem }
+.au-lbl { display: block; font-size: max(12px, .7rem); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: .45rem }
 .au-sh { display: flex; align-items: baseline; gap: .5rem; margin-bottom: .45rem }
 .au-sh .au-lbl { margin: 0 }
-.au-cnt { font-size: .74rem; color: var(--purple-ink); font-weight: 700 }
-.au-link { margin-left: auto; border: 0; background: none; color: var(--purple-ink); font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; padding: 0 }
+.au-cnt { font-size: max(12px, .74rem); color: var(--purple-ink); font-weight: 700 }
+.au-link { margin-left: auto; border: 0; background: none; color: var(--purple-ink); font: inherit; font-size: max(12px, .76rem); font-weight: 700; cursor: pointer; padding: 0 }
 .au-link:hover { text-decoration: underline }
 .au-link[hidden] { display: none }
-.au-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: .3rem; font-size: .76rem; color: var(--muted); font-weight: 600; cursor: pointer }
-.au-help { font-size: .76rem; color: var(--muted); padding: .3rem 0 }
+.au-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: .3rem; font-size: max(12px, .76rem); color: var(--muted); font-weight: 600; cursor: pointer }
+.au-help { font-size: max(12px, .76rem); color: var(--muted); padding: .3rem 0 }
 .au-drawer select.au-role, .au-drawer .ss-trigger { width: 100%; min-width: 0; height: 2.3rem; font-size: .86rem }
 .au-picked { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .55rem; min-height: 1.6rem; align-items: center }
 .au-chip.is-pick { display: inline-flex; align-items: center; gap: .25rem; margin: 0; padding-right: .15rem; background: var(--purple-lt); border-color: transparent; color: var(--purple-ink) }
-.au-chip.is-pick button { border: 0; background: none; color: inherit; width: 18px; height: 18px; border-radius: 4px; cursor: pointer; font-size: .7rem; opacity: .7 }
+.au-chip.is-pick button { border: 0; background: none; color: inherit; width: 18px; height: 18px; border-radius: 4px; cursor: pointer; font-size: max(12px, .7rem); opacity: .7 }
 .au-chip.is-pick button:hover { opacity: 1; background: color-mix(in srgb, var(--purple) 14%, transparent) }
 .au-q {
   width: 100%; height: 2.1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card2); color: var(--text);
@@ -318,13 +316,13 @@ body.au-locked { overflow: hidden }
 .au-opt input { accent-color: var(--purple); width: 15px; height: 15px; flex: none; margin: 0 }
 .au-opt:has(input:checked) { background: var(--purple-lt) }
 .au-opt:has(input:focus-visible) { outline: 2px solid var(--purple); outline-offset: -2px }
-.au-opt em { display: block; font-style: normal; font-size: .68rem; color: var(--orange) }
+.au-opt em { display: block; font-style: normal; font-size: max(12px, .68rem); color: var(--orange) }
 .au-grp + .au-grp { margin-top: .25rem }
-.au-gh { position: sticky; top: -.25rem; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: .5rem; background: var(--card); padding: .35rem .5rem .2rem; font-size: .72rem; font-weight: 800; color: var(--muted) }
-.au-gh b { color: var(--purple-ink); font-size: .7rem }
+.au-gh { position: sticky; top: -.25rem; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: .5rem; background: var(--card); padding: .35rem .5rem .2rem; font-size: max(12px, .72rem); font-weight: 800; color: var(--muted) }
+.au-gh b { color: var(--purple-ink); font-size: max(12px, .7rem) }
 .au-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: .1rem }
 .au-df { display: flex; align-items: center; gap: .55rem; padding: .8rem 1.2rem; border-top: 1px solid var(--border); background: var(--card) }
-.au-diff { flex: 1; min-width: 0; font-size: .76rem; color: var(--muted) }
+.au-diff { flex: 1; min-width: 0; font-size: max(12px, .76rem); color: var(--muted) }
 .au-df .btn { padding: .5rem .95rem; font-size: .82rem }
 
 @media (max-width: 760px) {
@@ -341,7 +339,7 @@ body.au-locked { overflow: hidden }
   .au-table tbody tr { display: grid; grid-template-columns: 1fr; gap: .3rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: .75rem .85rem; margin-bottom: .55rem }
   .au-table td { display: block; padding: 0; border: 0; font-size: .82rem }
   .au-table td[data-label]:not(.au-who) { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap }
-  .au-table td[data-label]:not(.au-who)::before { content: attr(data-label); flex: 0 0 6.6rem; font-size: .7rem; font-weight: 700; color: var(--muted) }
+  .au-table td[data-label]:not(.au-who)::before { content: attr(data-label); flex: 0 0 6.6rem; font-size: max(12px, .7rem); font-weight: 700; color: var(--muted) }
   .au-table td[data-label]:has(> .au-dash) { display: none }
   .au-who b, .au-who small { white-space: normal; overflow-wrap: anywhere }
   .au-table td.au-act { text-align: left; white-space: normal; width: auto; padding-top: .35rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center }
@@ -352,7 +350,6 @@ body.au-locked { overflow: hidden }
 }
 @media (prefers-reduced-motion: reduce) {
   .au-drawer { transition: none }
-  .au-table tbody tr.is-saved { animation: none }
 }
 /* Nhãn vai trò ở chế độ tối: chữ tím đậm trên nền tím tối gần như không đọc được */
 [data-theme="dark"] .badge.teacher { color: #b4bcff }

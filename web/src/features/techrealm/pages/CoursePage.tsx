@@ -78,8 +78,8 @@ export function CoursePage() {
                 </Panel>
                 <Panel title="Công huân thưởng" icon={Gem} description="Theo bảng thưởng hiện hành; chỉ bài Kiểm tra được máy chủ chấm lại mới được cộng.">
                   <dl className="grid grid-cols-2 gap-2 text-sm">
-                    <div className="rounded-md bg-muted p-2"><dt className="text-[11px] text-muted-foreground">Mỗi bài học</dt><dd className="font-mono font-semibold text-gold">+{exp.perLesson}</dd></div>
-                    <div className="rounded-md bg-muted p-2"><dt className="text-[11px] text-muted-foreground">Mỗi bài kiểm tra</dt><dd className="font-mono font-semibold text-gold">+{exp.perGate}</dd></div>
+                    <div className="rounded-md bg-muted p-2"><dt className="text-[12px] text-muted-foreground">Mỗi bài học</dt><dd className="font-mono font-semibold text-gold">+{exp.perLesson}</dd></div>
+                    <div className="rounded-md bg-muted p-2"><dt className="text-[12px] text-muted-foreground">Mỗi bài kiểm tra</dt><dd className="font-mono font-semibold text-gold">+{exp.perGate}</dd></div>
                   </dl>
                   <p className="mt-2 text-sm">Cả công pháp: <span className="font-mono font-semibold text-gold">+{exp.total.toLocaleString('vi-VN')}</span></p>
                 </Panel>

@@ -5,7 +5,7 @@
 <script src="js/page-transition-guard.js"></script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cyber Detective — Mini Game</title>
+<title>Thám Tử Mạng</title>
 <link rel="stylesheet" href="lib/fonts/fonts.css">
 <link rel="stylesheet" href="css/theme.css">
 <script src="js/theme-inherit.js"></script>
@@ -14,76 +14,58 @@
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="lib/fontawesome/css/fa.min.css">
 </head>
-<body class="cd-body" data-backdrop="street">
+<body class="cd-body">
 <link rel="stylesheet" href="css/theme-toggle-quick.css">
-<link rel="stylesheet" href="css/game-backdrop.css">
 <button type="button" class="theme-toggle-quick" id="themeToggleQuick" title="Chuyển đổi sáng/tối"></button>
 <script src="js/theme-toggle-quick.js"></script>
 
-  <!-- Thám tử mạng: điều tra 6 hướng (email, website, mật khẩu, thiết bị, mạng, tệp) rồi kết luận nguyên nhân tấn công. Tình huống ở js/cyber-detective.js (CASES). Nhúng qua js/game-modal.js. -->
-
+  <!-- Thám tử mạng: lật 6 vật chứng (email, website, mật khẩu, thiết bị, mạng, tệp) rồi kết luận nguyên nhân tấn công. Tình huống ở js/cyber-detective.js (CASES). Nhúng qua js/game-modal.js. -->
   <div class="cd-wrap">
+    <header class="cd-topbar">
+      <h1 class="cd-title">Thám Tử Mạng</h1>
+      <div class="cd-hud-chip">Vật chứng đã mở <b id="cdRevealedCount">0/6</b></div>
+      <button type="button" class="cd-restart-btn" id="cdRestartBtn">Vụ án khác</button>
+    </header>
 
-    <!-- ============ TOPBAR ============ -->
-    <div class="cd-topbar">
-      <div class="cd-header">
-        <div class="cd-title"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Cyber Detective</div>
-        <div class="cd-subtitle" id="cdCaseTitle">Đang tải vụ án…</div>
-      </div>
-      <div class="cd-hud">
-        <div class="cd-hud-chip" title="Số hướng điều tra đã mở"><span id="cdRevealedCount">0</span>/6 đã điều tra</div>
-        <button type="button" class="cd-restart-btn" id="cdRestartBtn" title="Chọn vụ án khác"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Vụ án khác</button>
-      </div>
+    <div class="cd-ban" id="cdBan">
+      <section class="cd-hoso">
+        <h2 id="cdCaseTitle"></h2>
+        <p class="cd-intro" id="cdIntro"></p>
+        <p class="cd-luat">Mở càng ít vật chứng mà kết luận đúng thì điểm càng cao.</p>
+      </section>
+      <section class="cd-board" id="cdBoard" aria-label="Vật chứng"></section>
+      <section class="cd-conclude-panel">
+        <h2 class="cd-conclude-title">Ai gây ra vụ này?</h2>
+        <div class="cd-cause-grid" id="cdCauseGrid"></div>
+        <button type="button" class="cd-btn cd-btn-primary" id="cdSubmitBtn" disabled>Kết luận</button>
+      </section>
+      <svg class="cd-day" id="cdDay" aria-hidden="true"></svg>
     </div>
 
-    <!-- ============ MÔ TẢ TÌNH HUỐNG ============ -->
-    <div class="cd-intro" id="cdIntro"></div>
-
-    <!-- ============ 6 HƯỚNG ĐIỀU TRA ============ -->
-    <div class="cd-board" id="cdBoard"><!-- điền động bằng JS: 6 .cd-clue-card --></div>
-
-    <!-- ============ KHUNG KẾT LUẬN ============ -->
-    <div class="cd-conclude-panel">
-      <div class="cd-conclude-title"><i class="fa-solid fa-gavel" aria-hidden="true"></i> Kết luận: Nguyên nhân tấn công là gì?</div>
-      <div class="cd-cause-grid" id="cdCauseGrid"><!-- điền động bằng JS --></div>
-      <button type="button" class="cd-btn cd-btn-primary" id="cdSubmitBtn" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Nộp kết luận</button>
+    <div class="cd-overlay cd-tu" id="cdCaseOverlay">
+      <div class="cd-tu-dau"><h1 class="cd-title">Thám Tử Mạng</h1><p>Rút một hồ sơ để điều tra. Chuyện nào cũng có thể xảy ra với em.</p></div>
+      <div class="cd-case-list" id="cdCaseList"></div>
+      <div class="cd-tu-ngan" aria-hidden="true"><i></i></div>
     </div>
 
-    <!-- ============ MÀN CHỌN VỤ ÁN ============ -->
-    <div class="cd-overlay" id="cdCaseOverlay">
-      <div class="cd-overlay-card">
-        <div class="cd-overlay-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>
-        <div class="cd-overlay-title">Chọn 1 vụ án để điều tra</div>
-        <div class="cd-overlay-desc">Mỗi vụ án là 1 tình huống mất an toàn thông tin có thật trong đời sống số. Điều tra ít hướng mà vẫn kết luận đúng thì điểm cao hơn.</div>
-        <div class="cd-case-list" id="cdCaseList"><!-- điền động bằng JS --></div>
+    <div class="cd-overlay cd-kq" id="cdResultOverlay" hidden>
+      <div class="cd-overlay-card" role="dialog" aria-labelledby="cdResultTitle">
+        <div class="cd-overlay-icon" id="cdResultIcon"></div>
+        <h2 class="cd-overlay-title" id="cdResultTitle"></h2>
+        <dl class="cd-overlay-desc" id="cdResultDesc"></dl>
+        <button type="button" class="cd-btn cd-btn-primary" id="cdNextCaseBtn">Vụ án khác</button>
       </div>
     </div>
-
-    <!-- ============ MÀN KẾT QUẢ ============ -->
-    <div class="cd-overlay" id="cdResultOverlay" hidden>
-      <div class="cd-overlay-card">
-        <div class="cd-overlay-icon" id="cdResultIcon"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
-        <div class="cd-overlay-title" id="cdResultTitle">Kết luận đúng</div>
-        <div class="cd-overlay-desc" id="cdResultDesc"></div>
-        <div class="cd-overlay-actions">
-          <button type="button" class="cd-btn cd-btn-primary" id="cdNextCaseBtn"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Vụ án khác</button>
-        </div>
-      </div>
-    </div>
-
   </div>
 
   <!-- XP / nhiệm vụ ngày / huy hiệu tính hoàn toàn trên máy (js/gamification.js) —
        game KHÔNG nạp Firebase: không tốn lượt đọc/ghi, trang nhẹ hơn. -->
   <script src="js/gamification.js"></script>
   <script src="js/game-sfx.js"></script>
-  <script src="js/game-fx.js"></script>
   <script src="js/game-engine/question-topic-map.js"></script>
 
   <script src="js/minigame-arena-bridge.js"></script>
   <script src="js/cyber-detective.js"></script>
 <script src="js/motion.js"></script>
-<script src="js/name-picker/np-art.js"></script>
-<script src="js/game-backdrop.js"></script>
 </body>
 </html>

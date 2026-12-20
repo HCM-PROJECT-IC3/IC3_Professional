@@ -61,41 +61,41 @@
   var DEF_TYPES = [
     { id: 'word', img: 'img/defenders/word.svg', name: 'Word Chắn Đường', cost: 50, cooldownFrames: 780,
       hp: 260, type: 'wall', ring: '#2b579a', relatedTopic: '4. Sáng tạo nội dung',
-      desc: 'Núi hồ sơ Word chất đống chặn lối — rẻ, dễ đặt, nhưng "mỏng cơm" nhất trong 3 tường chắn.' },
+      desc: 'Núi hồ sơ Word chất đống chặn lối, rẻ, dễ đặt, nhưng "mỏng cơm" nhất trong 3 tường chắn.' },
     { id: 'excel', img: 'img/defenders/excel.svg', name: 'Excel Sinh Dữ Liệu', cost: 60, cooldownFrames: 480,
       hp: 90, type: 'generator', genAmount: 22, genFrames: 200, ring: '#217346', relatedTopic: '4. Sáng tạo nội dung',
       desc: 'Định kỳ tạo 1 gói Dữ liệu tại chỗ. Bấm vào gói để nhận, không tự cộng.' },
     { id: 'chrome', img: 'img/defenders/chrome.svg', name: 'Chrome Quét Nhanh', cost: 80, cooldownFrames: 360,
       hp: 90, type: 'shooter', dmg: 9, rateFrames: 42, projSpeed: 6.5, ring: '#ea4335', relatedTopic: '3. Quản lý thông tin',
-      desc: 'Bắn nhanh, sát thương thấp — dọn tốt các tác nhân máu mỏng như Worm/DDoS.' },
+      desc: 'Bắn nhanh, sát thương thấp, dọn tốt các tác nhân máu mỏng như Worm/DDoS.' },
     { id: 'outlook', img: 'img/defenders/outlook.svg', name: 'Outlook Cảnh Báo', cost: 130, cooldownFrames: 600,
       hp: 110, type: 'shooter', dmg: 30, rateFrames: 108, projSpeed: 5, ring: '#0364b8', relatedTopic: '5. Giao tiếp',
-      desc: 'Bắn chậm, sát thương cao — phù hợp hạ các tác nhân trâu bò như Ransomware/Rootkit.' },
+      desc: 'Bắn chậm, sát thương cao, phù hợp hạ các tác nhân trâu bò như Ransomware/Rootkit.' },
     { id: 'teams', img: 'img/defenders/teams.svg', name: 'Teams Làm Chậm', cost: 95, cooldownFrames: 540,
       hp: 110, type: 'slow', slowFactor: 0.5, ring: '#5b5fc7', relatedTopic: '6. Hợp tác, cộng tác',
-      desc: 'Làm chậm mọi tác nhân trong cả hàng — cả hàng tấn công đều rề rà hơn.' },
+      desc: 'Làm chậm mọi tác nhân trong cả hàng, cả hàng tấn công đều rề rà hơn.' },
     { id: 'scanner', img: 'img/defenders/scanner.svg', name: 'Gemini Dò Quét', cost: 150, cooldownFrames: 600,
       hp: 100, type: 'scanner', ring: '#8e6ef0', relatedTopic: '7. An toàn và bảo mật',
-      desc: 'AI quét sâu hơn Màn Hình: lộ diện Trojan ngụy trang / Spyware tàng hình / phá kháng dame của Rootkit — bền hơn, hồi chiêu nhanh hơn.' },
+      desc: 'AI quét sâu hơn Màn Hình: lộ diện Trojan ngụy trang / Spyware tàng hình / phá kháng dame của Rootkit, bền hơn, hồi chiêu nhanh hơn.' },
     { id: 'powerpoint', img: 'img/defenders/powerpoint.svg', name: 'PowerPoint Phát Sóng', cost: 170, cooldownFrames: 680,
       hp: 105, type: 'aoe', dmg: 9, rateFrames: 68, ring: '#d24726', relatedTopic: '4. Sáng tạo nội dung',
-      desc: 'Định kỳ "phát sóng" gây sát thương cho TẤT CẢ tác nhân đang lộ diện trong cả hàng — khắc chế Worm tự nhân bản.' },
+      desc: 'Định kỳ "phát sóng" gây sát thương cho tất cả tác nhân đang lộ diện trong cả hàng, khắc chế Worm tự nhân bản.' },
     { id: 'gmail', img: 'img/defenders/gmail.svg', name: 'Gmail Lọc Thư Rác', cost: 110, cooldownFrames: 480,
       hp: 100, type: 'shooter', dmg: 13, rateFrames: 58, projSpeed: 6, ring: '#c2402c', relatedTopic: '5. Giao tiếp',
       immuneTo: 'hijack',
-      desc: 'Bắn hạ bình thường, đồng thời lọc thư rác — mọi lá chắn cùng hàng MIỄN NHIỄM với "câu mồi" của Phishing.' },
+      desc: 'Bắn hạ bình thường, đồng thời lọc thư rác, mọi lá chắn cùng hàng miễn nhiễm với "câu mồi" của Phishing.' },
     { id: 'zoom', img: 'img/defenders/zoom.svg', name: 'Zoom Họp Khẩn', cost: 140, cooldownFrames: 720,
       hp: 100, type: 'freeze', freezeFrames: 90, freezeIntervalFrames: 260, ring: '#2d8cff', relatedTopic: '5. Giao tiếp',
-      desc: 'Định kỳ triệu tập "họp khẩn" — đóng băng cả hàng vài giây, khắc chế Trùm Botnet triệu hồi & Logic Bomb hẹn giờ.' },
+      desc: 'Định kỳ triệu tập "họp khẩn", đóng băng cả hàng vài giây, khắc chế Trùm Botnet triệu hồi & Logic Bomb hẹn giờ.' },
     { id: 'copilot', img: 'img/defenders/copilot.svg', name: 'Copilot Trợ Lý', cost: 160, cooldownFrames: 660,
       hp: 80, type: 'buff', buffDmgMult: 1.4, buffRateMult: 0.8, ring: '#6b57ff', relatedTopic: '4. Sáng tạo nội dung',
-      desc: 'Không tự bắn — tăng sát thương & tốc độ bắn cho các lá chắn "bắn hạ" đứng cùng hàng.' },
+      desc: 'Không tự bắn, tăng sát thương & tốc độ bắn cho các lá chắn "bắn hạ" đứng cùng hàng.' },
     { id: 'windows', img: 'img/defenders/windows.svg', name: 'Windows Tường Lửa', cost: 120, cooldownFrames: 900,
       hp: 340, type: 'wall', regenPerTick: 1.2, ring: '#00adef', relatedTopic: '1. Căn bản về công nghệ',
-      desc: 'Tường lửa hệ điều hành, tự hồi máu theo thời gian — chắc hơn Word, vẫn nhẹ hơn Vỏ Máy — trụ vững trước SQL Injection xuyên phá.' },
+      desc: 'Tường lửa hệ điều hành, tự hồi máu theo thời gian, chắc hơn Word, vẫn nhẹ hơn Vỏ Máy, trụ vững trước SQL Injection xuyên phá.' },
     { id: 'extdrive', img: 'img/defenders/extdrive.svg', name: 'Ổ Cứng Sao Lưu', cost: 200, cooldownFrames: 960,
       hp: 90, type: 'restore', healAmount: 14, healFrames: 220, ring: '#f5a623', relatedTopic: '3. Quản lý thông tin',
-      desc: 'Định kỳ hồi máu Server & tự "giải khóa" các lá chắn đang bị Ransomware khóa cùng hàng — mô phỏng sao lưu định kỳ.' },
+      desc: 'Định kỳ hồi máu Server & tự "giải khóa" các lá chắn đang bị Ransomware khóa cùng hàng, mô phỏng sao lưu định kỳ.' },
 
     // ── 6 linh vật PHẦN CỨNG bổ sung — cân bằng lại roster vốn thiên
     //    hẳn về phần mềm, phủ đúng mảng "Computing Fundamentals" của
@@ -104,22 +104,22 @@
     //    generator/wall) — không cần đụng vào game-loop. ──
     { id: 'keyboard', img: 'img/defenders/keyboard.svg', name: 'Bàn Phím Gõ Lệnh', cost: 65, cooldownFrames: 300,
       hp: 80, type: 'shooter', dmg: 7, rateFrames: 34, projSpeed: 7, ring: '#5a5a5a', relatedTopic: '1. Căn bản về công nghệ',
-      desc: 'Gõ lệnh liên tục, tốc độ bắn rất nhanh nhưng sát thương thấp — tỉa các tác nhân máu mỏng ngay từ đầu hàng.' },
+      desc: 'Gõ lệnh liên tục, tốc độ bắn rất nhanh nhưng sát thương thấp, tỉa các tác nhân máu mỏng ngay từ đầu hàng.' },
     { id: 'mouse', img: 'img/defenders/mouse.svg', name: 'Chuột Khoanh Vùng', cost: 85, cooldownFrames: 420,
       hp: 95, type: 'slow', slowFactor: 0.6, ring: '#c0c0c0', relatedTopic: '1. Căn bản về công nghệ',
-      desc: 'Rê chuột khoanh vùng chọn, làm chậm mọi tác nhân trong hàng — nhẹ tay hơn Teams nhưng rẻ hơn.' },
+      desc: 'Rê chuột khoanh vùng chọn, làm chậm mọi tác nhân trong hàng, nhẹ tay hơn Teams nhưng rẻ hơn.' },
     { id: 'printer', img: 'img/defenders/printer.svg', name: 'Máy In Xuất Dữ Liệu', cost: 65, cooldownFrames: 360,
       hp: 90, type: 'generator', genAmount: 16, genFrames: 145, ring: '#8d8d8d', relatedTopic: '1. Căn bản về công nghệ',
       desc: 'Định kỳ tạo 1 gói Dữ liệu nhỏ tại chỗ (bấm để nhận). Nhanh hơn Excel nhưng mỗi gói ít hơn, tổng lượng như nhau.' },
     { id: 'monitor', img: 'img/defenders/monitor.svg', name: 'Màn Hình Hiển Thị', cost: 135, cooldownFrames: 600,
       hp: 95, type: 'scanner', ring: '#3aa0ff', relatedTopic: '1. Căn bản về công nghệ',
-      desc: 'Hiển thị rõ mọi hoạt động trong hàng, lộ diện Trojan ngụy trang / Spyware tàng hình / phá kháng dame của Rootkit — rẻ hơn Gemini, hiệu quả tương đương.' },
+      desc: 'Hiển thị rõ mọi hoạt động trong hàng, lộ diện Trojan ngụy trang / Spyware tàng hình / phá kháng dame của Rootkit, rẻ hơn Gemini, hiệu quả tương đương.' },
     { id: 'cpu', img: 'img/defenders/cpu.svg', name: 'CPU Xử Lý Đa Luồng', cost: 155, cooldownFrames: 660,
       hp: 110, type: 'aoe', dmg: 8, rateFrames: 65, ring: '#00b7c3', relatedTopic: '1. Căn bản về công nghệ',
-      desc: 'Định kỳ xử lý & tỏa nhiệt, gây sát thương nhẹ cho TẤT CẢ tác nhân đang lộ diện trong cả hàng.' },
+      desc: 'Định kỳ xử lý & tỏa nhiệt, gây sát thương nhẹ cho tất cả tác nhân đang lộ diện trong cả hàng.' },
     { id: 'tower', img: 'img/defenders/tower.svg', name: 'Vỏ Máy Bọc Thép', cost: 220, cooldownFrames: 1080,
       hp: 460, type: 'wall', regenPerTick: 1.5, ring: '#2c2c2c', relatedTopic: '1. Căn bản về công nghệ',
-      desc: 'Case máy tính chắc chắn, tự "tản nhiệt" hồi máu theo thời gian — tường thủ TRÂU NHẤT trong 3 loại, đắt hơn cả Windows.' },
+      desc: 'Case máy tính chắc chắn, tự "tản nhiệt" hồi máu theo thời gian, tường thủ trâu nhất trong 3 loại, đắt hơn cả Windows.' },
 
     // ── Linh vật NỔ dùng-1-lần (kiểu Cherry Bomb của PvZ gốc) — đặt
     //    xuống là kích hoạt ngòi nổ ngắn, dọn sạch 1 cụm rồi tự hủy;
@@ -127,7 +127,7 @@
     //    reference) thay vì icon phần mềm/cứng lẫn emoji cũ. ──
     { id: 'killswitch', img: 'img/defenders/killswitch.svg', name: 'Công Tắc Ngắt Khẩn', cost: 175, cooldownFrames: 1500,
       hp: 40, type: 'bomb', fuseFrames: 45, blastDmg: 500, blastRadius: 130, ring: '#ff5252', relatedTopic: '7. An toàn và bảo mật',
-      desc: 'Đặt xuống là kích nổ gần như ngay lập tức, gây sát thương cực lớn quanh vị trí đặt rồi tự hủy — dùng 1 lần, hồi chiêu rất lâu.' }
+      desc: 'Đặt xuống là kích nổ gần như ngay lập tức, gây sát thương cực lớn quanh vị trí đặt rồi tự hủy, dùng 1 lần, hồi chiêu rất lâu.' }
   ];
   var DEF_BY_ID = {};
   DEF_TYPES.forEach(function (d) { DEF_BY_ID[d.id] = d; });
@@ -138,17 +138,17 @@
     { id: 'worm', img: 'img/malware/worm.svg', name: 'Worm', hp: 55, speed: 0.75,
       dmgToDef: 0.42, breachDmg: 8, reward: 3, relatedTopic: '7. An toàn và bảo mật', mechanic: 'split',
       splitHpFactor: 0.45, splitCount: 2,
-      tip: 'Worm tự lây lan mà không cần bạn mở file nào.' },
+      tip: 'Worm tự lây lan mà không cần em mở file nào.' },
 
     { id: 'virus', img: 'img/malware/virus.svg', name: 'Virus Lây Lan', hp: 45, speed: 1.0,
       dmgToDef: 0.35, breachDmg: 6, reward: 3, relatedTopic: '7. An toàn và bảo mật', mechanic: 'infect',
       auraRadius: 70, buffMult: 1.35,
-      tip: 'Virus cần 1 file/vật chủ để phát tán — khác Worm ở chỗ đó.' },
+      tip: 'Virus cần 1 file/vật chủ để phát tán, khác Worm ở chỗ đó.' },
 
     { id: 'trojan', img: 'img/malware/trojan.svg', name: 'Trojan Ẩn Danh', hp: 120, speed: 0.55,
       dmgToDef: 0.6, breachDmg: 14, reward: 4, relatedTopic: '7. An toàn và bảo mật', mechanic: 'disguise',
       revealAfterCols: 2,
-      tip: 'Trojan trông vô hại — luôn kiểm tra nguồn trước khi cài phần mềm lạ.' },
+      tip: 'Trojan trông vô hại, luôn kiểm tra nguồn trước khi cài phần mềm lạ.' },
 
     { id: 'adware', img: 'img/malware/adware.svg', name: 'Adware', hp: 26, speed: 0.85,
       dmgToDef: 0, breachDmg: 3, reward: 2, relatedTopic: '7. An toàn và bảo mật', mechanic: 'debuff-lane',
@@ -158,12 +158,12 @@
     { id: 'spyware', img: 'img/malware/spyware.svg', name: 'Spyware', hp: 40, speed: 0.8,
       dmgToDef: 0.3, breachDmg: 0, reward: 5, relatedTopic: '7. An toàn và bảo mật', mechanic: 'stealth',
       stealAmount: 26,
-      tip: 'Spyware âm thầm theo dõi — antivirus + tường lửa giúp phát hiện sớm.' },
+      tip: 'Spyware âm thầm theo dõi, antivirus + tường lửa giúp phát hiện sớm.' },
 
     { id: 'ransom', img: 'img/malware/ransom.svg', name: 'Ransomware', hp: 230, speed: 0.4,
       dmgToDef: 1.0, breachDmg: 22, reward: 6, relatedTopic: '7. An toàn và bảo mật', mechanic: 'lock',
       lockChance: 0.4, lockFrames: 110,
-      tip: 'Ransomware khóa dữ liệu để đòi tiền — sao lưu định kỳ là cách phòng thủ tốt nhất.' },
+      tip: 'Ransomware khóa dữ liệu để đòi tiền, sao lưu định kỳ là cách phòng thủ tốt nhất.' },
 
     { id: 'phishing', img: 'img/malware/phishing.svg', name: 'Phishing', hp: 50, speed: 0.7,
       dmgToDef: 0.5, breachDmg: 10, reward: 4, relatedTopic: '7. An toàn và bảo mật', mechanic: 'hijack',
@@ -217,7 +217,7 @@
     { trojan: 3, ransom: 2, rootkit: 2, sqlinjection: 2, boss: 1, phishing: 2 }
   ];
   var LEVEL_TIPS = ZOMBIE_TYPES.reduce(function (acc, z) { acc[z.id] = z.tip; return acc; }, {});
-  var WAVE_FINAL_TIP = 'Đợt Thử Thách: bạn đã gặp đủ 12 tác nhân — ôn lại bằng cách nhớ mỗi loại tương ứng khái niệm IC3 nào!';
+  var WAVE_FINAL_TIP = 'Đợt Thử Thách: em đã gặp đủ 12 tác nhân, ôn lại bằng cách nhớ mỗi loại tương ứng khái niệm IC3 nào.';
   var TOTAL_WAVES = WAVES.length;
 
   // Đợt nào giới thiệu tác nhân nào lần đầu (để chọn tip hiện lên
@@ -232,7 +232,7 @@
       if (!seenIds[zid]) { introduced = zid; }
       seenIds[zid] = true;
     });
-    return introduced ? LEVEL_TIPS[introduced] : 'Đợt hỗn hợp — phối hợp nhiều loại lá chắn cùng lúc!';
+    return introduced ? LEVEL_TIPS[introduced] : 'Đợt hỗn hợp, phối hợp nhiều loại lá chắn cùng lúc.';
   });
 
   // ── Thông số lưới / bàn chơi ──
@@ -969,9 +969,9 @@
     victory = win;
     var statsText = 'Mã độc đã tiêu diệt: ' + killCount + '\nĐợt đã vượt qua: ' + wavesCleared + '/' + TOTAL_WAVES;
     if (win) {
-      showOverlay('fa-trophy', 'Chiến Thắng!', 'Bạn đã bảo vệ Server thành công qua toàn bộ ' + TOTAL_WAVES + ' đợt tấn công — đủ 12 tác nhân!', statsText);
+      showOverlay('fa-trophy', 'Giữ được máy chủ', 'Em đã bảo vệ Server thành công qua toàn bộ ' + TOTAL_WAVES + ' đợt tấn công, đủ 12 tác nhân.', statsText);
     } else {
-      showOverlay('fa-burst', 'Server Đã Bị Xâm Nhập!', 'Đội phòng thủ đã bị áp đảo ở đợt ' + Math.min(waveIdx + 1, TOTAL_WAVES) + '/' + TOTAL_WAVES + '.', statsText);
+      showOverlay('fa-burst', 'Server Đã Bị Xâm Nhập.', 'Đội phòng thủ đã bị áp đảo ở đợt ' + Math.min(waveIdx + 1, TOTAL_WAVES) + '/' + TOTAL_WAVES + '.', statsText);
     }
     updateHUD();
     recordSessionIfPossible(win);
@@ -1144,63 +1144,62 @@
   }
 
   // ── Vẽ ──
+  // ── Bo mạch chủ: vẽ một lần ra ảnh đệm, mỗi khung hình chỉ dán lại ──
+  var boMach = null;
+  function veBoMach() {
+    var ti = ctx.getTransform().a || 1; // độ nét theo cỡ bàn hiện tại
+    if (!boMach || boMach.ti !== ti) {
+      var cv = document.createElement('canvas');
+      cv.width = Math.ceil(TABLE_W * ti); cv.height = Math.ceil(TABLE_H * ti);
+      var c = cv.getContext('2d');
+      c.scale(ti, ti);
+      c.fillStyle = '#1d5b40'; c.fillRect(0, 0, TABLE_W, TABLE_H);
+      for (var r = 0; r < ROWS; r++) {
+        var y = GRID_TOP + r * CELL_H;
+        if (r % 2) { c.fillStyle = '#19523a'; c.fillRect(GRID_LEFT, y, COLS * CELL_W, CELL_H); }
+        // đường mạch đồng chạy từ cổng mạng bên phải về máy chủ
+        c.strokeStyle = '#c08a3e'; c.lineWidth = 2; c.beginPath();
+        c.moveTo(GRID_RIGHT, y + 7); c.lineTo(GRID_LEFT + 26, y + 7); c.lineTo(GRID_LEFT + 10, y + 23); c.lineTo(GRID_LEFT, y + 23);
+        c.stroke();
+        for (var k = 0; k < COLS; k++) { // chân hàn ở mỗi ô
+          c.fillStyle = '#c08a3e'; c.beginPath(); c.arc(GRID_LEFT + (k + 0.5) * CELL_W, y + 7, 4, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#12402c'; c.beginPath(); c.arc(GRID_LEFT + (k + 0.5) * CELL_W, y + 7, 1.8, 0, Math.PI * 2); c.fill();
+        }
+        c.fillStyle = '#b7c0c7'; c.fillRect(GRID_RIGHT + 4, y + CELL_H / 2 - 13, TABLE_W - GRID_RIGHT, 26); // cổng mạng
+        c.fillStyle = '#23262b'; c.fillRect(GRID_RIGHT + 10, y + CELL_H / 2 - 7, TABLE_W - GRID_RIGHT, 14);
+      }
+      c.strokeStyle = '#4f8a6c'; c.lineWidth = 1; c.beginPath();
+      for (var a = 0; a <= COLS; a++) { c.moveTo(GRID_LEFT + a * CELL_W, GRID_TOP); c.lineTo(GRID_LEFT + a * CELL_W, GRID_BOTTOM); }
+      for (var b = 0; b <= ROWS; b++) { c.moveTo(GRID_LEFT, GRID_TOP + b * CELL_H); c.lineTo(GRID_RIGHT, GRID_TOP + b * CELL_H); }
+      c.stroke();
+      c.fillStyle = '#123f2c'; c.fillRect(0, GRID_TOP - 4, GRID_LEFT, GRID_BOTTOM - GRID_TOP + 8);
+      c.strokeStyle = '#e8dcb4'; c.lineWidth = 2; c.strokeRect(0, GRID_TOP - 4, GRID_LEFT, GRID_BOTTOM - GRID_TOP + 8);
+      boMach = { cv: cv, ti: ti };
+    }
+    ctx.drawImage(boMach.cv, 0, 0, TABLE_W, TABLE_H);
+  }
+
   function render() {
     ctx.save();
     ctx.clearRect(0, 0, TABLE_W, TABLE_H);
 
-    // nền bàn
-    var bgGrad = ctx.createLinearGradient(0, 0, 0, TABLE_H);
-    bgGrad.addColorStop(0, '#161a34');
-    bgGrad.addColorStop(1, '#0b0d20');
-    ctx.fillStyle = bgGrad;
-    roundRect(ctx, 0, 0, TABLE_W, TABLE_H, 16);
-    ctx.fill();
-
-    // khu vực Server bên trái
-    var srvGrad = ctx.createLinearGradient(0, 0, GRID_LEFT, 0);
-    srvGrad.addColorStop(0, 'rgba(79,107,255,.28)');
-    srvGrad.addColorStop(1, 'rgba(79,107,255,.05)');
-    ctx.fillStyle = srvGrad;
-    ctx.fillRect(0, GRID_TOP - 4, GRID_LEFT, GRID_BOTTOM - GRID_TOP + 8);
-    ctx.strokeStyle = 'rgba(143,164,255,.5)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(GRID_LEFT, GRID_TOP - 4);
-    ctx.lineTo(GRID_LEFT, GRID_BOTTOM + 4);
-    ctx.stroke();
-
-    // lưới các hàng/cột
+    veBoMach();
     for (var r = 0; r < ROWS; r++) {
       var ry = GRID_TOP + r * CELL_H;
-      ctx.fillStyle = (r % 2 === 0) ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.015)';
-      ctx.fillRect(GRID_LEFT, ry, COLS * CELL_W, CELL_H);
+      drawServerMark(GRID_LEFT / 2, ry + CELL_H / 2 - 6); // máy chủ ở đầu mỗi hàng
 
-      // icon server nhỏ ở đầu mỗi hàng
-      drawServerMark(GRID_LEFT / 2, ry + CELL_H / 2 - 6);
-
-      // Xe cắt cỏ — mạng chót của hàng này, cứu 1 lần rồi biến mất
+      // Ổ sao lưu: mạng chót của hàng này, cứu một lần rồi biến mất
       var mw = mowers[r];
       if (mw && mw.alive) {
         drawBackupMark(GRID_LEFT / 2, ry + CELL_H - 10);
       } else if (mw && mw.sweepTimer > 0) {
         ctx.save();
-        ctx.globalAlpha = Math.max(0, mw.sweepTimer / 26) * 0.35;
-        ctx.fillStyle = '#35d18a';
+        ctx.globalAlpha = Math.max(0, mw.sweepTimer / 26) * 0.6;
+        ctx.fillStyle = '#8fe3a8';
         ctx.fillRect(GRID_LEFT, ry, COLS * CELL_W, CELL_H);
         ctx.restore();
       }
     }
-    ctx.strokeStyle = 'rgba(255,255,255,.06)';
-    ctx.lineWidth = 1;
-    for (var c = 0; c <= COLS; c++) {
-      var lx = GRID_LEFT + c * CELL_W;
-      ctx.beginPath(); ctx.moveTo(lx, GRID_TOP); ctx.lineTo(lx, GRID_BOTTOM); ctx.stroke();
-    }
-    for (var rr = 0; rr <= ROWS; rr++) {
-      var ly = GRID_TOP + rr * CELL_H;
-      ctx.beginPath(); ctx.moveTo(GRID_LEFT, ly); ctx.lineTo(GRID_RIGHT, ly); ctx.stroke();
-    }
-
     // ô đang hover (khi đã chọn 1 lá chắn)
     if (hoverCell && selectedDefId && !gameOver) {
       var canAfford = data >= DEF_BY_ID[selectedDefId].cost;
@@ -1208,18 +1207,11 @@
       var ok = canAfford && !occupied;
       ctx.save();
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = ok ? 'rgba(102,224,208,.9)' : 'rgba(226,59,59,.9)';
+      ctx.strokeStyle = ok ? '#fff3b0' : '#ff8a75';
       ctx.lineWidth = 2;
       ctx.strokeRect(GRID_LEFT + hoverCell.col * CELL_W + 3, GRID_TOP + hoverCell.row * CELL_H + 3, CELL_W - 6, CELL_H - 6);
       ctx.restore();
     }
-
-    // vùng cảnh báo mép phải (nơi zombie xuất hiện)
-    var warnGrad = ctx.createLinearGradient(GRID_RIGHT - 20, 0, GRID_RIGHT + 20, 0);
-    warnGrad.addColorStop(0, 'rgba(226,59,59,0)');
-    warnGrad.addColorStop(1, 'rgba(226,59,59,.18)');
-    ctx.fillStyle = warnGrad;
-    ctx.fillRect(GRID_RIGHT - 20, GRID_TOP - 4, 40, GRID_BOTTOM - GRID_TOP + 8);
 
     defenders.forEach(drawDefender);
     projectiles.forEach(drawProjectile);
@@ -1298,18 +1290,11 @@
     var pad = 5;
     var bx = d.x - CELL_W / 2 + pad, by = d.y - CELL_H / 2 + pad, bw = CELL_W - pad * 2, bh = CELL_H - pad * 2;
 
-    ctx.shadowColor = 'rgba(0,0,0,.35)';
-    ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
-    var cardGrad = ctx.createLinearGradient(bx, by, bx, by + bh);
-    cardGrad.addColorStop(0, 'rgba(255,255,255,.14)');
-    cardGrad.addColorStop(1, 'rgba(255,255,255,.05)');
-    ctx.fillStyle = cardGrad;
-    roundRect(ctx, bx, by, bw, bh, 10);
-    ctx.fill();
-    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.fillStyle = '#0f3726'; roundRect(ctx, bx + 2, by + 3, bw, bh, 6); ctx.fill();
+    ctx.fillStyle = '#f4f1e6'; roundRect(ctx, bx, by, bw, bh, 6); ctx.fill();
     ctx.strokeStyle = (d.stunned || (d.hijacked && !d.verified)) ? '#e2793b' : d.type.ring;
     ctx.lineWidth = d.stunned || (d.hijacked && !d.verified) ? 2.4 : 1.6;
-    roundRect(ctx, bx, by, bw, bh, 10);
+    roundRect(ctx, bx, by, bw, bh, 6);
     ctx.stroke();
 
     var img = images[d.type.id];
@@ -1352,9 +1337,8 @@
     ctx.beginPath();
     ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
     ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 8;
     ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.restore();
   }
 
@@ -1387,7 +1371,7 @@
 
     ctx.beginPath();
     ctx.arc(zx + 2, zy + 4, r, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(0,0,0,.3)';
+    ctx.fillStyle = '#0f3726';
     ctx.fill();
 
     ctx.globalAlpha = hidden ? 0.4 : 1;
@@ -1395,12 +1379,9 @@
     ctx.beginPath();
     ctx.arc(zx, zy, r, 0, Math.PI * 2);
     var flashy = z.hitFlash > 0;
-    var zg = ctx.createRadialGradient(zx - r * 0.3, zy - r * 0.3, 2, zx, zy, r);
-    zg.addColorStop(0, flashy ? '#ffffff' : (z.attacking ? '#5a2e2e' : '#241a33'));
-    zg.addColorStop(1, flashy ? '#c9c9c9' : (z.attacking ? '#2c1414' : '#12101c'));
-    ctx.fillStyle = zg;
+    ctx.fillStyle = flashy ? '#ffffff' : (z.attacking ? '#ffd2c2' : '#e9e4f2');
     ctx.fill();
-    ctx.strokeStyle = z.attacking ? '#e2793b' : 'rgba(255,255,255,.25)';
+    ctx.strokeStyle = z.attacking ? '#c4281c' : '#23262b';
     ctx.lineWidth = 1.4;
     ctx.stroke();
     if (z.hitFlash > 0) z.hitFlash--;
@@ -1470,7 +1451,7 @@
       card.innerHTML =
         iconHtml +
         '<div class="pz-shop-name">' + type.name + '</div>' +
-        '<div class="pz-shop-cost"><i class="fa-solid fa-database" aria-hidden="true"></i> ' + type.cost + '</div>' +
+        '<div class="pz-shop-cost">' + type.cost + '</div>' +
         '<div class="pz-shop-cd">' + (cd > 0 ? Math.ceil(cd / 60) + 's' : '') + '</div>';
       card.addEventListener('click', function () {
         if (gameOver) return;
@@ -1566,7 +1547,7 @@
           loadoutSelected.splice(idx, 1);
         } else {
           if (loadoutSelected.length >= LOADOUT_SIZE) {
-            showToast('Chọn tối đa ' + LOADOUT_SIZE + ' linh vật. Bỏ bớt 1 linh vật trước.', 1800);
+            showToast('Chọn tối đa ' + LOADOUT_SIZE + ' lá chắn. Bỏ bớt một cái trước.', 1800);
             return;
           }
           loadoutSelected.push(type.id);

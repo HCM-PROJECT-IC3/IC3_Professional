@@ -26,7 +26,7 @@ function RealmLadder() {
         return (
           <li key={r.id} className="flex flex-col items-center gap-1 text-center" aria-current={cur ? 'step' : undefined}>
             <RealmSeal realm={r.id} size={36} className={cn(!passed && !cur && 'opacity-35 grayscale')} />
-            <span className={cn('text-[10px] leading-tight sm:text-xs', cur ? 'font-semibold text-foreground' : 'text-muted-foreground')}>{r.name}</span>
+            <span className={cn('text-[12px] leading-tight sm:text-xs', cur ? 'font-semibold text-foreground' : 'text-muted-foreground')}>{r.name}</span>
             <span className={cn('h-1 w-full rounded-full', passed ? 'bg-el-moc' : cur ? 'bg-gold' : 'bg-muted')} />
           </li>
         );

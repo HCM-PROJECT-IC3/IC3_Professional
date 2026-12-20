@@ -50,16 +50,47 @@
   }
   const chuongAt = (n, f) => keo(Math.round(Number(f) || 0), 0, Math.max(0, n - 1));
 
-  /** Bộ máy cuộn. o = { cuon (khung cuộn), canh (khung phối cảnh), tg (thế giới), ds (chặng), goc (đổi P), onChang(k), onKhung(f), onVe(fv) }.
+  // ── Bỏ vẽ vật ngoài tầm nhìn (o.loc): cảnh lớn mà máy yếu vẫn cuộn êm ──
+  /** Hình cầu bao một phần tử gốc của cảnh, tính từ transform viết sẵn của nó và các con: [x, y, z, bán kính] (toạ độ CSS, y xuống dưới). */
+  function cauBao(el) {
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    (function di(e, m) {
+      if (!e.style || e.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
+      const M = e.style.transform ? m.multiply(new DOMMatrix(e.style.transform.replace(/translate\(-50%, ?-100%\)/, ''))) : m;
+      const w = (parseFloat(e.style.width) || 0) / 2, h = (parseFloat(e.style.height) || 0) / 2;
+      if (w || h || !e.children.length || e.classList.contains('c3-nhan')) [[-w, -h], [w, -h], [-w, h], [w, h]].forEach(([x, y]) => { const p = M.transformPoint(new DOMPoint(x, y, 0)); [p.x, p.y, p.z].forEach((v, i) => { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); }); });
+      if (!w && !h) [...e.children].forEach((c) => di(c, M));
+    })(el, new DOMMatrix());
+    const c = lo.map((v, i) => (v + hi[i]) / 2);
+    return [...c, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + (el.classList.contains('c3-nhan') ? 130 : 0)];
+  }
+  /** Hình cầu c (+ du) có lọt vào khung nhìn không. kh = { P, trai, phai, tren, duoi } (px từ tâm nhìn tới 4 mép). */
+  function trongKhung(c, du, cam, kh) {
+    const r = c[3] + du, q = cam[3] * Math.PI / 180, t = -cam[4] * Math.PI / 180;
+    const dx = c[0] - cam[0], dy = c[1] + cam[1], dz = c[2] - cam[2];
+    const x = dx * Math.cos(q) + dz * Math.sin(q), z1 = -dx * Math.sin(q) + dz * Math.cos(q);
+    const y = dy * Math.cos(t) - z1 * Math.sin(t), s = -(dy * Math.sin(t) + z1 * Math.cos(t)); // s: khoảng cách phía trước camera
+    if (s < -r) return false;
+    const ngoai = (v, m) => v * kh.P - m * s > r * Math.hypot(kh.P, m);
+    return !(ngoai(x, kh.phai) || ngoai(-x, kh.trai) || ngoai(y, kh.duoi) || ngoai(-y, kh.tren));
+  }
+
+  /** Bộ máy cuộn. o = { cuon (khung cuộn), canh (khung phối cảnh), tg (thế giới), ds (chặng), goc (đổi P), onChang(k), onKhung(f), onVe(fv), lia (độ nghiêng theo chuột, bỏ trống là tắt),
+      loc(el) (số px vật có thể dời khỏi chỗ gốc, null là luôn vẽ; bỏ trống thì không lọc vật ngoài tầm nhìn) }.
       onVe chạy mỗi khung hình camera còn trôi, với vị trí cuộn đã làm mượt: dùng để di chuyển đồ vật theo cuộn.
       Mỗi chặng cao đúng 1 khung cuộn: f = scrollTop / clientHeight. Trả { den(k), coLai(), dung(), f(), k(), cam() }. */
   function chay(o) {
-    const S = { f: 0, fv: 0, k: -1, raf: 0, t: 0, P: 800, cam: camAt(o.ds, 0), muc: null }; // fv: vị trí cuộn đã làm mượt (đi cùng camera)
+    const S = { lx: 0, ly: 0, mx: 0, my: 0, f: 0, fv: 0, k: -1, raf: 0, t: 0, P: 800, cam: camAt(o.ds, 0), muc: null }; // fv: vị trí cuộn đã làm mượt (đi cùng camera)
     S.muc = S.cam.slice();
     const g = [...o.tg.querySelectorAll('.c3-g')].map((el) => [el, el.dataset.g.split(' ')]);
+    const vat = o.loc ? [...o.tg.children].map((el) => ({ el, du: o.loc(el), an: false })).filter((v) => v.du != null).map((v) => Object.assign(v, { c: cauBao(v.el) })) : [];
+    function locVat(cam) {
+      vat.forEach((v) => { const an = !trongKhung(v.c, v.du + 20, cam, S.kh); if (an !== v.an) { v.an = an; v.el.classList.toggle('is-ngoai', an); } });
+    }
     const ve = () => {
-      const [x, y, z, quay, cui] = S.cam;
+      const [x, y, z] = S.cam, quay = S.cam[3] + S.lx, cui = S.cam[4] + S.ly;
       o.tg.style.transform = `translateZ(${S.P}px) rotateX(${(-cui).toFixed(3)}deg) rotateY(${quay.toFixed(3)}deg) translate3d(${(-x).toFixed(2)}px,${y.toFixed(2)}px,${(-z).toFixed(2)}px)`;
+      if (vat.length) locVat([x, y, z, quay, cui]);
       if (o.onVe) o.onVe(S.fv);
     };
     function chang(k) {
@@ -74,6 +105,7 @@
       let xa = 0;
       S.cam = S.cam.map((v, i) => { const nv = v + (S.muc[i] - v) * a; xa = Math.max(xa, Math.abs(S.muc[i] - nv)); return nv; });
       S.fv += (S.f - S.fv) * a; xa = Math.max(xa, Math.abs(S.f - S.fv) * 100);
+      if (o.lia) { S.lx += (S.mx - S.lx) * a; S.ly += (S.my - S.ly) * a; xa = Math.max(xa, Math.abs(S.mx - S.lx) * 5, Math.abs(S.my - S.ly) * 5); }
       if (xa < 0.05) { S.cam = S.muc.slice(); S.fv = S.f; }
       ve();
       S.raf = xa < 0.05 ? 0 : requestAnimationFrame(troi);
@@ -93,19 +125,27 @@
       const w = o.canh.clientWidth || 1, h = o.canh.clientHeight || 1;
       S.P = Math.round(o.goc ? o.goc(w, h) : Math.max(w * 0.6, h * 0.55));
       o.canh.style.perspective = S.P + 'px';
+      S.kh = { P: S.P, trai: o.tg.offsetLeft, phai: w - o.tg.offsetLeft, tren: o.tg.offsetTop, duoi: h - o.tg.offsetTop }; // đo một lần, không đo lại mỗi khung hình
       cuon(); ve();
     }
     const scrollFn = () => cuon();
+    // o.lia (độ): rê chuột thì góc nhìn nghiêng theo một chút, thấy được chiều sâu của cảnh. Chỉ với chuột thật.
+    const liaFn = (e) => {
+      if (e.pointerType !== 'mouse' || reduced()) return;
+      S.mx = (e.clientX / (global.innerWidth || 1) - 0.5) * 2 * o.lia; S.my = (e.clientY / (global.innerHeight || 1) - 0.5) * o.lia;
+      if (!S.raf) { S.t = 0; S.raf = requestAnimationFrame(troi); }
+    };
+    if (o.lia) global.addEventListener('pointermove', liaFn, { passive: true });
     o.cuon.addEventListener('scroll', scrollFn, { passive: true });
     global.addEventListener('resize', coLai);
     coLai();
     return {
       den(k) { o.cuon.scrollTo({ top: keo(k, 0, o.ds.length - 1) * o.cuon.clientHeight, behavior: reduced() ? 'auto' : 'smooth' }); },
       coLai, f: () => S.f, fv: () => S.fv, k: () => S.k, cam: () => S.cam, muc: () => S.muc,
-      dung() { cancelAnimationFrame(S.raf); o.cuon.removeEventListener('scroll', scrollFn); global.removeEventListener('resize', coLai); },
+      dung() { cancelAnimationFrame(S.raf); o.cuon.removeEventListener('scroll', scrollFn); global.removeEventListener('resize', coLai); global.removeEventListener('pointermove', liaFn); },
     };
   }
 
-  global.EduCanh3D = { esc, reduced, tron, toi, sang, mat, hop, nhan, camAt, chuongAt, chay };
+  global.EduCanh3D = { esc, reduced, tron, toi, sang, mat, hop, nhan, camAt, chuongAt, cauBao, trongKhung, chay };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.EduCanh3D;
 })(typeof window !== 'undefined' ? window : globalThis);

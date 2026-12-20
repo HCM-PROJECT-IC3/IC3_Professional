@@ -12,17 +12,17 @@
   var BEST_KEY = 'ic3_mario_flappy_best';
 
   var DIFFICULTIES = [
-    { id: 'easy', name: 'Dễ', icon: '<i class="fa-solid fa-feather mf-diff-easy" aria-hidden="true"></i>', gravity: 0.30, flap: -6.0, pipeGap: 176, speed: 2.3, spacing: 265, desc: 'Khoảng hở rộng, bay chậm — hợp cho người mới làm quen.' },
-    { id: 'medium', name: 'Vừa', icon: '<i class="fa-solid fa-gauge mf-diff-medium" aria-hidden="true"></i>', gravity: 0.38, flap: -6.6, pipeGap: 152, speed: 2.9, spacing: 235, desc: 'Tốc độ & khoảng hở cân bằng — thử thách vừa phải.' },
-    { id: 'hard', name: 'Khó', icon: '<i class="fa-solid fa-fire mf-diff-hard" aria-hidden="true"></i>', gravity: 0.46, flap: -7.2, pipeGap: 130, speed: 3.5, spacing: 210, desc: 'Bay nhanh, khe hẹp — dành cho cao thủ IC3.' }
+    { id: 'easy', name: 'Dễ', gravity: 0.30, flap: -6.0, pipeGap: 176, speed: 2.3, spacing: 265, desc: 'Khe rộng, bay chậm.' },
+    { id: 'medium', name: 'Vừa', gravity: 0.38, flap: -6.6, pipeGap: 152, speed: 2.9, spacing: 235, desc: 'Khe vừa, nhanh hơn một chút.' },
+    { id: 'hard', name: 'Khó', gravity: 0.46, flap: -7.2, pipeGap: 130, speed: 3.5, spacing: 210, desc: 'Khe hẹp, bay nhanh.' }
   ];
 
   var LEVELS = [
-    { id: 1, name: 'Màn 1 — Khởi động', pipes: 6 },
-    { id: 2, name: 'Màn 2 — Tăng tốc', pipes: 8 },
-    { id: 3, name: 'Màn 3 — Thử thách', pipes: 10 },
-    { id: 4, name: 'Màn 4 — Gian nan', pipes: 12 },
-    { id: 5, name: 'Màn 5 — Chung kết', pipes: 15 }
+    { id: 1, name: 'Màn 1: Khởi động', pipes: 6 },
+    { id: 2, name: 'Màn 2: Tăng tốc', pipes: 8 },
+    { id: 3, name: 'Màn 3: Thử thách', pipes: 10 },
+    { id: 4, name: 'Màn 4: Gian nan', pipes: 12 },
+    { id: 5, name: 'Màn 5: Chung kết', pipes: 15 }
   ];
 
   var CONTEXT_KEY = 'eduquiz_minigame_context';
@@ -283,20 +283,16 @@
   /* ---------- Màn hình chọn độ khó ---------- */
   function renderPicker() {
     var best = readBest();
-    dom.subtitle.textContent = 'Chọn độ khó để bắt đầu hành trình 5 màn';
+    dom.subtitle.textContent = 'Khe hở và tốc độ thế nào thì vừa với em?';
     dom.picker.innerHTML = '';
     DIFFICULTIES.forEach(function (d) {
       var b = best[d.id];
       var card = document.createElement('button');
       card.type = 'button';
       card.className = 'mf-diff-card';
-      card.innerHTML =
-        '<div class="mf-diff-icon">' + d.icon + '</div>' +
-        '<div class="mf-diff-body">' +
-          '<div class="mf-diff-name">' + d.name + '</div>' +
-          '<div class="mf-diff-desc">' + d.desc + '</div>' +
-          '<div class="mf-diff-meta">5 màn · tăng dần độ khó</div>' +
-          (b ? '<div class="mf-diff-best"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Màn xa nhất: ' + b.bestLevel + '/5 · Điểm cao: ' + b.bestScore + '</div>' : '');
+      card.innerHTML = canhThu(d) +
+        '<b>' + d.name + '</b><span>' + d.desc + '</span>' +
+        (b ? '<span class="mf-diff-best">Xa nhất: màn ' + b.bestLevel + '/5, ' + b.bestScore + ' điểm</span>' : '');
       card.addEventListener('click', function () { startRun(d, 0); });
       dom.picker.appendChild(card);
     });
@@ -304,6 +300,20 @@
     dom.play.style.display = 'none';
     hideAllOverlays();
     state.phase = 'picker';
+  }
+
+  /** Hình trên thẻ độ khó: cùng tỉ lệ với màn chơi, khe hở đúng bằng pipeGap của mức đó. */
+  function canhThu(d) {
+    var g = d.pipeGap, y = 190 - g / 2, dat = CANVAS_H - GROUND_H;
+    function cot(x, dy) {
+      var t = y + dy, b = t + g;
+      return '<g fill="#b97a3d" stroke="#1f2d24" stroke-width="5"><path d="M' + x + ' -6h56v' + (t + 6) + 'h-56zM' + x + ' ' + b + 'h56V' + dat + 'h-56z"/>' +
+        '<path fill="#8f5a29" d="M' + (x - 8) + ' ' + (t - 22) + 'h72v22h-72zM' + (x - 8) + ' ' + b + 'h72v22h-72z"/></g>';
+    }
+    return '<svg class="mf-diff-canh" viewBox="0 0 560 ' + CANVAS_H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#b5e0f0" d="M0 0h560v420H0z"/>' +
+      '<path fill="#8cc6a0" d="M0 300q120-90 260-30t300-40v190H0z"/>' + cot(230, -10) + cot(230 + d.spacing, 24) +
+      '<path fill="#6fae4a" stroke="#1f2d24" stroke-width="5" d="M-5 ' + dat + 'h570v60H-5z"/>' +
+      '<g transform="translate(120 190)"><g class="chim"><path d="M16-5l16 6-16 8z" fill="#f2b134" stroke="#1f2d24" stroke-width="4"/><circle r="22" fill="#e8622c" stroke="#1f2d24" stroke-width="4"/><path d="M-20 2q10-16 22 0-10 16-22 0z" fill="#ffd98a" stroke="#1f2d24" stroke-width="4"/><circle cx="9" cy="-7" r="4" fill="#1f2d24"/></g></g></svg>';
   }
 
   function hideAllOverlays() {
@@ -346,7 +356,7 @@
     queue.push('flag');
     state.queue = queue;
 
-    dom.subtitle.textContent = level.name + ' — ' + state.difficulty.name;
+    dom.subtitle.textContent = level.name + ', mức ' + state.difficulty.name;
     updateHud();
     state.phase = 'playing';
     if (!state.rafId) {
@@ -400,6 +410,7 @@
     bird.y += bird.vy * dtScale;
 
     state.groundOffset = (state.groundOffset + d.speed * dtScale) % 24;
+    quang += d.speed * dtScale; // đồi và mây trôi theo quãng đường đã bay
 
     var invincible = Date.now() < state.invincibleUntil;
     var shielded = Date.now() < state.shieldUntil;
@@ -467,6 +478,7 @@
 
   function hit() {
     state.lives--;
+    rungLong();
     updateHud();
     if (window.EduSFX && window.EduSFX.play) { try { EduSFX.play('wrong'); } catch (e) {} }
     if (state.lives <= 0) {
@@ -553,8 +565,8 @@
 
     if (isLast) {
       dom.gameClearSub.textContent = isNewBest
-        ? 'Kỷ lục mới ở độ khó ' + state.difficulty.name + '.'
-        : 'Bạn đã bay qua trọn vẹn cả 5 màn ở độ khó ' + state.difficulty.name + '.';
+        ? 'Kỷ lục mới ở mức ' + state.difficulty.name + '.'
+        : 'Em đã bay trọn 5 màn ở mức ' + state.difficulty.name + '.';
       dom.gameClearStats.innerHTML = '<div>' + state.score + '<span>Điểm</span></div>';
       dom.gameClearOverlay.classList.add('show');
       return;
@@ -576,7 +588,7 @@
     saveBest(state.difficulty.id, Math.max(0, level.id - 1), state.score);
     if (window.EduSFX && window.EduSFX.play) { try { EduSFX.play('lose'); } catch (e) {} }
     recordSessionIfPossible(Math.max(0, level.id - 1), false);
-    dom.gameOverSub.textContent = 'Dừng chân ở ' + level.name + ' (độ khó ' + state.difficulty.name + ').';
+    dom.gameOverSub.textContent = 'Dừng chân ở ' + level.name + ', mức ' + state.difficulty.name + '.';
     dom.gameOverStats.innerHTML = '<div>' + state.score + '<span>Điểm</span></div>';
     dom.gameOverOverlay.classList.add('show');
   }
@@ -607,20 +619,47 @@
   }
 
   /* ---------- Vẽ ---------- */
+  var VIEN = '#1f2d24'; // một màu viền cho mọi vật
+  var quang = 0;        // quãng đường đã bay, để các lớp cảnh trôi nhanh chậm khác nhau
+  var long = [];        // lông chim rơi sau khi va cột
+  var giamDong = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function veMay(ctx) {
+    ctx.fillStyle = '#ffffff';
+    [[60, 66, 1], [330, 40, 0.8], [560, 98, 1.15], [840, 54, 0.9]].forEach(function (m) {
+      var vong = CANVAS_W + 240, x = ((m[0] - (giamDong ? 0 : quang * 0.08)) % vong + vong) % vong - 120, k = m[2];
+      ctx.beginPath();
+      ctx.arc(x, m[1], 17 * k, Math.PI, 0); ctx.arc(x + 28 * k, m[1], 25 * k, Math.PI, 0); ctx.arc(x + 60 * k, m[1], 15 * k, Math.PI, 0);
+      ctx.closePath(); ctx.fill();
+    });
+  }
+  function veDoi(ctx, mau, nhanh, y, cao, dai) {
+    var lech = giamDong ? 0 : (quang * nhanh) % dai;
+    ctx.fillStyle = mau;
+    ctx.beginPath(); ctx.moveTo(0, CANVAS_H);
+    for (var x = -lech; x <= CANVAS_W + dai; x += dai / 2) ctx.quadraticCurveTo(x - dai / 4, y - cao, x, y);
+    ctx.lineTo(CANVAS_W, CANVAS_H); ctx.closePath(); ctx.fill();
+  }
+  function rungLong() {
+    if (giamDong) return;
+    for (var i = 0; i < 7; i++) long.push({ x: BIRD_X, y: state.bird.y, vx: Math.random() * 4 - 2.6, vy: -Math.random() * 3 - 0.5, g: Math.random() * 6, t: 60 });
+  }
+  function veLong(ctx) {
+    long = long.filter(function (l) { return l.t-- > 0; });
+    long.forEach(function (l) {
+      l.x += l.vx; l.y += l.vy; l.vx *= 0.96; l.vy = Math.min(1.6, l.vy + 0.12); l.g += 0.12;
+      ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(Math.sin(l.g)); ctx.globalAlpha = Math.min(1, l.t / 20);
+      ctx.fillStyle = '#e8622c'; ctx.beginPath(); ctx.ellipse(0, 0, 8, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
+  }
+
   function draw() {
     var ctx = dom.ctx;
-    // Bầu trời
-    var sky = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
-    sky.addColorStop(0, '#17b3a3');
-    sky.addColorStop(1, '#8fa4ff');
-    ctx.fillStyle = sky;
+    ctx.fillStyle = '#b5e0f0';
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-
-    // Mây trang trí (tĩnh, chỉ để đỡ trống)
-    ctx.fillStyle = 'rgba(255,255,255,.35)';
-    [[90, 60, 30], [260, 100, 22], [520, 50, 26], [680, 120, 20]].forEach(function (c) {
-      ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, Math.PI * 2); ctx.fill();
-    });
+    veMay(ctx);
+    veDoi(ctx, '#9fd0b4', 0.18, 300, 46, 420);
+    veDoi(ctx, '#86bf8a', 0.42, 342, 30, 300);
 
     // Chướng ngại vật
     state.obstacles.forEach(function (o) {
@@ -629,57 +668,45 @@
       else if (o.type === 'flag') drawFlag(ctx, o);
     });
 
-    // Đất (sọc cuộn để tạo cảm giác di chuyển)
-    ctx.fillStyle = '#2f40b2';
-    ctx.fillRect(0, CANVAS_H - GROUND_H, CANVAS_W, GROUND_H);
-    ctx.fillStyle = 'rgba(255,255,255,.18)';
-    for (var gx = -state.groundOffset; gx < CANVAS_W; gx += 24) {
-      ctx.fillRect(gx, CANVAS_H - GROUND_H, 12, 8);
-    }
+    // Đất: cỏ ở trên, đất ở dưới, sọc cỏ cuộn theo tốc độ bay
+    var dat = CANVAS_H - GROUND_H;
+    ctx.fillStyle = '#b98a52'; ctx.fillRect(0, dat, CANVAS_W, GROUND_H);
+    ctx.fillStyle = '#6fae4a'; ctx.fillRect(0, dat, CANVAS_W, 16);
+    ctx.fillStyle = '#5a9438';
+    for (var gx = -state.groundOffset; gx < CANVAS_W; gx += 24) ctx.fillRect(gx, dat + 3, 12, 13);
+    ctx.fillStyle = VIEN; ctx.fillRect(0, dat - 2, CANVAS_W, 3);
 
+    veLong(ctx);
     drawBird(ctx);
   }
 
-  function drawPipe(ctx, o) {
-    ctx.fillStyle = '#17b3a3';
-    ctx.strokeStyle = 'rgba(0,0,0,.25)';
-    ctx.lineWidth = 2;
-    // Ống trên
-    ctx.fillRect(o.x, 0, PIPE_W, o.gapY);
-    ctx.strokeRect(o.x, 0, PIPE_W, o.gapY);
-    ctx.fillRect(o.x - 6, Math.max(0, o.gapY - 22), PIPE_W + 12, 22);
-    ctx.strokeRect(o.x - 6, Math.max(0, o.gapY - 22), PIPE_W + 12, 22);
-    // Ống dưới
-    var bottomY = o.gapY + o.gapHeight;
-    var bottomH = CANVAS_H - GROUND_H - bottomY;
-    ctx.fillRect(o.x, bottomY, PIPE_W, bottomH);
-    ctx.strokeRect(o.x, bottomY, PIPE_W, bottomH);
-    ctx.fillRect(o.x - 6, bottomY, PIPE_W + 12, 22);
-    ctx.strokeRect(o.x - 6, bottomY, PIPE_W + 12, 22);
+  function drawPipe(ctx, o) { // cột gỗ: thân có vân, đầu cột bản rộng
+    var day = CANVAS_H - GROUND_H, duoi = o.gapY + o.gapHeight;
+    ctx.strokeStyle = VIEN; ctx.lineWidth = 3;
+    [[-4, o.gapY + 4, o.gapY - 22], [duoi, day - duoi, duoi]].forEach(function (c) {
+      ctx.fillStyle = '#b97a3d'; ctx.fillRect(o.x, c[0], PIPE_W, c[1]);
+      ctx.fillStyle = '#a0672f'; ctx.fillRect(o.x + 12, c[0], 4, c[1]); ctx.fillRect(o.x + 34, c[0], 6, c[1]);
+      ctx.strokeRect(o.x, c[0], PIPE_W, c[1]);
+      ctx.fillStyle = '#8f5a29'; ctx.fillRect(o.x - 6, c[2], PIPE_W + 12, 22); ctx.strokeRect(o.x - 6, c[2], PIPE_W + 12, 22);
+    });
   }
 
-  function drawGate(ctx, o) {
-    ctx.save();
-    ctx.globalAlpha = 0.85;
-    ctx.fillStyle = '#ff8f1f';
-    ctx.fillRect(o.x, 0, GATE_W, CANVAS_H - GROUND_H);
-    ctx.restore();
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 22px Baloo 2, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('?', o.x + GATE_W / 2, CANVAS_H / 2);
+  function drawGate(ctx, o) { // cổng câu hỏi: hai cọc và tấm biển
+    var day = CANVAS_H - GROUND_H, g = o.x + GATE_W / 2;
+    ctx.strokeStyle = VIEN; ctx.lineWidth = 3;
+    ctx.fillStyle = '#d98a00'; ctx.fillRect(o.x, 0, GATE_W, day); ctx.strokeRect(o.x, -4, GATE_W, day + 4);
+    ctx.fillStyle = '#fffdf5'; ctx.fillRect(g - 24, CANVAS_H / 2 - 50, 48, 56); ctx.strokeRect(g - 24, CANVAS_H / 2 - 50, 48, 56);
+    ctx.fillStyle = VIEN; ctx.font = '800 36px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('?', g, CANVAS_H / 2 - 20);
   }
 
-  function drawFlag(ctx, o) {
-    ctx.fillStyle = '#e1e6f4';
-    ctx.fillRect(o.x, 40, FLAG_W, CANVAS_H - GROUND_H - 40);
-    ctx.fillStyle = '#ff8f1f';
-    ctx.beginPath();
-    ctx.moveTo(o.x + FLAG_W, 44);
-    ctx.lineTo(o.x + FLAG_W + 34, 58);
-    ctx.lineTo(o.x + FLAG_W, 72);
-    ctx.closePath();
-    ctx.fill();
+  function drawFlag(ctx, o) { // cờ đích bay theo gió
+    var gio = giamDong ? 0 : Math.sin(Date.now() / 160) * 5, x = o.x + FLAG_W;
+    ctx.strokeStyle = VIEN; ctx.lineWidth = 3;
+    ctx.fillStyle = '#f2f6f4'; ctx.fillRect(o.x, 40, FLAG_W, CANVAS_H - GROUND_H - 40); ctx.strokeRect(o.x, 40, FLAG_W, CANVAS_H - GROUND_H - 40);
+    ctx.fillStyle = '#d13b24'; ctx.beginPath(); ctx.moveTo(x, 46);
+    ctx.quadraticCurveTo(x + 26, 46 + gio, x + 56, 50 - gio); ctx.lineTo(x + 56, 84 - gio); ctx.quadraticCurveTo(x + 26, 82 + gio, x, 82);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   }
 
   function drawBird(ctx) {
@@ -705,28 +732,16 @@
       ctx.restore();
     }
 
-    ctx.fillStyle = '#ff8f1f';
-    ctx.beginPath();
-    ctx.arc(0, 0, BIRD_R, 0, Math.PI * 2);
-    ctx.fill();
-    // Cánh
-    ctx.fillStyle = '#ffd166';
-    ctx.beginPath();
-    ctx.ellipse(-4, 2, 8, 5, -0.3, 0, Math.PI * 2);
-    ctx.fill();
-    // Mỏ
-    ctx.fillStyle = '#ffb938';
-    ctx.beginPath();
-    ctx.moveTo(BIRD_R - 3, -2);
-    ctx.lineTo(BIRD_R + 8, 2);
-    ctx.lineTo(BIRD_R - 3, 6);
-    ctx.closePath();
-    ctx.fill();
-    // Mắt
-    ctx.fillStyle = '#1b2036';
-    ctx.beginPath();
-    ctx.arc(5, -5, 2.4, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.strokeStyle = VIEN; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+    // Đuôi, mỏ, thân
+    ctx.fillStyle = '#b9461a'; ctx.beginPath(); ctx.moveTo(-12, -4); ctx.lineTo(-26, -8); ctx.lineTo(-24, 5); ctx.lineTo(-12, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f2b134'; ctx.beginPath(); ctx.moveTo(12, -4); ctx.lineTo(25, 1); ctx.lineTo(12, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e8622c'; ctx.beginPath(); ctx.arc(0, 0, BIRD_R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = VIEN; ctx.beginPath(); ctx.arc(6, -5, 2.6, 0, Math.PI * 2); ctx.fill();
+    // Cánh: đang bay lên thì cụp xuống, đang rơi thì giang lên
+    ctx.translate(-4, 1);
+    ctx.rotate(Math.max(-0.9, Math.min(0.7, -bird.vy / 7)));
+    ctx.fillStyle = '#ffd98a'; ctx.beginPath(); ctx.ellipse(-6, 0, 11, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
     ctx.restore();
   }

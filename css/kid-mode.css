@@ -61,7 +61,7 @@ body.kid-mode .option-btn.selected.c0, body.kid-mode .option-btn.selected.c1,
 body.kid-mode .option-btn.selected.c2, body.kid-mode .option-btn.selected.c3,
 body.kid-mode .option-btn.selected.c4, body.kid-mode .option-btn.selected.c5 {
   background: var(--purple); border-color: var(--purple); color: #fff;
-  box-shadow: 0 6px 20px rgba(47,64,178,.4); transform: none;
+  box-shadow: 0 6px 20px rgba(16,24,40,0.18); transform: none;
   padding-right: 8.5rem;
 }
 body.kid-mode .option-btn.selected .option-marker { background: #fff; border-color: #fff; color: var(--purple-ink); box-shadow: none; }
@@ -251,7 +251,7 @@ body.mc-open { overflow: hidden; }
 }
 .mc-btn:hover { transform: translateY(-2px); }
 .mc-btn:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
-.mc-btn-flip  { background: var(--purple); box-shadow: 0 4px 16px rgba(47,64,178,.4); }
+.mc-btn-flip  { background: var(--purple); box-shadow: 0 4px 16px rgba(16,24,40,0.18); }
 .mc-btn-know  { background: var(--green); box-shadow: 0 4px 16px rgba(33,179,107,.4); }
 .mc-btn-again { background: var(--card); color: var(--text); border-color: var(--yellow); }
 
