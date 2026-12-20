@@ -23,6 +23,11 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 20/12/2026 (4) — Sửa lỗi dựng trang trên Cloudflare
+
+- Từ 18/12 bản dựng `ic3-professional` bị chặn vì tệp `GhiBangTuan.gs` của Sổ đầu bài. Nay cho phép riêng tệp này;
+  mọi tệp `.gs` khác vẫn bị chặn.
+
 ## 20/12/2026 (3) — Sân trường: dựng bằng 3D thật
 
 - **Cảnh 3D**: sân trường và cổng trường có phối cảnh, bóng nắng, vật liệu từ ảnh chụp thật (ngói, vôi, gạch, nhựa đường), nhìn được vào trong phòng học

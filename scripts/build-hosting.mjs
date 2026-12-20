@@ -188,7 +188,8 @@ function checkLimits(out) {
       if (sz > r.max) { r.max = sz; r.maxPath = rel; }
       if (sz > 25 * 1048576) r.problems.push(`${rel}: ${(sz / 1048576).toFixed(1)} MB > 25 MiB (Cloudflare Pages)`);
       // Chốt chặn (Prompt 08): mã máy chủ / sao lưu / bí mật KHÔNG bao giờ được phát, dù firebase.json quên bỏ.
-      if (/\.(gs|bundle|patch|pem|key)$|(^|\/)(\.env[^/]*|firestore\.rules|untracked\.tar|MANIFEST\.txt)$/.test(rel)) r.problems.push(`${rel}: file không được phát công khai`);
+      // Ngoại lệ DUY NHẤT: GhiBangTuan.gs — Sổ đầu bài tải tệp này cho nút chép mã; tệp không chứa mã bảo vệ hay ID Sheet.
+      if (rel !== 'js/so-dau-bai/apps-script/GhiBangTuan.gs' && /\.(gs|bundle|patch|pem|key)$|(^|\/)(\.env[^/]*|firestore\.rules|untracked\.tar|MANIFEST\.txt)$/.test(rel)) r.problems.push(`${rel}: file không được phát công khai`);
     }
   };
   walk(out);
