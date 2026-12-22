@@ -93,8 +93,31 @@
 /* Thanh trên: không còn thẻ chọn vai; phòng nào cũng có đường về sân */
 #arRoles, .ar-solo-switch { display: none !important; }
 #arHome[data-role="san"] .not-san { display: none !important; }
-.sn-ve { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .1rem 0 1rem; } .sn-ve b { font-size: 1.15rem; }
+/* Thanh đầu phòng (12/2026): "← Sân trường / Tên phòng" là đường đi, không phải thẻ chọn; dưới là MỘT dòng Việc của em.
+   Trước đây 3–4 nút cùng kiểu (Về sân trường, tên phòng, Tham quan phòng, Ra sân cầu lông) trông như các thẻ, em không biết mình đang ở đâu. */
+.sn-ve { grid-column: 1 / -1; display: grid; gap: .55rem; margin: .1rem 0 1.1rem; }
+.sn-ve-dau { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; min-width: 0; }
+.sn-ve-lui { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: .3rem .8rem; border: 1px solid var(--border, rgba(127, 140, 160, .4)); border-radius: 8px; background: none; color: var(--text); font: 600 .95rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.sn-ve-lui:hover { border-color: var(--purple); } .sn-ve-lui:focus-visible, .sn-ve-tq:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.sn-ve-gach { color: var(--muted); font-size: 1.1rem; }
+.sn-ve-ten { margin: 0; min-width: 0; font: 700 clamp(1.15rem, 1.6vw, 1.4rem)/1.25 Inter, system-ui, sans-serif; color: var(--text); }
+.sn-ve-tq { margin-left: auto; min-height: 40px; padding: 0 .2rem; border: 0; background: none; color: var(--purple-ink, var(--purple)); font: 600 .92rem/1.2 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.sn-ve-nv { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin: 0; padding: .55rem .8rem; border: 1px solid var(--border, rgba(127, 140, 160, .28)); border-left: 4px solid var(--purple); border-radius: 8px; background: var(--card, rgba(127, 140, 160, .08)); color: var(--text); font-size: .98rem; line-height: 1.45; }
+.sn-ve-nv[hidden] { display: none; }
+.sn-ve-nv > b { padding: .05rem .55rem; border-radius: 999px; background: rgba(56, 152, 236, .16); color: var(--purple-ink, var(--text)); font-size: .86rem; white-space: nowrap; }
+.sn-ve-nv > b.is-xong { background: rgba(47, 160, 90, .16); }
+.sn-ve-nv.is-khac { border-left-color: #e2a42c; }
+.sn-ve-nv > span:not(.sn-tien) { flex: 1 1 16rem; min-width: 0; }
+.sn-ve-nv .sn-tien { flex: 0 1 18rem; }
+.sn-buoc { color: var(--muted); font-size: .82rem; font-weight: 600; white-space: nowrap; }
 #arHome[data-role="san"] .sn-ve, #arHome.is-invite .sn-ve { display: none; }
+/* Trong phòng: không lặp lại những thứ đã có ở sân. Tranh cảnh (sân đã có cảnh theo mùa; Đổi cảnh ở Bảng tin), nút Tủ đồ (ở cổng trường)
+   và nút Linh vật (bấm vào hình đại diện cạnh biệt danh là mở). Thầy cô vẫn giữ tranh để chiếu. */
+#arHome:is([data-role="student"], [data-role="solo"], [data-role="minigame"]) > .vn-canh,
+#arHome:is([data-role="solo"], [data-role="minigame"]) .ar-hero .ar-btn-pack { display: none !important; }
+@media (min-width: 900px) { .ar-body #arHome[data-role="student"]:not([hidden]) { display: block; } }
+.ar-deck-cau { margin: .6rem 0 0; font-size: .9rem; }
+@media (max-width: 620px) { .sn-ve-tq { margin-left: 0; } .sn-ve-nv { font-size: .95rem; } }
 
 /* Cửa phòng, cổng, tủ đồ: cả mặt tiền là chỗ bấm (dễ bấm cho em nhỏ); nơi cần đến thì cửa sáng nhẹ, có dấu Đến đây */
 .sn-cho { position: absolute; z-index: 250; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }

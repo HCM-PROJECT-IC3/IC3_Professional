@@ -42,7 +42,7 @@
     const vet = (x, y, rx, ry, m, a) => { g.save(); g.translate(px(x), py(y)); g.scale(rx / .2 * W, ry / .26 * W); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, m); r.addColorStop(.5, m + '80'); r.addColorStop(1, m + '00'); g.globalAlpha = a; g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); };
     vet(0, .058, .058, .036, sang, .45); vet(0, -.012, .007, .024, sang, .35); vet(0, -.084, .020, .014, sang, .25);
     [-1, 1].forEach((s) => {
-      vet(s * .046, -.034, .027, .021, hong, o.lon ? .26 : .44); vet(s * MX, MY + .007, .025, .012, toi, .20); vet(s * MX, MY - .013, .020, .006, toi, .10); vet(s * .0082, -.0375, .0052, .0034, tronMau(da, '#4a1c12', .55), .85);
+      vet(s * .046, -.034, .027, .021, hong, o.lon ? .26 : .44); vet(s * MX, MY + .007, .025, .012, toi, .20); vet(s * MX, MY - .013, .020, .006, toi, .10); g.save(); g.globalAlpha = o.lon ? .30 : .22; g.strokeStyle = toi; g.lineWidth = 2; g.beginPath(); g.moveTo(px(s * (MX - .017)), py(MY + .016)); g.quadraticCurveTo(px(s * (MX + .002)), py(MY + .025), px(s * (MX + .020)), py(MY + .015)); g.stroke(); g.restore(); /* nếp mí trên */ vet(s * .0082, -.0375, .0052, .0034, tronMau(da, '#4a1c12', .55), .85);
       vet(s * .078, -.02, .018, .07, toi, .22); vet(s * .024, -.057, .006, .008, toi, .28);
     });
     vet(0, -.029, .011, .009, hong, .34); vet(0, -.041, .014, .005, toi, .34); vet(0, -.072, .016, .004, toi, .30); vet(0, -.104, .05, .014, toi, .42);
@@ -68,11 +68,12 @@
   function tranhMat() {
     if (anhMat) return anhMat;
     const W = 256, c = S3.khungVe(W, W), g = c.getContext('2d'), q = S3.ngau(9), O = W / 2, vong = (x, y, r, m) => { g.fillStyle = m; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-    const n = g.createRadialGradient(O, O, 30, O, O, O); n.addColorStop(0, '#ffffff'); n.addColorStop(.62, '#f4efea'); n.addColorStop(1, '#d9bfb2'); g.fillStyle = n; g.fillRect(0, 0, W, W);
+    const n = g.createRadialGradient(O, O, 30, O, O, O); n.addColorStop(0, '#f8f5f1'); n.addColorStop(.62, '#ece5de'); n.addColorStop(1, '#cdb2a5'); /* lòng trắng xám ấm, không trắng tinh */ g.fillStyle = n; g.fillRect(0, 0, W, W);
     const R = 65; vong(O, O + 2, R + 3, 'rgba(30,14,8,.55)'); /* tròng đen bằng nửa nhãn cầu như mắt thật, hai bên còn lòng trắng */ const r = g.createRadialGradient(O, O + 26, 6, O, O, R); r.addColorStop(0, '#8a5230'); r.addColorStop(.5, '#54301c'); r.addColorStop(1, '#1d0f0a'); vong(O, O + 2, R, r);
     for (let i = 0; i < 90; i++) { const a = q() * 6.283, l = .5 + q() * .4; g.strokeStyle = q() > .5 ? 'rgba(190,120,70,.20)' : 'rgba(20,8,4,.25)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(O + Math.cos(a) * R * .44, O + 2 + Math.sin(a) * R * .44); g.lineTo(O + Math.cos(a) * R * l, O + 2 + Math.sin(a) * R * l); g.stroke(); }
     vong(O, O + 2, 27, '#070303'); const b = g.createLinearGradient(0, O - R, 0, O); b.addColorStop(0, 'rgba(8,4,3,.62)'); b.addColorStop(1, 'rgba(8,4,3,0)'); vong(O, O + 2, R, b);
-    vong(O - 20, O - 22, 10, '#ffffff'); vong(O + 22, O + 25, 5, 'rgba(255,255,255,.55)');
+    const mt = g.createLinearGradient(0, 70, 0, 118); mt.addColorStop(0, 'rgba(70,38,28,.42)'); mt.addColorStop(1, 'rgba(70,38,28,0)'); g.fillStyle = mt; g.fillRect(0, 0, W, 118); /* bóng mềm mí trên đổ ngang cả lòng trắng lẫn tròng */
+    vong(O - 19, O - 20, 7, '#ffffff'); /* một đốm sáng nhỏ trên tròng */
     anhMat = new T.CanvasTexture(c); anhMat.colorSpace = T.SRGBColorSpace; anhMat.anisotropy = 8; return anhMat;
   }
   let gMat = null, mMat = null; const khoMi = {};

@@ -318,6 +318,7 @@
     if ($('arLich')) $('arLich').addEventListener('click', (e) => {
       const b = e.target.closest('[data-do]'), ch = e.target.closest('[data-choi]'), S = global.EduArenaSan;
       if (ch && S) { $('arLich').close(); if (ch.dataset.choi === 'cau') S.moCau(); else S.moTT(ch.dataset.choi); return; }
+      if (e.target.closest('[data-doi-canh]')) { $('arLich').close(); open(); return; } /* Đổi cảnh ở Bảng tin (trong phòng không còn tranh đầu trang) */
       if (b) answer(+b.dataset.do);
       else if (e.target === $('arLich') || e.target.closest('[data-canh-close]')) $('arLich').close();
     });

@@ -288,7 +288,10 @@
     const BC = global.EduArenaBanCore, B = global.EduArenaBan, col = document.querySelector('.lobby-col-more');
     if (!BC || !B || !col || document.getElementById('lobbySan')) return;
     const { ten, p } = hoSo(), d = p.daily && p.daily.day === homNay() ? p.daily.correct || 0 : 0;
-    const nv = BC.nhiemVu(p, { correct: Math.min(20, d), goal: 20 });
+    // Cùng chuỗi việc với sân trường: câu Sổ tay đến hạn ôn và nhiệm vụ Hành trình đã xong (đọc máy này, 0 Firebase)
+    let on = 0;
+    try { const W = global.EduWrongbook, st = W && ten && W.findByName(ten), now = Date.now(); if (st) on = Object.values(W.studentBook(st.key).items || {}).filter((it) => it.due <= now).length; } catch (e) { /* không có sổ tay: bỏ bước ôn */ }
+    const nv = BC.nhiemVu(p, { correct: Math.min(20, d), goal: 20 }, { on, ht: BC.htXong(p, homNay()), homNay: homNay() });
     const S = global.EduSeason, ngay = S && S.ngayTuUrl ? S.ngayTuUrl(location.search) : null;
     const c = S ? S.tuUrl(location.search, ngay || undefined) : null;
     const L = S && S.lich ? S.lich(ngay || undefined) : null;

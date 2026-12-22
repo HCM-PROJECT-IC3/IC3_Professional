@@ -50,6 +50,7 @@
 .vn-pick-head h2 { position: relative; margin: 0; font: 800 1.3rem/1.25 'Baloo 2', Inter, system-ui, sans-serif; letter-spacing: .01em; color: #fff6e0; }
 .vn-pick-head button { position: relative; min-height: 40px; padding: 0 1rem; border: 2px solid #f2d79a; border-radius: 6px; background: #7a2419; color: #fff6e0; font: 700 .95rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
 .vn-pick-head button:hover { background: #5e1b12; }
+.vn-pick-head [data-doi-canh] { margin-left: auto; }
 .vn-pick-head button:focus-visible { outline: 3px solid #f2c14f; outline-offset: 2px; }
 
 /* Nút nhảy tới nhóm: dính dưới cổng */

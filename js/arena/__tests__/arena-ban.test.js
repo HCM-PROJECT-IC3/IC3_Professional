@@ -70,6 +70,29 @@ t('nhiệm vụ dẫn em đi lần lượt từng phòng, phòng của nhiệm v
   assert.strictEqual(B.nhiemVu({ games: 5, sanDi: { tv: 1, tt: 1, bt: 1 } }, { correct: 4, goal: 20 }).phong, 'tin');
   Object.values(B.PHONG).forEach((x) => assert(x.ten && x.muc && !/!| — /.test(x.muc)));
 });
+t('việc trong ngày: Luyện → Ôn câu sai (mỗi ngày 1 lần) → Hành trình → xong; mỗi lúc chỉ 1 việc, có bước i/n', () => {
+  const homNay = '2026-12-22', p = { games: 9, sanDi: { tv: 1, tt: 1, bt: 1 } };
+  let nv = B.nhiemVu(p, { correct: 7, goal: 20 }, { on: 4, ht: 0, homNay });
+  assert.deepStrictEqual([nv.id, nv.phong, nv.tien.co, nv.tien.can, nv.buoc.i, nv.buoc.n], ['ngay', 'tin', 7, 20, 1, 3]);
+  assert(!/\d+\/|đã đúng/.test(nv.viec), 'chữ không nhắc lại số đã có trên thanh tiến độ');
+  // trận quiz Hành trình cũng tính câu đúng: vào Phòng Truyền thống không bị coi là nhầm phòng, chữ nói rõ
+  assert(/Hành trình/.test(nv.viec) && B.vaoPhong(p, 'tt', nv) === 'vao' && B.vaoPhong(p, 'tv', nv) === 'nham');
+  nv = B.nhiemVu(p, { correct: 20, goal: 20 }, { on: 4, ht: 0, homNay });
+  assert.deepStrictEqual([nv.id, nv.phong, nv.buoc.i], ['on', 'tv', 2]);
+  p.sanDi.tvNgay = homNay; // đã vào Thư viện hôm nay
+  nv = B.nhiemVu(p, { correct: 20, goal: 20 }, { on: 4, ht: 1, homNay });
+  assert.deepStrictEqual([nv.id, nv.phong, nv.tien.co, nv.buoc.i, nv.buoc.n], ['ht', 'tt', 1, 3, 3]);
+  nv = B.nhiemVu(p, { correct: 20, goal: 20 }, { on: 4, ht: 3, homNay });
+  assert.deepStrictEqual([nv.id, nv.phong, nv.buoc.i, nv.buoc.n], ['xong', null, 3, 3]);
+  // hôm sau: bước ôn quay lại nếu còn câu đến hạn; không có câu đến hạn thì không có bước ôn
+  assert.strictEqual(B.nhiemVu(p, { correct: 20, goal: 20 }, { on: 2, ht: 0, homNay: '2026-12-23' }).id, 'on');
+  const k = B.nhiemVu(p, { correct: 0, goal: 20 }, { on: 0, ht: 0, homNay: '2026-12-23' });
+  assert.strictEqual(k.buoc.n, 2);
+  // Hành trình: đọc số nhiệm vụ đã xong mà không tạo dữ liệu mới
+  assert.strictEqual(B.htXong({ quest: { day: { date: homNay, done: ['a', 'b'] } } }, homNay), 2);
+  assert.strictEqual(B.htXong({ quest: { day: { date: '2026-12-21', done: ['a'] } } }, homNay), 0);
+  assert.strictEqual(B.htXong({}, homNay), 0);
+});
 t('vào phòng: khoá, nhầm hay vào; Lớp học luôn vào được (có mã của thầy cô là vào ngay)', () => {
   const moi = { games: 0 }, nv = B.nhiemVu(moi);
   assert.strictEqual(B.vaoPhong(moi, 'tv', nv), 'khoa'); assert.strictEqual(B.vaoPhong(moi, 'tin', nv), 'vao'); assert.strictEqual(B.vaoPhong(moi, 'lop', nv), 'vao');
