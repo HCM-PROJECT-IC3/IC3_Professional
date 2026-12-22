@@ -41,6 +41,9 @@
   ['pointerdown', 'keydown'].forEach(function (evt) {
     global.addEventListener(evt, unlock, { once: true, passive: true });
   });
+  // Tạo AudioContext lúc trang rảnh (nó nằm im ở trạng thái tạm dừng): lần bấm đầu tiên chỉ còn resume() rất nhẹ,
+  // không phải chờ tạo bộ âm thanh (khoảng 50 ms trên máy yếu) ngay lúc em đang thao tác.
+  if (!muted && global.requestIdleCallback) global.requestIdleCallback(function () { getCtx(); }, { timeout: 4000 });
 
   /** 1 nốt đơn: tần số, thời lượng (giây), dạng sóng, âm lượng đỉnh. */
   function tone(freq, dur, type, peak, delay) {

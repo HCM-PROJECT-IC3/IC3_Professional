@@ -23,6 +23,122 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 22/12/2026 — Câu hỏi trong trò chơi phải đọc kỹ; người lớn đúng tỉ lệ
+
+- **Câu hỏi trong cầu lông và 4 môn thể thao** (`js/arena/arena-hoc.js`, dùng chung):
+  - Nút đáp án khoá trong lúc em đọc: vạch "Đọc kỹ câu hỏi" chạy 1,5 đến 4,5 giây tuỳ độ dài câu và đáp án; bấm sớm không tính. Hết vạch thì hiện "Chọn đáp án đúng".
+  - Trả lời sai: câu đó được hỏi lại sau 2 câu nữa (một lần), đầu câu ghi "Hỏi lại câu em trả lời sai lúc nãy". Lời giải ghi "Câu này sẽ được hỏi lại."
+  - Sau câu sai, nút ra sân chờ 2,5 giây (nền vàng đầy dần) để em đọc đáp án đúng và lời giải.
+  - Đúng liền từ 2 câu trở lên thì đầu câu hiện "Đúng liền N câu".
+  - Không gọi mạng.
+- **Cân bằng học và chơi** (học sinh; thầy cô xem thử không bị giới hạn):
+  - Lượt ra sân: mỗi ngày 2 trận thể thao hoặc cầu lông miễn phí. Cứ 5 câu đúng ở chế độ học (Phòng Tin học, Phòng cả lớp) thêm 1 lượt;
+    câu đúng trong trò chơi không tính. Hết lượt thì nút Vào sân, Chơi tiếp tắt và ghi còn thiếu mấy câu. Bảng tin ghi số lượt còn lại.
+  - Xu chủ yếu từ câu đúng: mỗi câu đúng 3 xu (trước 2); thắng chỉ thêm 3, 5, 8 xu (trước 6, 10, 16), cầu lông thêm 2, 4, 6 (trước 5, 10, 15).
+  - Ôn trước trận: tối đa 2 câu em sai ở trận trước được hỏi đầu tiên ở trận sau, ghi "Ôn lại câu em sai ở trận trước".
+  - Lưu trên máy (`choiNgay`, `cauSai` trong hồ sơ Đấu trường), không gọi Firebase, Apps Script.
+- Kiến trúc: ô chọn tuần (`fillWeekSelect`) chuyển từ `js/models/teaching-schedule.model.js` sang `js/ui/week-select.js`
+  (tầng Domain không đụng DOM, `check-architecture` qua lại). Nơi gọi giữ nguyên `EduModels.TeachingSchedule.fillWeekSelect`.
+- **Người lớn** (thầy cô, bảo vệ, thủ thư...): đầu nhỏ lại cho đúng tỉ lệ người lớn (cao chừng bảy đầu, trước chừng sáu).
+  Mặt dài hơn, mũi cao hơn, má phẳng, cằm rõ; mắt nhỏ hơn mắt trẻ em.
+
+## 22/12/2026 — Thể thao: thử thách hôm nay; nhân vật: mắt, đồ thể dục giống thật hơn
+
+- **Thử thách hôm nay**: mỗi ngày một môn với một việc cần làm, ví dụ "Bóng rổ, ghi 2 quả sạch lưới", "Chạy vượt rào, về đích không vấp rào nào",
+  "trả lời đúng hết các câu hỏi". Làm xong được thêm 15 xu, mỗi ngày một lần. Thử thách hiện ở bảng chọn môn (có nút Chọn môn này),
+  ở màn kết quả và ở mục Thể thao của em trên Bảng tin. Cùng ngày thì mọi máy cùng một thử thách. Chỉ lưu trên máy, không gọi Firebase, Apps Script.
+- **Mặt nhân vật giống người thật hơn**:
+  - Mắt: nhãn cầu nhỏ lại, khoảng cách hai mắt bằng chừng một mắt; tròng đen bằng nửa nhãn cầu; mí trên phủ mép trên tròng đen như mắt đang thả lỏng.
+    Hốc mắt nông hơn cho vừa nhãn cầu, bóng dưới mắt nhạt đi (hết vẻ mắt lồi, thâm quầng).
+  - Sống mũi, chóp mũi rõ hơn; đường môi mảnh, nhạt hơn.
+  - Tóc: ngọn tóc cắt bằng và tròn đầu, hết kiểu tóc mái nhọn hoắt như tranh hoạt hình. Chân tóc sẫm, ngọn hơi nhạt.
+    Mái hai lớp, lọn dài ngắn không đều, vài sợi lơ thơ. Tóc buộc gồm 13 lọn mảnh xoắn nhẹ (trước là 9 lọn to như cái xúc xích).
+    Chân tóc gáy hạ xuống sát cổ, sau tai cũng có tóc: trước đây nhìn từ sau thấy nửa dưới gáy trơn da.
+- **Bản tranh 2D** (máy không có card hình, RAM dưới 3 GB, hoặc em tắt 3D): học sinh vẽ theo tỉ lệ thật, cao chừng bốn đầu
+  (trước gần ba đầu như em bé). Tay buông dọc thân, bàn tay ngang giữa đùi, có ống tay ngắn hoặc dài theo bộ đồ (trước là mẩu tay xoè ra ngang hông).
+  Vẫn là tranh phẳng hai sắc độ cho hợp cảnh vẽ; vẫy tay, đi lại vẫn cử động như cũ. Dáng ngồi, đọc sách giữ tay cũ để cầm sách.
+- **Tay chân tự nhiên hơn**:
+  - Sửa lỗi: học sinh không cầm gì vẫn gập tay trái 90 độ như đang cầm sách (`tay: 'khong'` bị coi là có cầm). Giờ hai tay buông thả.
+  - Dáng đứng: khuỷu hơi gập, cánh tay hơi xa thân, lòng bàn tay quay vào đùi; bên dồn trọng tâm gập khuỷu nhiều hơn, tay đung đưa rất nhẹ theo nhịp thở.
+  - Chân có xương bánh chè, chỗ thon dưới gối, bắp chân tròn phía sau; cẳng tay to ở gần khuỷu rồi thon dần về cổ tay.
+  - Áo sơ mi đồng phục, áo thầy cô: cổ áo khoét chữ V phía trước, thấy cổ (trước là ống trắng bó kín cổ). Khăn quàng gấp dẹt, nằm trên cổ áo.
+- **Đồ thể dục**: gấu áo, cổ tay, cổ chân có bo chun gân màu sẫm; quần có sọc trắng hai bên; khoá kéo mảnh màu bạc; cổ áo đứng cùng màu áo, viền trắng.
+- Ảnh dựng sẵn (`img/san-truong`, `img/tran3d`) đã chụp lại theo nhân vật mới. Ảnh chân dung em lưu trên máy đổi khoá thành `arena_em_anh3`
+  nên mỗi máy tự chụp lại một lần, khoá cũ được xoá.
+
+## 22/12/2026 — Sân trường: vẫy tay chào bạn, Thể thao của em trên Bảng tin
+
+- **Vẫy tay, reo mừng**: ở sân trường em bấm phím 1 để vẫy tay chào, phím 2 để reo mừng (máy cảm ứng có nút Vẫy tay ở thanh dưới).
+  Người đứng gần nhất quay sang đáp lại: bạn thì vẫy hoặc reo theo và nói "Chào bạn.", "Vui quá."; thầy cô, bác bảo vệ vẫy tay chào lại.
+  Bản 3D chỉ chọn người đứng ngang hoặc trước mặt em, để em thấy được người đáp lại (camera đứng sau lưng em).
+- **Thể thao của em** (Bảng tin, mục Lịch và sổ tem, chỉ hiện với học sinh): số trận, số thắng và kỷ lục của cầu lông, bóng rổ, nhảy dây,
+  sút phạt đền, chạy vượt rào; mỗi môn có nút Chơi để vào thẳng. Điện thoại: kỷ lục xuống dòng dưới tên môn.
+- **Quota**: 0 Firestore, 0 Apps Script (đọc kỷ lục đã lưu trên máy).
+- File: `js/arena/arena-san.js` (`cuChi`), `js/arena/san3d/s3-may.js` (`dienEm`), `js/arena/arena-viet.js` (`sportsHtml`), `css/arena-viet.css`.
+  Kiểm: `tests/e2e/suites/arena-san.mjs` (phím 1, Bảng tin).
+
+## 22/12/2026 — Đấu trường: bóng rổ, nhảy dây, sút phạt đền, chạy vượt rào; nhân vật 3D làm lại
+
+- **Trong sân trường**: Bóng rổ (chọn chỗ đứng, giữ phím cách lấy lực; trong vạch cong 2 điểm, ngoài 3 điểm) và Nhảy dây (hai bạn quay dây, bấm ngay trước
+  khi dây chạm đất, càng nhảy càng nhanh).
+- **Ngoài cổng trường**: Sút phạt đền (mỗi lượt em sút một quả rồi làm thủ môn đỡ một quả) và Chạy vượt rào (3 làn, 5 chặng, nhảy rào thấp, tránh thùng cao,
+  chạy cùng hai bạn).
+- **Gắn với câu hỏi**: mỗi lượt mở đầu bằng một câu của bộ em đang chọn ở Phòng Tin học. Đúng thì lượt đó dễ hơn (thêm quả ném, dây quay chậm, tâm ngắm vững,
+  xuất phát nhanh), sai vẫn được chơi. Câu sai vào Sổ tay câu sai, có xu, tính vào việc trong ngày. Ba mức khó, kỷ lục từng môn lưu trên máy.
+- **Lối vào**: cột bóng rổ, dây nhảy, khung thành, rào thấp đặt sẵn trong cảnh; Bống, Vy (bạn mới), Tí, Hoa rủ chơi; hàng Đi nhanh có 12 chỗ;
+  link `arena.html?vao=ro`, `day`, `sut`, `chay`.
+- **Nhân vật 3D**: đầu và mặt nặn lại (mắt có tròng thật, chớp mí, má, môi, tai), tóc xếp từng lọn, bàn tay có ngón, cổ áo bẻ, nếp vải, da có sắc hồng ở
+  chỗ khuất sáng; váy đi theo gối khi chạy nhảy. Người đứng xa dùng lưới thưa hơn để máy trường không nặng thêm nhiều.
+  Ảnh trang chủ (`img/san-truong`) và ảnh nền trận đấu (`img/tran3d`) đã chụp lại.
+- Máy yếu hoặc tắt 3D: 4 môn có bản tranh, không tải three.js.
+- **Cử động gọn hơn**: đổi dáng bằng lò xo tắt dần nên khớp tăng tốc rồi hãm êm, không còn giật ở đầu động tác (gia tốc khớp lớn nhất khi
+  đứng, quay, đi, dừng, vẫy giảm từ 281 xuống 104 rad/s²). Đứng yên thì liếc từng chỗ rồi giữ yên vài giây, liếc xa thì chớp mắt, thay cho
+  đầu lắc qua lại liên tục. Quay tại chỗ thì nhấc chân bước theo. Vẫy tay: cẳng tay dựng đứng, lắc từ khuỷu. Nhún chờ cầu không gãy nhịp.
+  Không tạo mảng mới mỗi khung hình (25 người: 0,13 → 0,10 ms mỗi khung). Bóng rổ: "Sạch lưới" kèm điểm, không còn chữ nổi đè lên.
+  Sút phạt đền: đổi vai thì bỏ động tác mừng hoặc tiếc còn dở (trước đó Bống ôm đầu lúc chuẩn bị sút, và cú sút của em có lúc không có động tác đá).
+  Nhảy dây trên điện thoại: camera đứng chếch nên ba bạn to hơn, thấy cả vòng dây.
+- **Bớt khựng** (đo với CPU giả lập chậm 4 lần, màn 1366×650: sân trường khoảng 50 khung/giây, 4 môn 72 tới 84 khung/giây):
+  - Dịch sẵn shader cho cả vật đang ẩn (hàm chung `S3.dichSan`, dùng cho sân trường, sân cầu lông, trong phòng và 4 môn). Trước đó giây đầu
+    chạy vượt rào khựng 42 tới 83 ms vì rào, thùng mới hiện lần đầu; đo lại 3 lượt không còn.
+  - Sân trường, nhãn và nút đặt lên cảnh 3D (`arena-san.js`): đọc vị trí bong bóng lời nói trước rồi mới ghi, giá trị không đổi thì không ghi.
+    Đứng yên: tính lại bố cục 1,5 → 0 ms mỗi khung.
+  - Hàng Đi nhanh lúc ẩn vẫn được dàn sẵn (cao 0, `visibility: hidden`), lần mở Bản đồ đầu tiên khỏi dựng chữ cả hàng: khung chậm nhất
+    111 tới 257 ms → 83 tới 90 ms.
+  - Âm thanh (`js/game-sfx.js`): tạo bộ âm thanh lúc trang rảnh, lần bấm đầu tiên trên trang bớt khoảng 50 ms ở máy yếu.
+  - Bóng nắng sân trường vẽ lại 2 tới 4 khung một lần (trước là mỗi khung ở mức cao), vẽ ngay khi khung bóng nhảy nấc. Đo CPU không thấy khác
+    (khung trung bình khoảng 23 ms cả trước và sau); phần đỡ là ở card đồ họa, cần thử trên máy trường.
+  - Còn lại: 1 khung khoảng 50 ms lúc dựng bảng câu hỏi (cảnh nền đứng yên).
+  - Bài test đi phím A ghi từ khung hình đầu tiên em nhích chân, không còn lúc đạt lúc trượt.
+- **Quota**: 0 Firestore, 0 Apps Script.
+- File: `js/arena/arena-tt-core.js` (luật), `arena-the-thao.js`, `arena-tt-tranh.js`, `san3d/s3-the-thao.js`, `san3d/s3-dau.js`, `css/arena-the-thao.css`.
+  Kiểm: `js/arena/__tests__/arena-tt-core.test.js`, `tests/e2e/suites/arena-the-thao.mjs`.
+
+## 21/12/2026 — Đấu trường: Sân cầu lông 3D
+
+Lấy ý từ trò Birdie Bash (cầu lông 3D, canh vòng tròn để đánh), dựng lại bằng bộ 3D và nhân vật có sẵn của Đấu trường.
+
+- **Cách chơi**: mỗi pha cầu bắt đầu bằng một câu hỏi của bộ em đang chọn ở Phòng Tin học. Đúng thì em giao cầu, sai thì bạn giao; chỉ bên giao
+  cầu ghi được điểm. Mũi tên để chạy, A Bổng, S Bỏ nhỏ, D Đập; bấm khi vòng tròn thu sát chân thì cầu đi nhanh và chính xác. Trả lời đúng
+  được thêm cú đập mạnh. Điện thoại: kéo nửa trái màn hình để chạy, ba nút đánh ở dưới.
+- **3 bạn đấu** (Bống, Nam, Minh) và **4 sân**: Nhà đa năng, Sân trường (theo mùa, giờ thật; tối thì bật đèn), Bãi biển (thắng 2 trận), Sân đình
+  đêm hội (thắng 5 trận). Ba sân ngoài trời có gió làm lệch cầu.
+- **Lối vào**: góc sân có lưới của Nam và Bống ở Sân trường, nút "Sân cầu lông" trong Đi nhanh, nút ở Phòng Tin học, link `arena.html?vao=cau`.
+- Câu sai vào Sổ tay câu sai, câu đúng tính vào việc trong ngày, có xu. Lúc đọc câu hỏi cảnh nền đứng yên.
+- Máy yếu: tự bớt nét, bớt khán giả; vẫn chậm hoặc không có card đồ họa thì đổi sang bản tranh sau vài giây; tắt 3D thì không tải three.js.
+- **Quota**: 0 Firestore, 0 Apps Script. Thêm khoảng 22 KB (gzip) lúc mở Đấu trường, 10 KB khi vào sân 3D.
+- File: `js/arena/arena-cau-core.js` (luật, đường bay), `arena-cau.js`, `arena-cau-tranh.js`, `san3d/s3-cau.js`, `css/arena-cau.css`. Kiểm: `tests/e2e/suites/arena-cau.mjs`.
+
+## 21/12/2026 — Phong cách cắt dán Y2K, bỏ trò chơi cuối bài
+
+- **Màn Kết quả**: phủ hết màn hình, hai cột. Trái: điểm trên đĩa CD quay, mảnh giấy ghi kết quả, số liệu, chủ đề. Phải: việc làm tiếp,
+  danh sách câu cao theo màn, lịch sử, nộp bằng mã. Nền giấy đổi theo mức điểm.
+- **Bỏ trò chơi sau khi nộp bài**: mục "Giải lao: Chim Vượt Ải" và lối tắt "Hành trình IC3" ở màn Kết quả. Đấu trường vẫn vào từ trang chủ.
+  Bài "Tổng hợp Vui" vẫn có trò chơi xen giữa bài.
+- **Vào bài**: chữ "Vào bài" lướt qua khoảng 1 giây, không chặn bấm. **Ôn luyện**: kiểm tra đáp án đúng thì hiện mảnh giấy "Đúng rồi".
+- **Trang chủ**: tranh Sân trường thành tấm ảnh dán trên nền ô cờ lượn sóng. **Đấu trường**: màn 3-2-1 đổi nền theo từng số, dải chữ giữa trận có mép giấy xé.
+- Lúc đọc câu hỏi, nền vẫn đứng yên. Máy đặt "giảm chuyển động" chỉ thấy hình tĩnh. Mã ở `js/y2k.js`, `css/y2k.css`.
+- Firebase và Apps Script: không thêm lượt nào. Tải thêm phông Anton 27 KB, trình duyệt lưu lại cho lần sau.
+
 ## 20/12/2026 (4) — Sửa lỗi dựng trang trên Cloudflare
 
 - Từ 18/12 bản dựng `ic3-professional` bị chặn vì tệp `GhiBangTuan.gs` của Sổ đầu bài. Nay cho phép riêng tệp này;

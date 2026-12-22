@@ -20,7 +20,7 @@ import { startServer } from './server.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // E2E_ROOT=../../dist-hosting: chạy cả bộ trên bản rút gọn cho Firebase Hosting (scripts/build-hosting.mjs).
 const ROOT = process.env.E2E_ROOT ? path.resolve(process.env.E2E_ROOT) : path.resolve(HERE, '..', '..');
-const SUITES = ['foundation', 'kpi', 'offline', 'student', 'learning', 'deeplink', 'plain-text', 'play', 'minigames', 'firebase-reads', 'lich-giang-day', 'arena-room', 'arena-solo', 'arena-home', 'arena-viet', 'arena-kinds', 'arena-san', 'kham-pha', 'so-dau-bai-diem-danh', 'tai-lieu', 'soan-de', 'select-picker', 'giao-vien-truong', 'ma-truong', 'su-kien', 'trang-chu', 'lam-bai', 'pages', 'teacher', 'coordinator', 'admin', 'quan-ly', 'techrealm', 'responsive'];
+const SUITES = ['foundation', 'kpi', 'offline', 'student', 'learning', 'deeplink', 'plain-text', 'play', 'minigames', 'firebase-reads', 'lich-giang-day', 'arena-room', 'arena-solo', 'arena-home', 'arena-viet', 'arena-kinds', 'arena-san', 'arena-cau', 'arena-the-thao', 'kham-pha', 'so-dau-bai-diem-danh', 'tai-lieu', 'soan-de', 'select-picker', 'giao-vien-truong', 'ma-truong', 'su-kien', 'trang-chu', 'lam-bai', 'pages', 'teacher', 'coordinator', 'admin', 'quan-ly', 'techrealm', 'responsive'];
 
 function findChrome() {
   const c = [

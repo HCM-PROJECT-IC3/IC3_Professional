@@ -234,6 +234,15 @@
 .vn-cal b { display: block; font-weight: 600; }
 .vn-cal small, .vn-cal li > span { font-size: .9rem; color: var(--muted); }
 .vn-cal li > span { font-variant-numeric: tabular-nums; }
+/* Thể thao của em (Bảng tin) */
+.vn-tt { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.vn-tt li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1rem; align-items: center; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.vn-tt b { display: block; font-weight: 600; }
+.vn-tt small, .vn-tt li > span { font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vn-tt li > span { text-align: right; }
+.vn-tt button { min-height: 36px; padding: .3rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: none; color: inherit; font: inherit; font-size: .9rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+@media (max-width: 560px) { .vn-tt li { grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; } .vn-tt li > span { grid-column: 1; grid-row: 2; text-align: left; } .vn-tt button { grid-column: 2; grid-row: 1 / span 2; } }
+.vn-tt button:hover { border-color: currentColor; } .vn-tt button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .vn-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: .9rem .8rem; margin: 0; padding: 0; list-style: none; }
 .vn-album li { text-align: center; font-size: .84rem; line-height: 1.35; }
 .vn-album b { display: block; margin-top: .35rem; font-weight: 600; }
@@ -260,3 +269,4 @@
   .vn-cal li { grid-template-columns: 5.2rem minmax(0, 1fr) auto; gap: .6rem; }
   #arHome[data-role="student"] .vn-cap p .vn-sukien, #arHome[data-role="solo"] .vn-cap p .vn-sukien { display: inline; }
 }
+.vn-thu { margin: 0 0 8px; padding: 6px 10px; background: #fbf0c9; border: 2px solid #eaba36; border-radius: 6px; font-size: 14px; line-height: 1.4; } .vn-thu.is-xong { background: #e5f1df; border-color: #6f9f5a; }

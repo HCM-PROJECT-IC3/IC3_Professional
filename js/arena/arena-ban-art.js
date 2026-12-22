@@ -131,14 +131,24 @@
     return mot(23, 0) + mot(40, 1.5);
   }
   const SACH_MO = p('M32 63q-7-4-15-2v13q8-2 15 2 7-4 15-2V61q-8-2-15 2z', '#fffdf6', 1.2) + l('M32 63v13M20 65.500q5-.6 9 1M20 69q5-.6 9 1M44 65.500q-5-.6-9 1M44 69q-5-.6-9 1', .8, '#9aa3a8') + p('M17 61l-1.600 14q9-1.600 16.600 2.600 7.600-4.200 16.600-2.600L47 61', 'none', 1.4);
+  /** Tay buông dọc thân như người thật (dáng đứng): vai, ống tay ngắn hoặc dài, cẳng tay, bàn tay ngang giữa đùi. Tay phải là ảnh lật của tay trái. */
+  const TAY_DAI = { theduc: 1, hoodie: 1, aodai: 1, aodaido: 1, baba: 1 };
+  function tayThat(L, phai) {
+    const A = AO[L.ao], da = DA[L.da][0], m = /fill="(#[0-9a-fA-F]+)"/.exec(A.ty(20, da)), c = m ? m[1] : '#fff', dai = TAY_DAI[L.ao];
+    const v = dai ? p('M21.500 49q-5.500 1-6.800 6.500l-1.200 8.500.6 10.500h5.400l-.4-10 1.600-7.800z', c) + (L.ao === 'theduc' ? l('M16.200 55l-1.300 9 .4 9.500', 1.3, '#fff') : '') + l('M14.400 73.600h5', 1.1, '#0003')
+      : p('M15 58.500l5.400.8-1.300 7.200.5 9.200h-4.700l-.7-9.400z', da, 1.1) + p('M21.500 49q-5.500 1-6.800 6.500l-.6 3.600 6.400 1 1.200-5.300z', c);
+    const h = v + e(17.300, 78, 2.500, 3.200, da, 1.1) + l('M16.200 77.500q.5 2 1.800 2', .7, '#0003');
+    return phai ? `<g transform="translate(64 0) scale(-1 1)">${h}</g>` : h;
+  }
   function nguoiThat(L, opt) {
     const ngoi = opt.dang === 'xom' || opt.dang === 'ngoi', xom = opt.dang === 'xom', h = xom ? 17 : 18, xuong = xom ? 21 : ngoi ? 104 - h - 74 : 0, cui = ngoi || opt.doc;
     const A = AO[L.ao], d = DA[L.da][0], g = ['aodai', 'aodaido', 'baba'].includes(L.ao) ? '#7a4a35' : L.ao === 'theduc' || L.ao === 'daban' ? '#f4f4f1' : L.ao === 'vay' ? '#2c2725' : '#8a5a3a', k = KHOI, s = SAU[L.toc];
-    const chanD = (ten, x, them) => `<g transform="translate(0 72) scale(1 1.280) translate(0 -72)"><g class="leg ${ten}">${A.ch(x, d)}${them}${giay(x, g)}</g></g>`;
-    const dauO = (v) => `<g transform="translate(32 ${47}) ${cui ? 'rotate(5) ' : ''}scale(.780) translate(-32 -47)">${v}</g>`;
-    const than_ = `<g class="arm arm-l">${A.ty(20, d)}</g>${f('M28 43h8v7h-8z', DA[L.da][1])}${A.th}${k.than}${opt.cap ? `<g class="bn-truoc">${QUAI}</g>` : ''}${opt.lat ? lung(L, opt.cap) : ''}${opt.doc ? SACH_MO : ''}<g class="arm arm-r">${A.ty(40, d)}${k.tayR}${opt.doc ? '' : TAY[L.tay] || ''}</g>`;
+    const chanD = (ten, x, them) => `<g transform="translate(0 72) scale(1 1.450) translate(0 -72)"><g class="leg ${ten}">${A.ch(x, d)}${them}${giay(x, g)}</g></g>`;
+    const dauO = (v) => `<g transform="translate(32 42.500) ${cui ? 'rotate(5) ' : ''}scale(.580) translate(-32 -47)">${v}</g>`; /* tỉ lệ học sinh thật: cao chừng bốn đầu, thân và tay dài ra */
+    const thang = !cui && !xom, cam = TAY[L.tay] || '';
+    const than_ = `<g class="arm arm-l">${thang ? tayThat(L) : A.ty(20, d)}</g>${f('M28 43h8v7h-8z', DA[L.da][1])}${A.th}${k.than}${opt.cap ? `<g class="bn-truoc">${QUAI}</g>` : ''}${opt.lat ? lung(L, opt.cap) : ''}${opt.doc ? SACH_MO : ''}<g class="arm arm-r">${thang ? tayThat(L, true) + (cam ? `<g transform="translate(-3.500 13)">${cam}</g>` : '') : A.ty(40, d) + k.tayR + (opt.doc ? '' : cam)}</g>`;
     const v = (xom ? '' : ngoi ? chanNgoi(L, h) : chanD('leg-l', 20, '') + chanD('leg-r', 40, k.chanR))
-      + `<g transform="translate(0 ${xuong})">${s ? dauO(`<g class="bn-truoc">${s(TOC[L.toc])}</g>`) : ''}${than_}${dauO(dau(L, false, true, { cui, lat: opt.lat }) + (opt.lat ? dauSau(L) : ''))}</g>` + (xom ? chanNgoi(L, h) : '');
+      + `<g transform="translate(0 ${xuong})">${s ? dauO(`<g class="bn-truoc">${s(TOC[L.toc])}</g>`) : ''}<g transform="translate(0 72) scale(1 1.180) translate(0 -72)">${than_}</g>${dauO(dau(L, false, true, { cui, lat: opt.lat }) + (opt.lat ? dauSau(L) : ''))}</g>` + (xom ? chanNgoi(L, h) : '');
     return `<svg class="np-kid bn bn-that" viewBox="0 8 64 104" aria-hidden="true" focusable="false"><g class="np-kid-body"><g class="np-pose np-pose-stand">${manh(v)}</g></g></svg>`;
   }
   /** Viền mảnh, màu nâu ấm: người hoà vào cảnh, không như hình dán. */

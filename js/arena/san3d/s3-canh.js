@@ -148,6 +148,7 @@
 
   // ══ SÂN TRONG ══
   S3.canhSan = function (o) {
+    const can0 = []; // vật thêm ở sân không đi xuyên qua được
     const nhom = new T.Group(), lo = new S3.Lo(), L = o.L, c0 = o.canh || {}, c = DIP[c0.sk] ? Object.assign({}, c0, { dip: c0.sk }) : c0, mua = c.mua || 'he', den = []; S3.boLa();
     const d = dayLop(lo, nhom, o, -2.4), HI = d.HI, CG = [[X(284), .62], [X(1046), .62]];
     lo.tam('san', [-30, 0, 34], [60, 0, 0], [0, 0, -34.25], '#ffffff', 40, 24, (s, t, v) => 1 - .30 * Math.exp(-Math.max(0, v.z) * 2.4)); lo.tam('co', [-60, -.03, 60], [120, 0, 0], [0, 0, -130], '#ffffff', 8, 8);
@@ -175,6 +176,23 @@
     { const q = S3.ngau(6); for (let i = 0; i < 46; i++) lo.cau('son', X(472) - .62 + (i % 5) * .30 + (q() - .5) * .18, .012, Z(404) + (i % 2 ? .18 : -.18) + (q() - .5) * .2, .018 + q() * .012, .012, .016 + q() * .01, ['#7a756b', '#a39c8e', '#5f5b54'][i % 3]); }
     nhom.add(namDat(phan(1.1, 3.0, (g, W, H) => { g.strokeStyle = '#efe9da'; g.lineWidth = 3.2; g.globalAlpha = .72; g.fillStyle = '#efe9da'; g.font = `${W * .22}px Arial`; g.textAlign = 'center'; const h = H / 7.2, o2 = (x, y, w, n) => { g.strokeRect(x, y, w, h); g.fillText(n, x + w / 2, y + h * .68); }; o2(W * .28, H - h - 4, W * .44, 1); o2(W * .28, H - h * 2 - 4, W * .44, 2); o2(W * .06, H - h * 3 - 4, W * .44, 3); o2(W * .50, H - h * 3 - 4, W * .44, 4); o2(W * .28, H - h * 4 - 4, W * .44, 5); o2(W * .06, H - h * 5 - 4, W * .44, 6); o2(W * .50, H - h * 5 - 4, W * .44, 7); g.beginPath(); g.arc(W / 2, H - h * 5 - 6, W * .40, PI, 0); g.stroke(); }), X(772), Z(372)));
     { const q = S3.ngau(15); for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1; S3.co(s * (2.6 + q() * 14), .02 + q() * .10, 60 + i, .6 + q() * .7); } for (let i = 0; i < 16; i++) S3.co((i % 2 ? 18.3 : -18.3) + (q() - .5) * .4, q() * 12, 120 + i, 1.1); CG.forEach(([x, z], k) => { for (let i = 0; i < 9; i++) S3.co(x + Math.cos(i * .7) * .62, z + Math.sin(i * .7) * .6, 160 + i + k * 10, .5); }); }
+    // góc cầu lông của Nam và Bống: vạch sơn, lưới thấp căng giữa (đấu cầu lông thì sang sân thật, s3-cau.js)
+    if (!o.khongLuoi) {
+      const xc = X(1014), z0 = Z(370), z1 = Z(402), w = 2.5;
+      nhom.add(namDat(phan(w * 2, z1 - z0, (g, W, H) => { g.fillStyle = 'rgba(47,122,96,.82)'; g.fillRect(0, 0, W, H); g.strokeStyle = '#f4f1e6'; g.lineWidth = 6; g.strokeRect(8, 8, W - 16, H - 16); g.beginPath(); [.3, .7].forEach((t) => { g.moveTo(W * t, 8); g.lineTo(W * t, H - 8); }); g.moveTo(8, H / 2); g.lineTo(W * .3, H / 2); g.moveTo(W * .7, H / 2); g.lineTo(W - 8, H / 2); g.stroke(); }), xc, (z0 + z1) / 2));
+      const cao = 1.12; [z0 - .06, z1 + .06].forEach((z) => { lo.tru('sat', xc, 0, z, .028, .022, cao + .02, '#e6e9e8', 10); lo.hop('son', xc, 0, z, .30, .05, .30, '#2d4a63'); });
+      lo.thanh('son', [xc, cao, z0 - .06], [xc, cao, z1 + .06], .022, '#f6f5ef', 6); for (let i = 1; i < 6; i++) lo.thanh('tron', [xc, cao - i * .09, z0 - .06], [xc, cao - i * .09, z1 + .06], .006, '#2a3136', 4); for (let i = 1; i < 26; i++) { const z = z0 + (z1 - z0) * i / 26; lo.thanh('tron', [xc, cao, z], [xc, cao - .45, z], .006, '#2a3136', 4); }
+    }
+    // góc bóng rổ của Bống, góc nhảy dây của Vy (vào chơi thì sang sân thật, s3-the-thao.js)
+    if (!o.khongLuoi) {
+      const xr = X(1262), zr = Z(366); nhom.add(namDat(phan(3.6, 2.9, (g, W, H) => { g.fillStyle = 'rgba(59,111,140,.80)'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(184,104,58,.9)'; g.fillRect(W * .58, H * .3, W * .42, H * .4); g.strokeStyle = '#f4f1e6'; g.lineWidth = 6; g.strokeRect(6, 6, W - 12, H - 12); g.strokeRect(W * .58, H * .3, W * .42, H * .4); g.beginPath(); g.arc(W * .86, H / 2, H * .44, PI * .62, PI * 1.38); g.stroke(); }), xr - 1.95, zr));
+      lo.hop('son', xr, 0, zr, .7, .16, .8, '#3a5a70'); lo.tru('son', xr, .16, zr, .06, .05, 2.1, '#2d6478', 12); lo.thanh('son', [xr, 2.2, zr], [xr - .5, 2.35, zr], .045, '#2d6478', 8); lo.bo('son', xr - .52, 1.98, zr, .05, .78, 1.05, '#f5f3ec', .02);
+      [[1.98, .05], [2.71, .05]].forEach(([y, h]) => lo.hop('son', xr - .55, y, zr, .012, h, 1.05, '#2b5d8a')); [-1, 1].forEach((s) => { lo.hop('son', xr - .55, 1.98, zr + s * .5, .012, .78, .05, '#2b5d8a'); lo.hop('son', xr - .552, 2.16, zr + s * .19, .012, .30, .03, '#d2692c'); }); [2.16, 2.44].forEach((y) => lo.hop('son', xr - .552, y, zr, .012, .03, .40, '#d2692c'));
+      lo.hinh('son', new T.TorusGeometry(.21, .013, 8, 30), S3.mt(xr - .79, 2.12, zr, PI / 2), '#e0602a'); for (let i = 0; i < 12; i++) { const a = i * PI / 6, b = a + PI / 6; [[a, b], [b, a]].forEach(([p, q]) => lo.thanh('tron', [xr - .79 + Math.cos(p) * .21, 2.11, zr + Math.sin(p) * .21], [xr - .79 + Math.cos(q) * .13, 1.78, zr + Math.sin(q) * .13], .005, '#f6f6f0', 3)); }
+      lo.cau('son', xr - 2.5, .115, zr + .7, .115, .115, .115, '#d06a2a'); can0.push([xr, zr, .55]);
+      const xd = X(270), zd2 = Z(374), a = [xd, .82, zd2], b = [X(342) - .22, .74, zd2 + .10]; lo.tru('go', xd, 0, zd2, .05, .045, 1.05, '#a9805a', 10); lo.cau('go', xd, 1.06, zd2, .06, .05, .06, '#8a6438'); can0.push([xd, zd2, .22]);
+      let p0 = a; for (let i = 1; i <= 16; i++) { const t = i / 16, p = [a[0] + (b[0] - a[0]) * t, Math.max(.02, a[1] + (b[1] - a[1]) * t - Math.sin(PI * t) * .76), a[2] + (b[2] - a[2]) * t + Math.sin(PI * t) * .10]; lo.thanh('tron', p0, p, .012, '#d8562c', 6); p0 = p; }
+    }
     // dịp lễ
     const hien = [240, 468, 812, 1040].map(X), zd = HI + .12;
     if (c.dip === 'tet') { hien.forEach((x) => longDen(lo, x, 2.30, zd, L)); S3.chauCay(lo, X(566), 0, HI + .95, 71, 'hoadao', nhom); S3.chauCay(lo, X(716) + .25, 0, HI + .95, 72, 'hoamai', nhom); }
@@ -187,7 +205,7 @@
     if (DIP[c.dip]) bangRon(nhom, lo, 0, 2.62, HI + .34, DIP[c.dip][0].length > 24 ? 5.4 : 4.5, ...DIP[c.dip]);
     if (L.dem) { Object.keys(PX).forEach((id) => { const p = new T.PointLight('#ffc877', 7, 8, 1.8); p.position.set(X(PX[id]), 2.35, -1.2); nhom.add(p); den.push(p); lo.cau('sang', X(PX[id]), 2.72, -1.2, .07, .07, .07, '#ffe2a8'); }); }
     laRung(nhom, CG.map((g) => [g[0], g[1]]), mua, 11);
-    const can = CG.map(([x, z]) => [x, z, 1.02]).concat([[0, zc, .80], [xb, zb, .42]]);
+    const can = CG.map(([x, z]) => [x, z, 1.02]).concat([[0, zc, .80], [xb, zb, .42]], can0);
     (o.xay || []).forEach((id) => dungXay(id, lo, nhom, L, den, can, HI, d.S));
     lo.xong(nhom); S3.xongLa(nhom, mua);
     return { nhom, co: [co], den, trong: tr, can, caoNen: (z) => (z < HI - .02 ? d.S : 0), HI };
@@ -230,6 +248,12 @@
     xeBanhMi(lo, nhom, X(372), -.30, L); cangTin(lo, nhom, X(1004), -.62, L); sapAo(lo, X(176), -.55); xeDap(lo, X(462), -.72, .12); xeMay(lo, X(1226), .55, -.35, '#8a2c24'); xeMay(lo, X(1262), .30, -.40, '#2f4f6e'); traDa(lo, X(98), 7.2);
     S3.cayTo(nhom, lo, X(16), 1.2, { kieu: 'bang', mua, cao: 7.6, rong: 3.4, hat: 33, than: .25 }); lo.hinh('tuong', new T.CylinderGeometry(.8, .84, .3, 26, 1, true), S3.mt(X(16), .15, 1.2), '#b9ae98'); lo.tru('co', X(16), .22, 1.2, .78, .78, .02, '#8a6a4a', 20);
     { const q = S3.ngau(25); for (let i = 0; i < 46; i++) { const x = (i % 2 ? 1 : -1) * (3.9 + q() * 22); S3.co(x, zT + .10 + q() * .12, 400 + i, .6 + q() * .9); } }
+    // khung thành nhỏ và quả bóng trên vỉa hè, hai rào thấp ở vạch chạy (vào chơi thì sang sân thật, s3-the-thao.js)
+    { const x = X(250), z = Z(372), w = 1.2, h = 1.05, m = '#f7f6f0'; [-1, 1].forEach((s) => { lo.tru('son', x + s * w, 0, z, .032, .032, h, m, 10); lo.thanh('sat', [x + s * w, h, z], [x + s * w, .02, z - .6], .014, '#dfe3e4', 6); lo.thanh('sat', [x + s * w, .02, z], [x + s * w, .02, z - .6], .014, '#dfe3e4', 6); }); lo.thanh('son', [x - w, h, z], [x + w, h, z], .032, m, 10); lo.thanh('sat', [x - w, .02, z - .6], [x + w, .02, z - .6], .014, '#dfe3e4', 6);
+      for (let i = 1; i < 16; i++) { const a = x - w + i * w / 8; lo.thanh('tron', [a, h, z], [a, .02, z - .6], .005, '#eef0ec', 3); } for (let i = 1; i < 8; i++) { const t = i / 8; lo.thanh('tron', [x - w, h * (1 - t), z - .6 * t], [x + w, h * (1 - t), z - .6 * t], .005, '#eef0ec', 3); }
+      lo.cau('son', x + .55, .11, z + 1.0, .11, .11, .11, '#f0efe8'); for (let i = 0; i < 5; i++) lo.cau('son', x + .55 + Math.cos(i * 1.257 + .5) * .062, .155 + Math.sin(i * 1.257 + .5) * .045, z + 1.066, .024, .024, .014, '#2a2e34'); }
+    [[968, 372], [1052, 372]].forEach(([a, y]) => { const x = X(a), z = Z(y); [-1, 1].forEach((s) => { lo.hop('son', x + s * .50, 0, z, .05, .44, .05, '#e9e6da'); lo.hop('son', x + s * .50, 0, z + .12, .06, .04, .36, '#e9e6da'); }); for (let i = 0; i < 6; i++) lo.hop('son', x - .45 + i * .18, .33, z, .18, .13, .035, i % 2 ? '#f6f4ea' : '#2f6f9e'); });
+    lo.hop('son', X(1010), .012, Z(396), 4.6, .006, .07, '#f4f1e6'); [-1, 0, 1].forEach((s) => lo.hop('son', X(1010) + s * 1.15, .012, Z(384), .05, .006, 2.0, '#f4f1e6'));
     // nét phấn trẻ con vẽ trên tường
     { const m = phan(1.5, .7, (g, W, H) => { g.strokeStyle = '#f6f0de'; g.lineWidth = 4; g.globalAlpha = .75; g.beginPath(); g.arc(W * .16, H * .34, H * .15, 0, 7); g.stroke(); for (let i = 0; i < 8; i++) { const a = i * .785; g.beginPath(); g.moveTo(W * .16 + Math.cos(a) * H * .2, H * .34 + Math.sin(a) * H * .2); g.lineTo(W * .16 + Math.cos(a) * H * .28, H * .34 + Math.sin(a) * H * .28); g.stroke(); } g.beginPath(); g.moveTo(W * .42, H * .9); g.lineTo(W * .42, H * .5); g.lineTo(W * .56, H * .22); g.lineTo(W * .70, H * .5); g.lineTo(W * .70, H * .9); g.closePath(); g.stroke(); g.strokeRect(W * .52, H * .62, W * .08, H * .28); g.font = `${H * .22}px Arial`; g.fillStyle = '#f6f0de'; g.fillText('A B C', W * .76, H * .8); }); m.position.set(4.6, 1.05, zT + .03); m.castShadow = false; nhom.add(m); }
     if (c.dip === 'tet') { longDen(lo, -2.5, 3.05, zT + .5, L); longDen(lo, 2.5, 3.05, zT + .5, L); S3.chauCay(lo, -4.2, 0, -.7, 71, 'hoadao', nhom); S3.chauCay(lo, 4.3, 0, -.7, 72, 'hoamai', nhom); } else if (c.dip === 'trungthu') { ongSao(lo, -2.4, 3.0, zT + .5, L, '#c22d20'); ongSao(lo, 2.4, 3.0, zT + .5, L, '#dba92e'); } else if (c.dip === 'khaigiang') { dayCo(lo, [-3.5, 3.6, zT + .5], [-16, 3.6, .4], 38, .7); dayCo(lo, [3.5, 3.6, zT + .5], [16, 3.6, .4], 38, .7); }
@@ -237,7 +261,7 @@
     if (L.dem) [[X(372), 2.3, .5, 8], [X(1004), 2.3, .5, 12], [0, 3.3, .4, 10], [X(176), 2.5, .4, 5], [X(98), 2.2, 7, 6], [-5, 4.2, -12, 26], [5, 4.2, -12, 26]].forEach(([x, y, z, k]) => { const p = new T.PointLight('#ffc572', k, 9, 1.7); p.position.set(x, y, z); nhom.add(p); den.push(p); lo.cau('sang', x, y, z - .3, .06, .06, .06, '#ffe3ac'); });
     laRung(nhom, [[X(16), 1.2], [-9, -.5], [8, -.5]], mua, 10);
     lo.xong(nhom); S3.xongLa(nhom, mua);
-    return { nhom, co: [co], den, trong: null, can: [[X(16), 1.2, .95], [X(98), 7.2, .55], [X(54), Z(392), .35], [X(140), Z(398), .35]], caoNen: () => 0, HI: d.HI };
+    return { nhom, co: [co], den, trong: null, can: [[X(16), 1.2, .95], [X(98), 7.2, .55], [X(54), Z(392), .35], [X(140), Z(398), .35], [X(250) - 1.2, Z(372) - .2, .3], [X(250), Z(372) - .3, .6], [X(250) + 1.2, Z(372) - .2, .3], [X(968), Z(372), .45], [X(1052), Z(372), .45]], caoNen: () => 0, HI: d.HI };
   };
 
   function xeBanhMi(lo, nhom, x, z, L) {
