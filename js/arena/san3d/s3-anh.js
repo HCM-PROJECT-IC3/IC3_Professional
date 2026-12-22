@@ -43,7 +43,7 @@
   let dangChup = false;
   function mot(v) {
     const w = v.kieu === 'dau' ? 220 : 250, h = v.kieu === 'dau' ? 220 : 406, x = ngam(v.kieu, w, h), P = S3.phuVe(), n = S3.nguoi(v.look, { lon: v.lon, hat: 5 });
-    n.quay(v.xoay, true); for (let i = 0; i < 30; i++) n.khung(.05); n.tex.offset.x = 0;
+    n.quay(v.xoay, true); for (let i = 0; i < 30; i++) n.khung(.05); n.chopMi(0);
     x.sc.add(n.goc); P.ren.render(x.sc, x.cam); const a = P.cv.toDataURL('image/webp', .9); n.bo(); return a;
   }
   function chay() {
@@ -92,7 +92,7 @@
     sc.background = tr.nen; sc.environment = tr.env; sc.environmentIntensity = L.moi; sc.fog = new T.FogExp2(L.suong, L.mu * .55); sc.add(D.nhom);
     const mt = new T.DirectionalLight(L.nang, L.luc); mt.castShadow = true; mt.shadow.mapSize.set(4096, 4096); Object.assign(mt.shadow.camera, { left: -23, right: 23, top: 20, bottom: -18, near: 1, far: 80 }); mt.shadow.bias = -.0004; mt.shadow.normalBias = .035; mt.shadow.radius = L.xam ? 5 : 2; mt.position.copy(L.huong).multiplyScalar(36); sc.add(mt, mt.target, new T.HemisphereLight(L.troi, L.dat, L.dem ? 1.7 : .95));
     S3.chung.uUot.value = canh && /mua|phun/.test(canh.troi) ? (canh.troi === 'mua' ? 1 : .6) : 0; D.co.forEach((c) => S3.layCo(c, 1.2, 1));
-    const ng = (o.nguoi || []).map((a, i) => { const n = S3.nguoi(a.look ? global.EduArenaBanCore.norm(a.look) : null, { lon: a.lon, hat: i + 2 }); n.tu = a.tu || 'dung'; n.ngoi = a.ngoi || 0; if (a.tu === 'di') { n.v = a.v || 1.3; n.ph = i * 1.9 + 1; } n.goc.position.set(a.x, D.caoNen(a.z), a.z); n.quay(a.quay || 0, true); if (a.dien) n.dien(a.dien, 4000); for (let k = 0; k < 40; k++) n.khung(.04); sc.add(n.goc); return n; });
+    const ng = (o.nguoi || []).map((a, i) => { const n = S3.nguoi(a.look ? global.EduArenaBanCore.norm(a.look) : null, { lon: a.lon, hat: i + 2, net: .6 }); n.tu = a.tu || 'dung'; n.ngoi = a.ngoi || 0; if (a.tu === 'di') { n.v = a.v || 1.3; n.ph = i * 1.9 + 1; } n.goc.position.set(a.x, D.caoNen(a.z), a.z); n.quay(a.quay || 0, true); if (a.dien) n.dien(a.dien, 4000); for (let k = 0; k < 40; k++) n.khung(.04); sc.add(n.goc); return n; });
     const cam = new T.PerspectiveCamera(o.goc || 30, o.w / o.h, .2, 420); cam.position.set(...o.mat); cam.lookAt(...o.nhin); if (o.lech) cam.setViewOffset(o.w, o.h, o.lech[0] * o.w, o.lech[1] * o.h, o.w, o.h); cam.updateMatrixWorld();
     await Promise.all(S3.cho); if (P.ren.compileAsync) await P.ren.compileAsync(sc, cam);
     P.ren.setPixelRatio(1); P.ren.setSize(o.w, o.h, false); P.ren.toneMappingExposure = L.phoi * (L.dem ? 1.4 : 1); P.ren.render(sc, cam);

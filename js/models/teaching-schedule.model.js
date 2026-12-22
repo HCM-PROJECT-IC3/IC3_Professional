@@ -304,28 +304,6 @@
     if (list.length < weeks.length) html += `<option value="${WEEK_ALL}">Xem tất cả ${weeks.length} tuần…</option>`;
     return html;
   }
-  /** Điền ô chọn tuần (đã có tuần). Chọn "Xem tất cả…" thì mở rộng danh sách
-   * và giữ nguyên tuần đang xem, không phát sự kiện change ra ngoài. */
-  function fillWeekSelect(sel, weeks, value, opts) {
-    if (!sel) return;
-    const o = opts || {};
-    sel._wk = { weeks, all: !!o.all || !!(sel._wk && sel._wk.all), head: o.head || '' };
-    sel.innerHTML = sel._wk.head + weekOptionsHtml(weeks, [value].concat(o.keep || []), sel._wk.all);
-    sel.value = value || '';
-    sel._wkPrev = sel.value;
-    if (sel._wkBound) return;
-    sel._wkBound = true;
-    sel.addEventListener('change', (e) => {
-      if (sel.value !== WEEK_ALL) { sel._wkPrev = sel.value; return; }
-      e.stopImmediatePropagation();
-      const prev = sel._wkPrev;
-      sel._wk.all = true;
-      sel.innerHTML = sel._wk.head + weekOptionsHtml(sel._wk.weeks, [prev], true);
-      sel.value = prev;
-      setTimeout(() => { try { sel.showPicker && sel.showPicker(); } catch (_) { /* trình duyệt không hỗ trợ */ } }, 0);
-    }, true);
-  }
-
   /** Giáo viên đã nhập ÍT NHẤT 1 buổi có "loại hình phụ trách" trong tuần
    * hay chưa — dùng cho thanh tiến độ + bộ lọc "chỉ hiện GV chưa có lịch". */
   function hasAnySchedule(days) {
@@ -369,6 +347,5 @@
     WEEK_ALL,
     weekWindow,
     weekOptionsHtml,
-    fillWeekSelect,
   };
 })(window);

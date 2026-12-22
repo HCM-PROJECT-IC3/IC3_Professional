@@ -59,7 +59,9 @@
 :is(.sn-nhan, .sn-khoa, .sn-do, .sn-bien) { transition: opacity .2s, visibility .2s; }
 .sn:not(.is-ban) :is(.sn-cho, .sn-ban):not(.is-gan) :is(.sn-nhan, .sn-khoa, .sn-do),
 .sn:not(.is-ban) .sn-bien:not(.is-gan), .sn:not(.is-ban) .sn-do { opacity: 0; visibility: hidden; } /* "Đố bạn" gộp vào nút Enter trên đầu em */
-.sn:not(.is-ban) :is(.sn-mua, .sn-di) { display: none; }
+.sn:not(.is-ban) .sn-mua { visibility: hidden; }
+/* hàng Đi nhanh: ẩn mà vẫn được dàn sẵn (cao 0, ra khỏi dòng) để lần mở Bản đồ đầu tiên không phải dựng chữ cả hàng giữa khung hình */
+.sn:not(.is-ban) .sn-di { position: absolute; visibility: hidden; height: 0; overflow: hidden; padding: 0; border: 0; margin: 0; pointer-events: none; }
 .sn:not(.is-ban) .sn-cho.is-dich.is-toi .sn-den { opacity: 0; transition: opacity .2s; } /* tới gần chỗ cần đến: nút Enter trên đầu em thay cho dấu */
 .sn.is-ban .sn-gan { display: none; }
 /* Chỗ em vừa bấm trên sân: vòng elip nằm trên mặt đất, hiện ra một lần rồi đứng yên tới khi em tới */

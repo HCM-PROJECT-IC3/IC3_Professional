@@ -1640,6 +1640,7 @@ async function startExam() {
   // Bật lớp bảo vệ chống gian lận CHỈ cho chế độ "Kiểm tra" (§ 2b) — Ôn
   // luyện không bị ràng buộc gì, giữ nguyên trải nghiệm thoải mái.
   if (State.examMode === 'test') acStartGuard();
+  window.EduY2K?.vaoBai(mtDisplayName);
   _maybeShowKeyHint();
 }
 
@@ -2282,7 +2283,7 @@ const GAME_BREAK_GAMES = [
  * tương ứng trong data/ic3/minitests/ (xem _fetchMinitestQuestions() ở
  * trên) cho "cổng câu hỏi" trong game — y hệt cách js/game-zone-gate.js
  * đã dùng 'eduquiz_current_student' để truyền học sinh đang chọn.
- * @param {string} source — 'gamebreak' (giữa bài, chưa có điểm) | 'result' (sau khi nộp bài, có điểm)
+ * @param {string} source — 'gamebreak' (giữa bài "Tổng hợp Vui"); màn Kết quả không còn mở trò chơi (21/12/2026)
  * @param {Object} [extra] — override thêm (vd. scorePercent/correct/total lúc source='result')
  */
 function _writeMiniGameContext(source, extra) {
@@ -5056,10 +5057,6 @@ function showResult(result, integrity) {
   document.getElementById('result').style.display = 'flex';
 
   const pct = Math.round((correct / total) * 100);
-  // Lưu lại để openMarioFlappyReward() (nút "Giải lao: Chim Vượt Ải" ở
-  // màn Kết quả) dùng — không đọc lại từ 'eduquiz_records' vì bản ghi đó
-  // còn lẫn các trường nội bộ (integrity/flags...) không cần cho mini-game.
-  State.lastResultSummary = { correct, incorrect, skipped, total, scorePercent: pct };
   applyResultRing(pct);
   applyResultBar(correct, incorrect, skipped, total);
   if (!State.session.isRetry) renderResultCompare(pct);
@@ -5119,6 +5116,7 @@ function showResult(result, integrity) {
       </div>`).join('');
   }
 
+  window.EduY2K?.ketQua(pct, correct, total);
   if (pct >= 70) launchConfetti();
 }
 
@@ -5362,40 +5360,6 @@ function _maybeShowKeyHint() {
   if (hasKeyboard) setTimeout(() => showNotification('Phím tắt: A–E chọn đáp án, Enter sang câu tiếp, F đánh dấu.', 'info'), 1200);
 }
 
-/**
- * Nút "Giải lao: Chim Vượt Ải" ở màn Kết quả (xem index.html, gần
- * #openGameZoneBtn) — KHÔNG bị khóa như Khu Vui Chơi (không yêu cầu
- * ≥90%/bài Tổng hợp), vì đây chỉ là gợi ý giải trí tùy chọn sau MỌI bài
- * thi, không phải phần thưởng cần "mở khóa".
- *
- * QUAN TRỌNG: KHÔNG được bấm hộ nút gốc #openMarioFlappyBtn (dù nút đó
- * đã có sẵn toàn bộ logic mở modal/nạp iframe qua js/game-modal.js) — nút
- * đó còn nằm trong GAME_BTN_IDS của js/game-zone-gate.js, vốn gắn thêm 1
- * listener "click" riêng để TIÊU THỤ lượt mở khóa Khu Vui Chơi (single-use,
- * cần ≥90% bài Tổng hợp) mỗi khi nó được bấm. Nếu gọi `.click()` ở đây,
- * 1 học sinh VỪA đạt ≥90% (đang ở trạng thái "đã mở khóa, CHƯA dùng") mà
- * bấm nút "Giải lao" này sẽ bị tiêu mất lượt mở khóa Khu Vui Chơi oan —
- * dù họ chưa hề mở Khu Vui Chơi. Vì vậy tự mở modal/nạp iframe TRỰC TIẾP ở
- * đây (y hệt logic openModal() không-persist của js/game-modal.js) thay vì
- * tái dùng nút gốc, để 2 lối vào (Khu Vui Chơi vs "Giải lao" ở đây) hoàn
- * toàn độc lập với nhau.
- */
-function openMarioFlappyReward() {
-  const r = State.lastResultSummary;
-  _writeMiniGameContext('result', r ? {
-    scorePercent: r.scorePercent,
-    correct:      r.correct,
-    total:        r.total,
-  } : null);
-
-  const overlay = document.getElementById('marioFlappyModalOverlay');
-  const frame    = document.getElementById('marioFlappyModalFrame');
-  if (!overlay || !frame) return;
-  if (frame.dataset.src) frame.setAttribute('src', frame.dataset.src); // luôn nạp lại (persist:false, ván chơi mới mỗi lần mở)
-  overlay.classList.add('show');
-  document.body.style.overflow = 'hidden';
-}
-
 /* ============================================================
    § 20 — RECORDS MODAL
    ============================================================ */
@@ -5565,7 +5529,7 @@ function confirmBackToLobby() {
    ============================================================ */
 
 function launchConfetti() {
-  const COLORS = ['#4f6bff','#17b3a3','#f6a723','#ff8a3d','#2e8cf0','#dd4fa6'];
+  const COLORS = ['#2a42ae','#7ea2d2','#eaba36','#724eba','#d25a8a','#eeead6'];
   for (let i = 0; i < 60; i++) {
     setTimeout(() => {
       const el = document.createElement('div');

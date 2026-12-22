@@ -126,7 +126,7 @@
       if (moon) { n = { goc: tenLua(p.me ? '#b8342a' : ['#2f6f9e', '#d08a2a', '#4b8a5c', '#7a5a9a', '#c0627a'][k % 5]) }; }
       else {
         const l = Object.assign({}, p.me && o.em ? BC.norm(o.em) : BC.ofName(p.name + p.id)); if (G.mode === 'tug') l.ao = p.team === 'red' ? 'codo' : 'theduc'; else if (!p.me && (G.mode === 'goal' || G.mode === 'race') && !/theduc|daban/.test(l.ao)) l.ao = k % 2 ? 'theduc' : 'daban'; if (G.mode === 'fish' || G.mode === 'tug') l.tay = 'khong';
-        n = S3.nguoi(BC.norm(l), { hat: k * 3 + 2 });
+        n = S3.nguoi(BC.norm(l), { hat: k * 3 + 2, net: .72 });
         if (G.mode === 'fish') { const can = luoi(new T.CylinderGeometry(.005, .013, 2.1, 7), { color: '#a8854a', roughness: .6 }); can.position.set(-.02, 1.30, .78); can.rotation.x = .82; const day = luoi(new T.CylinderGeometry(.0022, .0022, 1.9, 4), { color: '#e9e6da', roughness: .8 }); day.position.set(-.02, 1.06, 1.55); n.goc.add(can, day); }
       }
       sc.add(n.goc); V[p.id] = { p, s, n, x: s.x, y: s.y, dx: s.x, dy: s.y, tw: null, co: {}, nhay: 0 };
@@ -215,7 +215,7 @@
       /** Cao trào: một tốp bạn cầm cờ chạy ngang phía sau. */
       qua() {
         if (yen || t.nha || moon || phu3.length) return; const M = ['dinh.b.codo.khong.khong.co', 'bim.a.codo.khong.khong.co', 'ngan.c.codo.khong.khong.co', 'duoi.b.codo.khong.khong.co'], y = t.gy - (G.mode === 'goal' ? 112 : G.mode === 'race' ? 208 : 52), q = dat(t, 0, Math.max(y, t.yh + 30)), k = tiLe(t, Math.max(y, t.yh + 30)), R = (-S.edge - 60) / k - 500 / k, dai = -2 * R + 4; let bd = 0, i = 0;
-        const dung = () => { if (het) return; if (i < M.length) { const n = S3.nguoi(BC.norm(M[i]), { hat: i + 20 }); n.tu = 'di'; n.v = 4.6; n.ph = i * 1.7; n.quay(Math.PI / 2, true); n.goc.visible = false; sc.add(n.goc); phu3.push(n); i++; requestAnimationFrame(dung); return; } bd = performance.now(); cv.dataset.qua = '1'; tam.push((now, dt) => { const u = (now - bd) / 4200; phu3.forEach((n, j) => { n.goc.visible = true; n.goc.position.set(R - j * 1.1 + dai * u + 0, 0, q[2] - (j % 2) * .5); n.ph += dt * 13; n.khung(dt); }); if (u < 1.08) return false; phu3.forEach((n) => n.bo()); phu3.length = 0; delete cv.dataset.qua; return true; }); };
+        const dung = () => { if (het) return; if (i < M.length) { const n = S3.nguoi(BC.norm(M[i]), { hat: i + 20, net: .6 }); n.tu = 'di'; n.v = 4.6; n.ph = i * 1.7; n.quay(Math.PI / 2, true); n.goc.visible = false; sc.add(n.goc); phu3.push(n); i++; requestAnimationFrame(dung); return; } bd = performance.now(); cv.dataset.qua = '1'; tam.push((now, dt) => { const u = (now - bd) / 4200; phu3.forEach((n, j) => { n.goc.visible = true; n.goc.position.set(R - j * 1.1 + dai * u + 0, 0, q[2] - (j % 2) * .5); n.ph += dt * 13; n.khung(dt); }); if (u < 1.08) return false; phu3.forEach((n) => n.bo()); phu3.length = 0; delete cv.dataset.qua; return true; }); };
         requestAnimationFrame(dung);
       },
     };

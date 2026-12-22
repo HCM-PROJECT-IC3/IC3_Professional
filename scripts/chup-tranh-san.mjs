@@ -14,7 +14,7 @@ const p = await b.newPage();
 p.on('pageerror', (e) => console.error(e.message));
 await p.goto(base + 'robots.txt');
 await p.setContent('<body></body>');
-for (const f of ['js/vendor/three-san.min.js', 'js/arena/arena-ban-core.js', ...['nen', 'nguoi', 'cay', 'canh', 'anh'].map((x) => `js/arena/san3d/s3-${x}.js`)]) await p.addScriptTag({ url: base + f });
+for (const f of ['js/vendor/three-san.min.js', 'js/arena/arena-ban-core.js', ...['nen', 'dau', 'nguoi', 'cay', 'canh', 'anh'].map((x) => `js/arena/san3d/s3-${x}.js`)]) await p.addScriptTag({ url: base + f });
 fs.mkdirSync(RA, { recursive: true });
 const ghi = (ten, url) => { const d = Buffer.from(url.split(',')[1], 'base64'); fs.writeFileSync(path.join(RA, ten + '.webp'), d); return d.length; };
 const viec = [];
