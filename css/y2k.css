@@ -1,0 +1,118 @@
+/* ============================================================
+   css/y2k.css — phong cách "cắt dán Y2K" (js/y2k.js): nền giấy động, mảnh giấy xé, hình dán.
+   Màu phẳng, không gradient, bóng cắt cứng. Chữ lớn: Anton (SIL OFL 1.1, lib/fonts/anton-*.woff2, chỉ Latin + tiếng Việt, 27 KB). Nạp sau các CSS khác của trang.
+   ============================================================ */
+@font-face { font-family: Anton; font-display: swap; src: url(../lib/fonts/anton-vietnamese.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: Anton; font-display: swap; src: url(../lib/fonts/anton-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+
+.y2k-nen { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.co-y2k > :not(.y2k-nen) { position: relative; z-index: 1; }
+
+/* ── Mảnh giấy: bóng cứng + viền ngà + ruột màu, cùng một mép xé ── */
+.y2k-giay { position: relative; display: inline-block; max-width: 100%; padding: .3em .5em .2em; color: var(--chu); transform: rotate(var(--r)); font: 400 1em/1.25 Anton, Impact, 'Arial Narrow', sans-serif; }
+.y2k-giay::before, .y2k-giay::after { content: ''; position: absolute; inset: -.09em; clip-path: var(--mep); background: #f7f3e4; }
+.y2k-giay::after { inset: 0; background: var(--nen); }
+.y2k-giay > b { position: relative; z-index: 1; font-weight: inherit; text-wrap: balance; }
+.y2k-giay.is-nho { font: 800 .36em/1.35 Inter, system-ui, sans-serif; padding: .4em .8em; }
+.y2k-hinh { position: absolute; width: clamp(38px, 1em, 84px); transform: rotate(var(--r)); }
+.y2k-hinh svg { display: block; width: 100%; overflow: visible; }
+.is-dan > :is(.y2k-giay, .y2k-hinh) { animation: y2k-dan .34s steps(5) var(--tre) both; }
+@keyframes y2k-dan { 0% { opacity: 0; transform: rotate(calc(var(--r) + 9deg)) scale(1.5); } 60% { opacity: 1; transform: rotate(calc(var(--r) - 3deg)) scale(.95); } 100% { transform: rotate(var(--r)); } }
+
+/* ── Vào bài · Đúng rồi ── */
+.y2k-man { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; pointer-events: none; overflow: hidden; animation: y2k-vao .22s steps(4) both; }
+.y2k-man.is-ra { animation: y2k-ra .3s steps(5) both; }
+.y2k-man-chu { display: grid; justify-items: center; gap: .16em; font-size: clamp(4rem, 13vw, 11rem); padding: 0 1rem; }
+.y2k-man-chu .is-nho { font-size: clamp(1rem, .2em, 2rem); }
+@keyframes y2k-vao { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes y2k-ra { from { clip-path: inset(0); } to { clip-path: inset(0 0 0 100%); } }
+.y2k-dau { position: fixed; z-index: 900; pointer-events: none; font-size: 2rem; transform: translate(-50%, -50%); }
+
+/* ══ Màn Kết quả: phủ hết màn hình ══
+   Trái: đĩa điểm + giấy dán + số liệu + chủ đề. Phải: làm tiếp + xem lại từng câu (cao theo màn) + thêm. */
+#result { padding: 1.2rem !important; justify-content: stretch !important; align-items: center !important; }
+#result .result-card { width: 100%; max-width: 1720px; margin: 0 auto; padding: 0; background: none; border: 0; border-radius: 0; animation: none; }
+#result .rc-trai, #result .rc-phai { min-width: 0; }
+#result .rc-sum, #result .result-topics, #result .rc-phai { background: var(--glass, #fff); border: 2px solid #1e1c16; border-radius: 4px; }
+[data-theme="dark"] #result :is(.rc-sum, .result-topics, .rc-phai) { border-color: #f7f3e4; }
+#result .rc-sum { padding: .9rem 1.1rem; }
+#result .result-topics { margin: .9rem 0 0; padding: .8rem 1.1rem 1rem; }
+#result .rc-phai { padding: 1.1rem 1.2rem; }
+#result .rc-next { margin: 0; padding: 0; border: 0; }
+#result .rc-head { grid-template-columns: auto minmax(0, 1fr); gap: 1rem 1.6rem; }
+#result .rc-head > .rc-sum { grid-column: 1 / -1; }
+
+/* Đĩa CD: các múi màu phẳng, quay từng nấc; vòng % và số nằm trên */
+#result .result-ring-wrap { --cd: 12rem; width: var(--cd); height: var(--cd); display: grid; place-items: center; }
+#result .rc-cd { position: absolute; inset: -4%; border-radius: 50%; border: 5px solid #f7f3e4;
+  background: conic-gradient(#cfd3da 0 12%, #f1c4d8 12% 19%, #cfd3da 19% 27%, #fff 27% 34%, #bfe3dc 34% 42%, #cfd3da 42% 55%, #e9e3a8 55% 62%, #cfd3da 62% 71%, #fff 71% 77%, #c9bfe6 77% 86%, #aab0bb 86% 100%);
+  animation: y2k-cd 7s steps(84) infinite; }
+#result .result-ring-wrap::before { content: ''; position: absolute; inset: -4%; border-radius: 50%; background: rgba(0, 0, 0, .28); transform: translate(5px, 7px); } /* bóng đứng yên, không quay theo đĩa */
+@keyframes y2k-cd { to { transform: rotate(1turn); } }
+#result .result-ring-wrap::after { content: ''; position: absolute; inset: 21%; border-radius: 50%; background: #f7f3e4; border: 3px solid #1e1c16; }
+#result .result-ring-track { stroke: #fff; }
+#result .result-ring { z-index: 1; }
+#result .result-score { z-index: 2; margin: 0; color: #1e1c16; font: 400 calc(var(--cd) * .22)/1 Anton, Impact, sans-serif; letter-spacing: 0; }
+#resultSlips { position: relative; display: grid; justify-items: start; gap: .1em; font-size: 4.4rem; }
+#resultSlips .is-nho { font-size: clamp(.95rem, .3em, 1.6rem); }
+
+@media (min-width: 1000px) {
+  #result .result-card { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); gap: 1.4rem; min-height: calc(100vh - 2.4rem); }
+  #result .rc-trai { display: flex; flex-direction: column; justify-content: center; }
+  #result .rc-phai { display: flex; flex-direction: column; }
+  #result .result-ring-wrap { --cd: clamp(10rem, min(17vw, 36vh), 22rem); }
+  #result .rc-head { gap: clamp(1rem, 3vh, 2.2rem) clamp(1.2rem, 2.4vw, 3rem); }
+  #resultSlips { font-size: clamp(3rem, min(5.6vw, 12vh), 7.4rem); }
+  #result .review-list { flex: 1 1 14rem; min-height: 14rem; max-height: none; height: 0; }
+  #result .rc-next > .btn-retry { flex: 1 1 auto; padding: .5rem .7rem; }
+  #result .rc-next .rc-bt b { white-space: nowrap; }
+}
+/* Cỡ này nút sáng/tối còn nằm cố định ở góc phải trên: chừa chỗ cho nó */
+@media (min-width: 1000px) and (max-width: 1199px) { #result .rc-phai { padding-top: 3.2rem; } }
+/* Màn lớn (nhìn từ xa trên máy chiếu, tivi): chữ to theo */
+@media (min-width: 1500px) and (min-height: 760px) {
+  #result .rc-sum { padding: 1.2rem 1.5rem; }
+  #result .result-label { font-size: 1.3rem; }
+  #result .result-stat-val { font-size: 2.3rem; }
+  #result .result-stat-lbl, #result .result-topics, #result .rc-t b, #result .rc-bt b, #result .review-item { font-size: 1.1rem; }
+  #result :is(.rc-t, .rc-bt) small { font-size: .95rem; }
+  #result .rc-next > .btn-retry { min-height: 60px; }
+}
+@media (max-width: 999px) {
+  #result { justify-content: flex-start !important; }
+  #result .rc-phai { margin-top: .9rem; }
+}
+@media (max-width: 600px) {
+  #result .rc-head { gap: .9rem 1.1rem; align-items: center; padding: .4rem .3rem 0; }
+  #result .result-ring-wrap { --cd: 7.4rem; }
+  #resultSlips { font-size: 2.5rem; gap: .2em; }
+  #resultSlips .is-nho { font-size: .9rem; }
+  #resultSlips .y2k-hinh { display: none; }
+}
+
+/* ══ Trang chủ: dải Sân trường thành góc cắt dán — tranh là tấm ảnh dán băng dính ══ */
+#lobby .ls-san.co-y2k { position: relative; overflow: hidden; padding: .9rem 1.2rem; border-radius: 14px; }
+#lobby .ls-san.co-y2k .ls-canh { border: 5px solid #f7f3e4; border-radius: 2px; box-shadow: 4px 5px 0 rgba(0, 0, 0, .28); transform: rotate(-.6deg); }
+#lobby .ls-san.co-y2k .ls-sk { background: var(--glass, #fff); box-shadow: 4px 5px 0 rgba(0, 0, 0, .24); border-radius: 3px; border: 2px solid var(--sk); transform: rotate(.5deg); }
+#lobby .ls-san.co-y2k .ls-sk-dem { border-radius: 2px; }
+#lobby .ls-san.co-y2k .ls-sk-dem b { font-family: Anton, Impact, sans-serif; font-weight: 400; line-height: 1.25; }
+#lobby .lobby-card > .lobby-col-more > .ls-san.co-y2k .ls-di { background: #eaba36; color: #1e1c16; font-weight: 800; border-radius: 2px; box-shadow: 4px 5px 0 rgba(0, 0, 0, .28); }
+#lobby .lobby-card > .lobby-col-more > .ls-san.co-y2k:hover .ls-di { box-shadow: 2px 2px 0 rgba(0, 0, 0, .28); transform: translate(2px, 3px); }
+
+@media (min-width: 1200px) { /* tranh nằm giữa dải, không dồn lên trên khi dải cao hơn tranh */
+  #lobby .lobby-card > .lobby-col-more > .ls-san.co-y2k:has(.ls-sk) .ls-canh { align-self: center; height: 100cqh; }
+}
+
+/* ══ Đấu trường: màn 3-2-1 và dải chữ giữa trận ══ */
+.ar-intro.co-y2k { position: fixed; z-index: 90; place-items: center; padding: 16px; background: none; overflow: hidden auto; } /* phủ cả màn: khu chơi lúc này thấp, để absolute thì số đếm bị cắt */
+.ar-intro.co-y2k > .y2k-nen { position: fixed; }
+.ar-intro.co-y2k .ar-intro-card { border: 2px solid #1e1c16; border-radius: 4px; }
+[data-theme="dark"] .ar-intro.co-y2k .ar-intro-card { border-color: #f7f3e4; }
+.ar-intro.co-y2k .ar-intro-n { min-width: 1.7em; padding: .2em .3em .1em; background: #eaba36; color: #1e1c16; clip-path: polygon(0 4%, 14% 0, 31% 5%, 52% 1%, 74% 5%, 100% 0, 97% 35%, 100% 68%, 98% 100%, 70% 96%, 48% 100%, 22% 95%, 2% 100%, 4% 60%, 0 32%);
+  font: 400 3.6rem/1.2 Anton, Impact, sans-serif; transform: rotate(-3deg); }
+.ar-drama::before { clip-path: polygon(0 5%, 7% 0, 15% 6%, 26% 1%, 38% 7%, 50% 2%, 63% 7%, 75% 1%, 88% 6%, 100% 0, 100% 95%, 91% 100%, 80% 94%, 68% 99%, 55% 93%, 43% 99%, 30% 94%, 18% 100%, 8% 94%, 0 99%); }
+.ar-drama-chu b { font: 400 clamp(1.9rem, 5.2vw, 4rem)/1.25 Anton, Impact, sans-serif; }
+
+@media (prefers-reduced-motion: reduce) { .rc-cd, .is-dan > * { animation: none !important; } }

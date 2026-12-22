@@ -265,6 +265,15 @@
   /** Ô ăn quan vẽ phấn trên sân, có sỏi; ô lò cò. */
   const O_AN_QUAN = (x, y) => G(x, y, l('M-34-7H30L38 7H-42zM-19-7l-5 14M-5-7l-3 14M10-7l1 14M-38 0H34M-34-7q-18 1-20 8 2 6 12 6M30-7q18 0 24 7 0 6-16 7', 1.500, '#fbf7ea') + [[-30, -4], [-18, 3], [-13, -3], [0, 4], [3, -3], [18, 3], [22, -4], [-47, 1], [45, 1]].map(([a, b]) => e(a, b, 1.800, 1.200, '#6d6a62', 0) + e(a + 3, b + 1.500, 1.600, 1.100, '#8d887c', 0)).join(''));
   const LO_CO = (x, y) => l(`M${x} ${y}h30l4 11h-36zM${x - 2} ${y + 11}l-18 0-5 13h76l-7-13h-10M${x + 15} ${y + 11}l1 13M${x - 5} ${y + 24}h42l5 15h-50z`, 1.300, '#efe9da');
+  /** Góc cầu lông: vạch sơn trên sân, lưới thấp căng giữa Nam và Bống. */
+  const SAN_CAU = (x, y) => G(x, y, f('M-88-13H88L102 15H-102z', '#4c8a72', 0) + l('M-88-13H88L102 15H-102zM-36-13l-6 28M36-13l6 28M-95 1h56M39 1h56', 1.500, '#fbf7ea')
+    + f('M-3-46L4-24V-4L-3-26z', 'rgba(40,48,52,.45)', 0) + l('M-3-13v-34M4 15v-40', 2.400, '#e6e9e8') + l('M-3-46L4-24', 2.600, '#fff'));
+  /** Góc bóng rổ: nền sơn, cột, bảng, vành rổ nhìn nghiêng. Góc nhảy dây: cọc gỗ và sợi dây chùng tới tay Vy. */
+  const SAN_RO = (x, y) => G(x, y, f('M-66-16H62L70 18H-78z', '#5b8499', 0) + f('M10-8H64l4 16H8z', '#c08457', 0) + l('M-66-16H62L70 18H-78zM10-8H64M8 8h60M14-13q-46 14-4 27', 1.500, '#fbf7ea') + e(-34, 6, 5.500, 5.500, '#d6702f', 1.100) + l('M-39 6h11M-34 .5v11', .8, '#5a3018') + R(54, -2, 22, 6, '#3f5f73', 1.2) + l('M66-1V-92M66-90l-14-6', 4, '#356a7c') + p('M52-116l6 4v32l-6-4z', '#f7f5ee', 1.400) + l('M55-94h-17', 2.400, '#e0602a') + e(38, -94, 9, 2.800, 'none', 2) + l('M30-93l3 14M36-91l-1 14M42-91l0 14M46-93l-3 14', .9, '#fff'));
+  const GOC_DAY = l('M270 374V336', 5, '#8a6438') + l('M270 342Q300 398 338 348', 2.600, '#d8562c');
+  /** Ngoài cổng: khung thành nhỏ và quả bóng; hai rào thấp ở vạch chạy. */
+  const GON = (x, y) => G(x, y, mo_(l(N(11, (k) => `M${-40 + k * 8}-40l${so(.6 * (k - 5))} 32`) + N(5, (k) => `M-44 ${-34 + k * 7}h88`), .8, '#fff'), .8) + l('M-46 0v-42H46V0', 3.600, '#fdfcf6') + e(20, 16, 5.500, 5.500, '#f6f5ee', 1.200) + e(20, 16, 2, 2, '#2a2e34', 0));
+  const RAO = (x, y) => G(x, y, l('M-19 0v-18M19 0v-18', 2.600, '#efece0') + R(-21, -20, 42, 7, '#f6f4ea', 1.1) + N(3, (k) => R(-21 + k * 14, -20, 7, 7, '#2f6f9e', 0)));
   const SAN = '#c9bba3'; // màu mặt sân xi măng
   const GOC = [[284, 296], [1046, 296]]; // gốc cây bàng, gốc cây phượng
   function san(mo) {
@@ -283,7 +292,7 @@
       + maiNgoi(-6, 1286, 92, 140, 34, 31) + p('M552 140l88-60 88 60z', '#ecca84', 1.6) + f('M546 142l94-66 94 66h-12l-82-56-82 56z', '#a94c35') + e(640, 118, 9, 9, '#7d6038', 1.2) + l('M631 118h18M640 109v18', 1.400, '#ecca84')
       + R(514, 140, 252, 26, '#b3342a', 1.6) + VIENTRONG(517, 143, 246, 20, '#f2c14f', 1) + chu(577, 158, 14, 'TIÊN HỌC LỄ', '#ffe28a', 800) + chu(703, 158, 14, 'HẬU HỌC VĂN', '#ffe28a', 800) // cột cờ đứng giữa hai vế
       + (DEM() ? sang(Object.keys(PHONG).map((id) => { const x = PHONG[id].x; return mo_(f(`M${x - 88} 274h72l34 44H${x - 122}z`, '#ffd96b'), .16) + (m[id] ? mo_(f(`M${x + 12} 274h50l24 36H${x - 12}z`, '#ffd96b'), .14) : ''); }).join('')) : '') // đèn trong phòng hắt xuống sân
-      + TRONG + dipSan() + datMua(GOC.map((g) => g[0])) + bongCay(284, 296, 190, 51) + bongCay(1046, 296, 200, 61) + O_AN_QUAN(470, 404) + LO_CO(766, 372)
+      + TRONG + dipSan() + datMua(GOC.map((g) => g[0])) + bongCay(284, 296, 190, 51) + bongCay(1046, 296, 200, 61) + O_AN_QUAN(470, 404) + LO_CO(766, 372) + SAN_CAU(1014, 394) + SAN_RO(1188, 372) + GOC_DAY
       + co(20, 278, 1.1) + co(492, 280, .8) + co(812, 280) + co(1258, 284, 1.2) + co(664, 352, .7) + co(90, 420, 1.300) + co(880, 426, 1.200)
       + BANGTIN + bong(640 + 10 * h, 309, 60, 6) + he(604, 676, 298, 6, 9, '#e6dfd2', '#b9ad99') + he(620, 660, 289, 5, 7, '#efe9de', '#c8bda9') + laco(640, 290, 206) + bangSan()
       // bồn gạch quanh gốc cây
@@ -329,7 +338,7 @@
       + COTDIEN + bong(176, 270, 74, 7) + tudo + bong(372, 273, 70, 7) + banhmi + cantin
       + (DEM() ? sang(mo_(R(928, 180, 152, 56, '#ffd96b', 0), .34) + mo_(f('M928 270h152l40 40H892z', '#ffd96b'), .16) + mo_(R(322, 176, 100, 42, '#ffd96b', 0), .4) + mo_(f('M318 274h108l24 30H296z', '#ffd96b'), .14)) : '') // đèn căn-tin, đèn xe bánh mì
       + XE_DAP(456, 276) + XE_MAY(1222, 304) + datMua([40, 300, 1000]) + co(236, 284) + co(902, 282, 1.1) + co(1252, 420, 1.400) + co(330, 426, 1.100)
-      + bang(16, 306, 1.020, 301) + TRA_DA(96, 392) + dipCong();
+      + bang(16, 306, 1.020, 301) + TRA_DA(96, 392) + GON(250, 380) + RAO(968, 384) + RAO(1052, 384) + l('M910 402h200', 2, '#fbf7ea') + dipCong();
   }
 
   /** Cành lá sát mắt ở hai góc trên, trôi nhanh hơn cảnh: như đang đứng dưới bóng cây. */

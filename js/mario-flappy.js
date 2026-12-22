@@ -265,17 +265,14 @@
       state.enableKnowledgeGate = dom.gateToggle.checked;
     });
     dom.backToQuizBtn.addEventListener('click', function () {
-      // Game được nhúng qua <iframe> cùng origin (Khu Vui Chơi hoặc "Giải
-      // lao" giữa bài — xem js/quiz-engine.js § showGameBreak()/
-      // openMarioFlappyReward()) — bấm hộ đúng nút "quay lại" tương ứng ở
+      // Game được nhúng qua <iframe> cùng origin (giải lao giữa bài
+      // "Tổng hợp Vui" — xem js/quiz-engine.js § showGameBreak()) — bấm hộ đúng nút "quay lại" tương ứng ở
       // trang cha thay vì tự đóng iframe (iframe không tự đóng được chính
       // nó/modal chứa nó).
       try {
         var parentDoc = window.parent && window.parent.document;
         var continueBtn = parentDoc && parentDoc.getElementById('gameBreakContinueBtn');
-        var closeBtn = parentDoc && parentDoc.getElementById('closeMarioFlappyModalBtn');
         if (continueBtn && parentDoc.getElementById('gameBreakOverlay')?.classList.contains('show')) continueBtn.click();
-        else if (closeBtn) closeBtn.click();
       } catch (e) { /* khác origin hoặc không nằm trong iframe — bỏ qua, chỉ ẩn nút này thôi cũng không sao */ }
     });
   }

@@ -79,7 +79,7 @@
     const t = new T.CanvasTexture(c), m = new T.Mesh(new T.PlaneGeometry(10, 12.4), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); m.rotation.x = -PI / 2; m.position.set(0, .0025, -1.8); m.renderOrder = 1; F.nhom.add(m);
   }
   function nguoi(F, look, x, z, o) {
-    o = o || {}; const n = S3.nguoi(look ? N(look) : null, { lon: o.lon, hat: F.nguoi.length * 3 + 2, cao: o.lon ? 1 : 1.02 }); n.tu = o.ngoi !== undefined ? 'ngoi' : 'dung'; n.ngoi = o.ngoi || 0; n.doc = !!o.doc; n.go = !!o.go; n.goc.position.set(x, o.y || 0, z); n.quay(o.quay === undefined ? 0 : o.quay, true); F.nhom.add(n.goc); F.nguoi.push(n); if (!o.ngoi) F.bong.push([x, z, .34, .28, .5, 22]); return n;
+    o = o || {}; const n = S3.nguoi(look ? N(look) : null, { lon: o.lon, net: .72, hat: F.nguoi.length * 3 + 2, cao: o.lon ? 1 : 1.02 }); n.tu = o.ngoi !== undefined ? 'ngoi' : 'dung'; n.ngoi = o.ngoi || 0; n.doc = !!o.doc; n.go = !!o.go; n.goc.position.set(x, o.y || 0, z); n.quay(o.quay === undefined ? 0 : o.quay, true); F.nhom.add(n.goc); F.nguoi.push(n); if (!o.ngoi) F.bong.push([x, z, .34, .28, .5, 22]); return n;
   }
 
   // ── Đồ dùng chung ──
@@ -315,7 +315,7 @@
       ren.shadowMap.autoUpdate = true; const pm = new T.PMREMGenerator(ren), tho = new T.MeshLambertMaterial({ vertexColors: true }); sc.overrideMaterial = tho; F.nguoi.forEach((n) => { n.goc.visible = false; }); // một vật liệu thô là đủ, đỡ phải biên dịch lại mọi vật liệu
       env = pm.fromScene(sc, .02, .1, 100, { position: new T.Vector3(.2, 1.7, -3.0) }); pm.dispose(); tho.dispose(); sc.overrideMaterial = null; F.nguoi.forEach((n) => { n.goc.visible = true; }); sc.environment = env.texture; sc.environmentIntensity = dem ? .9 : 1.0; ban.intensity *= .42; ghi();
       F.nguoi.forEach((n) => { for (let i = 0; i < 30; i++) n.khung(.05); });
-      doCo(); global.addEventListener('resize', doCo); datCam(); if (ren.compileAsync) await ren.compileAsync(sc, cam); if (het) return { dung: bo };
+      doCo(); global.addEventListener('resize', doCo); datCam(); await S3.dichSan(ren, sc, cam); if (het) return { dung: bo };
       ghi(); cv.className = 'tq-3d'; o.khung.insertBefore(cv, o.khung.firstChild);
     } catch (e) { bo(); throw e; }
     let t0 = performance.now(), t1 = 0, dem2 = 0, dau = true;

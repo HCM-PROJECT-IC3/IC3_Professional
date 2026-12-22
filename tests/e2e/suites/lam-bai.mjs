@@ -166,6 +166,14 @@ export default async function ({ base, page, check, shot, sleep }) {
           tran: document.documentElement.scrollWidth > innerWidth + 1, hopLe: document.getElementById('integrityBadge').classList.contains('is-ok') };
       });
       check(`${theme}, ${w}px: kết quả — Làm tiếp trên danh sách câu, ${r.nut} nút gọn, không tràn ngang`, r.thuTu && r.nut >= 2 && r.gon && !r.tran && r.hopLe, r);
+      // 21/12/2026: màn kết quả phủ hết bề ngang, không còn trò chơi cuối bài, mảnh giấy dán không che nhau ra ngoài màn (css/y2k.css)
+      const y = await p.evaluate(() => {
+        const R = document.getElementById('result'), c = R.querySelector('.result-card').getBoundingClientRect();
+        const giay = [...R.querySelectorAll('#resultSlips .y2k-giay')].map((e) => e.getBoundingClientRect());
+        return { rong: c.width / innerWidth, tro: /Giải lao|Chim Vượt|Hành trình IC3/.test(R.innerText) || !!document.querySelector('#marioFlappyModalOverlay'), nen: !!R.querySelector('canvas.y2k-nen'),
+          giay: giay.length, lot: giay.every((r) => r.width > 0 && r.left >= 0 && r.right <= innerWidth), cuon: document.documentElement.scrollHeight - innerHeight };
+      });
+      check(`${theme}, ${w}px: kết quả phủ màn, có nền và giấy dán, không còn trò chơi cuối bài`, y.rong > .9 && !y.tro && y.nen && y.giay === 3 && y.lot && (w < 1000 || y.cuon <= 0), y);
       await shot(p, `ket-qua-${theme}-${w}.png`, { fullPage: false });
     }
     check(`${theme}: không lỗi JS`, !p.errors.length, p.errors);

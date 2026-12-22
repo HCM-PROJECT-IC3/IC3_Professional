@@ -32,7 +32,7 @@
       scene.background = troi.nen; scene.environment = troi.env; scene.environmentIntensity = L.moi; scene.fog = new T.FogExp2(L.suong, L.mu); scene.add(D.nhom);
       const mt = new T.DirectionalLight(L.nang, L.luc); mt.castShadow = true; mt.shadow.mapSize.set(2048, 2048); Object.assign(mt.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 70 }); mt.shadow.bias = -.0004; mt.shadow.normalBias = .030; mt.shadow.radius = L.xam ? 5 : 2; scene.add(mt, mt.target); scene.add(new T.HemisphereLight(L.troi, L.dat, L.dem ? 1.7 : .95));
       const C = M.kho[c.khu] = { khoa, scene, troi, D, L, mt, nv: {}, khu: c.khu, canh: c.canh };
-      (c.nguoi || []).forEach((a, i) => { const n = S3.nguoi(a.look, { lon: a.lon, hat: i + 1, cap: a.cap, cao: a.lon ? 1 : .95 + ((i * 37) % 11) / 100 }); const tu = a.dang === 'xom' ? 'xom' : a.dang === 'ngoi' || a.lon === 'ongba' ? 'ngoi' : 'dung'; n.tu = tu; n.doc = !!a.doc; n.ngoi = a.lon === 'ongba' ? .28 : a.doc ? .18 : .34; n.a = a; n.id = a.id || 'phu' + i; C.nv[n.id] = n; scene.add(n.goc); });
+      (c.nguoi || []).forEach((a, i) => { const n = S3.nguoi(a.look, { lon: a.lon, hat: i + 1, net: .72, cap: a.cap, cao: a.lon ? 1 : .95 + ((i * 37) % 11) / 100 }); const tu = a.dang === 'xom' ? 'xom' : a.dang === 'ngoi' || a.lon === 'ongba' ? 'ngoi' : 'dung'; n.tu = tu; n.doc = !!a.doc; n.ngoi = a.lon === 'ongba' ? .28 : a.doc ? .18 : .34; n.a = a; n.id = a.id || 'phu' + i; C.nv[n.id] = n; scene.add(n.goc); });
       if (L.dem) { C.denEm = new T.PointLight('#ffdcae', 5, 9, 1.6); scene.add(C.denEm); }
       C.hat = hat(C); C.bui = bui(scene); C.duong = duong(scene); C.cau = c.khu === 'san' ? cau(scene) : null; C.se = c.khu === 'san' ? chim(scene) : null;
       return C;
@@ -81,6 +81,7 @@
 
     // ── Cử chỉ của mọi người ──
     M.quayVe = (id, phai) => { const n = M.nv[id]; if (n && n.tu !== 'xom') n.quay(phai ? PI * .36 : -PI * .36); };
+    M.dienEm = (kieu, ms) => { if (emNv) emNv.dien(kieu, ms); };
     M.nhinEm = (id) => { const n = M.nv[id]; if (n && emNv && n.tu !== 'xom') n.quay(Math.atan2(emNv.goc.position.x - n.X, emNv.goc.position.z - n.Zz)); };
     M.thoiNhin = (id) => { const n = M.nv[id]; if (n && n.tu !== 'di') n.quay(n.huong0); };
     M.dien = (id, kieu, ms) => { const n = M.nv[id]; if (n) n.dien(kieu, ms); };
@@ -114,7 +115,9 @@
       mayQuay(dt, ex, ez, vx); if (o.sauMay) o.sauMay();
       // bóng nắng: khung bóng đi theo em từng nấc để mép bóng không rung
       const bx = Math.round(tam.x / 2) * 2, bz = M.b > .4 ? 2 : Math.round(ez / 4) * 4 - 1; C.mt.target.position.set(bx, 0, bz); C.mt.position.copy(C.L.huong).multiplyScalar(32).add(C.mt.target.position);
-      if (M.sach || dem % [1, 2, 4][M.muc] === 0) { ren.shadowMap.needsUpdate = true; M.sach = false; }
+      // bóng nhà, cây chỉ đổi khi khung bóng nhảy nấc: lúc đó vẽ lại ngay; còn lại 2 tới 4 khung vẽ lại một lần cho bóng người
+      const nhay = bx !== M.bx || bz !== M.bz; M.bx = bx; M.bz = bz;
+      if (M.sach || nhay || dem % [2, 3, 4][M.muc] === 0) { ren.shadowMap.needsUpdate = true; M.sach = false; }
       ren.render(C.scene, cam); if (M.lanDau) { const f = M.lanDau; M.lanDau = null; f(); }
     }
     /** Camera góc nhìn thứ ba: thấp ngang vai người lớn, theo sau em; Bản đồ thì bay lên cao; vào phòng thì tiến tới. */
@@ -131,7 +134,7 @@
     M.bat = () => { if (io) io.disconnect(); if (global.IntersectionObserver) { io = new IntersectionObserver((e) => { M.thay = e[e.length - 1].isIntersecting; }); io.observe(M.khung); } else M.thay = true; if (M.chay) return; M.chay = true; t0 = performance.now(); raf = requestAnimationFrame(khung); };
     M.dung = () => { M.chay = false; if (raf) cancelAnimationFrame(raf); raf = 0; };
     M.bien = (f) => { M.lanDau = f; };
-    M.san = () => Promise.all(S3.cho).then(() => (ren.compileAsync ? ren.compileAsync(M.C.scene, cam) : null));
+    M.san = () => Promise.all(S3.cho).then(() => (S3.dichSan(ren, M.C.scene, cam)));
     M.thongTin = () => ({ tam: ren.info.render.triangles, goi: ren.info.render.calls, muc: M.muc, b: M.b });
     return M;
   }
