@@ -60,7 +60,13 @@
       <button type="button" class="ar-role" role="tab" data-role="solo"><b>Chơi một mình</b></button>
     </nav>
     <!-- Các thẻ trên chỉ còn cho máy cũ đã quen; học sinh đi từ Sân trường vào từng phòng, ở phòng nào cũng có đường về sân (css/arena-san.css) -->
-    <div class="sn-ve" id="arVe"><button type="button" class="ar-btn ar-btn-ghost" data-goto-role="san">Về sân trường</button><b id="arVeTen"></b><button type="button" class="ar-btn ar-btn-ghost sn-ve-tq" id="arVeTq" hidden>Tham quan phòng</button><button type="button" class="ar-btn ar-btn-ghost only-solo" data-cau-long>Ra sân cầu lông với bộ câu này</button></div>
+    <!-- Thanh đầu phòng (12/2026): đường về sân + tên phòng đang đứng + MỘT dòng "Việc của em" (cùng chuỗi việc với sân trường, arena-san.js veThanh).
+         Việc ở phòng khác thì có nút đưa em ra sân và đi thẳng tới đó: không phải đoán đường. -->
+    <div class="sn-ve" id="arVe">
+      <nav class="sn-ve-dau" aria-label="Em đang ở đâu"><button type="button" class="sn-ve-lui" data-goto-role="san"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Sân trường</button><span class="sn-ve-gach" aria-hidden="true">/</span><h1 class="sn-ve-ten" id="arVeTen"></h1>
+        <button type="button" class="sn-ve-tq" id="arVeTq" hidden>Tham quan phòng</button></nav>
+      <p class="sn-ve-nv" id="arVeNv" role="status" hidden></p>
+    </div>
 
     <!-- ── TRANH CẢNH VIỆT NAM: tự đổi theo lễ, hội trong năm hoặc em/thầy cô tự chọn (js/arena/arena-viet.js) ── -->
     <figure class="vn-canh" id="arCanh">
@@ -135,6 +141,7 @@
       </div>
       <p class="ar-hint only-teacher" id="arDeckInfoTeacher"></p>
       <div class="ar-recent" id="arRecent" hidden></div>
+      <p class="ar-deck-cau only-solo"><button type="button" class="vn-change" data-cau-long>Đấu cầu lông với bộ câu này</button></p>
     </div>
 
     <div class="ar-card not-student needs-teacher" id="arModeCard">
@@ -316,7 +323,7 @@
   </dialog>
   <!-- Lịch các dịp trong năm, sổ tem, câu đố lịch sử -->
   <dialog class="vn-pick" id="arLich" aria-labelledby="arLichTitle">
-    <div class="vn-pick-head"><h2 id="arLichTitle">Lịch sự kiện và sổ tem</h2><button type="button" data-canh-close>Đóng</button></div>
+    <div class="vn-pick-head"><h2 id="arLichTitle">Lịch sự kiện và sổ tem</h2><button type="button" data-doi-canh>Đổi cảnh</button><button type="button" data-canh-close>Đóng</button></div>
     <div id="arLichBody"></div>
   </dialog>
   <!-- Giáo viên bấm vào tên 1 em (sảnh hoặc giữa trận): sửa tên / mời ra -->

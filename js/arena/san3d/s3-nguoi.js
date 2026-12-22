@@ -229,12 +229,13 @@
     [than3, mat3].forEach((m) => { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; goc.add(m); m.bind(khung, new T.Matrix4()); });
     mat3.castShadow = !lon;
     goc.scale.setScalar(ti); goc.rotation.order = 'YXZ';
-    return new Nguoi(goc, xs, tx2, { ti, chopMi: mat2.chop, hat: o.hat || 1, cam, lon, cao: 1.34 * ti * (lon ? .975 : 1), dai: lon ? k.duoi === 'aodai' : /^aodai/.test(L.ao) });
+    return new Nguoi(goc, xs, tx2, { ti, chopMi: mat2.chop, hat: o.hat || 1, cam, lon, cao: 1.34 * ti * (lon ? .975 : 1), nu, dai: lon ? k.duoi === 'aodai' : /^aodai/.test(L.ao) });
   }
 
   // ── Cử động: mọi dáng tính bằng góc khớp, đổi dáng thì trôi mềm sang dáng mới ──
   const N = XUONG.length;
   // một mảng góc dùng chung cho mọi người: khung() chạy lần lượt, không tạo mảng mới mỗi khung hình nên trình duyệt ít phải dọn rác (bớt khựng)
+  const MEM = [1, .82, .58, .70, .48, .70, .48, 1, 1, 1, 1, 1, 1], EB = new Float32Array(N); /* độ cứng từng khớp: thân dẫn, đầu và tay theo trễ, cẳng tay trễ nhất; chân giữ cứng để không trượt */
   const A = new Float32Array(N * 3), R = (b, x, y, z) => { const i = B[b] * 3; A[i] += x || 0; A[i + 1] += y || 0; A[i + 2] += z || 0; };
   const bam = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }, CAM_NHE = { sach: 1, may: 1, bh: 1 };
   S3.XUONG = B;
@@ -262,6 +263,10 @@
         R(l > 0 ? 'dui2' : 'dui1', -.16 * m, 0, l * -.04 * m); R(l > 0 ? 'goi2' : 'goi1', .26 * m); R(l > 0 ? 'ban2' : 'ban1', -.10 * m);
         R(l > 0 ? 'dui1' : 'dui2', .01, 0, -l * .05 * m);
         R('dau', nd[0], nd[1] * .78, l * .03 * m); R('nguc', 0, nd[1] * .22, 0); // liếc: đầu đi phần lớn, ngực theo một chút
+        { const sg = t * .52 + this.hat; R('hong', 0, 0, Math.sin(sg) * .014); R('nguc', 0, 0, -Math.sin(sg - .7) * .020); R('dau', 0, 0, Math.sin(sg - 1.4) * .026); } /* đung đưa chữ S: hông, ngực, đầu lệch pha nhau */
+        { const c = (t * .085 + this.hat * .37) % 1, ng = em(.0, .05, c) * em(.20, .14, c), ch = this.nu && !this.cam && !this.lon ? em(.50, .56, c) * em(.74, .68, c) : 0, s2 = this.hat % 2 ? 1 : -1; /* lúc dễ thương: nghiêng đầu; bạn nữ chắp tay rụt rè */
+          if (ng) { R('dau', -.04 * ng, 0, s2 * .17 * ng); R('nguc', 0, 0, -s2 * .035 * ng); }
+          if (ch) { R('vaiT', -.34 * ch, 0, -.22 * ch); R('khuyuT', -.78 * ch, 0, -.30 * ch); R('vaiP', -.34 * ch, 0, .22 * ch); R('khuyuP', -.78 * ch, 0, .30 * ch); R('dau', .07 * ch, 0, s2 * .06 * ch); } }
         // xoay tại chỗ thì nhấc chân bước theo, không trượt cả người trên mặt sân
         const kx = this.lam ? 0 : em(.30, .75, Math.abs(lech)); if (kx > 0) { this.buocX += dt * 10; const s = Math.sin(this.buocX), c1 = Math.max(0, s) * kx, c2 = Math.max(0, -s) * kx; R('dui1', -.30 * c1); R('goi1', .58 * c1); R('ban1', -.12 * c1); R('dui2', -.30 * c2); R('goi2', .58 * c2); R('ban2', -.12 * c2); y -= .010 * kx; } else this.buocX = 0;
         { const lu = Math.sin(t * .61 + this.hat * 2) * .012; R('vaiT', .06 + tho * .012 + lu, -.10, .125 + l * .02 * m); R('vaiP', .06 + tho * .012 - lu, .10, -.125 + l * .02 * m); R('khuyuT', -.30 - (l > 0 ? .06 : 0) * m); R('khuyuP', -.30 - (l < 0 ? .06 : 0) * m); } /* tay thả lỏng: khuỷu hơi gập, cánh tay hơi xa thân, lòng bàn tay quay vào đùi */
@@ -318,7 +323,7 @@
       // lò xo tắt dần (không nảy): khớp tăng tốc rồi hãm êm khi đổi dáng, không giật ở đầu động tác như cách đuổi theo đơn thuần
       const w = this.lam && VOT[this.lam.kieu] ? 72 : this.tu === 'rieng' ? (this.nhanh || 14) * 1.8 : this.tu === 'di' ? 34 : 15, r = this.r, vr = this.vr;
       if (!this.moi) { r.set(a); vr.fill(0); this.moi = true; this.yy = y; this.xx = x; }
-      else if (dt > 0) { const e = Math.exp(-w * dt); for (let i = 0; i < a.length; i++) { const d = r[i] - a[i], v = vr[i], j = (v + w * d) * dt; r[i] = a[i] + (d + j) * e; vr[i] = (v - w * j) * e; } }
+      else if (dt > 0) { const deu = (this.lam && VOT[this.lam.kieu]) || this.tu === 'rieng'; for (let b = 0; b < N; b++) EB[b] = deu ? w : w * MEM[b]; for (let i = 0; i < a.length; i++) { const w = EB[(i / 3) | 0], e = Math.exp(-w * dt), d = r[i] - a[i], v = vr[i], j = (v + w * d) * dt; r[i] = a[i] + (d + j) * e; vr[i] = (v - w * j) * e; } }
       const m = 1 - Math.exp(-dt * w * .6); this.yy += (y - this.yy) * m; this.xx += (x - this.xx) * m;
       for (let i = 0; i < N; i++) this.xs[i].rotation.set(this.r[i * 3], this.r[i * 3 + 1], this.r[i * 3 + 2]);
       this.xs[0].position.y = XUONG[0][3] + this.yy; this.xs[0].position.x = this.xx;
