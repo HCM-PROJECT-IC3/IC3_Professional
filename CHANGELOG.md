@@ -23,6 +23,35 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 22/12/2026 — Đấu trường: một chuỗi việc rõ ràng, phòng gọn, không lạc đường
+
+- **Việc của em** (`EduArenaBanCore.nhiemVu`): mỗi lúc chỉ một việc, theo thứ tự trong ngày: đúng 20 câu ở
+  Phòng Tin học → ôn câu sai đến hạn ở Thư viện (chỉ khi có câu đến hạn, mỗi ngày một lần) → nhiệm vụ
+  Hành trình ở Phòng Truyền thống → xong. Hiện "Việc 1/3 hôm nay", thanh tiến độ và phần thưởng; chữ không
+  nhắc lại số đã có trên thanh. Sân trường, trang chủ và các phòng dùng cùng một chuỗi.
+  Trận quiz Hành trình cũng tính câu đúng, nên chữ nói rõ điều đó và vào Phòng Truyền thống lúc này không bị
+  báo "nhầm phòng".
+- **Thanh đầu phòng**: "← Sân trường / Tên phòng" thay cho 3–4 nút trông như thẻ chọn. Dưới là một dòng
+  việc: việc ở phòng này thì nói rõ phải làm gì; việc ở phòng khác thì có nút "Đi tới …" đưa em ra sân và tự
+  đi tới đúng cửa.
+- **Bỏ phần lặp trong phòng**: tranh cảnh đầu trang (sân đã có cảnh theo mùa; "Đổi cảnh" chuyển vào Bảng tin),
+  nút Tủ đồ (ở cổng trường), nút Linh vật (bấm hình đại diện là mở). Lớp học chỉ còn ô vào phòng ở giữa.
+  "Đấu cầu lông với bộ câu này" chuyển xuống dưới ô chọn bộ câu. Hành trình bỏ tiêu đề trùng tên phòng,
+  danh sách đổi tên thành "Nhiệm vụ Hành trình hôm nay 0/3". Thầy cô vẫn giữ tranh để chiếu.
+- Không thêm lượt gọi Firebase, Apps Script: chỉ đọc hồ sơ và Sổ tay câu sai có sẵn trên máy.
+
+## 22/12/2026 — Nhân vật 3D: mắt có chiều sâu hơn, cử động uyển chuyển
+
+- Cử động mềm như lụa: thân dẫn, đầu và cánh tay theo sau, cẳng tay trễ nhất (lò xo riêng từng khớp
+  trong `js/arena/san3d/s3-nguoi.js`); chân giữ chắc để không trượt; cú vợt, thể thao vẫn chính xác như cũ.
+- Đứng yên: hông, ngực, đầu đung đưa lệch pha thành chữ S; thỉnh thoảng nghiêng đầu; bạn nữ không cầm đồ
+  có lúc chắp tay rụt rè trước người.
+
+- Lòng trắng màu xám ấm, mí trên đổ bóng mềm xuống mắt, chỉ còn một đốm sáng nhỏ, thêm nếp mí mảnh
+  (theo cách dựng mắt của anime-character-studio). Chỉ sửa tranh vẽ trong `js/arena/san3d/s3-dau.js`,
+  không thêm lưới hay đèn nên máy yếu chạy như cũ. Chụp lại ảnh nhân vật `img/san-truong/em-*.webp`.
+- Không thêm lượt gọi Firebase, Apps Script.
+
 ## 22/12/2026 — Câu hỏi trong trò chơi phải đọc kỹ; người lớn đúng tỉ lệ
 
 - **Câu hỏi trong cầu lông và 4 môn thể thao** (`js/arena/arena-hoc.js`, dùng chung):

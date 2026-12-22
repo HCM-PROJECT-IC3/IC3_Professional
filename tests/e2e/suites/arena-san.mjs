@@ -37,7 +37,7 @@ export default async function (ctx) {
     check('nhiệm vụ đầu: Phòng Tin học sáng lên, có dấu Đến đây, cô Tổng phụ trách nhắc', dau.dich.join() === 'tin' && /Tổng phụ trách/.test(dau.loi) && /Phòng Tin học/.test(dau.loi) && /Phòng Tin học/.test(dau.nv), dau);
     check('sân trường: không emoji', !EMOJI.test(dau.chu), dau.chu);
     const tien = await p.evaluate(() => { const t = document.querySelector('.sn-tien'), v = t && t.querySelector('[role=progressbar]'), d = document.querySelector('.sn-duoi'); return { chu: t ? t.innerText : '', now: v ? v.getAttribute('aria-valuenow') : null, max: v ? v.getAttribute('aria-valuemax') : null, vien: d ? getComputedStyle(d).borderTopWidth : '' }; });
-    check('thẻ việc của em: có tiến độ trong ngày (số câu đúng/mục tiêu) và viền thẻ', /Hôm nay \d+\/\d+ câu đúng/.test(tien.chu) && tien.now === '0' && +tien.max > 0 && tien.vien === '1px', tien);
+    check('thẻ việc của em: việc làm quen không có số đếm thì không có thanh tiến độ (không trùng chữ), có viền thẻ', !tien.chu && tien.now === null && tien.vien === '1px', tien);
     check('lời nhắc và em nằm trong khung', !(await trongKhung(p)).length, await trongKhung(p));
     await shot(p, 'san-san.png');
     // Camera bám theo em nên chỉ xét chỗ đang thấy trong khung; biển ở xa thì ẩn (lại gần mới hiện)
@@ -251,7 +251,22 @@ export default async function (ctx) {
     check('Phòng Truyền thống: nút "Chơi chặng tiếp theo" trùng chặng đang sáng trên bản đồ', !!tiep && /Chơi chặng tiếp theo/.test(tiep.chu) && tiep.co, tiep);
     await p.evaluate(() => document.querySelector('.ar-q-tiep').click());
     check('bấm nút → mở thẻ chặng đó', await toi(p, () => { const s = document.getElementById('arQuestSheet'); return !!s && !s.hidden && s.offsetHeight > 0; }));
-    await p.evaluate(() => { const A = EduArena.api, pr = A.profile(); pr.games = 3; pr.sanDi = { tv: 1, tt: 1, bt: 1 }; pr.daily = { day: A.today(), correct: 99, done: true }; A.save(); });
+    // Việc trong ngày: Luyện (có thanh x/20) → Hành trình (x/3), thanh đầu phòng nói việc ở đâu và đưa em tới đúng cửa
+    await p.evaluate(() => { const A = EduArena.api, pr = A.profile(); pr.games = 3; pr.sanDi = { tv: 1, tt: 1, bt: 1 }; pr.daily = { day: A.today(), correct: 7, done: false }; A.save(); });
+    await p.reload({ waitUntil: 'networkidle0' }); await sleep(600);
+    const ngayNv = await p.evaluate(() => { const v = document.querySelector('.sn-tien [role=progressbar]'); return { nv: document.querySelector('.sn-nv').innerText, now: v && v.getAttribute('aria-valuenow'), max: v && v.getAttribute('aria-valuemax'), chu: document.querySelector('.sn-tien')?.innerText }; });
+    check('việc trong ngày: đúng 20 câu ở Phòng Tin học (Hành trình cũng tính), thanh 7/20 kèm phần thưởng, chữ không nhắc lại số', /Việc 1\/2 hôm nay/.test(ngayNv.nv) && /Phòng Tin học/.test(ngayNv.nv) && /Hành trình cũng được tính/.test(ngayNv.nv) && !/7/.test(ngayNv.nv) && ngayNv.now === '7' && ngayNv.max === '20' && /vé mở hộp/.test(ngayNv.chu), ngayNv);
+    await p.evaluate(() => { const A = EduArena.api; A.profile().daily = { day: A.today(), correct: 20, done: true }; A.save(); A.setRole('solo', true); });
+    await sleep(300);
+    const thanh = await p.evaluate(() => { const o = document.getElementById('arVeNv'), b = o && o.querySelector('[data-ve-di]'); return { ten: document.getElementById('arVeTen').textContent, nv: o && !o.hidden ? o.innerText : '', di: b ? b.dataset.veDi : '', canh: document.getElementById('arCanh').offsetParent !== null, tu: document.querySelector('#arHome .ar-hero [data-tu-do]').offsetParent !== null }; });
+    check('Phòng Tin học: thanh đầu phòng có tên phòng, việc ở phòng khác có nút "Đi tới Phòng Truyền thống"; không lặp tranh cảnh và nút Tủ đồ', thanh.ten === 'Phòng Tin học' && /Đi tới Phòng Truyền thống/.test(thanh.nv) && thanh.di === 'tt' && !thanh.canh && !thanh.tu, thanh);
+    await p.evaluate(() => document.querySelector('#arVeNv [data-ve-di]').click());
+    check('bấm "Đi tới" → ra sân và tự đi vào Phòng Truyền thống', await toi(p, () => EduArena.api.role() === 'minigame' || !!(window.EduArenaTq && EduArenaTq.state())));
+    await p.evaluate(() => { if (window.EduArenaTq && EduArenaTq.state()) EduArenaTq.dong('ve'); const A = EduArena.api; A.setRole('minigame', true); });
+    await sleep(300);
+    const o2 = await p.evaluate(() => document.getElementById('arVeNv').innerText);
+    check('Phòng Truyền thống: "Việc của em ở đây" với thanh 0/3', /Việc của em ở đây/.test(o2) && /0\/3/.test(o2), o2);
+    await p.evaluate(() => { const A = EduArena.api, pr = A.profile(); pr.quest = Object.assign({}, pr.quest, { day: { date: A.today(), stars: 0, nodes: 3, correct: 0, mini: 0, quiz: 0, three: 0, done: ['a', 'b', 'c'] } }); A.save(); A.setRole('san', true); });
     await p.reload({ waitUntil: 'networkidle0' }); await sleep(600);
     await p.evaluate(() => document.querySelector('[data-ai="tpt"]').click());
     await toi(p, () => /Tổng phụ trách/.test(document.querySelector('.sn-loi:not([hidden])')?.innerText || ''));

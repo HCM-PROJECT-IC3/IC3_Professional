@@ -208,7 +208,12 @@
   const hinhOf = (a, id) => (ba() ? '' : mauNguoi(a.lon ? B.lon(a.lon, 'that') : B.svg(a.ve || BC.ofName(a.ten + id), { that: true, dang: a.dang, doc: a.doc, cap: a.cap, lat: a.lung })));
   const mauNguoi = (v) => ART.nguoi(v, S && S.canh), emSvg = () => (ba() ? '' : mauNguoi(B.svg(myLook(), EM)));
   const ngay = () => (C && C.dailyOf ? C.dailyOf(A.profile(), A.today()) : null);
-  const nvNay = () => BC.nhiemVu(A.profile(), ngay());
+  /** Số câu trong Sổ tay câu sai đã đến hạn ôn của em (đọc localStorage, 0 Firebase). */
+  const soOn = () => { try { const W = global.EduWrongbook, st = W && W.findByName(A.nickName()); if (!st) return 0; const now = Date.now(); return Object.values(W.studentBook(st.key).items || {}).filter((it) => it.due <= now).length; } catch (e) { return 0; } };
+  const nvNay = () => { const p = A.profile(), h = A.today(); return BC.nhiemVu(p, ngay(), { on: soOn(), ht: BC.htXong(p, h), homNay: h }); };
+  /** Thanh tiến độ của việc đang làm (chỉ việc có số đếm). */
+  const tienHtml = (nv) => (nv.tien ? `<span class="sn-tien"><span class="sn-tien-t">${nv.tien.co}/${nv.tien.can}${nv.thuong ? ` · thưởng ${esc(nv.thuong)}` : ''}</span><span class="sn-tien-v" role="progressbar" aria-label="${esc(nv.ngan)}" aria-valuemin="0" aria-valuemax="${nv.tien.can}" aria-valuenow="${Math.min(nv.tien.co, nv.tien.can)}"><i style="width:${Math.round(Math.min(1, nv.tien.co / nv.tien.can) * 100)}%"></i></span></span>` : '');
+  const buocHtml = (nv) => (nv.buoc && nv.buoc.n > 1 ? `<small class="sn-buoc">Việc ${nv.buoc.i}/${nv.buoc.n} hôm nay</small>` : '');
   // ── Đi nhanh: mọi chỗ trong trường ở một hàng nút dưới tranh; khác khu thì em ra/vào cổng rồi tự đi tới ──
   const DI = [['san', 'lop'], ['san', 'tin'], ['san', 'tv'], ['san', 'tt'], ['san', 'bt'], ['san', 'cau'], ['san', 'ro'], ['san', 'day'], ['cong', 'sut'], ['cong', 'chay'], ['cong', 'tu'], ['cong', 'hop']];
   const TEN_DI = { bt: 'Bảng tin', cau: 'Cầu lông', ro: 'Bóng rổ', day: 'Nhảy dây', sut: 'Phạt đền', chay: 'Vượt rào', tu: 'Tủ đồ', hop: 'Căn-tin' }, MAU_DI = { bt: '#b5452f', cau: '#2f7a60', ro: '#c9692c', day: '#b8478a', sut: '#5f8f4a', chay: '#7a5fb0', tu: '#d9352b', hop: '#e2a42c' };
@@ -503,7 +508,7 @@
   }
 
   function ve(id, giu) {
-    const k = KHU[id], p = A.profile(), ng = ngay(), con = BC.doLeft(p, A.today()), nv = nvNay(), dich = dichOf(id, nv), mo = {};
+    const k = KHU[id], p = A.profile(), con = BC.doLeft(p, A.today()), nv = nvNay(), dich = dichOf(id, nv), mo = {};
     Object.keys(P).forEach((x) => { mo[x] = BC.daMo(p, x); });
     const cu = giu && S && S.khu === id && Number.isFinite(S.x) && Number.isFinite(S.y);
     const x0 = cu ? ghim(S.x, 24, W - 24) : k.vao[0], y0 = cu ? ghim(S.y, Y0, Y1) : k.vao[1];
@@ -532,8 +537,8 @@
         <svg class="sn-duong" viewBox="0 0 1280 430" aria-hidden="true"><path/></svg>
         ${choHtml}${aiHtml}${nguoi(emSvg(), 'Em', 'sn-em', S.x, S.y)}${id === 'san' && !ba() ? (reduced() ? '' : bongHtml()) + seHtml() : ''}
       </div><svg class="sn-lop sn-can" viewBox="-60 0 1400 430" aria-hidden="true">${lop.can}</svg>${!reduced() && !ba() && ART.hat ? ART.hat(cn) : ''}${ba() ? '<p class="sn-dung">Đang dựng sân trường</p>' : ''}${cn ? `<span class="sn-mua">${esc(cn.ten)}</span>` : ''}<div class="sn-loi" role="dialog" aria-live="polite" hidden></div></div>
-      <div class="sn-duoi"><p class="sn-nv" role="status"><b>${nv.phong ? 'Việc của em' : 'Xong việc'}</b> <span>${esc(nv.viec)}</span>${nv.phong ? ' <button type="button" class="sn-dua" data-dua>Đưa em tới</button>' : ''}</p>
-        ${ng ? `<span class="sn-tien" title="Đủ ${ng.goal} câu đúng trong ngày thì nhận 1 vé mở hộp"><span class="sn-tien-t">${ng.done ? 'Hôm nay đã nhận vé' : `Hôm nay ${ng.correct}/${ng.goal} câu đúng`}</span><span class="sn-tien-v" role="progressbar" aria-valuemin="0" aria-valuemax="${ng.goal}" aria-valuenow="${ng.correct}"><i style="width:${Math.round((ng.done ? ng.goal : ng.correct) / ng.goal * 100)}%"></i></span></span>` : ''}
+      <div class="sn-duoi"><p class="sn-nv" role="status"><b>${nv.phong ? 'Việc của em' : 'Xong việc'}</b>${buocHtml(nv)} <span>${esc(nv.viec)}</span>${nv.phong ? ' <button type="button" class="sn-dua" data-dua>Đưa em tới</button>' : ''}</p>
+        ${tienHtml(nv)}
         <button type="button" class="sn-bd" data-bd aria-pressed="${banMo}" title="Xem toàn cảnh trường, chọn nơi muốn tới (phím M)">Bản đồ <kbd>M</kbd></button>
         <button type="button" class="sn-bd sn-cc" data-cc title="Vẫy tay chào người đứng gần (phím 1). Phím 2: reo mừng">Vẫy tay <kbd>1</kbd></button>
         ${coGpu() ? `<button type="button" class="sn-gv sn-3dn" data-3d title="Máy chạy chậm thì chọn Tranh vẽ cho nhẹ">Đồ họa: ${ba() ? '3D' : 'Tranh vẽ'}</button>` : ''}
@@ -828,12 +833,8 @@
   }
   /** Cô thủ thư báo số câu trong Sổ tay đã đến hạn ôn (đọc localStorage, 0 Firebase). */
   function thuThu(mac) {
-    try {
-      const W = global.EduWrongbook, st = W && W.findByName($('arNick').value);
-      if (!st) return mac;
-      const now = Date.now(), n = Object.values(W.studentBook(st.key).items || {}).filter((it) => it.due <= now).length;
-      return n ? `Em có ${n} câu trong Sổ tay đến hạn ôn rồi. Vào Thư viện ôn ngay cho nhớ lâu nhé.` : mac;
-    } catch (e) { return mac; }
+    const n = soOn();
+    return n ? `Em có ${n} câu trong Sổ tay đến hạn ôn rồi. Vào Thư viện ôn ngay cho nhớ lâu nhé.` : mac;
   }
   function hoi(a) {
     if (M3C()) M3.nhinEm(a.id); else quayVe(a.id, S.x > viTri(a));
@@ -882,6 +883,7 @@
   function vaoNgay(id) {
     const p = A.profile();
     if (['tv', 'tt', 'bt'].includes(id) && !(p.sanDi && p.sanDi[id])) { p.sanDi = Object.assign({}, p.sanDi, { [id]: 1 }); A.save(); }
+    if (id === 'tv' && (p.sanDi || {}).tvNgay !== A.today()) { p.sanDi = Object.assign({}, p.sanDi, { tvNgay: A.today() }); A.save(); } /* việc "Ôn câu sai" của hôm nay: đã vào Thư viện là xong */
     A.sfx('click');
     if (id === 'lop') goMode('student');
     else if (id === 'tin') goMode('solo');
@@ -900,13 +902,29 @@
     else if (S && S.em) { const t = S.em.querySelector('.sn-than'), v = emSvg(); if (S.ve !== v) { S.ve = v; t.innerHTML = v; } const d = box.querySelector('.sn-do'); if (d) d.textContent = BC.doLeft(A.profile(), A.today()) ? 'Đố bạn' : 'Mai đố tiếp'; }
     document.querySelectorAll('[data-ban-em]').forEach((el) => { el.innerHTML = B.svg(myLook()); el.dataset.anh3 = BC.pack(myLook()); if (el.parentElement) anh3(el.parentElement); });
   }
-  // Tên phòng ở dải "Về sân trường" của các màn con
-  const TEN_VAI = { student: 'Lớp học', solo: 'Phòng Tin học', minigame: 'Phòng Truyền thống: Hành trình IC3', teacher: 'Thầy cô mở phòng cho cả lớp' };
+  // Tên phòng ở thanh đầu phòng (← Sân trường / tên phòng)
+  const TEN_VAI = { student: 'Lớp học', solo: 'Phòng Tin học', minigame: 'Phòng Truyền thống · Hành trình IC3', teacher: 'Thầy cô mở phòng cho cả lớp' };
   // Đang ở trong phòng nào thì nút "Tham quan phòng" mở lại đúng phòng đó
   const PHONG_VAI = { student: 'lop', solo: 'tin', minigame: 'tt' };
+  /** Thanh đầu phòng: tên phòng + MỘT dòng "Việc của em" cùng chuỗi việc với sân. Việc ở đây: nói rõ phải làm gì và thưởng gì;
+      việc ở phòng khác: nút "Đi tới ..." đưa em ra sân và tự đi tới đúng cửa (không phải tự tìm đường). Lớp học và thầy cô: không nhắc việc. */
   function veTen() {
-    const t = $('arVeTen'); if (t) t.textContent = TEN_VAI[A.role()] || '';
-    const b = $('arVeTq'), id = PHONG_VAI[A.role()]; if (b) b.hidden = !(TQ && id && TQ.co(id));
+    const r = A.role(), t = $('arVeTen'); if (t) t.textContent = TEN_VAI[r] || '';
+    const b = $('arVeTq'), id = PHONG_VAI[r]; if (b) b.hidden = !(TQ && id && TQ.co(id));
+    const o = $('arVeNv'); if (!o) return;
+    if (!id || id === 'lop' || $('arHome').classList.contains('is-invite')) { o.hidden = true; return; }
+    const nv = nvNay(), day = nv.phong === id || (nv.cung || []).includes(id), ten = nv.phong && P[nv.phong] ? P[nv.phong].ten : '';
+    const html = !nv.phong ? `<b class="is-xong">Xong việc</b>${buocHtml(nv)} <span>Em đã xong việc hôm nay. Chơi thêm ở phòng này hay về sân đều được.</span>`
+      : day ? `<b>Việc của em ở đây</b>${buocHtml(nv)} <span>${esc(nv.viec)}</span>${tienHtml(nv)}`
+      : `<b>Việc của em</b>${buocHtml(nv)} <span>${esc(nv.ngan)} ở ${esc(ten)}.</span> <button type="button" class="sn-dua" data-ve-di="${esc(nv.phong)}">Đi tới ${esc(ten)}</button>`;
+    o.classList.toggle('is-day', day); o.classList.toggle('is-khac', !!nv.phong && !day);
+    if (o.innerHTML !== html) o.innerHTML = html;
+    o.hidden = false;
+  }
+  /** Từ thanh đầu phòng: ra sân rồi tự đi tới cửa phòng cần đến. */
+  function raSanDiToi(id) {
+    A.sfx('click'); A.setRole('san', true); global.scrollTo(0, 0);
+    setTimeout(() => { if (S && A.role() === 'san') diNhanh('san', id); }, reduced() ? 0 : 350);
   }
 
   if (box) {
@@ -1091,6 +1109,10 @@
       `<button type="button" class="sn-hs${x.off ? ' is-off' : ''}${x.moi ? ' is-moi' : ''}" data-who="${esc(x.id)}" title="${esc(x.name)}${x.off ? ' (mất kết nối)' : ''}, bấm để sửa tên hoặc mời ra"><span class="sn-hinh" aria-hidden="true"${x.hinh ? '' : ` data-anh3="${BC.valid(x.ban) ? x.ban : BC.pack(BC.ofName(x.name))}"`}>${x.hinh || B.svg(BC.valid(x.ban) ? x.ban : BC.ofName(x.name))}</span><span class="sn-ten">${esc(goi(x.name))}</span></button>`).join('')}</div></div>`;
   }
   global.EduArenaSan = { ve, roomYard, openDo, thamQuan, state: () => S, KHU, tai3D, co3D: ba, canhNay, anh3, moCau, moTT };
+  const veNv = $('arVeNv');
+  if (veNv) veNv.addEventListener('click', (e) => { const b = e.target.closest('[data-ve-di]'); if (b) raSanDiToi(b.dataset.veDi); });
+  document.addEventListener('arena:vi', veTen); /* xong trận, cộng xu, đổi biệt danh: việc của em có thể đã đổi */
+  document.addEventListener('arena:ve-nv', veTen);
   const veTq = $('arVeTq');
   if (veTq) veTq.addEventListener('click', () => { const id = PHONG_VAI[A.role()]; if (TQ && id) thamQuan(id, 'xem'); });
   thay();

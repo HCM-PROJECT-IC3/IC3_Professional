@@ -77,26 +77,42 @@
     bt: { ten: 'Bảng tin', mo: 3, muc: 'xem lịch các ngày lễ và sổ tem' },
   };
   const daMo = (p, id) => !!PHONG[id] && ((p && p.games) || 0) >= PHONG[id].mo;
-  /** Việc em nên làm bây giờ: { id, phong, viec }. phong = null khi đã xong việc hôm nay. ngay = { correct, goal }. */
-  function nhiemVu(p, ngay) {
-    const g = (p && p.games) || 0, di = (p && p.sanDi) || {};
-    if (g < 1) return { id: 'tin1', phong: 'tin', viec: 'Vào Phòng Tin học, luyện một trận.' };
-    if (!di.tv) return { id: 'tv', phong: 'tv', viec: 'Thư viện đã mở. Vào Thư viện xem lại những câu em làm sai.' };
-    if (g < 2) return { id: 'tin2', phong: 'tin', viec: 'Luyện thêm một trận ở Phòng Tin học để mở Phòng Truyền thống.' };
-    if (!di.tt) return { id: 'tt', phong: 'tt', viec: 'Phòng Truyền thống đã mở. Vào đi Hành trình IC3.' };
-    if (g < 3) return { id: 'tin3', phong: 'tin', viec: 'Luyện thêm một trận ở Phòng Tin học để mở Bảng tin.' };
-    if (!di.bt) return { id: 'bt', phong: 'bt', viec: 'Bảng tin đã mở. Xem lịch các ngày lễ và sổ tem của em.' };
-    if (ngay && ngay.correct < ngay.goal) return { id: 'ngay', phong: 'tin', viec: `Việc hôm nay: trả lời đúng ${ngay.goal} câu ở Phòng Tin học (em đã đúng ${ngay.correct}).` };
-    return { id: 'xong', phong: null, viec: 'Em đã xong việc hôm nay. Muốn ôn thêm thì vào Thư viện hoặc Phòng Truyền thống.' };
+  /**
+   * Việc em nên làm bây giờ: { id, phong, viec, ngan, tien?, thuong?, buoc? }. phong = null khi đã xong việc hôm nay.
+   *   ngay = { correct, goal } (câu đúng trong ngày, mọi trận của Đấu trường).
+   *   them (không bắt buộc) = { on: số câu Sổ tay đến hạn ôn, ht: số nhiệm vụ Hành trình hôm nay đã xong, htCan, homNay: 'YYYY-MM-DD' }.
+   * Mỗi lúc chỉ MỘT việc, theo thứ tự: làm quen (mở dần từng phòng) → việc trong ngày: Luyện ở Phòng Tin học → Ôn câu sai ở Thư viện
+   * (nếu có câu đến hạn, mỗi ngày một lần) → Nhiệm vụ Hành trình ở Phòng Truyền thống → xong. buoc = { i, n } = việc thứ mấy trong ngày.
+   * tien = { co, can } để vẽ thanh tiến độ (chữ viec không nhắc lại số, khỏi trùng với thanh).
+   */
+  function nhiemVu(p, ngay, them) {
+    const g = (p && p.games) || 0, di = (p && p.sanDi) || {}, t = them || {};
+    if (g < 1) return { id: 'tin1', phong: 'tin', ngan: 'Luyện trận đầu tiên', viec: 'Vào Phòng Tin học, luyện một trận.', thuong: 'mở Thư viện' };
+    if (!di.tv) return { id: 'tv', phong: 'tv', ngan: 'Ghé Thư viện', viec: 'Thư viện đã mở. Vào Thư viện xem lại những câu em làm sai.' };
+    if (g < 2) return { id: 'tin2', phong: 'tin', ngan: 'Luyện thêm 1 trận', viec: 'Luyện thêm một trận ở Phòng Tin học để mở Phòng Truyền thống.', thuong: 'mở Phòng Truyền thống' };
+    if (!di.tt) return { id: 'tt', phong: 'tt', ngan: 'Ghé Phòng Truyền thống', viec: 'Phòng Truyền thống đã mở. Vào đi Hành trình IC3.' };
+    if (g < 3) return { id: 'tin3', phong: 'tin', ngan: 'Luyện thêm 1 trận', viec: 'Luyện thêm một trận ở Phòng Tin học để mở Bảng tin.', thuong: 'mở Bảng tin' };
+    if (!di.bt) return { id: 'bt', phong: 'bt', ngan: 'Xem Bảng tin', viec: 'Bảng tin đã mở. Xem lịch các ngày lễ và sổ tem của em.' };
+    // Việc trong ngày: chỉ tính những bước có ở hôm nay (không có câu đến hạn thì bỏ bước ôn, trừ khi em đã ôn rồi)
+    const daOn = !!t.homNay && di.tvNgay === t.homNay, coOn = (t.on || 0) > 0 && !daOn;
+    const htCan = t.htCan || 3, coHt = typeof t.ht === 'number';
+    const ds = ['ngay'].concat(coOn || daOn ? ['on'] : [], coHt ? ['ht'] : []);
+    const buoc = (id) => ({ i: id ? ds.indexOf(id) + 1 : ds.length, n: ds.length });
+    if (ngay && ngay.correct < ngay.goal) return { id: 'ngay', phong: 'tin', ngan: `Đúng ${ngay.goal} câu hôm nay`, viec: `Trả lời đúng ${ngay.goal} câu trong các trận ở Phòng Tin học (trận quiz Hành trình cũng được tính).`, cung: ['tt'], tien: { co: Math.max(0, ngay.correct | 0), can: ngay.goal }, thuong: '1 vé mở hộp Linh vật', buoc: buoc('ngay') };
+    if (coOn) return { id: 'on', phong: 'tv', ngan: `Ôn ${t.on} câu sai`, viec: `Vào Thư viện ôn ${t.on} câu đến hạn trong Sổ tay câu sai.`, thuong: 'nhớ lâu, lần sau làm đúng', buoc: buoc('on') };
+    if (coHt && t.ht < htCan) return { id: 'ht', phong: 'tt', ngan: 'Nhiệm vụ Hành trình', viec: 'Vào Phòng Truyền thống làm nhiệm vụ Hành trình hôm nay.', tien: { co: Math.max(0, t.ht | 0), can: htCan }, thuong: '10 xu mỗi nhiệm vụ', buoc: buoc('ht') };
+    return { id: 'xong', phong: null, ngan: 'Xong việc hôm nay', viec: 'Em đã xong việc hôm nay. Muốn chơi thêm thì vào phòng nào cũng được.', buoc: ngay ? buoc(null) : undefined };
   }
+  /** Số nhiệm vụ Hành trình hôm nay em đã xong (đọc hồ sơ, không tạo thêm dữ liệu). */
+  const htXong = (p, homNay) => { const d = p && p.quest && p.quest.day; return d && d.date === homNay && Array.isArray(d.done) ? d.done.length : 0; };
   /** Em bấm vào phòng id: 'vao' (vào luôn), 'khoa' (chưa mở) hoặc 'nham' (mở rồi nhưng việc của em ở phòng khác). */
   function vaoPhong(p, id, nv) {
     if (!daMo(p, id)) return 'khoa';
-    if (id === 'lop' || !nv || !nv.phong || nv.phong === id) return 'vao';
+    if (id === 'lop' || !nv || !nv.phong || nv.phong === id || (nv.cung || []).includes(id)) return 'vao'; /* cung: phòng khác cũng làm được việc này */
     return 'nham';
   }
 
-  const API = { PHONG, daMo, nhiemVu, vaoPhong, KHO, NGAN, norm, pack, valid, ofName, lookOf, owns, wear, buy, find, DO_MAX, DO_XU, doLeft, doDone, doHop };
+  const API = { PHONG, daMo, nhiemVu, htXong, vaoPhong, KHO, NGAN, norm, pack, valid, ofName, lookOf, owns, wear, buy, find, DO_MAX, DO_XU, doLeft, doDone, doHop };
   global.EduArenaBanCore = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

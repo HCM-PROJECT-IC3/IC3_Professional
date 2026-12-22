@@ -74,7 +74,6 @@
     const used = mp && mp.day && mp.day.date === M.dayKey() ? mp.day.xu : 0;
     const feat = M.byId(M.featured(M.dayKey()));
     return `<div class="ar-q-title">
-        <h2 class="ar-h2">Hành trình IC3</h2>
         <p class="ar-hint">7 vùng theo 7 chủ đề IC3, cuối cùng là Trùm cuối. Mọi chặng trong vùng có sao thì mở được rương.</p>
         ${(() => { const nx = Q.nextNode(q, key); return nx ? `<button type="button" class="ar-q-tiep" data-tiep="${esc(nx.id)}">Chơi chặng tiếp theo<small>${esc(info(nx).title)}</small></button>` : '<p class="ar-q-tiep-xong">Em đã đi hết bản đồ này. Thử cấp độ khác hoặc lấy thêm sao.</p>'; })()}
         <div class="ar-q-levels" role="radiogroup" aria-label="Cấp độ của bản đồ">${LEVELS.map((l) => {
@@ -93,7 +92,8 @@
 
   function dailyHtml() {
     const q = qp(), d = Q.dayOf(q, today());
-    return `<h3 class="ar-q-h3">Nhiệm vụ hôm nay <small>+${Q.QUEST_XU} xu mỗi nhiệm vụ</small></h3>
+    const n = Q.questsOf(today()).filter((t) => d.done.includes(t.id)).length;
+    return `<h3 class="ar-q-h3">Nhiệm vụ Hành trình hôm nay <b class="ar-q-dem">${n}/3</b> <small>+${Q.QUEST_XU} xu mỗi nhiệm vụ</small></h3>
       <ul class="ar-q-daily">${Q.questsOf(today()).map((t) => {
         const v = Math.min(t.goal, d[t.id] || 0), done = d.done.includes(t.id);
         return `<li class="${done ? 'is-done' : ''}"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>
