@@ -17,7 +17,7 @@ try {
   p.on('pageerror', (e) => console.error(e.message)); p.on('console', (m) => { if (m.type() === 'error') console.error(m.text().slice(0, 400)); });
   await p.goto(base + 'robots.txt');
   await p.setContent('<body></body>');
-  for (const f of ['js/vendor/three-san.min.js', 'js/arena/arena-ban-core.js', 'js/arena/arena-viet-core.js', ...['nen', 'nguoi', 'cay', 'canh', 'anh', 'tran'].map((x) => `js/arena/san3d/s3-${x}.js`), 'scripts/canh-tran.js']) await p.addScriptTag({ url: base + f });
+  for (const f of ['js/vendor/three-san.min.js', 'js/arena/arena-ban-core.js', 'js/arena/arena-viet-core.js', ...['nen', 'dau', 'nguoi', 'cay', 'canh', 'anh', 'tran'].map((x) => `js/arena/san3d/s3-${x}.js`), 'scripts/canh-tran.js']) await p.addScriptTag({ url: base + f });
   const cd = await p.evaluate(() => Object.keys(window.EduSan3D.TRAN)), dip = await p.evaluate(() => window.DIPS);
   const thieu = await p.evaluate(() => window.EduArenaVietCore.THEMES.map((t) => t.id).filter((x) => !window.DIPS.includes(x))); if (thieu.length) throw new Error('Chủ đề chưa có cảnh: ' + thieu);
   for (const [nhom, id, w, h, q] of [...cd.map((x) => ['nen', x, 2400, 465, .80]), ...cd.map((x) => ['the', 'the-' + x, 660, 300, .80]), ...dip.map((x) => ['dip', 'dip-' + x, 2000, 300, .74])]) {

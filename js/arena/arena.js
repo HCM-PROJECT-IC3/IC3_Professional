@@ -766,6 +766,7 @@
         <div class="vn-count">${VN ? `<span class="vn-drum is-hit" aria-hidden="true">${VN.piece('trongho')}</span>` : ''}<b class="ar-intro-n" aria-live="assertive">3</b></div>
         <button type="button" class="ar-btn ar-btn-ghost ar-intro-skip">Vào ngay <kbd>Enter</kbd></button></div>`;
     $('arGame').appendChild(box);
+    const Y = global.EduY2K, nenY = Y ? Y.nen(box, 'xanh') : null; // mỗi số đếm một nền (js/y2k.js)
     let k = 3, t = 0, done = false;
     const drum = box.querySelector('.vn-drum');
     sfx('trong');
@@ -775,6 +776,7 @@
       done = true;
       clearTimeout(t);
       document.removeEventListener('keydown', onKey, true);
+      if (nenY) nenY.dung();
       box.remove();
       if (G !== g) return; // đã bỏ cuộc / trận khác
       sfx('combo');
@@ -790,6 +792,7 @@
       if (G !== g) { finish(); return; }
       if (--k <= 0) { finish(); return; }
       num.textContent = String(k);
+      if (nenY) nenY.doi(k === 2 ? 'tim' : 'vang');
       if (!FX.reduced()) { num.classList.remove('is-pop'); void num.offsetWidth; num.classList.add('is-pop'); }
       if (drum) { drum.classList.remove('is-hit'); void drum.offsetWidth; drum.classList.add('is-hit'); }
       sfx('trong');

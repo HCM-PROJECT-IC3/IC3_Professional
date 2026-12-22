@@ -179,6 +179,20 @@
   }
   const stampHtml = (x) => `<span class="vn-tem" aria-hidden="true">${img(bannerHref(x, '250 252 440 284'), 'vn-tem-pic')}</span>`;
 
+  /** Thể thao của em: số trận, số thắng, kỷ lục từng môn (lưu trên máy, không gọi mạng). */
+  function sportsHtml(p) {
+    const c = p.cau || {}, t = p.tt || {}, so = (x) => (x && x.tran ? `${x.tran} trận, thắng ${x.thang || 0}` : 'Chưa chơi');
+    const ds = [
+      ['cau', 'Cầu lông', c, c.dai ? `Pha dài nhất ${c.dai} lần chạm cầu` : ''],
+      ['ro', 'Bóng rổ', t.ro, t.ro && t.ro.ky ? `Kỷ lục ${t.ro.ky} điểm` : ''],
+      ['day', 'Nhảy dây', t.day, t.day && t.day.ky ? `Kỷ lục ${t.day.ky} cái` : ''],
+      ['sut', 'Sút phạt đền', t.sut, t.sut && t.sut.ky ? `Kỷ lục ${t.sut.ky} bàn` : ''],
+      ['chay', 'Chạy vượt rào', t.chay, t.chay && t.chay.thang ? `Về nhất ${t.chay.thang} lần` : ''],
+    ], S = global.EduArenaSan, coChoi = !!(S && S.moCau && S.moTT);
+    const choi = ds.some((d) => d[2] && d[2].tran), K = global.EduArenaTTCore, A = api(), th = K && K.thuThach && A && A.today ? K.thuThach(A.today()) : null, xong = th && (p.ttNgay || {}).ngay === th.ngay, HC = global.EduArenaHoc, lu = HC && A && A.today ? HC.luotNay(A) : null;
+    return `<section class="vn-group"><h3>Thể thao của em</h3>${lu ? `<p class="vn-note">${HC.chuLuot(lu).trim()} Mỗi 5 câu đúng khi làm bài được thêm 1 lượt.</p>` : ''}${th ? `<p class="vn-thu${xong ? ' is-xong' : ''}">${xong ? 'Em đã xong thử thách hôm nay.' : `Thử thách hôm nay: <b>${K.MON[th.mon].ten}</b>, ${th.chu}. Thêm ${th.xu} xu.`}</p>` : ''}${choi ? '' : '<p class="vn-note">Các bạn trong sân rủ chơi cầu lông, bóng rổ, nhảy dây. Ra cổng trường có sút phạt đền và chạy vượt rào.</p>'}
+      <ul class="vn-tt">${ds.map(([id, ten, x, ky]) => `<li><div><b>${ten}</b><small>${so(x)}</small></div><span>${ky}</span>${coChoi ? `<button type="button" data-choi="${id}" aria-label="Chơi ${ten}">Chơi</button>` : ''}</li>`).join('')}</ul></section>`;
+  }
   function calendarHtml() {
     const { on } = now(), up = V.upcoming(), p = profile(), A = api(), teacher = !!A && A.role() === 'teacher';
     const row = (e, note) => {
@@ -200,6 +214,7 @@
       }).join('')}</ul></section>`;
     return `${teacher ? '' : `<section class="vn-group" id="arDoVui">${quizHtml()}</section>`}
       ${on ? `<section class="vn-group"><h3>Đang diễn ra</h3><ul class="vn-cal">${row(on, on.left ? `còn ${on.left + 1} ngày` : 'ngày cuối')}</ul></section>` : ''}
+      ${teacher ? '' : sportsHtml(p)}
       ${album}
       ${months.map(([k, li]) => `<section class="vn-group"><h3>${k}</h3><ul class="vn-cal">${li.join('')}</ul></section>`).join('')}`;
   }
@@ -301,7 +316,8 @@
     document.addEventListener('arena:role', paintEvent); // đổi vai
     if ($('arLichBtn')) $('arLichBtn').addEventListener('click', openCalendar);
     if ($('arLich')) $('arLich').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-do]');
+      const b = e.target.closest('[data-do]'), ch = e.target.closest('[data-choi]'), S = global.EduArenaSan;
+      if (ch && S) { $('arLich').close(); if (ch.dataset.choi === 'cau') S.moCau(); else S.moTT(ch.dataset.choi); return; }
       if (b) answer(+b.dataset.do);
       else if (e.target === $('arLich') || e.target.closest('[data-canh-close]')) $('arLich').close();
     });

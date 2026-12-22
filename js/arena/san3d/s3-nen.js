@@ -104,6 +104,8 @@
 
   // ── Bộ gộp hình: mọi khối tĩnh cùng vật liệu gộp thành một lưới (ít lệnh vẽ, máy trường vẫn êm) ──
   const _v = new T.Vector3(), _n = new T.Vector3(), _c = new T.Color(), _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _s = new T.Vector3(1, 1, 1), _p = new T.Vector3();
+  /** Dịch sẵn shader cho cả vật đang ẩn (rào, thùng, vòng ngắm, đồ ở khu khác) để lần đầu chúng hiện ra không khựng. Chỉ gọi trước khi vòng vẽ chạy. */
+  S3.dichSan = async (ren, sc, cam) => { if (!ren.compileAsync) return; const an = []; sc.traverse((m) => { if (!m.visible) { an.push(m); m.visible = true; } }); try { await ren.compileAsync(sc, cam); } finally { an.forEach((m) => { m.visible = false; }); } };
   S3.mt = (x, y, z, rx, ry, rz, s) => { _e.set(rx || 0, ry || 0, rz || 0); _q.setFromEuler(_e); const k = s === undefined ? 1 : s; _s.set(k, k, k); return new T.Matrix4().compose(_p.set(x, y, z), _q, _s); };
   function Lo() { this.o = {}; this.g = new T.Matrix4(); }
   Lo.prototype.ngan = function (ten) { return this.o[ten] || (this.o[ten] = { p: [], n: [], u: [], c: [], i: [] }); };

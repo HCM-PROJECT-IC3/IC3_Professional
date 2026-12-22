@@ -123,6 +123,8 @@ export default async function ({ base, page, check, shot }) {
   await shot(r, 'match-intro.png');
   await r.keyboard.press('1');
   await new Promise((res) => setTimeout(res, 150));
+  const dem = await r.evaluate(() => { const n = document.querySelector('.ar-intro-n').getBoundingClientRect(), e = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2); return { duoi: n.bottom, cao: innerHeight, thay: !!e && !!e.closest('.vn-count') }; });
+  check('số đếm 3-2-1 nằm trọn trong màn, không bị cắt', dem.duoi <= dem.cao && dem.thay, dem);
   check('đang đếm ngược: phím 1 không trả lời, màn vẫn còn', await r.evaluate(() => !!document.querySelector('#arGame .ar-intro')));
   await r.keyboard.press('Enter');
   await r.waitForFunction(() => !document.querySelector('#arGame .ar-intro') && document.getElementById('arQ').textContent.trim().length > 0, { timeout: 5000 });

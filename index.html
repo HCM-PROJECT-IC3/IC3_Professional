@@ -58,6 +58,7 @@
   <link rel="stylesheet" href="css/result-flat.css">
   <!-- Trang chủ gọn + nổi khối nhẹ (neumorphic tiết chế) — nạp sau cùng để ghi đè lobby-skin/lobby-flat -->
   <link rel="stylesheet" href="css/lobby-soft.css">
+  <link rel="stylesheet" href="css/y2k.css">
 <link rel="stylesheet" href="css/motion.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="css/motion.css"></noscript>
 <link rel="preload" as="style" href="lib/fontawesome/css/fa.min.css" onload="this.onload=null;this.rel='stylesheet'">
@@ -355,16 +356,20 @@
       <span class="result-emoji" id="resultEmoji"><i class="fa-solid fa-face-laugh-beam"></i></span>
 
       <!-- Phiếu điểm (12/12/2026): vòng điểm bên trái, tóm tắt bên phải; "Làm tiếp" ngay dưới (trước danh sách câu,
-           bài 50 câu không đẩy nút xuống cuối trang); trò chơi, lịch sử, nộp bằng mã gom vào "Thêm". css/result-flat.css -->
+           bài 50 câu không đẩy nút xuống cuối trang); lịch sử, nộp bằng mã gom vào "Thêm". css/result-flat.css + css/y2k.css (phủ hết màn, 2 cột) -->
+      <div class="rc-trai">
       <div class="rc-head">
         <!-- Vòng % điểm bằng SVG (2 circle, stroke-dasharray). Số % vẫn ở #resultScore — js/quiz-engine.js applyResultRing(). -->
         <div class="result-ring-wrap">
+          <span class="rc-cd" aria-hidden="true"></span>
           <svg class="result-ring" viewBox="0 0 120 120" aria-hidden="true">
             <circle class="result-ring-track" cx="60" cy="60" r="54"></circle>
             <circle class="result-ring-progress" id="resultRingProgress" cx="60" cy="60" r="54"></circle>
           </svg>
           <div class="result-score" id="resultScore">0%</div>
         </div>
+        <!-- Mảnh giấy dán theo điểm (js/y2k.js ketQua); nội dung chữ đầy đủ vẫn ở #resultLabel -->
+        <div id="resultSlips" aria-hidden="true"></div>
         <div class="rc-sum">
           <div class="result-label" id="resultLabel">Kết quả bài thi</div>
           <!-- So với lần làm gần nhất của bài này (localStorage eduquiz_records). Ẩn nếu là lần đầu. -->
@@ -393,6 +398,8 @@
         </div>
       </div>
 
+      </div>
+      <div class="rc-phai">
       <!-- Làm tiếp: "Ôn câu sai bằng thẻ" (js/memory-cards.js) và "Luyện lại câu sai" (quiz-engine.js) tự chèn trước .btn-retry -->
       <div class="rc-next" id="resultNext">
         <button type="button" class="btn-retry" onclick="backToLobby()"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span class="rc-bt"><b>Làm lại / Chọn bài khác</b><small>Về trang chủ</small></span></button>
@@ -403,16 +410,6 @@
 
       <div class="rc-cap">Thêm</div>
       <div class="rc-more">
-        <!-- Bản đồ Hành trình IC3 trong Đấu trường: quiz theo chủ đề + mini-game (js/arena/arena-quest.js). -->
-        <a class="game-zone-open-btn rc-row" id="openGameZoneBtn" href="arena.html?vai=minigame"
-          title="7 vùng theo 7 chủ đề IC3, trận quiz và mini-game, gom sao mở rương">
-          <i class="fa-solid fa-route rc-ic is-blue" aria-hidden="true"></i><span class="rc-t"><b>Hành trình IC3</b><small>Bản đồ chủ đề ở Đấu trường</small></span>
-        </a>
-        <!-- Giải lao: Chim Vượt Ải, lấy chủ đề vừa thi (openMarioFlappyReward, js/mario-flappy.js). -->
-        <button type="button" class="game-zone-open-btn rc-row" id="openMarioFlappyRewardBtn"
-          onclick="openMarioFlappyReward()" title="Giải lao với mini-game Chim Vượt Ải, ôn lại đúng chủ đề vừa thi">
-          <i class="fa-solid fa-dove rc-ic is-yellow" aria-hidden="true"></i><span class="rc-t"><b>Giải lao</b><small>Chim Vượt Ải, câu của bài vừa làm</small></span>
-        </button>
         <button type="button" class="btn-secondary rc-row" onclick="showRecords()">
           <i class="fa-solid fa-clock-rotate-left rc-ic is-green" aria-hidden="true"></i><span class="rc-t"><b>Lịch sử bài làm</b><small>Các lần làm trên máy này</small></span>
         </button>
@@ -431,6 +428,7 @@
           </div>
         </div>
       </div>
+      </div>
     </div>
   </div>
 
@@ -445,27 +443,6 @@
         <button type="button" class="btn-danger" onclick="clearRecords()"><i class="fa-solid fa-trash"></i> Xóa tất cả</button>
       </div>
       <div id="recordsContent"></div>
-    </div>
-  </div>
-
-  <!-- ============ MINI-GAME "CHIM VƯỢT ẢI" (modal) — xem js/game-modal.js ============ -->
-  <div class="game-modal-overlay" id="marioFlappyModalOverlay">
-    <div class="game-modal">
-      <div class="game-modal-bar">
-        <span class="game-modal-title"><i class="fa-solid fa-dove"></i> Chim Vượt Ải</span>
-        <button type="button" class="game-modal-close" id="closeMarioFlappyModalBtn"><i class="fa-solid fa-xmark"></i> Đóng</button>
-      </div>
-      <div class="game-modal-frame">
-        <iframe
-          id="marioFlappyModalFrame"
-          class="game-modal-iframe"
-          title="Mini-game Chim Vượt Ải"
-          src="about:blank"
-          data-src="mario-flappy.html"
-          loading="lazy"
-          allow="fullscreen"
-        ></iframe>
-      </div>
     </div>
   </div>
 
@@ -495,6 +472,7 @@
   <script src="js/review-detail.js" defer></script>
   <script src="js/custom-exam-codec.js" defer></script>
   <script src="js/core/grading.js" defer></script>
+  <script src="js/y2k.js" defer></script>
   <script src="js/quiz-engine.js" defer></script>
   <script src="js/kid-mode.js" defer></script>
   <script src="js/memory-cards.js" defer></script>
@@ -516,14 +494,6 @@
   <script src="js/offline-pack.js" defer></script>
   <script src="js/result-pack-ui.js" defer></script>
   <script src="js/main.js" defer></script>
-  <!-- Thay cho 9 file js/*-modal.js cũ (trùng lặp ~90%, chỉ khác id) —
-       nay dùng chung 1 factory js/game-modal.js, mỗi mini-game chỉ khai
-       báo id DOM của mình. Xem js/game-modal.js để biết chi tiết. -->
-  <script src="js/game-modal.js" defer></script>
-  <!-- Trước đây là 1 khối <script> nội tuyến gọi initGameModal(...) ngay
-       tại đây — tách thành file ngoài js/game-modal-init.js (kèm defer) để
-       chạy SAU game-modal.js. -->
-  <script src="js/game-modal-init.js" defer></script>
 <script src="js/motion.js" defer></script>
 </body>
 

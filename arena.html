@@ -28,8 +28,11 @@
 <link rel="stylesheet" href="css/arena-san.css">
 <link rel="stylesheet" href="css/canh3d.css">
 <link rel="stylesheet" href="css/arena-tq.css">
+<link rel="stylesheet" href="css/arena-cau.css">
+<link rel="stylesheet" href="css/arena-the-thao.css">
 <link rel="stylesheet" href="css/ui-select.css">
 <link rel="stylesheet" href="css/modern-ui.css">
+<link rel="stylesheet" href="css/y2k.css">
 </head>
 <body class="ar-body">
 <a class="mu-skip" href="#arMain">Bỏ qua, tới nội dung chính</a>
@@ -57,7 +60,7 @@
       <button type="button" class="ar-role" role="tab" data-role="solo"><b>Chơi một mình</b></button>
     </nav>
     <!-- Các thẻ trên chỉ còn cho máy cũ đã quen; học sinh đi từ Sân trường vào từng phòng, ở phòng nào cũng có đường về sân (css/arena-san.css) -->
-    <div class="sn-ve" id="arVe"><button type="button" class="ar-btn ar-btn-ghost" data-goto-role="san">Về sân trường</button><b id="arVeTen"></b><button type="button" class="ar-btn ar-btn-ghost sn-ve-tq" id="arVeTq" hidden>Tham quan phòng</button></div>
+    <div class="sn-ve" id="arVe"><button type="button" class="ar-btn ar-btn-ghost" data-goto-role="san">Về sân trường</button><b id="arVeTen"></b><button type="button" class="ar-btn ar-btn-ghost sn-ve-tq" id="arVeTq" hidden>Tham quan phòng</button><button type="button" class="ar-btn ar-btn-ghost only-solo" data-cau-long>Ra sân cầu lông với bộ câu này</button></div>
 
     <!-- ── TRANH CẢNH VIỆT NAM: tự đổi theo lễ, hội trong năm hoặc em/thầy cô tự chọn (js/arena/arena-viet.js) ── -->
     <figure class="vn-canh" id="arCanh">
@@ -367,6 +370,7 @@
 <script src="js/game-sfx.js"></script>
 <script src="js/game-fx.js"></script>
 <script src="js/fx-party.js"></script>
+<script src="js/y2k.js"></script>
 <script src="js/gamification.js"></script>
 <script src="js/services/lazy-script-loader.js"></script>
 <script src="js/arena/arena-fx.js"></script>
@@ -411,6 +415,11 @@
 <script src="js/arena/arena-tq-core.js"></script>
 <script src="js/arena/arena-tq.js"></script>
 <script src="js/arena/arena-san.js"></script>
+<script src="js/arena/arena-hoc.js"></script>
+<script src="js/arena/arena-cau-core.js"></script>
+<script src="js/arena/arena-cau.js"></script>
+<script src="js/arena/arena-tt-core.js"></script>
+<script src="js/arena/arena-the-thao.js"></script>
 <script src="js/arena/arena-room.js"></script>
 <script src="js/arena/arena-board.js"></script>
 <script src="js/arena/arena-mini-core.js"></script>
