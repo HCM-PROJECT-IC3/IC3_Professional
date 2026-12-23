@@ -354,20 +354,10 @@
   // ============================================================
   const ROLES = ['student', 'teacher', 'san', 'solo', 'minigame'];
   function role() { return $('arHome').dataset.role; }
-  // Thẻ "Chơi một mình" gồm 3 màn con: Sân trường (vai "san"), Hành trình (vai "minigame") và Đấu tự do (vai "solo").
-  const tabOf = (r) => (r === 'minigame' || r === 'san' ? 'solo' : r);
+  /** Đổi màn: san (Sân trường) · student (Lớp học) · solo (Phòng Tin học) · minigame (Phòng Truyền thống) · teacher. */
   function setRole(r, persist) {
     if (!ROLES.includes(r)) r = 'san';
     $('arHome').dataset.role = r;
-    document.querySelectorAll('#arRoles .ar-role').forEach((b) => {
-      const on = b.dataset.role === tabOf(r);
-      b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
-    });
-    document.querySelectorAll('.ar-solo-switch [data-view]').forEach((b) => {
-      const on = b.dataset.view === r;
-      b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on);
-    });
-    if (tabOf(r) === 'solo') S.soloView = r;
     if (persist) { S.role = r; save(); }
     paintModes();
     document.dispatchEvent(new CustomEvent('arena:role', { detail: { role: r } }));
@@ -383,22 +373,7 @@
     return S.last;
   }
   function initRoles() {
-    const bar = $('arRoles');
-    // Bấm "Chơi một mình" → mở lại chế độ con lần trước (mặc định Sân trường)
-    const open = (r) => setRole(r === 'solo' ? (['solo', 'minigame'].includes(S.soloView) ? S.soloView : 'san') : r, true);
-    bar.addEventListener('click', (e) => { const b = e.target.closest('.ar-role'); if (b) { open(b.dataset.role); sfx('click'); } });
-    bar.addEventListener('keydown', (e) => { // ← → đổi vai khi đang ở thanh chọn
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      const tabs = [...bar.querySelectorAll('.ar-role')].map((b) => b.dataset.role);
-      const i = tabs.indexOf(tabOf(role())) + (e.key === 'ArrowRight' ? 1 : -1);
-      open(tabs[(i + tabs.length) % tabs.length]);
-      bar.querySelector('.ar-role.is-on').focus();
-    });
     document.querySelectorAll('[data-goto-role]').forEach((b) => b.addEventListener('click', () => { setRole(b.dataset.gotoRole, true); sfx('click'); global.scrollTo(0, 0); }));
-    document.querySelectorAll('.ar-solo-switch').forEach((sw) => sw.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-view]');
-      if (b) { setRole(b.dataset.view, true); sfx('click'); }
-    }));
     const deep = ['de', 'cat', 'lvl', 'mt', 'mode'].some((k) => params.get(k));
     if (params.get('phong')) setInvite(true);
     else if (ROLES.includes(params.get('vai'))) setRole(params.get('vai'), false); // link từ trang chủ: arena.html?vai=minigame

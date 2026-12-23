@@ -16,22 +16,6 @@
 }
 .ar-body #arPacks > .ar-card:first-child { border-top: 0; padding-top: .4rem; }
 
-/* ── Chọn vai + 2 kiểu chơi một mình: chữ gạch chân ── */
-.ar-body :is(.ar-roles, .ar-solo-switch) {
-  display: flex; gap: 1.8rem; max-width: none; margin: 0 0 1.3rem; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none;
-}
-.ar-body :is(.ar-role, .ar-solo-switch button) {
-  display: block; flex: none; width: auto; min-height: 44px; margin: 0 0 -1px; padding: .55rem 0 .5rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
-  background: none; box-shadow: none; color: var(--muted); text-align: left;
-}
-.ar-body :is(.ar-role, .ar-solo-switch button) > b { font: 600 1.02rem/1.3 Inter, system-ui, sans-serif; color: inherit; }
-.ar-body :is(.ar-role, .ar-solo-switch button):hover { background: none; color: var(--text); }
-.ar-body :is(.ar-role, .ar-solo-switch button).is-on, [data-theme="dark"] .ar-body .ar-solo-switch button.is-on { border-bottom-color: var(--purple); background: none; box-shadow: none; color: var(--text); }
-.ar-body :is(.ar-role, .ar-solo-switch button).is-on > b { font-weight: 700; }
-.ar-body :is(.ar-role, .ar-solo-switch button):focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
-.ar-body .ar-solo-switch { gap: 1.4rem; }
-.ar-body .ar-solo-switch button > b { font-size: .96rem; }
-
 /* ── Học sinh vào phòng: 2 ô to, 1 nút ── */
 .ar-body .ar-join-stage { display: block; min-height: 0; padding: 0; background: none; }
 .ar-body .ar-join-card { width: min(27rem, 100%); max-width: none; margin: 1.6rem auto 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; }
@@ -166,7 +150,7 @@
 
 /* ── Đầu trang, chi tiết nhỏ ── */
 .ar-body .ar-wallet { padding: .3rem .2rem; border-radius: 0; background: none; font-weight: 700; }
-.ar-body #arHome :is(.ar-solo-switch ~ .ar-journey, .ar-solo-switch ~ #arDeckCard, #arTeacherWho ~ #arDeckCard) { border-top: 0; padding-top: 0; }
+.ar-body #arHome :is(#arTeacherWho ~ #arDeckCard) { border-top: 0; padding-top: 0; }
 .ar-body #arHome[data-role="teacher"] #arDeckCard { margin-top: .9rem; }
 .ar-body #arHome .ar-playbar { margin-inline: -4px; padding-inline: 4px; }
 .ar-body #arHome .ar-opts .ar-chips { flex-wrap: nowrap; gap: .35rem; }
@@ -272,8 +256,6 @@
   .ar-body .ar-cards-table { height: 56vw; }
   .ar-body .ar-card3 { width: 29vw; height: 52vw; margin-left: -14.5vw; }
   .ar-body #arHome .ar-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-  .ar-body .ar-roles { justify-content: space-between; gap: .6rem; }
-  .ar-body .ar-role > b { font-size: .98rem; }
   .ar-body .ar-join-card { margin-top: 1rem; }
   .ar-body #arHome[data-role="teacher"] .ar-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ar-body .ar-hero-main { grid-template-columns: 1fr; gap: .35rem; }

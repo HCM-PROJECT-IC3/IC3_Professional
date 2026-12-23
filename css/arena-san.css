@@ -90,8 +90,6 @@
 @media (hover: none) { .sn-gan kbd { display: none; } .sn-gan { padding-left: 11px; } }
 @keyframes sn-dua { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
 @keyframes sn-nhun { from { transform: translateY(0); } to { transform: translateY(-3px); } }
-/* Thanh trên: không còn thẻ chọn vai; phòng nào cũng có đường về sân */
-#arRoles, .ar-solo-switch { display: none !important; }
 #arHome[data-role="san"] .not-san { display: none !important; }
 /* Thanh đầu phòng (12/2026): "← Sân trường / Tên phòng" là đường đi, không phải thẻ chọn; dưới là MỘT dòng Việc của em.
    Trước đây 3–4 nút cùng kiểu (Về sân trường, tên phòng, Tham quan phòng, Ra sân cầu lông) trông như các thẻ, em không biết mình đang ở đâu. */
@@ -115,7 +113,6 @@
    và nút Linh vật (bấm vào hình đại diện cạnh biệt danh là mở). Thầy cô vẫn giữ tranh để chiếu. */
 #arHome:is([data-role="student"], [data-role="solo"], [data-role="minigame"]) > .vn-canh,
 #arHome:is([data-role="solo"], [data-role="minigame"]) .ar-hero .ar-btn-pack { display: none !important; }
-@media (min-width: 900px) { .ar-body #arHome[data-role="student"]:not([hidden]) { display: block; } }
 .ar-deck-cau { margin: .6rem 0 0; font-size: .9rem; }
 @media (max-width: 620px) { .sn-ve-tq { margin-left: 0; } .sn-ve-nv { font-size: .95rem; } }
 

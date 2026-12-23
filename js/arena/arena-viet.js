@@ -138,9 +138,8 @@
     const t = theme();
     if (box.dataset.id === t.id) return;
     box.dataset.id = t.id;
-    const mid = t.id === 'giong' ? 200 : t.id === 'biendao' ? 290 : 130;
-    // Cột đứng cạnh ô nhập tên (vai Học sinh) cắt khung hẹp quanh địa danh; dải ngang thấy cả cảnh
-    box.querySelector('.vn-view').innerHTML = `${bannerHtml(t.id, 'vn-pic is-strip')}${img(bannerHref(t.id, `${mid} 246 700 284`), 'vn-pic is-tall')}`;
+    // Chỉ còn dải ngang (màn thầy cô); Lớp học không còn tranh cột đứng nên khỏi tải tấm thứ hai
+    box.querySelector('.vn-view').innerHTML = bannerHtml(t.id, 'vn-pic is-strip');
     $('arCanhName').textContent = t.name;
     $('arCanhFact').textContent = t.fact;
   }

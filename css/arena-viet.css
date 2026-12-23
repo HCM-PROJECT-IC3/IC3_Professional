@@ -7,28 +7,15 @@
 .vn-canh { margin: 0 0 1.2rem; }
 .vn-view { position: relative; height: clamp(84px, 17vh, 138px); overflow: hidden; border-radius: 8px; background: var(--purple-lt); }
 .vn-pic { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.vn-view .is-tall { display: none; }
 .vn-cap { display: flex; align-items: baseline; gap: .3rem 1rem; margin-top: .45rem; font-size: .9rem; line-height: 1.45; color: var(--muted); }
 .vn-cap p { flex: 1; margin: 0; }
 .vn-cap b { color: var(--text); margin-right: .35rem; }
 .vn-change { flex: none; min-height: 32px; padding: 0; border: 0; background: none; color: var(--purple-ink); font: 600 .9rem/1.45 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .vn-change:focus-visible, .vn-item:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
 
-/* Học sinh, màn rộng: ô nhập tên bên trái, tranh bên phải */
-@media (min-width: 900px) {
-  #arHome[data-role="student"]:not([hidden]) { display: grid; grid-template-columns: 25rem minmax(0, 1fr); gap: 0 3rem; align-items: start; }
-  #arHome[data-role="student"] > .ar-roles { grid-column: 1 / -1; }
-  #arHome[data-role="student"] > .vn-canh { grid-column: 2; grid-row: 2; margin-top: .4rem; }
-  #arHome[data-role="student"] > .ar-join-stage { grid-column: 1; grid-row: 2; }
-  .ar-body #arHome[data-role="student"] .ar-join-card { margin-top: 0; }
-  #arHome[data-role="student"] .vn-view { height: clamp(230px, 52vh, 420px); }
-  #arHome[data-role="student"] .vn-view .is-strip { display: none; }
-  #arHome[data-role="student"] .vn-view .is-tall { display: block; }
-}
 @media (max-width: 620px) {
   .vn-canh { margin-bottom: .9rem; }
   .vn-view { height: 84px; }
-  #arHome[data-role="student"] .vn-cap p span, #arHome[data-role="solo"] .vn-cap p span { display: none; }
 }
 
 /* ── Bảng chọn cảnh (12/12/2026): bước qua cổng đình vào sân. Mảng phẳng, không gradient, không bóng mờ, không phát sáng.

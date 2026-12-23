@@ -28,7 +28,7 @@ export default async function (ctx) {
   {
     const p = await page({ width: 1366, height: 650 });
     await mo(p, 60);
-    const dau = await p.evaluate(() => ({ vai: EduArena.api.role(), khu: EduArenaSan.state().khu, the: ['#arRoles', '.ar-solo-switch', '#arHome [data-tu-do]', '#arOpenPacks'].filter((x) => document.querySelector(x).offsetParent !== null),
+    const dau = await p.evaluate(() => ({ vai: EduArena.api.role(), khu: EduArenaSan.state().khu, the: ['#arHome [data-tu-do]', '#arOpenPacks'].filter((x) => document.querySelector(x).offsetParent !== null),
       phong: [...document.querySelectorAll('.sn-cho')].map((b) => b.dataset.cho), khoa: [...document.querySelectorAll('.sn-cho.is-khoa')].map((b) => b.dataset.cho), dich: [...document.querySelectorAll('.sn-cho.is-dich')].map((b) => b.dataset.cho),
       nguoi: document.querySelectorAll('.sn-ban').length, loi: !document.querySelector('.sn-loi').hidden && document.querySelector('.sn-loi').innerText, nv: document.querySelector('.sn-nv').innerText, chu: document.getElementById('arSan').innerText }));
     check('mở Đấu trường → Sân trường, không còn thẻ chọn vai và nút thừa', dau.vai === 'san' && dau.khu === 'san' && !dau.the.length, dau);
