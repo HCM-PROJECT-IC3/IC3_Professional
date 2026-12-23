@@ -23,6 +23,13 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 24/12/2026 — Phòng thay đồ: góc phòng vẽ sau người mẫu
+
+- Khung xem người mẫu trong hộp Phòng thay đồ không còn là ô màu be trơn: sau lưng là một góc phòng thay đồ vẽ phẳng
+  (tường giấy sọc, ốp gỗ, sàn gỗ, rèm vàng buộc dây đỏ, giá treo ba chiếc áo, mũ trên móc, thảm tròn, đôi giày). Dùng cho cả 3D và tranh vẽ.
+- Màn hẹp (điện thoại): vẽ trọn chiều cao góc phòng, hai bên nối liền tường và sàn cùng màu, không cắt mất áo trên giá.
+- Một ảnh SVG tĩnh nằm sẵn trong mã, không tải thêm tệp, không thêm khối 3D. Firebase/Apps Script: **0 lượt thêm.**
+
 ## 24/12/2026 — Phòng thay đồ trong sân, hoạt động trước cổng, tranh vẽ chibi, 5 món mới
 
 - **Phòng thay đồ:** Tủ đồ không còn để ngoài cổng. Giờ là một gian gỗ xanh có rèm sọc, biển "THAY ĐỒ", nằm sát tường giữa lối thông và
