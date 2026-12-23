@@ -23,6 +23,15 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 23/12/2026 — Đấu trường: gỡ mã thừa của thanh chọn vai cũ
+
+- Gỡ hẳn 2 thanh chọn vai cũ ("Học sinh | Giáo viên | Chơi một mình" và "Sân trường | Hành trình | Đấu tự do"). Chúng đã
+  bị Sân trường thay thế và chỉ còn bị ẩn bằng CSS. Đã bỏ HTML, mã JS bấm và bàn phím, khoảng 130 dòng CSS trong
+  `arena.css`, `arena-home.css`, `arena-motion.css`.
+- Lớp học không còn tranh cột đứng, nên bỏ bố cục 2 cột và không tải tấm tranh thứ hai nữa: mỗi lần mở Đấu trường
+  bớt một ảnh.
+- Không đổi giao diện người dùng thấy. Không thêm lượt gọi Firebase, Apps Script.
+
 ## 22/12/2026 — Đấu trường: một chuỗi việc rõ ràng, phòng gọn, không lạc đường
 
 - **Việc của em** (`EduArenaBanCore.nhiemVu`): mỗi lúc chỉ một việc, theo thứ tự trong ngày: đúng 20 câu ở

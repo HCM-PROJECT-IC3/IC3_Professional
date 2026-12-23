@@ -352,29 +352,6 @@
 #arHome[data-role="teacher"]:not(.is-teacher-ok) .needs-teacher { display: none !important; }
 #arHome.is-teacher-ok .ar-teacher-gate { display: none; }
 
-/* Thanh chọn vai: mỗi vai 1 màu — bấm vào là đổi màu đậm, biểu tượng nhún nhảy */
-.ar-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1rem; }
-.ar-role {
-  --rc: var(--purple);
-  display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .7rem .5rem; border-radius: 18px; cursor: pointer;
-  border: 2px solid var(--border); background: var(--card); color: var(--text); text-align: center;
-  transition: transform .15s, border-color .15s, background .2s;
-}
-.ar-role[data-role="student"] { --rc: #16a34a; }
-.ar-role[data-role="teacher"] { --rc: #6d4ae8; }
-.ar-role[data-role="solo"] { --rc: #f97316; }
-.ar-role b { font-family: 'Baloo 2', Inter, sans-serif; font-size: 1.05rem; }
-.ar-role small { color: var(--muted); font-size: max(12px, .72rem); font-weight: 600; }
-.ar-role:hover { border-color: var(--rc); transform: translateY(-2px); }
-.ar-role.is-on {
-  border-color: transparent; color: #fff;
-  background: color-mix(in srgb, var(--rc) 85%, #000);
- 
-}
-.ar-role.is-on small { color: rgba(255, 255, 255, .9); }
-.ar-role:focus-visible { outline: 3px solid var(--rc); outline-offset: 2px; }
-#arHome.is-invite .ar-roles { display: none; }
-
 /* Học sinh: sân khấu tím kiểu Kahoot, hình ▲◆●■ bay chậm phía sau, thẻ "Game PIN" nổi ở giữa */
 .ar-join-stage {
   position: relative; isolation: isolate; overflow: hidden; margin-bottom: 1rem;
@@ -451,11 +428,6 @@ a.ar-btn { text-decoration: none; }
 .ar-host-go { width: 100%; margin-top: .9rem; padding: 1rem; font-size: 1.2rem; }
 .ar-howto { margin: .9rem 0 .4rem; padding: .8rem 1rem .8rem 2rem; border-radius: 14px; background: var(--card2); border: 1px solid var(--border); font-size: .85rem; line-height: 1.55; }
 .ar-howto li + li { margin-top: .25rem; }
-
-@media (max-width: 640px) {
-  .ar-role { padding: .55rem .3rem; }
-  .ar-role small { display: none; }
-}
 
 /* ============================================================
    Vật phẩm hỗ trợ (kiểu Wayground) · Sinh tồn · Câu cá
@@ -1457,7 +1429,6 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 #arHome:not([data-role="minigame"]) .only-mini { display: none !important; }
 #arHome[data-role="san"] :is(.only-student, .only-teacher, .not-student, .vn-canh, .only-solo:not(.also-mini)),
 #arHome:not([data-role="san"]) .only-san { display: none !important; }
-.ar-role[data-role="minigame"] { --rc: #db2777; }
 
 /* Tranh 3D cách chơi (js/arena/arena-mini-art.js): lấp lánh quanh tranh ở bản đồ Hành trình và màn đối đầu */
 .mga .mga-tw { transform-box: fill-box; transform-origin: center; animation: ar-mg-tw 1.8s ease-in-out infinite; }
@@ -1694,7 +1665,6 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 .ar-q-res-title { margin: .55rem 0 0; font-weight: 800; }
 .ar-q-res-title b { color: #ffd23f; }
 
-
 [data-theme="dark"] .ar-q-rules li.is-on { background: #3b3220; color: #ffe9a6; }
 
 /* ── Hành trình nhập vai (18/11/2026) ──
@@ -1763,23 +1733,6 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
   .ar-q-me, .ar-q-node.is-next .ar-q-medal, .ar-q-sheet-card, .ar-q-res-stars i.is-on { animation: none; }
 }
 
-/* ============================================================
-   CHƠI MỘT MÌNH = Hành trình | Đấu tự do (công tắc dưới ô biệt danh)
-   ============================================================ */
-.ar-solo-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: 0 0 1rem; }
-.ar-solo-switch button { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 0 .7rem; align-items: center; text-align: left;
-  min-height: 64px; padding: .6rem 1rem; border-radius: 16px; cursor: pointer; border: 2.5px solid #2d2416; background: var(--card); color: var(--text);
-  transition: transform .12s; }
-.ar-solo-switch button i { grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #efe7d6; color: #2d2416; font-size: 1.2rem; }
-.ar-solo-switch button b { font: 800 1.1rem/1.2 'Baloo 2', Inter, sans-serif; }
-.ar-solo-switch button small { font-size: .86rem; font-weight: 600; color: var(--muted); }
-.ar-solo-switch button:hover { transform: translateY(-2px); }
-.ar-solo-switch button.is-on { background: #fff3c4; color: #2d2416; }
-.ar-solo-switch button.is-on i { background: #2d2416; color: #ffd23f; }
-.ar-solo-switch button.is-on small { color: #5b4a33; }
-.ar-solo-switch button:focus-visible { outline: 3px solid #f97316; outline-offset: 3px; }
-[data-theme="dark"] .ar-solo-switch button.is-on { background: #ffd23f; }
-
 /* Học sinh chưa có mã phòng → lối sang Hành trình */
 .ar-join-wait { display: flex; align-items: center; justify-content: center; gap: .45rem; margin: 1rem auto 0; min-height: 44px; padding: .45rem 1rem;
   border-radius: 99px; cursor: pointer; border: 2px solid #2d2416; background: #fff3c4; color: #2d2416; font: 700 .92rem/1.25 Inter, sans-serif; }
@@ -1808,9 +1761,6 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
   #arHome[data-role="teacher"] .ar-mode .ar-cover { aspect-ratio: 660 / 250; }
 }
 @media (max-width: 640px) {
-  .ar-solo-switch button { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: .55rem .5rem; }
-  .ar-solo-switch button i { grid-row: auto; width: 36px; height: 36px; }
-  .ar-solo-switch button small { display: none; }
   .ar-hostbar #arHostQuick { width: 100%; }
   .ar-hostbar-sum span:first-child, .ar-hostbar-sum span:last-child { display: none; } /* màn hẹp: chỉ chế độ + số câu */
 }
@@ -1827,22 +1777,7 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 @keyframes ar-sc-net { 30% { transform: translateY(-143px) scale(1.01); } }
 @media (prefers-reduced-motion: reduce) { .ar-sc-gk, .ar-sc-gk > svg { transition: none; } .ar-scene.is-net .ar-sc-bg { animation: none; } }
 
-/* ══ Màn chọn gọn (10/11/2026) ══
-   Bỏ: nền chuyển màu + bóng khối + biểu tượng nhún ở thanh chọn vai; cảnh lớp học vẽ, mặt cười tròn nổi trên thẻ,
-   nút "Vào phòng" phập phồng, 3 ô hướng dẫn có emoji. Giữ màu riêng từng vai (xanh lá / tím / cam) ở mức nhẹ. */
-.ar-roles { gap: .4rem; padding: .3rem; border-radius: 14px; background: var(--card2, rgba(0, 0, 0, .04)); border: 1px solid var(--border); }
-.ar-role {
-  flex-direction: row; justify-content: center; gap: .55rem; padding: .55rem .6rem; border-radius: 10px;
-  border: 1px solid transparent; background: transparent; text-align: left; box-shadow: none;
-}
-.ar-role > b { font-family: Inter, sans-serif; font-size: .95rem; font-weight: 700; }
-.ar-role small { display: none; }
-.ar-role:hover { transform: none; border-color: transparent; background: color-mix(in srgb, var(--rc) 8%, transparent); }
-.ar-role.is-on {
-  color: var(--text); background: var(--card); border-color: color-mix(in srgb, var(--rc) 45%, var(--border));
-  box-shadow: 0 1px 2px rgba(16, 24, 40, .08), inset 0 -2px 0 var(--rc);
-}
-.ar-role.is-on small { color: var(--muted); }
+/* ══ Màn chọn gọn (10/11/2026) ══ Thẻ vào phòng phẳng: không cảnh vẽ, không nút phập phồng, không emoji. */
 
 .ar-join-stage {
   overflow: visible; isolation: auto; min-height: 0; padding: clamp(.6rem, 4vh, 2.2rem) 0 .8rem;
@@ -1868,11 +1803,9 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 .ar-join-go.is-ready { animation: none; }
 .ar-join-wait { margin-top: .6rem; }
 @media (max-width: 640px) {
-  .ar-role { padding: .5rem .3rem; gap: .35rem; }
-  .ar-role > b { font-size: .84rem; }
   .ar-join-card { padding: 1.2rem 1rem .9rem; }
 }
-@media (prefers-reduced-motion: reduce) { .ar-role, .ar-join-card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ar-join-card { transition: none; } }
 /* "Chưa có mã phòng?" → 1 dòng chữ liên kết, không khung vàng viền dày (trên điện thoại từng bị chia 3 cột) */
 .ar-join-wait {
   display: block; width: auto; max-width: 440px; min-height: 0; margin: .7rem auto 0; padding: .4rem .6rem; text-align: center;
@@ -1881,31 +1814,8 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 .ar-join-wait b { color: var(--purple-ink); font-weight: 700; }
 .ar-join-wait:hover b { text-decoration: underline; }
 .ar-join-wait i { margin-right: .3rem; }
-@media (max-width: 640px) {
-  .ar-role > b { white-space: nowrap; }
-}
 
-/* ══ Chơi một mình gọn (10/11/2026 — 2) ══
-   Công tắc Hành trình | Đấu tự do: bỏ viền nâu 2,5px + bóng khối + vòng tròn icon → thanh chọn phẳng cùng kiểu thanh vai ở trên
-   (nền xám nhạt, mục đang chọn nền trắng + gạch cam dưới). Nút Linh vật, ô ảnh đại diện: bỏ khối nổi. */
-.ar-solo-switch { gap: .3rem; padding: .25rem; border-radius: 12px; background: var(--card2, rgba(0, 0, 0, .04)); border: 1px solid var(--border); }
-.ar-solo-switch button {
-  min-height: 0; padding: .5rem .8rem; border: 1px solid transparent; border-radius: 9px; background: transparent; box-shadow: none; gap: 0 .55rem;
-}
-.ar-solo-switch button i { width: auto; height: auto; background: none; color: var(--muted); font-size: 1rem; border-radius: 0; }
-.ar-solo-switch button b { font: 700 .98rem/1.25 Inter, sans-serif; }
-.ar-solo-switch button small { font-size: .8rem; font-weight: 500; }
-.ar-solo-switch button:hover { transform: none; background: color-mix(in srgb, #f97316 7%, transparent); }
-.ar-solo-switch button.is-on, [data-theme="dark"] .ar-solo-switch button.is-on {
-  background: var(--card); color: var(--text); border-color: color-mix(in srgb, #f97316 40%, var(--border));
-  box-shadow: 0 1px 2px rgba(16, 24, 40, .08), inset 0 -2px 0 #f97316;
-}
-.ar-solo-switch button.is-on i { background: none; color: #ea580c; }
-.ar-solo-switch button.is-on small { color: var(--muted); }
-@media (max-width: 640px) {
-  .ar-solo-switch button { grid-template-columns: auto auto; justify-content: center; padding: .45rem .4rem; }
-  .ar-solo-switch button i { grid-row: auto; width: auto; height: auto; }
-}
+/* ══ Chơi một mình gọn (10/11/2026 — 2) ══ Nút Linh vật, ô ảnh đại diện: bỏ khối nổi. */
 #arHome .ar-avatar-lg { width: 72px; height: 72px; font-size: 2.6rem; border-width: 1px; border-radius: 16px; box-shadow: none; }
 #arHome .ar-avatar-lg:hover { border-color: var(--ar-gold); }
 #arOpenPacks { padding: .55rem 1rem; border-radius: 10px; font-weight: 700; font-size: .92rem; box-shadow: none;
@@ -2178,7 +2088,6 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 }
 @media (prefers-reduced-motion: reduce) { .ar-rstage * { animation: none !important; } }
 
-
 /* ============================================================
    22/11/2026 — TRẬN ĐẤU VỪA 1 MÀN HÌNH + PHẲNG (bỏ "kiểu AI / kiểu Kahoot")
    Trước: sân cao tới 34vh + ô đáp án tối thiểu 12vh → màn 1366–1536×700 mất đáp án 3–4 dưới mép;
@@ -2248,21 +2157,12 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 /* ── Bớt hiệu ứng trang trí kiểu "demo": biểu tượng nhún mãi, vệt sáng quét qua câu hỏi vàng.
    Cảnh chơi và tín hiệu trạng thái (đồng hồ, căng thẳng, đáp án) giữ nguyên. ── */
 
-
 .ar-join-badge { animation: none; }
 .ar-qbox.is-gold .ar-q::after { animation: none; display: none; }
 
 /* ══ UX 05/12/2026: rõ vai, dễ đọc, bớt thừa ══ */
 /* Ví xu: có chữ "xu", không chỉ một con số. */
 .ar-wallet-unit { font-size: .8rem; font-weight: 600; color: var(--muted); }
-
-/* 3 vai: gom lại giữa trang (màn rộng không còn 3 nút cách xa nhau) và hiện lại dòng giải thích dưới tên vai. */
-.ar-roles { max-width: 780px; margin-left: auto; margin-right: auto; }
-@media (min-width: 721px) {
-  .ar-role { display: grid; grid-template-columns: auto 1fr; column-gap: .65rem; align-items: center; justify-content: start; padding: .6rem 1rem; text-align: left; }
-  .ar-role > b { grid-column: 2; }
-  .ar-role small { display: block; grid-column: 2; font-size: max(12px, .78rem); font-weight: 500; line-height: 1.25; color: var(--muted); }
-}
 
 /* Thẻ vào phòng: chữ phụ đủ đậm để đọc trên nền tối, nút đổi Linh vật là nút thật (cao ≥ 44px). */
 .ar-join-lead { color: var(--text); opacity: .82; }
