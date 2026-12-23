@@ -36,22 +36,22 @@
   /** Tranh da mặt (1 khung 512): sắc da đổi theo vùng, má, chóp mũi ửng hồng, môi, lông mày. Mắt là khối thật nên không vẽ ở đây. */
   function veMat(da, o) {
     const W = 512, c = S3.khungVe(W, W), g = c.getContext('2d'), q = S3.ngau(o.hat || 5);
-    const toi = tronMau(da, '#7a3422', .36), hong = tronMau(da, '#d8543f', .50), sang = tronMau(da, '#fff1de', .40);
+    const toi = tronMau(da, '#7a3422', .36), hong = tronMau(da, o.lon ? '#d8543f' : '#ea6a72', .50), sang = tronMau(da, '#fff1de', .40);
     const px = (x) => W / 2 + x / .2 * W, py = (y) => W / 2 - y / .26 * W;
     g.fillStyle = da; g.fillRect(0, 0, W, W);
     const vet = (x, y, rx, ry, m, a) => { g.save(); g.translate(px(x), py(y)); g.scale(rx / .2 * W, ry / .26 * W); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, m); r.addColorStop(.5, m + '80'); r.addColorStop(1, m + '00'); g.globalAlpha = a; g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); };
     vet(0, .058, .058, .036, sang, .45); vet(0, -.012, .007, .024, sang, .35); vet(0, -.084, .020, .014, sang, .25);
     [-1, 1].forEach((s) => {
-      vet(s * .046, -.034, .027, .021, hong, o.lon ? .26 : .44); vet(s * MX, MY + .007, .025, .012, toi, .20); vet(s * MX, MY - .013, .020, .006, toi, .10); g.save(); g.globalAlpha = o.lon ? .30 : .22; g.strokeStyle = toi; g.lineWidth = 2; g.beginPath(); g.moveTo(px(s * (MX - .017)), py(MY + .016)); g.quadraticCurveTo(px(s * (MX + .002)), py(MY + .025), px(s * (MX + .020)), py(MY + .015)); g.stroke(); g.restore(); /* nếp mí trên */ vet(s * .0082, -.0375, .0052, .0034, tronMau(da, '#4a1c12', .55), .85);
-      vet(s * .078, -.02, .018, .07, toi, .22); vet(s * .024, -.057, .006, .008, toi, .28);
+      vet(s * .050, -.036, .030, .022, hong, o.lon ? .26 : .58); vet(s * MX, MY + .007, .025, .012, toi, .20); vet(s * MX, MY - .013, .020, .006, toi, .10); g.save(); g.globalAlpha = o.lon ? .30 : .22; g.strokeStyle = toi; g.lineWidth = 2; g.beginPath(); g.moveTo(px(s * (MX - .017)), py(MY + .016)); g.quadraticCurveTo(px(s * (MX + .002)), py(MY + .025), px(s * (MX + .020)), py(MY + .015)); g.stroke(); g.restore(); /* nếp mí trên */ vet(s * .0082, -.0375, .0052, .0034, tronMau(da, '#4a1c12', .55), .85);
+      vet(s * .078, -.02, .018, .07, toi, o.lon ? .22 : .10); vet(s * .024, -.057, .006, .008, toi, .28);
     });
-    vet(0, -.029, .011, .009, hong, .34); vet(0, -.041, .014, .005, toi, .34); vet(0, -.072, .016, .004, toi, .30); vet(0, -.104, .05, .014, toi, .42);
-    for (let i = 0; i < 420; i++) { g.globalAlpha = .035 * q(); g.fillStyle = q() > .5 ? toi : sang; g.beginPath(); g.arc(q() * W, q() * W, 1 + q() * 2.4, 0, 7); g.fill(); }
+    vet(0, -.029, .011, .009, hong, .34); vet(0, -.041, .014, .005, toi, .34); vet(0, -.072, .016, .004, toi, .30); vet(0, -.104, .05, .014, toi, o.lon ? .42 : .16); /* bóng cằm: học sinh nhạt (da nâu không còn sẫm như đeo khẩu trang) */
+    for (let i = 0; i < (o.lon ? 420 : 120); i++) { g.globalAlpha = (o.lon ? .035 : .018) * q(); g.fillStyle = q() > .5 ? toi : sang; g.beginPath(); g.arc(q() * W, q() * W, 1 + q() * 2.4, 0, 7); g.fill(); }
     g.globalAlpha = 1; g.lineCap = 'round';
     // lông mày: bản dày, nhiều sợi đi theo chiều mày
     const my = o.bac ? '#8d8880' : '#21140f';
     [-1, 1].forEach((s) => {
-      for (let i = 0; i < 46; i++) { const t = i / 45, day = (o.nu ? 2.6 : 4.2) * (1 - Math.pow(Math.abs(t - .35) / .75, 2)); for (let k = -1; k <= 1; k++) { const bx = px(s * (.0150 + t * .0365)), by = py(.0290 + Math.sin(t * 2.3) * .0062 - t * .0040) + k * day * .8; g.globalAlpha = .55 * (1 - .5 * Math.abs(k)) * (t > .85 ? (1 - t) / .15 : 1); g.strokeStyle = my; g.lineWidth = 1.7; g.beginPath(); g.moveTo(bx, by + 1.2); g.lineTo(bx + s * 7, by - 2.4 + t * 5); g.stroke(); } }
+      for (let i = 0; i < 46; i++) { const t = i / 45, day = (o.lon ? (o.nu ? 2.6 : 4.2) : (o.nu ? 1.7 : 2.4)) * (1 - Math.pow(Math.abs(t - .35) / .75, 2)); for (let k = -1; k <= 1; k++) { const bx = px(s * (.0150 + t * .0365)), by = py(.0290 + Math.sin(t * 2.3) * .0062 - t * .0040) + k * day * .8; g.globalAlpha = (o.lon ? .55 : .42) * (1 - .5 * Math.abs(k)) * (t > .85 ? (1 - t) / .15 : 1); g.strokeStyle = my; g.lineWidth = 1.7; g.beginPath(); g.moveTo(bx, by + 1.2); g.lineTo(bx + s * 7, by - 2.4 + t * 5); g.stroke(); } }
     });
     g.globalAlpha = 1;
     // môi: cười mỉm, khoé hơi nhếch
@@ -68,12 +68,12 @@
   function tranhMat() {
     if (anhMat) return anhMat;
     const W = 256, c = S3.khungVe(W, W), g = c.getContext('2d'), q = S3.ngau(9), O = W / 2, vong = (x, y, r, m) => { g.fillStyle = m; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-    const n = g.createRadialGradient(O, O, 30, O, O, O); n.addColorStop(0, '#f8f5f1'); n.addColorStop(.62, '#ece5de'); n.addColorStop(1, '#cdb2a5'); /* lòng trắng xám ấm, không trắng tinh */ g.fillStyle = n; g.fillRect(0, 0, W, W);
-    const R = 65; vong(O, O + 2, R + 3, 'rgba(30,14,8,.55)'); /* tròng đen bằng nửa nhãn cầu như mắt thật, hai bên còn lòng trắng */ const r = g.createRadialGradient(O, O + 26, 6, O, O, R); r.addColorStop(0, '#8a5230'); r.addColorStop(.5, '#54301c'); r.addColorStop(1, '#1d0f0a'); vong(O, O + 2, R, r);
+    const n = g.createRadialGradient(O, O, 30, O, O, O); n.addColorStop(0, '#fdfcfa'); n.addColorStop(.62, '#f4f0ec'); n.addColorStop(1, '#ddcdc4'); /* lòng trắng sáng, ấm (12/2026: bớt xám cho mắt trong) */ g.fillStyle = n; g.fillRect(0, 0, W, W);
+    const R = 92; /* tròng đen to, gần kín khe mắt: mắt tròn kiểu hoạt hình, không trợn */ vong(O, O + 2, R + 3, 'rgba(30,14,8,.55)'); /* tròng đen bằng nửa nhãn cầu như mắt thật, hai bên còn lòng trắng */ const r = g.createRadialGradient(O, O + 26, 6, O, O, R); r.addColorStop(0, '#9a6034'); r.addColorStop(.5, '#4e2c1a'); r.addColorStop(1, '#170c08'); vong(O, O + 2, R, r);
     for (let i = 0; i < 90; i++) { const a = q() * 6.283, l = .5 + q() * .4; g.strokeStyle = q() > .5 ? 'rgba(190,120,70,.20)' : 'rgba(20,8,4,.25)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(O + Math.cos(a) * R * .44, O + 2 + Math.sin(a) * R * .44); g.lineTo(O + Math.cos(a) * R * l, O + 2 + Math.sin(a) * R * l); g.stroke(); }
-    vong(O, O + 2, 27, '#070303'); const b = g.createLinearGradient(0, O - R, 0, O); b.addColorStop(0, 'rgba(8,4,3,.62)'); b.addColorStop(1, 'rgba(8,4,3,0)'); vong(O, O + 2, R, b);
-    const mt = g.createLinearGradient(0, 70, 0, 118); mt.addColorStop(0, 'rgba(70,38,28,.42)'); mt.addColorStop(1, 'rgba(70,38,28,0)'); g.fillStyle = mt; g.fillRect(0, 0, W, 118); /* bóng mềm mí trên đổ ngang cả lòng trắng lẫn tròng */
-    vong(O - 19, O - 20, 7, '#ffffff'); /* một đốm sáng nhỏ trên tròng */
+    vong(O, O + 2, 40, '#070303'); const b = g.createLinearGradient(0, O - R, 0, O); b.addColorStop(0, 'rgba(8,4,3,.62)'); b.addColorStop(1, 'rgba(8,4,3,0)'); vong(O, O + 2, R, b);
+    const mt = g.createLinearGradient(0, 70, 0, 118); mt.addColorStop(0, 'rgba(70,38,28,.16)'); mt.addColorStop(1, 'rgba(70,38,28,0)'); g.fillStyle = mt; g.fillRect(0, 0, W, 118); /* bóng mềm mí trên đổ ngang cả lòng trắng lẫn tròng */
+    vong(O - 28, O - 26, 17, '#ffffff'); vong(O + 26, O + 28, 8, 'rgba(255,255,255,.85)'); /* hai đốm sáng: mắt long lanh */
     anhMat = new T.CanvasTexture(c); anhMat.colorSpace = T.SRGBColorSpace; anhMat.anisotropy = 8; return anhMat;
   }
   let gMat = null, mMat = null; const khoMi = {};
@@ -87,7 +87,7 @@
   /** Mí: phần tư mặt cầu ôm nhãn cầu, viền mi đậm. tren: mí trên có hàng mi, đuôi mi cong. */
   function mi(da, tren, o) {
     const k = [da, tren, o.nu ? 1 : 0, o.lon ? 1 : 0].join(); if (khoMi[k]) return khoMi[k];
-    const p = [], c = [], ix = [], n = 18, m = tren ? 9 : 6, D = new T.Color(tronMau(da, '#8a3c28', tren ? .16 : .12)), V = new T.Color(tren ? '#120a08' : tronMau(da, '#7a2c1e', .45)), mo = (o.lon ? 19 : 22) * rad, ha = -(o.lon ? 26 : 28) * rad, _ = new T.Color(); // khe mắt như người thật: mí trên chạm mép trên tròng đen
+    const p = [], c = [], ix = [], n = 18, m = tren ? 9 : 6, D = new T.Color(tronMau(da, '#8a3c28', tren ? .16 : .12)), V = new T.Color(tren ? '#120a08' : tronMau(da, '#7a2c1e', .45)), mo = (o.lon ? 19 : 40) * rad, ha = -(o.lon ? 26 : 38) * rad, _ = new T.Color(); /* người lớn: mí trên chạm mép trên tròng đen; học sinh (12/2026): mắt mở to tròn, dễ thương, không lờ đờ */
     [-1, 1].forEach((s) => { const g0 = p.length / 3;
       for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
         const f = (i / n - .5) * PI * .96, ngoai = Math.max(0, Math.sin(f) * s), t = j / m; // từ sau đỉnh mí tới mép mi
@@ -102,7 +102,7 @@
   function doiMat(da, o) {
     const goc = new T.Group(); if (!mMat) mMat = new T.MeshStandardMaterial({ map: tranhMat(), roughness: .10, emissive: '#ffffff', emissiveMap: tranhMat(), emissiveIntensity: .10 });
     const t = new T.Mesh(mi(da, true, o), vlNguoi()), d = new T.Mesh(mi(da, false, o), vlNguoi()), c = new T.Mesh(cauMat(), mMat); c.renderOrder = 0; goc.add(c, t, d); [c, t, d].forEach((x) => { x.receiveShadow = true; });
-    goc.position.set(0, DY + MY, tamZ); if (o.lon) goc.scale.setScalar(.92); const mo = (o.lon ? 19 : 22) * rad; /* mí trên phủ mép trên tròng đen như mắt người đang thả lỏng */
+    goc.position.set(0, DY + MY, tamZ); goc.scale.setScalar(o.lon ? .92 : 1.08); const mo = (o.lon ? 19 : 40) * rad; /* mí trên phủ mép trên tròng đen như mắt người đang thả lỏng */
     return { goc, chop: (k) => { t.rotation.x = k * (mo + (o.lon ? 24 : 26) * rad); } };
   }
 
@@ -129,7 +129,7 @@
       }\n#include <opaque_fragment>`); };
   let mNg = null;
   function vlNguoi() { if (!mNg) { mNg = new T.MeshStandardMaterial({ roughness: .84, vertexColors: true, side: T.DoubleSide }); mNg.onBeforeCompile = (s) => DINH(s); mNg.customProgramCacheKey = () => 's3nguoi2'; } return mNg; }
-  function vlMat(map) { const m = new T.MeshStandardMaterial({ map, roughness: .52, vertexColors: true }); m.onBeforeCompile = (s) => DINH(s, '1.'); m.customProgramCacheKey = () => 's3mat2'; return m; }
+  function vlMat(map) { const m = new T.MeshStandardMaterial({ map, roughness: .52, vertexColors: true, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .16 }); /* mặt tự sáng nhẹ: cảnh đêm, góc khuất vẫn thấy rõ nét mặt, không tối sầm */ m.onBeforeCompile = (s) => DINH(s, '1.'); m.customProgramCacheKey = () => 's3mat2'; return m; }
 
   // ══ TÓC ══ lớp nền ôm sọ, rồi từng lọn dày có ngọn nhọn xếp chồng lên
   const NEN = { dinh: [57, 66, 104, .0080], ngan: [58, 68, 120, .0125], re: [56, 69, 120, .0130], xoan: [60, 70, 112, .0140], bob: [58, 88, 116, .0130], bim: [57, 80, 138, .0105], duoi: [55, 77, 138, .0100], dai: [58, 88, 114, .0130] };

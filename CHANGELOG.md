@@ -23,6 +23,112 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 24/12/2026 — Phòng thay đồ trong sân, hoạt động trước cổng, tranh vẽ chibi, 5 món mới
+
+- **Phòng thay đồ:** Tủ đồ không còn để ngoài cổng. Giờ là một gian gỗ xanh có rèm sọc, biển "THAY ĐỒ", nằm sát tường giữa lối thông và
+  Thư viện (cả tranh vẽ lẫn 3D). Đi tới là có nút Enter "Phòng thay đồ"; hộp mở ra cũng tên Phòng thay đồ. Hàng Phòng chức năng đổi
+  "Tủ đồ" thành "Phòng thay đồ" (vào thẳng trong sân). Nhà thể chất có thêm nút "Vào Phòng thay đồ" để thay đồ trước khi ra sân.
+- **Trước cổng có việc để làm:** chỗ sạp áo cũ thành trạm **xe buýt tham quan** (mái xanh, tranh danh lam, ghế chờ, biển XE BUÝT),
+  lên xe là mở bảng chọn cảnh cho trận đấu. **Cô bán bánh mì đố vui** một câu trong bài đang học (dùng chung lượt "Bạn đố" 5 câu/ngày).
+  **Ông Tư ở quán trà đá** mỗi lần hỏi kể một câu tục ngữ về việc học. Căn-tin, bác bảo vệ giữ như cũ; lời Tí chỉ đường vào Phòng thay đồ.
+- **Tranh vẽ 2D dáng chibi** (học sinh trong sân, ngoài cổng, khi tắt 3D): đầu to hơn (0.58 → 0.8), thân, chân ngắn lại, cao chừng ba đầu,
+  khớp với người 3D. Thầy cô, người lớn giữ dáng cũ.
+- **Phòng thay đồ có 5 món mới** (vẽ cả 2D lẫn 3D): Nơ cài tóc 20 xu, Mũ len 30 xu, Kính trái tim 35 xu, Bó hoa 25 xu, Vợt cầu lông 30 xu.
+  Bộ sưu tập 40 → 45 món. Thẻ ngăn Cầm tay chụp nửa người trên, thấy rõ món trên tay (trước đây chụp cả người, món đồ bé xíu).
+- Kiểm thử: arena-san thêm bài cho Phòng thay đồ, xe buýt, cô bánh mì; bài "không bị che" không tính lời nhắc đang mở (Esc là đóng).
+- Mọi thứ lưu trên máy như cũ. Không thêm ánh sáng; gian thay đồ và trạm xe chỉ vài khối gộp chung. Firebase/Apps Script: **0 lượt thêm.**
+
+## 23/12/2026 — Học sinh 3D dáng chibi, các bạn đứng cạnh mỗi người một vẻ
+
+- **Dáng chibi** (chỉ học sinh; thầy cô, người lớn giữ như cũ): đầu to hơn (1.22 → 1.34), chân ngắn còn 84% (nén phần dưới hông
+  cả lưới lẫn xương nên khớp hông liền, bàn chân vẫn chạm đất, vợt, bóng vẫn đúng tay). Nhãn trên đầu theo chiều cao mới.
+- **Đa dạng:** bạn cầm dây (nhảy dây), bạn chạy cùng (vượt rào) và các bạn ngồi cổ động lấy từ bộ 10 dáng khác tóc, màu da, quần áo
+  (áo có mũ, áo bà ba, áo đá bóng, áo cờ đỏ…); đổi theo ngày, không trùng kiểu tóc với bạn đấu; cao thấp chênh nhau chút. Trước đây
+  hai bạn cầm dây giống hệt nhau. Khán giả sân cầu lông cũng đổi sang 6 dáng khác nhau.
+- Da nâu: bóng cằm nhạt đi, mặt không còn sẫm như đeo khẩu trang.
+- Không thêm khối hình hay ánh sáng: máy phòng tin học không nặng thêm. Firebase/Apps Script: **0 lượt thêm.**
+
+## 23/12/2026 — Đấu trường: học sinh dễ thương hơn, nhãn gọn, bản đồ đêm sáng rõ
+
+- **Nhân vật học sinh (3D):** mắt mở to tròn, tròng đen lớn có hai đốm sáng (trước mí trên sụp nửa tròng nên trông lờ đờ, liếc ngang);
+  lông mày mảnh, má hồng, da sạch không lốm đốm; đầu to hơn chút (1.13 → 1.22) cho ra dáng học sinh hoạt hình. Mặt tự sáng nhẹ nên
+  cảnh tối vẫn thấy rõ nét mặt. Người lớn (thầy cô, cô lao công…) giữ như cũ. Không thêm khối hình nào: máy yếu không nặng thêm.
+- **Nhãn trên sân:** chỉ hiện nhãn của MỘT chỗ gần em nhất (trước đứng giữa sân thì 4–5 nhãn chồng lên nhau).
+- **Bản đồ lúc tối** sáng hẳn lên cho dễ tìm chỗ. **Nhà thể chất:** mỗi môn có hình tự vẽ (cầu, bóng rổ, dây, bóng đá, rào).
+- **Khung "Cài lên màn hình chính"** ở màn rộng chuyển lên góc phải trên (Đấu trường: ngay dưới thanh tiêu đề), không còn đè thanh
+  "Việc của em" hay ô Thử thách ở trang chủ. Điện thoại giữ ở dưới.
+- **Trang chủ, thanh trái gọn thêm:** 3 số liệu thành 3 dòng mảnh có vạch màu, để màn thấp hay máy phóng to chữ không phải cuộn thanh
+  trái (nút "Dành cho thầy cô" luôn thấy ở đầu thanh).
+- Firebase/Apps Script: **0 lượt thêm.**
+
+## 23/12/2026 — Trang chủ: cột "Kết quả của em", dải Sân trường và 4 ô lối tắt gọn, rõ hơn
+
+- **Kết quả của em (thanh trái):** 3 ô số liệu có màu và biểu tượng riêng (Bài đã làm xanh dương, Chuỗi ngày học cam, Câu đến hạn ôn
+  xanh lá), số to ở trên, nhãn ở dưới. Thêm dải **Tuần này**: 7 ô T2 → CN, ngày em có làm bài tô xanh, hôm nay viền đậm. Chưa chọn tên
+  thì các ô hiện "—" và 7 ô trống. Số liệu đọc từ bài đã làm trên máy này.
+- **Dải Sân trường:** nền ô cờ đổi từ tím sang xanh cùng tông trang (hết lệch màu ở giao diện tối). Tranh sân viền mảnh, bo góc, không còn
+  nghiêng kiểu ảnh dán. Thẻ sự kiện và nút "Vào sân" gom vào một khối nền đặc bên phải; nút to hơn, có mũi tên.
+- **4 ô dưới cùng** (Thử thách hôm nay, Góc học tập, Đấu trường, Thêm): nền đặc, viền rõ, mũi tên › ở mép phải. Hoa tuyết của nền trang
+  không còn lọt lên chữ.
+- **"Dành cho thầy cô" lên đầu thanh trái**, ngay trên Trang chủ (trước ở đáy thanh, bị đẩy khuất khi thanh dài). Bấm vào thì menu
+  (Trang giáo viên, Điểm danh, Gọi tên học sinh) mở xuống, nổi trên thanh, không đẩy các mục khác.
+- **Màn vừa (601–1199px):** dải Sân trường xếp [tranh to | thẻ sự kiện + nút], trước tranh chỉ còn một mẩu nhỏ giữa mảng ô cờ.
+  Từ 601 đến 899px, 4 ô dưới chia 2 cột cho khỏi gãy chữ.
+- Kiểu mới nằm ở `css/lobby-polish.css` (nạp sau `css/y2k.css`). Firebase/Apps Script: **0 lượt thêm** (chỉ đọc localStorage).
+  e2e `trang-chu` 25/25, `su-kien` 29/29, `learning` 10/10.
+
+## 23/12/2026 — Sân bóng mini và đường chạy vào trong sân trường
+
+- **Sân bóng mini** (khung thành, quả bóng, vạch vôi) chuyển từ vỉa hè ngoài cổng vào góc trái sân trường, cạnh chỗ nhảy dây.
+- **Đường chạy vượt rào** (2 làn, mỗi làn 2 rào thấp, vạch đích) chuyển vào giữa sân, trước Thư viện. Có cả ở cảnh 3D lẫn tranh vẽ.
+- Bạn Tí rủ đá phạt đền và bạn Hoa rủ chạy vượt rào giờ đứng trong sân, cạnh sân của mình. Hai bạn ở cổng chỉ còn chỉ đường vào trường.
+- **Cảnh trận phạt đền** cũng dời vào sân trường: sân cỏ nhân tạo trước dãy lớp (Phòng Tin học, Thư viện), sau lưng người sút là tường rào trường và cây phượng, cây bàng. Bỏ biển "CỔNG TRƯỜNG", đường nhựa và luỹ tre.
+- **Cảnh trận vượt rào** cũng dời vào sân trường: đường chạy đỏ trên nền gạch lát, bên trái là tường rào trường (không còn cổng), bên phải là dãy lớp cửa xanh và hàng cây. Bỏ biển "CỔNG TRƯỜNG", mặt đường nhựa, ruộng lúa và hàng cau.
+- Bảng chọn môn và Nhà thể chất ghi cả 5 môn "Trong sân". Ngoài cổng còn Tủ đồ, Căn-tin và cổng vào trường.
+- Firebase/Apps Script: **0 lượt thêm** (chỉ đổi cảnh và vị trí trên máy). Cô lao công dời sát mép trái để không che sân bóng. e2e `arena-san` 96/96, `arena-the-thao` 34/34, `arena-cau` 32/32.
+
+## 23/12/2026 — Sân trường gọn hơn: vào thẳng phòng, Nhà thể chất, thanh dưới một hàng
+
+- **Vào thẳng phòng:** bấm cửa phòng, quầy, sân chơi trong cảnh, nút Đi nhanh hay nút việc của em là vào luôn, không bắt em đi bộ qua sân
+  hay ra cổng. Ra khỏi phòng thì em đứng trước cửa phòng đó. Đi bằng phím mũi tên và bấm Enter vẫn như cũ.
+- **Thanh dưới cảnh một hàng:** "Việc của em" chỉ ghi câu ngắn (câu đầy đủ khi trỏ chuột vào), thanh tiến độ, nút "Vào Phòng Tin học"
+  (tên phòng cần đến), nút tên em, Bản đồ, và menu "Thêm" (Vẫy tay, Đồ họa 3D/Tranh vẽ, Thầy cô mở phòng).
+- **Đi nhanh 2 nhóm, 8 chỗ (trước là 12):** Phòng học (Lớp học, Phòng Tin học, Thư viện, Truyền thống) và Phòng chức năng (Nhà thể chất,
+  Bảng tin, Tủ đồ, Căn-tin), kèm Xây trường.
+- **Nhà thể chất (phòng chức năng mới):** gom 5 môn (Cầu lông, Bóng rổ, Nhảy dây, Phạt đền, Vượt rào), mỗi ô ghi
+  luật ngắn và thành tích của em; bấm môn là vào trận luôn. Hết lượt ra sân thì các ô tắt.
+- **Ô biệt danh:** ở Sân trường chỉ hiện khi em chưa đặt tên (không còn dòng giải thích dài); đã có tên thì gọn thành nút tên ở thanh dưới,
+  bấm để đổi.
+- Firebase/Apps Script: **0 lượt thêm.** e2e `arena-san` 96/96, `arena-the-thao` 34/34, `arena-cau` 32/32 (đã sửa kiểm tra cho cách vào thẳng).
+
+## 23/12/2026 — 4 môn thể thao có thử thách trận; Tủ đồ thử nhiều món, lưu bộ đồ
+
+- **Thử thách trận cho bóng rổ, nhảy dây, phạt đền, vượt rào** (cùng kiểu Sân cầu lông): "Đúng từ 80% số câu", "Đúng liền 3 câu",
+  và 1 việc của môn, đổi theo trận (3 điểm/sạch lưới; đủ 20 cái/qua mốc; 3 bàn/đỡ 2 quả; về nhất/không vấp rào). Hiện ở câu đầu, màn tạm dừng,
+  màn kết quả; ô cập nhật ngay khi trả lời; đạt giữa trận có lời báo. Mỗi việc đạt +2 xu. Thử thách hôm nay (15 xu) vẫn giữ nguyên.
+  Phần vẽ ô thử thách dùng chung ở `js/arena/arena-hoc.js` (`thuHtml`, `moiThu`, `baoThu`).
+- **Tủ đồ:**
+  - Thử nhiều món ở nhiều ngăn cùng lúc, xem cả bộ trên nhân vật, rồi "Mua cả bộ"; bỏ từng món; thiếu xu thì ghi còn khoảng bao nhiêu câu đúng.
+  - 3 ô **Bộ đồ của em**: lưu bộ đang mặc, bấm để mặc lại cả bộ, "Lưu đè". Nút "Mặc ngẫu nhiên" (chỉ đồ đã có, giữ màu da).
+  - Nút xoay trái/phải và "Vẫy tay" dưới nhân vật 3D. Mỗi ngăn ghi đã có bao nhiêu món, chấm cam ở ngăn đang thử; "Bộ sưu tập 20/40".
+  - Giá là nhãn vàng, món đang thử viền cam đứt nét. Máy phòng Tin 1366 × 650 và điện thoại vừa một màn, không tràn ngang.
+- Firebase/Apps Script: **0 lượt thêm.** Bộ đồ đã lưu ở `p.boDo`, số trận theo môn ở `p.tt[mon].thu`, đều trên máy.
+- Kiểm tra: `arena-tt-core` 13 đạt, `arena-cau-core` 15, `arena-hoc` 5; e2e `arena-the-thao` 34/34, `arena-san` 96/96, `arena-cau` 32/32.
+
+## 23/12/2026 — Sân cầu lông: thử thách trận, chuỗi đúng có lợi trên sân, đỡ giật hình
+
+- **Học kỹ có lợi ngay trên sân:** đúng liền 3 câu thì pha cầu sau đó bạn máy bị dồn (phản xạ chậm hơn, dễ hỏng hơn).
+  Lời báo hiện ngay dưới đáp án.
+- **Thử thách trận:** mỗi trận có 3 việc, hiện ở câu đầu, ở màn tạm dừng và ở màn kết quả. Việc đầu luôn là "Đúng từ 80% số câu",
+  việc hai là đúng liền 4–5 câu, việc ba đổi theo trận (cú đúng nhịp, pha cầu dài, không để bạn ghi điểm). Đạt việc nào thì có lời báo
+  góc trái và thêm 2 xu (trần xu mỗi trận 46).
+- **Kỷ lục cá nhân:** pha cầu dài nhất, đúng liền nhiều câu nhất, tỉ lệ đúng; màn kết quả báo khi em phá kỷ lục.
+- **Trận hồi hộp hơn:** "Điểm quyết định" khi bên giao cầu chỉ còn 1 điểm (bảng điểm có viền vàng); bảng điểm đếm số lần chạm của pha đang đánh.
+- **Đỡ giật:** lúc dò cú đánh, máy không còn tạo hàng trăm mảng tạm (bớt dọn rác bộ nhớ đúng lúc chạm cầu), dò tốc độ bắt đầu từ kết quả gần nhất
+  (cú tệ nhất nhanh hơn khoảng 30–40%); cảnh 3D không đọc lại chuỗi màu mỗi hình; máy chậm hạ chất lượng thì bóng đổ cũng nhỏ lại (1536 → 1024).
+- Firebase/Apps Script: **0 lượt đọc, 0 lượt ghi thêm.** Mọi số liệu mới (thử thách, kỷ lục) nằm trong hồ sơ trên máy (`p.cau`).
+- Kiểm tra: `node js/arena/__tests__/arena-cau-core.test.js` (15 đạt), e2e `arena-cau` 32/32.
+
 ## 23/12/2026 — Đấu trường: gỡ mã thừa của thanh chọn vai cũ
 
 - Gỡ hẳn 2 thanh chọn vai cũ ("Học sinh | Giáo viên | Chơi một mình" và "Sân trường | Hành trình | Đấu tự do"). Chúng đã

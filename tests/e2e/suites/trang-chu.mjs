@@ -52,20 +52,21 @@ export default async function ({ base, page, check, shot }) {
   check('Chưa chọn trường (bước 1 ngắn): Sân trường trải ngang dưới 3 khung, cách ≤ 24px; hàng 4 ô ở dưới cùng', r.sanPos.ngang && r.sanPos.o4 && r.sanPos.cachB23 <= 24, r.sanPos);
   check('Bỏ hẳn màu vàng: khung bước 1 cùng nền với khung khác, không nhãn "Làm bước này"', r.vang.bg[0] === r.vang.bg[1] && (r.vang.nhan === 'none' || r.vang.nhan === 'normal') && !r.vang.chu, r.vang);
   check('Thanh trái: "Kết quả của em" luôn hiện khung số liệu (— khi chưa chọn tên)', r.me);
-  // Menu thầy cô: mở lên trên, nổi, không đẩy thanh trái; chữ 1 dòng
+  // Menu thầy cô (12/2026): ở đầu thanh trái, ngay trên Trang chủ; mở xuống, nổi, không đẩy thanh trái; chữ 1 dòng
   const st = await p.evaluate(async () => {
-    const lab = document.querySelector('.lobby-side-foot .lobby-staff-label'), nav = document.querySelectorAll('.lobby-side .lobby-nav')[1];
+    const lab = document.querySelector('.lobby-side-top .lobby-staff-label'), nav = document.querySelectorAll('.lobby-side .lobby-nav')[1], home = document.querySelector('.lobby-side .lobby-nav');
+    const truocHome = lab.getBoundingClientRect().bottom <= home.getBoundingClientRect().top;
     const before = [Math.round(lab.getBoundingClientRect().top), Math.round(nav.getBoundingClientRect().top)];
     lab.click(); await new Promise((x) => setTimeout(x, 200));
-    const links = document.querySelector('.lobby-side-foot .lobby-staff-links').getBoundingClientRect(), a = [...document.querySelectorAll('.lobby-side-foot .lobby-staff-btn')];
+    const links = document.querySelector('.lobby-side-top .lobby-staff-links').getBoundingClientRect(), a = [...document.querySelectorAll('.lobby-side-top .lobby-staff-btn')];
     const side = document.querySelector('.lobby-side').getBoundingClientRect();
-    const r = { before, after: [Math.round(lab.getBoundingClientRect().top), Math.round(nav.getBoundingClientRect().top)], tren: links.bottom <= lab.getBoundingClientRect().top + 1 && links.left >= side.left && links.right <= side.right,
+    const r = { before, after: [Math.round(lab.getBoundingClientRect().top), Math.round(nav.getBoundingClientRect().top)], truocHome, duoi: links.top >= lab.getBoundingClientRect().bottom - 1 && links.left >= side.left && links.right <= side.right,
       motDong: a.every((e) => e.getBoundingClientRect().height < 48 && e.scrollWidth <= e.clientWidth + 1), trongMan: links.top >= 0 && links.right <= innerWidth };
     lab.click(); return r;
   });
   const staffItems = await p.evaluate(() => [...document.querySelectorAll('#lobbyStaff .lobby-staff-btn')].map((a) => a.textContent.trim() + '|' + a.getAttribute('href')));
   check('Menu "Dành cho thầy cô": Trang giáo viên + Điểm danh + Gọi tên học sinh', staffItems.join() === 'Trang giáo viên|ic3-dashboard.html,Điểm danh|so-dau-bai.html?view=dd,Gọi tên học sinh|goi-ten.html', staffItems);
-  check('Menu "Dành cho thầy cô": mở phía trên nút, nằm trong thanh trái (không đè khung bước 1), thanh không xê dịch, mỗi dòng 1 dòng chữ', st.tren && st.before.join() === st.after.join() && st.motDong && st.trongMan, st);
+  check('Menu "Dành cho thầy cô": nút ở trên Trang chủ, mở xuống dưới nút, nằm trong thanh trái (không đè khung bước 1), thanh không xê dịch, mỗi dòng 1 dòng chữ', st.truocHome && st.duoi && st.before.join() === st.after.join() && st.motDong && st.trongMan, st);
   check('Màn rộng: khối bài phủ đủ chiều cao màn — không dải trống trên/dưới (≤ 24px)', r.space[0] <= 24 && r.space[1] <= 24, r.space);
   check('Thẻ cao theo nội dung: không vùng trống dưới nội dung bước 2, 3 (ngoài lề trong của thẻ, ≤ 24px)', r.gap.every((g) => g <= 24), { gap: r.gap, cols: r.cols });
   check('Nổi khối nhẹ: thẻ có bóng mềm 2 phía', (r.shadow.match(/rgba?\(/g) || []).length >= 2, r.shadow);

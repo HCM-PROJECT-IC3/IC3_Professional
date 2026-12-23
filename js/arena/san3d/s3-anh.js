@@ -2,8 +2,8 @@
    js/arena/san3d/s3-anh.js — bộ vẽ phụ của Sân trường 3D: chụp chân dung người mẫu và chụp toàn cảnh sân.
    Dùng cho Tủ đồ, sân trên màn chiếu của phòng cả lớp, tranh trang chủ. Nạp SAU s3-nguoi.js. 0 mạng, 0 Firebase.
      EduSan3D.phuVe()                     → { ren, cv }  bộ vẽ phụ dùng chung (Tham quan phòng cũng vẽ bằng bộ này)
-     EduSan3D.chanDung(look, o)           → Promise<địa chỉ ảnh>; o: { kieu: 'nguoi' | 'dau', lon, xoay }. Chụp lần lượt, có nhớ ảnh cũ
-     EduSan3D.mauSong(khungVe, look)      → { doi(look), dung() }  người mẫu đứng thật trong Tủ đồ, kéo để xoay
+     EduSan3D.chanDung(look, o)           → Promise<địa chỉ ảnh>; o: { kieu: 'nguoi' | 'nua' | 'dau', lon, xoay }. Chụp lần lượt, có nhớ ảnh cũ
+     EduSan3D.mauSong(khungVe, look)      → { doi(look), dung(), xoay(rad), dien('vay') }  người mẫu đứng thật trong Tủ đồ, kéo để xoay
      EduSan3D.anhSan(canh, o)             → Promise<địa chỉ ảnh> toàn cảnh sân; o: { w, h, mat: [x, y, z], nhin: [x, y, z], goc, xay, nguoi: [{ look | lon, x, z, quay, tu }] }
    ============================================================ */
 (function (global) {
@@ -34,15 +34,15 @@
     return (xuong = { sc, bong, cam: new T.PerspectiveCamera(15, .62, .5, 30), phoi: L.phoi });
   }
   function ngam(kieu, w, h) {
-    const x = phongChup(), P = S3.phuVe(), c = x.cam, dau = kieu === 'dau', cao = dau ? .54 : 1.50, y = dau ? 1.165 : .70, D = cao / 2 / Math.tan(c.fov * Math.PI / 360);
-    c.aspect = w / h; c.position.set(0, y + (dau ? .03 : .22), D); c.lookAt(0, y, 0); c.updateProjectionMatrix(); x.bong.visible = !dau;
+    const x = phongChup(), P = S3.phuVe(), c = x.cam, dau = kieu === 'dau', nua = kieu === 'nua', cao = dau ? .54 : nua ? .84 : 1.50, y = dau ? 1.165 : nua ? .87 : .70, D = cao / 2 / Math.tan(c.fov * Math.PI / 360); /* nua: nửa người trên, thấy rõ đồ cầm tay */
+    c.aspect = w / h; c.position.set(0, y + (dau ? .03 : nua ? .10 : .22), D); c.lookAt(0, y, 0); c.updateProjectionMatrix(); x.bong.visible = !dau && !nua;
     if (P.cv.width !== w || P.cv.height !== h) { P.ren.setPixelRatio(1); P.ren.setSize(w, h, false); }
     P.ren.toneMappingExposure = x.phoi; return x;
   }
   const nho = new Map(), hang = [];
   let dangChup = false;
   function mot(v) {
-    const w = v.kieu === 'dau' ? 220 : 250, h = v.kieu === 'dau' ? 220 : 406, x = ngam(v.kieu, w, h), P = S3.phuVe(), n = S3.nguoi(v.look, { lon: v.lon, hat: 5 });
+    const w = v.kieu === 'dau' ? 220 : v.kieu === 'nua' ? 240 : 250, h = v.kieu === 'dau' ? 220 : v.kieu === 'nua' ? 260 : 406, x = ngam(v.kieu, w, h), P = S3.phuVe(), n = S3.nguoi(v.look, { lon: v.lon, hat: 5 });
     n.quay(v.xoay, true); for (let i = 0; i < 30; i++) n.khung(.05); n.chopMi(0);
     x.sc.add(n.goc); P.ren.render(x.sc, x.cam); const a = P.cv.toDataURL('image/webp', .9); n.bo(); return a;
   }
@@ -80,7 +80,9 @@
     ['pointerup', 'pointercancel'].forEach((k) => cv.addEventListener(k, () => { keo = null; }));
     cv.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { dich += e.key === 'ArrowLeft' ? -.5 : .5; e.preventDefault(); } });
     doi(look);
-    return { doi, dung };
+    /* nút trong Tủ đồ: xoay nửa vòng tay, làm một động tác ngắn */
+    const xoayB = (v) => { dich += v; }, dienB = (k) => { if (n) { n.dien(k, 1700); dem = 0; } };
+    return { doi, dung, xoay: xoayB, dien: dienB };
   };
 
   // ── Toàn cảnh sân trường, chụp một tấm rồi bỏ cảnh ──

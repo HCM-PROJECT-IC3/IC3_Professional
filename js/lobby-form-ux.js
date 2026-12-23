@@ -105,7 +105,11 @@
   function meMarkup(m) {
     // Luôn có khung số liệu (chưa chọn tên: "—") — thanh trái không còn khoảng trống, chọn tên xong số hiện đúng chỗ
     const v = (x) => (m ? x || 0 : '—');
-    const dl = `<dl><div><dt>Bài đã làm</dt><dd>${v(m && m.done)}</dd></div><div><dt>Chuỗi ngày học</dt><dd>${v(m && m.streak)}</dd></div><div><dt>Câu đến hạn ôn</dt><dd>${v(m && m.due)}</dd></div></dl>`;
+    // Tuần này: 7 ô Thứ 2 → CN, ô đã học tô màu, hôm nay viền đậm (chưa chọn tên: 7 ô trống). Chỉ đọc máy này.
+    const homNay = (new Date().getDay() + 6) % 7, tuan = (m && m.tuan) || [], soNgay = tuan.filter(Boolean).length;
+    const week = `<div class="lm-tuan" role="img" aria-label="Tuần này em học ${soNgay} ngày">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((t, i) =>
+      `<span class="${tuan[i] ? 'is-co' : ''}${i === homNay ? ' is-nay' : ''}"><i></i>${t}</span>`).join('')}</div>`;
+    const dl = `<dl><div class="lm-bai"><dt>Bài đã làm</dt><dd>${v(m && m.done)}</dd></div><div class="lm-chuoi"><dt>Chuỗi ngày học</dt><dd>${v(m && m.streak)}</dd></div><div class="lm-on"><dt>Câu đến hạn ôn</dt><dd>${v(m && m.due)}</dd></div></dl><h3>Tuần này</h3>${week}`;
     if (!m) return dl; // chưa chọn tên: chỉ khung số "—", không thêm dòng nhắc (đỡ rối)
     if (!m.done) return dl + '<p>Làm xong bài đầu tiên, kết quả sẽ hiện ở đây.</p>';
     const recent = m.recent.map((r) => `<li title="${esc(r.title)}"><span class="lm-t">${esc(shortTitle(r.title))}</span>
@@ -128,9 +132,9 @@
     renderNext();
   }
 
-  /** Màn rộng (có thanh trái): chuyển menu thầy cô xuống đáy thanh trái — mở trong thanh, không đè lên bước 3. Màn hẹp: về lại đầu trang. */
+  /** Màn rộng (có thanh trái): đưa menu thầy cô lên đầu thanh trái (trên Trang chủ), mở xuống và nổi trên thanh. Màn hẹp: về lại đầu trang. */
   function placeStaff() {
-    const staff = $('lobbyStaff'), foot = $('lobbySideFoot'), domains = document.querySelector('.lobby-domains');
+    const staff = $('lobbyStaff'), foot = $('lobbySideTop') || $('lobbySideFoot'), domains = document.querySelector('.lobby-domains');
     if (!staff || !foot || !domains) return;
     const mq = window.matchMedia('(min-width: 1100px)');
     const put = () => {

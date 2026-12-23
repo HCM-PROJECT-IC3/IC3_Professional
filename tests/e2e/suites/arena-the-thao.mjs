@@ -94,7 +94,10 @@ export default async function (ctx) {
   {
     const p = await page({ width: 1366, height: 768 }); await mo(p, 'ro', false); await p.evaluate(() => EduArenaTT.dong()); await sleep(600);
     const ai = await p.evaluate(() => ({ san: EduArenaSan.KHU.san.ai.filter((a) => a.tt).map((a) => a.tt).sort().join(), cong: EduArenaSan.KHU.cong.ai.filter((a) => a.tt).map((a) => a.tt).sort().join(), di: [...document.querySelectorAll('[data-di]')].map((b) => b.dataset.di) }));
-    check('trong sân có bóng rổ, nhảy dây; ngoài cổng có sút phạt đền, chạy vượt rào', ai.san === 'day,ro' && ai.cong === 'chay,sut' && ['san.ro', 'san.day', 'cong.sut', 'cong.chay'].every((x) => ai.di.includes(x)), ai);
-    await p.evaluate(() => document.querySelector('[data-di="cong.sut"]').click()); check('Đi nhanh "Phạt đền": em ra cổng, tới khung thành, mở sân bóng', await cho(p, () => EduArenaSan.state().khu === 'cong' && EduArenaTT.state() && EduArenaTT.state().chon.mon === 'sut', null, 25000)); await p.close();
+    check('trong sân có đủ 4 môn (bóng rổ, nhảy dây, sút phạt đền, vượt rào), ngoài cổng không còn môn nào; Đi nhanh có Nhà thể chất', ai.san === 'chay,day,ro,sut' && ai.cong === '' && ai.di.includes('san.the'), ai);
+    await p.evaluate(() => document.querySelector('[data-di="san.the"]').click()); await cho(p, () => document.getElementById('arNhaTC')?.open);
+    const tc = await p.evaluate(() => [...document.querySelectorAll('#arNhaTC [data-mon-tc]')].map((b) => b.dataset.monTc).join());
+    await p.evaluate(() => document.querySelector('#arNhaTC [data-mon-tc="sut"]').click());
+    check('Nhà thể chất: 5 môn, bấm "Phạt đền" là vào sân bóng luôn', tc === 'cau,ro,day,sut,chay' && await cho(p, () => EduArenaTT.state() && EduArenaTT.state().chon.mon === 'sut', null, 25000), tc); await p.close();
   }
 }

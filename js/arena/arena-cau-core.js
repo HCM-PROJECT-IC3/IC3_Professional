@@ -35,8 +35,9 @@
   }
 
   // ── Đường bay ──
-  function bay(p, v, gio) {
-    let [x, y, z] = p, [a, b, c] = v; const w = gio || [0, 0], ds = [[x, y, z]]; let luoi = null, cham = false, t = 0;
+  /** nhanh: chỉ cần chỗ rơi, không giữ từng mẫu (dùng khi dò cú đánh, đỡ rác bộ nhớ, đỡ giật hình lúc chạm cầu). */
+  function bay(p, v, gio, nhanh) {
+    let [x, y, z] = p, [a, b, c] = v; const w = gio || [0, 0], ds = nhanh ? null : [[x, y, z]]; let luoi = null, cham = false, t = 0;
     while (y > 0 && t < 6) {
       const ra = a - w[0], rc = c - w[1], toc = Math.hypot(ra, b, rc), k = CAN * toc;
       a -= k * ra * NHIP; b -= (G + k * b) * NHIP; c -= k * rc * NHIP;
@@ -45,7 +46,7 @@
         const u = z0 / (z0 - z); luoi = y0 + (y - y0) * u;
         if (luoi < LUOI && Math.abs(x0 + (x - x0) * u) < RONG + .35) { cham = true; z = Math.sign(z0) * .06; x = x0; a *= .1; c = Math.sign(z0) * .35; b = Math.min(0, b * .2); } // vướng lưới: rơi xuống phía người đánh
       }
-      ds.push([x, Math.max(0, y), z]);
+      if (ds) ds.push([x, Math.max(0, y), z]);
     }
     return { ds, luoi, cham, roi: [x, z], t, v0: Math.hypot(...v) };
   }
@@ -56,28 +57,28 @@
     giaocao: { ten: 'Giao cầu cao', goc: 1.0 }, giaongan: { ten: 'Giao cầu ngắn', goc: .62, qua: .12 },
   };
   /** Tốc độ để cầu rơi cách gốc một đoạn d theo góc g (tìm nhị phân, không gió). */
-  function tocRoi(p, h, d, g) {
-    let lo = 1, hi = 70;
-    for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2, b = bay([0, p[1], 0], [m * Math.cos(g), m * Math.sin(g), 0], null); if (b.ds[b.ds.length - 1][0] < d) lo = m; else hi = m; }
+  function tocRoi(p, h, d, g, goi) {
+    let lo = goi ? goi * .8 : 1, hi = goi ? goi * 1.5 : 70; /* goi: tốc độ vừa tìm ở góc gần đó, dò quanh nó cho nhanh */
+    for (let i = 0, n = goi ? 15 : 22; i < n; i++) { const m = (lo + hi) / 2, b = bay([0, p[1], 0], [m * Math.cos(g), m * Math.sin(g), 0], null, 1); if (b.roi[0] < d) lo = m; else hi = m; }
     return (lo + hi) / 2;
   }
   /** Độ cao cầu khi qua mặt lưới (không gió), dùng để nâng góc cho qua lưới. */
-  function quaLuoi(p, u, v) { const b = bay(p, [u[0] * v[0], v[1], u[1] * v[0]], null); return b.luoi === null ? -1 : b.luoi; }
+  function quaLuoi(p, u, v) { const b = bay(p, [u[0] * v[0], v[1], u[1] * v[0]], null, 1); return b.luoi === null ? -1 : b.luoi; }
   function danh(p, dich, kieu, gio, manh) {
     const K = KIEU[kieu], dx = dich[0] - p[0], dz = dich[1] - p[2], d = Math.max(.3, Math.hypot(dx, dz)), u = [dx / d, dz / d];
     let g, s;
     if (K.cang) {
       // Đánh căng: giữ tốc độ, tìm góc cắm xuống đúng chỗ; vướng lưới thì ngẩng dần lên
       s = K.cang * (manh || 1); let lo = -1.2, hi = .5;
-      for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2, b = bay([0, p[1], 0], [s * Math.cos(m), s * Math.sin(m), 0], null); if (b.ds[b.ds.length - 1][0] < d) lo = m; else hi = m; }
+      for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2, b = bay([0, p[1], 0], [s * Math.cos(m), s * Math.sin(m), 0], null, 1); if (b.roi[0] < d) lo = m; else hi = m; }
       g = (lo + hi) / 2;
       for (let i = 0; i < 60 && quaLuoi(p, u, [s * Math.cos(g), s * Math.sin(g)]) < LUOI + .07; i++) g += .012;
       // ngẩng lên thì cầu bay dài: giảm tốc cho khỏi ra ngoài
       const xa = (Math.sign(dz) * (DAI - .35) - p[2]) / (u[1] || 1e-6);
-      for (let i = 0; i < 40; i++) { const b = bay([0, p[1], 0], [s * Math.cos(g), s * Math.sin(g), 0], null); if (b.ds[b.ds.length - 1][0] <= Math.max(d, Math.abs(xa))) break; s *= .96; for (let j = 0; j < 30 && quaLuoi(p, u, [s * Math.cos(g), s * Math.sin(g)]) < LUOI + .07; j++) g += .012; }
+      for (let i = 0; i < 40; i++) { const b = bay([0, p[1], 0], [s * Math.cos(g), s * Math.sin(g), 0], null, 1); if (b.roi[0] <= Math.max(d, Math.abs(xa))) break; s *= .96; for (let j = 0; j < 30 && quaLuoi(p, u, [s * Math.cos(g), s * Math.sin(g)]) < LUOI + .07; j++) g += .012; }
     } else {
       g = K.goc; s = tocRoi(p, 0, d, g);
-      for (let i = 0; i < 40 && g < 1.45 && quaLuoi(p, u, [s * Math.cos(g), s * Math.sin(g)]) < LUOI + (K.qua || .3); i++) { g += .03; s = tocRoi(p, 0, d, g); }
+      for (let i = 0; i < 40 && g < 1.45 && quaLuoi(p, u, [s * Math.cos(g), s * Math.sin(g)]) < LUOI + (K.qua || .3); i++) { g += .03; s = tocRoi(p, 0, d, g, s); }
     }
     return Object.assign(bay(p, [u[0] * s * Math.cos(g), s * Math.sin(g), u[1] * s * Math.cos(g)], gio), { kieu });
   }
@@ -137,13 +138,35 @@
   // ── Trận đấu ──
   const DIEM = [5, 7, 11];
   /** Trận mới. dich: điểm cần chạm; soCau: số câu hỏi có trong bộ. */
-  const tranMoi = (o) => ({ muc: MUC[o.muc] ? o.muc : 'de', san: SAN[o.san] ? o.san : 'nha', dich: DIEM.includes(o.dich) ? o.dich : 5, toiDa: Math.min(o.soCau, (DIEM.includes(o.dich) ? o.dich : 5) * 3 + 1), em: 0, ban: 0, cau: 0, dung: 0, suc: 0, chuoi: 0, dep: 0, dai: 0, pha: 0, giao: '', log: [] });
+  const tranMoi = (o) => ({ muc: MUC[o.muc] ? o.muc : 'de', san: SAN[o.san] ? o.san : 'nha', dich: DIEM.includes(o.dich) ? o.dich : 5, toiDa: Math.min(o.soCau, (DIEM.includes(o.dich) ? o.dich : 5) * 3 + 1), em: 0, ban: 0, cau: 0, dung: 0, suc: 0, chuoi: 0, chuoiMax: 0, ep: false, dep: 0, dai: 0, pha: 0, giao: '', log: [] });
   /** Trả lời một câu: đúng thì em giao cầu và có thêm 1 cú đập mạnh (giữ tối đa 3). */
-  function traLoi(T, dung) { T.cau++; T.giao = dung ? 'em' : 'ban'; if (dung) { T.dung++; T.chuoi++; T.suc = Math.min(3, T.suc + 1); } else T.chuoi = 0; return T.giao; }
+  /** Đúng liền từ EP câu thì bạn bị dồn ở pha cầu ngay sau đó (ep): phản xạ chậm hơn, dễ hỏng hơn. Học kỹ là lợi thế trên sân. */
+  const EP = 3;
+  function traLoi(T, dung) { T.cau++; T.giao = dung ? 'em' : 'ban'; if (dung) { T.dung++; T.chuoi++; T.chuoiMax = Math.max(T.chuoiMax || 0, T.chuoi); T.suc = Math.min(3, T.suc + 1); } else T.chuoi = 0; T.ep = dung && T.chuoi >= EP; return T.giao; }
+  /** Điểm quyết định: bên đang giao chỉ còn 1 điểm là thắng. Trả 'em' | 'ban' | ''. */
+  const diemQuyet = (T) => (T.giao && T[T.giao] === T.dich - 1 ? T.giao : '');
+
+  // ── Thử thách trận: 3 việc, việc đầu luôn là học. Mỗi việc đạt thêm 2 xu ──
+  /** Danh sách thử thách cho trận thứ n (đổi lần lượt để mỗi trận có mục tiêu khác). */
+  function thuThach(T, n) {
+    const dai = T.dich >= 11 ? 9 : T.dich >= 7 ? 7 : 6, dep = T.dich >= 11 ? 6 : T.dich >= 7 ? 4 : 3, lien = T.dich >= 7 ? 5 : 4;
+    const phu = [{ id: 'dep', ten: `${dep} cú đánh đúng nhịp`, can: dep }, { id: 'dai', ten: `Một pha cầu ${dai} lần chạm`, can: dai }, { id: 'giu', ten: 'Không để bạn ghi điểm nào', can: 0 }];
+    return [{ id: 'tl', ten: 'Đúng từ 80% số câu', can: 80 }, { id: 'lien', ten: `Đúng liền ${lien} câu`, can: lien }, phu[(n || 0) % phu.length]];
+  }
+  /** Tiến độ một thử thách lúc này: { co, dat }. het: trận đã xong (mới chấm được việc chỉ biết khi hết trận). */
+  function tienDo(T, x, het) {
+    const n = T.log.length, tl = n ? Math.round(T.dung / n * 100) : 0;
+    if (x.id === 'tl') return { co: tl, dat: het && n >= 4 && tl >= x.can };
+    if (x.id === 'lien') return { co: T.chuoiMax || 0, dat: (T.chuoiMax || 0) >= x.can };
+    if (x.id === 'dep') return { co: T.dep, dat: T.dep >= x.can };
+    if (x.id === 'dai') return { co: T.dai, dat: T.dai >= x.can };
+    if (x.id === 'giu') return { co: T.mat || 0, dat: het && n >= 4 && !(T.mat || 0) };
+    return { co: 0, dat: false };
+  }
   /** Hết pha cầu: thang = 'em' | 'ban'. Trả { diem: ai ghi điểm ('' nếu chỉ cắt giao cầu), het }. */
   function xongPha(T, thang, soCu) {
     T.pha++; T.dai = Math.max(T.dai, soCu || 0);
-    const diem = thang === T.giao ? thang : ''; if (diem) T[diem]++;
+    const diem = thang === T.giao ? thang : ''; if (diem) T[diem]++; if (diem === 'ban') T.mat = (T.mat || 0) + 1; T.ep = false;
     return { diem, het: het(T) };
   }
   const het = (T) => T.em >= T.dich || T.ban >= T.dich || T.cau >= T.toiDa;
@@ -153,12 +176,16 @@
     const c = p.cau = Object.assign({ tran: 0, thang: 0, chuoi: 0, dai: 0, muc: {} }, p.cau), kq = ketQua(T), truoc = c.thang;
     c.tran++; c.dai = Math.max(c.dai, T.dai);
     if (kq === 'thang') { c.thang++; c.chuoi++; c.muc = Object.assign({}, c.muc, { [T.muc]: (c.muc[T.muc] || 0) + 1 }); } else if (kq === 'thua') c.chuoi = 0;
-    const xu = T.dung ? Math.min(40, T.dung * 3 + (kq === 'thang' ? { de: 2, vua: 4, kho: 6 }[T.muc] : 0)) : 0; /* xu chủ yếu từ câu đúng, thắng chỉ thêm chút */
+    const tt = (T.thu || []).map((x) => Object.assign({}, x, tienDo(T, x, true))), datTT = tt.filter((x) => x.dat).length;
+    const n = T.log.length, tl = n ? Math.round(T.dung / n * 100) : 0, ky = c.ky = Object.assign({ dai: 0, lien: 0, tl: 0 }, c.ky), moi = [];
+    if (T.dai > ky.dai && T.dai >= 4) { moi.push(['dai', T.dai]); ky.dai = T.dai; } if ((T.chuoiMax || 0) > ky.lien && T.chuoiMax >= 3) { moi.push(['lien', T.chuoiMax]); ky.lien = T.chuoiMax; } if (n >= 5 && tl > ky.tl) { if (ky.tl) moi.push(['tl', tl]); ky.tl = tl; }
+    c.thu = (c.thu || 0) + 1;
+    const xu = T.dung ? Math.min(46, T.dung * 3 + (kq === 'thang' ? { de: 2, vua: 4, kho: 6 }[T.muc] : 0) + datTT * 2) : 0; /* xu chủ yếu từ câu đúng; thắng và thử thách chỉ thêm chút */
     p.coins = (p.coins || 0) + xu; p.games = (p.games || 0) + (T.log.length >= 3 ? 1 : 0); // trận trả lời dưới 3 câu không tính để mở phòng
-    return { xu, kq, chuoi: c.chuoi, moi: Object.keys(SAN).filter((s) => SAN[s].mo > truoc && SAN[s].mo <= c.thang) };
+    return { xu, kq, chuoi: c.chuoi, tt, ky: moi, moi: Object.keys(SAN).filter((s) => SAN[s].mo > truoc && SAN[s].mo <= c.thang) };
   }
 
-  const API = { DAI, RONG, LUOI, GIAO, NHIP, TAM, TAM_LAO, CAO_MAX, MUC, SAN, KIEU, DIEM, daMo, gioCua, bay, danh, diem, choDon, nhip, chonCu, trong, banChon, banHong, tranMoi, traLoi, xongPha, het, ketQua, ghi };
+  const API = { DAI, RONG, LUOI, GIAO, NHIP, TAM, TAM_LAO, CAO_MAX, MUC, SAN, KIEU, DIEM, EP, daMo, diemQuyet, thuThach, tienDo, gioCua, bay, danh, diem, choDon, nhip, chonCu, trong, banChon, banHong, tranMoi, traLoi, xongPha, het, ketQua, ghi };
   global.EduArenaCauCore = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
