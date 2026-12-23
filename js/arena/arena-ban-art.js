@@ -68,9 +68,11 @@
     non: ['', p('M4 24L32-4l28 28q-28 7-56 0z', '#e9c987') + l('M11 19.500q21 5 42 0M18 12.500q14 3.500 28 0M25 5.500q7 2 14 0', 1, '#b98f4b') + l('M32-4L20 25M32-4l12 29', .8, '#c9a05c')],
     hoa: ['', [0, 1, 2, 3, 4].map((k) => e(+(47 + 4.4 * Math.cos(k * 1.257)).toFixed(1), +(13 + 4.4 * Math.sin(k * 1.257)).toFixed(1), 3.4, 3.4, '#e9799c', 1)).join('') + e(47, 13, 2.4, 2.4, '#ffd23f', 1)],
     bh: ['', p('M10.500 26Q8 1 32 1t21.500 25q-3-5-8-6-13-3-27 0-5 1-8 6z', '#e8832a') + f('M27 1.800h10l1 16.500q-6-1-12 0z', '#fff') + l('M15 25q0 15 8 20M49 25q0 15-8 20', 1.6, '#2c2725')],
+    no: ['', p('M47 13l-9-6q-2 6 0 12zM47 13l9-6q2 6 0 12z', '#e9799c', 1.2) + l('M41 9l3 3.500M53 9l-3 3.500', .9, '#c95479') + e(47, 13, 2.6, 2.6, '#d95a83', 1)],
+    len: ['', p('M11 25Q10 2 32 2t21 23q-21-6-42 0z', '#c94a3a') + l('M18 8q-2 8-2 15M25 4q-1 9-1 18M32 3v19M39 4q1 9 1 18M46 8q2 8 2 15', 1, '#a63a2d') + p('M10 22q22-7 44 0l-.6 6q-21.500-7-42.800 0z', '#e6dccb', 1.2) + e(32, 1, 5.5, 5, '#f4efe4', 1.2)],
     nghe: ['', l('M11 29Q8-1 32-1t21 30', 4.6) + l('M11 29Q8-1 32-1t21 30', 2.2, '#7fb4dc') + p('M8 24q-4 6 0 13l5 1V23zM56 24q4 6 0 13l-5 1V23z', '#2f7fc4', 1.4)],
   };
-  const MAT = { kinh: `<g fill="#ffffff55" ${o(1.5)}><circle cx="24.500" cy="30" r="5.800"/><circle cx="39.500" cy="30" r="5.800"/></g>` + l('M30.300 29.500q1.700-1 3.400 0M18.700 29l-5-1.500M45.300 29l5-1.500', 1.4), ram: p('M17.500 26.500h29v3q-1 6-6.500 6-5 0-6.500-6h-3q-1.500 6-6.500 6-5.500 0-6.500-6z', '#20262d', 1.3) + l('M21 28.500l3 4M36 28.500l3 4', 1.4, '#6d7b88') };
+  const MAT = { tim: p('M24.500 36l-7-7q-3-4 0-6.500 3-2 7 1.500 4-3.500 7-1.500 3 2.500 0 6.500zM39.500 36l-7-7q-3-4 0-6.500 3-2 7 1.500 4-3.500 7-1.500 3 2.500 0 6.500z', '#e0577a', 1.3) + l('M31.500 28.500h1M17.500 27l-4-1M46.500 27l4-1', 1.4) + l('M20 25q2-1 3 .5M35 25q2-1 3 .5', 1, '#f7b6c6'), kinh: `<g fill="#ffffff55" ${o(1.5)}><circle cx="24.500" cy="30" r="5.800"/><circle cx="39.500" cy="30" r="5.800"/></g>` + l('M30.300 29.500q1.700-1 3.400 0M18.700 29l-5-1.500M45.300 29l5-1.500', 1.4), ram: p('M17.500 26.500h29v3q-1 6-6.500 6-5 0-6.500-6h-3q-1.500 6-6.500 6-5.500 0-6.500-6z', '#20262d', 1.3) + l('M21 28.500l3 4M36 28.500l3 4', 1.4, '#6d7b88') };
   // Đồ cầm ở tay phải của hình (gốc bàn tay 50.2, 65)
   const TAY = {
     sach: p('M44 58l13-3 3 14-13 3z', '#c8402f', 1.4) + l('M47.500 58l3 13', 1, '#8f1f18') + f('M51 60l5-1.200.6 2.800-5 1.200z', '#fff'),
@@ -79,6 +81,8 @@
     cc: l('M50 72L55 45', 2.2) + l('M50 72L55 45', 1, '#e8c98f') + p('M55 45q-1-10 7-11 0 8-7 11z', '#d63a2f', 1.2) + p('M55 45q10-1 11 7-8 0-11-7z', '#ffd23f', 1.2) + p('M55 45q1 10-7 11 0-8 7-11z', '#2f7fc4', 1.2) + p('M55 45q-10 1-11-7 8 0 11 7z', '#2f9457', 1.2) + e(55, 45, 1.5, 1.5, '#fff', 1),
     co: l('M50 74L54 40', 2.2) + l('M50 74L54 40', 1, '#e8c98f') + p('M54 40q5-3 9 0t8-1l-1 12q-4 2-8 0t-9 1z', '#da251d', 1.2) + SAO(62, 46, 3.8),
     banh: e(51, 70, 7.5, 7.5, '#fff', 1.4) + f('M51 66l4 3-1.500 4.500h-5L47 69zM44 67l2-3.500-2 1zM57 64l1.500 4-.5-3zM47 77l3 .5-2-1.500z', '#2c2725') + e(50.200, 64, 3.2, 2.6, 'none', 0),
+    bohoa: p('M46 72l3-16h8l1 16z', '#f2e6cc', 1.3) + l('M51 57l-2-8M53 57v-9M55 57l2-8', 1.3, '#3b8156') + e(48.500, 47, 4, 4, '#e0577a', 1.1) + e(53, 45, 4, 4, '#ffd23f', 1.1) + e(57.500, 47.500, 4, 4, '#e9799c', 1.1) + e(53, 50, 3.4, 3.4, '#f4efe4', 1) + l('M47 63h10', 1.6, '#d63a2f'),
+    vot: l('M50 74L54 56', 3) + l('M50 74L54 56', 1.6, '#2f6f9e') + e(56.500, 45, 6.500, 9.500, '#ffffff38', 1.6) + l('M52 41h9M51 45h11M52 49h9M54 37v16M56.500 36v18M59 37v16', .5, '#8a949a') + l('M56.500 35.500a6.500 9.500 0 1 0 .1 0', 1.4, '#d63a2f'),
     may: p('M41 57l17-2 2 12-17 2z', '#8fa0b0', 1.4) + f('M43.500 59l13-1.500 1.300 7.800-13 1.500z', '#cfe6f3') + p('M43 69l17-2 3 4-18 2z', '#b8c4cf', 1.3),
   };
 
@@ -106,7 +110,7 @@
     chanR: f('M36.500 73h5.200l-1.300 19.500h-3.900z', TOI('20')),
   };
   function dau(L, vui, khoi, th) {
-    const d = DA[L.da], t = TOC[L.toc], hop = DAU[L.dau] || ['', ''], trum = ['luoi', 'tai', 'non', 'bh'].includes(L.dau);
+    const d = DA[L.da], t = TOC[L.toc], hop = DAU[L.dau] || ['', ''], trum = ['luoi', 'tai', 'non', 'bh', 'len'].includes(L.dau);
     // Đội mũ: cắt phần tóc chĩa lên khỏi mũ
     const mai = trum ? (['bob', 'bim', 'dai', 'duoi'].includes(L.toc) ? p('M11 34q-3-12 2-18h38q5 6 2 18l-4-9q-7 2-17-2-10 4-17 2z', t[0]) : p('M12 30q-2-8 1-13h38q3 5 1 13l-4-6q-16 3-32 0z', t[0])) : MAI[L.toc](t);
     if (th) {
@@ -140,15 +144,17 @@
     const h = v + e(17.300, 78, 2.500, 3.200, da, 1.1) + l('M16.200 77.500q.5 2 1.800 2', .7, '#0003');
     return phai ? `<g transform="translate(64 0) scale(-1 1)">${h}</g>` : h;
   }
+  // Tỉ lệ chibi của học sinh trong tranh sân trường: đầu (thu từ hình gốc), thân, chân (kéo dài từ hình gốc), cằm đặt ở y
+  const DAU_TI = .8, THAN_TI = 1.04, CHAN_TI = 1.14, CO_Y = 45.5;
   function nguoiThat(L, opt) {
     const ngoi = opt.dang === 'xom' || opt.dang === 'ngoi', xom = opt.dang === 'xom', h = xom ? 17 : 18, xuong = xom ? 21 : ngoi ? 104 - h - 74 : 0, cui = ngoi || opt.doc;
     const A = AO[L.ao], d = DA[L.da][0], g = ['aodai', 'aodaido', 'baba'].includes(L.ao) ? '#7a4a35' : L.ao === 'theduc' || L.ao === 'daban' ? '#f4f4f1' : L.ao === 'vay' ? '#2c2725' : '#8a5a3a', k = KHOI, s = SAU[L.toc];
-    const chanD = (ten, x, them) => `<g transform="translate(0 72) scale(1 1.450) translate(0 -72)"><g class="leg ${ten}">${A.ch(x, d)}${them}${giay(x, g)}</g></g>`;
-    const dauO = (v) => `<g transform="translate(32 42.500) ${cui ? 'rotate(5) ' : ''}scale(.580) translate(-32 -47)">${v}</g>`; /* tỉ lệ học sinh thật: cao chừng bốn đầu, thân và tay dài ra */
+    const chanD = (ten, x, them) => `<g transform="translate(0 72) scale(1 ${CHAN_TI}) translate(0 -72)"><g class="leg ${ten}">${A.ch(x, d)}${them}${giay(x, g)}</g></g>`;
+    const dauO = (v) => `<g transform="translate(32 ${CO_Y}) ${cui ? 'rotate(5) ' : ''}scale(${DAU_TI}) translate(-32 -47)">${v}</g>`; /* chibi (12/2026): đầu to, cao chừng ba đầu, khớp người 3D */
     const thang = !cui && !xom, cam = TAY[L.tay] || '';
     const than_ = `<g class="arm arm-l">${thang ? tayThat(L) : A.ty(20, d)}</g>${f('M28 43h8v7h-8z', DA[L.da][1])}${A.th}${k.than}${opt.cap ? `<g class="bn-truoc">${QUAI}</g>` : ''}${opt.lat ? lung(L, opt.cap) : ''}${opt.doc ? SACH_MO : ''}<g class="arm arm-r">${thang ? tayThat(L, true) + (cam ? `<g transform="translate(-3.500 13)">${cam}</g>` : '') : A.ty(40, d) + k.tayR + (opt.doc ? '' : cam)}</g>`;
     const v = (xom ? '' : ngoi ? chanNgoi(L, h) : chanD('leg-l', 20, '') + chanD('leg-r', 40, k.chanR))
-      + `<g transform="translate(0 ${xuong})">${s ? dauO(`<g class="bn-truoc">${s(TOC[L.toc])}</g>`) : ''}<g transform="translate(0 72) scale(1 1.180) translate(0 -72)">${than_}</g>${dauO(dau(L, false, true, { cui, lat: opt.lat }) + (opt.lat ? dauSau(L) : ''))}</g>` + (xom ? chanNgoi(L, h) : '');
+      + `<g transform="translate(0 ${xuong})">${s ? dauO(`<g class="bn-truoc">${s(TOC[L.toc])}</g>`) : ''}<g transform="translate(0 72) scale(1 ${THAN_TI}) translate(0 -72)">${than_}</g>${dauO(dau(L, false, true, { cui, lat: opt.lat }) + (opt.lat ? dauSau(L) : ''))}</g>` + (xom ? chanNgoi(L, h) : '');
     return `<svg class="np-kid bn bn-that" viewBox="0 8 64 104" aria-hidden="true" focusable="false"><g class="np-kid-body"><g class="np-pose np-pose-stand">${manh(v)}</g></g></svg>`;
   }
   /** Viền mảnh, màu nâu ấm: người hoà vào cảnh, không như hình dán. */

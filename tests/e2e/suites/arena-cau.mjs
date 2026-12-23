@@ -90,8 +90,8 @@ export default async function (ctx) {
   // ── Từ sân trường và Phòng Tin học ──
   {
     const p = await page({ width: 1366, height: 650 }); await mo(p, false); await p.click('[data-lam="thoat"]'); await sleep(400);
-    await p.keyboard.press('KeyM'); await sleep(500); await p.click('[data-di="san.cau"]');
-    check('Đi nhanh "Sân cầu lông": em đi tới góc sân có lưới rồi vào trận', await cho(p, () => !!EduArenaCau.state(), null, 12000));
+    await p.keyboard.press('KeyM'); await sleep(500); await p.click('[data-di="san.the"]'); await sleep(300); await p.click('#arNhaTC [data-mon-tc="cau"]');
+    check('Đi nhanh "Nhà thể chất" → Cầu lông: vào sân cầu lông luôn', await cho(p, () => !!EduArenaCau.state(), null, 12000));
     await p.evaluate(() => EduArenaCau.dong()); await p.goto(base + 'arena.html?vai=solo', { waitUntil: 'networkidle0' }); await p.click('[data-cau-long]');
     check('Phòng Tin học có nút ra sân cầu lông với bộ câu đang chọn', await cho(p, () => !!EduArenaCau.state())); await p.close();
   }

@@ -310,7 +310,7 @@
     const xEm = dich ? PA[dich] + (PA[dich] > 160 ? -17 : 17) : 92; // đứng cạnh cửa, không che biển phòng và mũi tên
     const cs = c || { mua: 'he', buoi: 'sang', troi: 'nang' }, look = BC.lookOf(p, ten || 'Em');
     a.innerHTML = `<span class="ls-canh" aria-hidden="true" style="--troi:${troiNoi(c || { buoi: 'sang', troi: 'nang' })}"><img class="ls-anh" src="${anhSan(cs, sk)}" width="1040" height="520" alt="" decoding="async"><span class="ls-canh-in">${chiPhong(dich)}<span class="ls-em" style="left:${(xEm / 2).toFixed(1)}%">${hinhEm(look, BC, B)}</span></span></span>`
-      + `<span class="ls-chu"><b>Sân trường</b></span>${theSuKien(L)}<span class="ls-di">Vào sân</span>`;
+      + `<span class="ls-chu"><b>Sân trường</b></span><span class="ls-ben">${theSuKien(L)}<span class="ls-di">Vào sân</span></span>`; // ls-ben: khối bên phải (thẻ sự kiện + nút) trên nền đặc, css/lobby-polish.css
     // Việc cần làm chỉ còn ở tên nút (đọc màn hình / rê chuột) — trên trang chỉ có tranh: em đứng trước phòng cần đến
     const skS = L && (L.nay || L.toi);
     const skTxt = skS ? ` · ${skS.ten}${skS.con > 0 ? ` (còn ${skS.con} ngày)` : skS.con === 0 ? ' (hôm nay)' : ''}: ${skS.loi}` : '';
@@ -320,7 +320,7 @@
     anh.onerror = () => { const k = a.querySelector('.ls-canh-in'); anh.remove(); const chi = k.querySelector('.ls-chi'); if (chi) chi.remove(); k.insertAdjacentHTML('afterbegin', canhNho(c, dich, sk, nam)); k.querySelector('.ls-em').style.left = (dich ? PH[dich][0] + 17 : 92) / 2 + '%'; };
     if (emA) emA.onerror = () => { emA.parentNode.innerHTML = B.svg(look, { that: true }); };
     col.prepend(a);
-    if (global.EduY2K) global.EduY2K.nen(a, 'tim'); // nền ô cờ lượn sóng sau tấm ảnh sân (css/y2k.css)
+    if (global.EduY2K) global.EduY2K.nen(a, 'bang'); // nền ô cờ lượn sóng sau tấm ảnh sân, tông xanh cùng màu trang (css/y2k.css)
     batRoi(sk, c);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

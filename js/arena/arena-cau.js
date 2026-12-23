@@ -23,7 +23,7 @@
     return `<div class="cl-canh" data-canh></div>
       <div class="cl-tren"><div class="cl-bang" data-bang hidden></div><div class="cl-gio" data-gio hidden></div>
         <div class="cl-goc"><button type="button" class="cl-nho" data-lam="dung" hidden>Tạm dừng</button><button type="button" class="cl-nho" data-lam="thoat">Về sân trường</button></div></div>
-      <p class="cl-goi" data-goi role="status" aria-live="polite" hidden></p>
+      <p class="cl-goi" data-goi role="status" aria-live="polite" hidden></p><p class="cl-dat" data-dat role="status" hidden></p>
       <div class="cl-noi" data-noi aria-hidden="true"></div>
       <div class="cl-phim" data-phim hidden>${NUT.map(([id, k, ten, chu]) => `<button type="button" data-danh="${id}"><kbd>${k}</kbd><b>${ten}</b><small>${chu}</small></button>`).join('')}</div>
       <p class="cl-meo" data-meo hidden></p>
@@ -104,7 +104,7 @@
   function vaoTran() {
     const bo = C.buildDeck(A.deckSource().questions, A.rng, 0, ['choice']); if (bo.length < 3) return;
     const H = global.EduArenaHoc, lu = H.luotNay(A), p = A.profile(); if (lu && !lu.con) { veChon(); return; } /* hết lượt ra sân */
-    G.bo = bo; G.T = K.tranMoi({ muc: G.chon.muc, san: G.chon.san, dich: G.chon.dich, soCau: bo.length }); if (lu) H.ghiTran(p, A.today()); H.onTruoc(G.T, p, bo); A.save(); G.luc = Date.now(); G.cu = 0; hop(''); datCho(); A.sfx('go'); hoi();
+    G.bo = bo; G.T = K.tranMoi({ muc: G.chon.muc, san: G.chon.san, dich: G.chon.dich, soCau: bo.length }); G.T.thu = K.thuThach(G.T, (p.cau && p.cau.thu) || 0); if (lu) H.ghiTran(p, A.today()); H.onTruoc(G.T, p, bo); A.save(); G.luc = Date.now(); G.cu = 0; hop(''); datCho(); A.sfx('go'); hoi();
   }
   /** Mọi người về chỗ, cầu chưa bay. */
   function datCho() {
@@ -113,9 +113,17 @@
   }
   function veBang() {
     const T = G.T, o = (ai, ten, diem) => `<div class="cl-doi is-${ai}${T.giao === ai ? ' is-giao' : ''}"><span>${esc(ten)}</span><b>${diem}</b></div>`;
-    $('bang').innerHTML = `${o('em', 'Em', T.em)}<p>Chạm ${T.dich}<br><small>Câu ${Math.min(T.cau + (G.pha === 'hoi' && !G.daTra ? 1 : 0), T.toiDa)}/${T.toiDa}</small></p>${o('ban', K.MUC[T.muc].ten, T.ban)}`;
-    const b = d.querySelector('[data-danh="dap"] small'); b.innerHTML = T.suc ? `Đập mạnh${'<i></i>'.repeat(T.suc)}` : 'Mạnh khi cầu ở cao';
+    $('bang').innerHTML = `${o('em', 'Em', T.em)}<p>Chạm ${T.dich}<br><small>Câu ${Math.min(T.cau + (G.pha === 'hoi' && !G.daTra ? 1 : 0), T.toiDa)}/${T.toiDa}</small><small class="cl-luot" data-luot></small></p>${o('ban', K.MUC[T.muc].ten, T.ban)}`;
+    veLuot(); const b = d.querySelector('[data-danh="dap"] small'); b.innerHTML = T.suc ? `Đập mạnh${'<i></i>'.repeat(T.suc)}` : 'Mạnh khi cầu ở cao';
   }
+  /** Số lần chạm cầu của pha đang đánh, hiện từ lần thứ 3: pha càng dài càng hồi hộp. */
+  function veLuot() { const el = d.querySelector('[data-luot]'); if (el) el.textContent = G.cu >= 3 && (G.pha === 'bay' || G.pha === 'xong') ? `Pha cầu: ${G.cu} lần chạm` : ''; }
+  /** Thử thách vừa đạt giữa trận: báo một lần, góc trái dưới bảng điểm. */
+  function kiemTT() {
+    const T = G.T; if (!T || !T.thu) return; const x = T.thu.find((v) => !v.bao && K.tienDo(T, v, false).dat); if (!x) return;
+    x.bao = true; global.EduArenaHoc.baoThu($('dat'), x.ten); G.datT = 2.8; A.sfx('sparkle');
+  }
+  const ttHtml = (T, het, tieuDe) => global.EduArenaHoc.thuHtml(T.thu.map((x) => { const t = K.tienDo(T, x, het); return { ten: x.ten, dat: t.dat, tien: x.id === 'giu' ? (t.co ? `Bạn đã ghi ${t.co}` : het ? 'Chưa đủ 4 câu' : 'Đang giữ') : x.id === 'tl' ? (het ? (T.log.length < 4 ? 'Chưa đủ 4 câu' : `Được ${t.co}%`) : `Đang ${t.co}%`) : `${t.co}/${x.can}` }; }), het, tieuDe);
   function veGio() {
     const [x, z] = G.gio, v = Math.hypot(x, z), el = $('gio'); el.dataset.co = v > .25 ? '1' : '';
     el.hidden = v <= .25; el.innerHTML = v > .25 ? `<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" style="transform:rotate(${(Math.atan2(z, x) * 180 / Math.PI).toFixed(0)}deg)"><path d="M5 20h25M21 10l11 10-11 10" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Gió ${v < .9 ? 'nhẹ' : v < 1.5 ? 'vừa' : 'mạnh'}</span>` : '';
@@ -126,15 +134,15 @@
     const T = G.T; T.giao = ''; datPha('hoi'); datCho(); $('goi').hidden = $('meo').hidden = true; veBang();
     const H = global.EduArenaHoc, c = H.chonCau(T, G.bo), q = G.q = c.q, n = H.chuoi(T); G.qLuc = Date.now();
     const h = hop(`<p class="cl-so">Câu ${T.cau + 1}. ${c.on ? 'Ôn lại câu em sai ở trận trước. ' : c.lai ? 'Hỏi lại câu em trả lời sai lúc nãy. ' : ''}Đúng thì em giao cầu.${n >= 2 ? ` <b class="cl-chuoi">Đúng liền ${n} câu</b>` : ''}</p><p class="cl-cau">${esc(q.text).replace(/\s+—\s+(?=[^—]*$)/, '\n')}</p>${q.img ? `<img class="cl-anh" src="${esc(q.img)}" alt="">` : ''}
-      <div class="cl-da">${q.options.map((x, i) => `<button type="button" data-da="${i}"><i>${CHU[i]}</i><span>${esc(x)}</span></button>`).join('')}</div><div class="cl-kq" data-kq role="status" aria-live="assertive"></div>`, 'is-hoi');
+      ${T.cau === 0 && T.thu ? ttHtml(T, false) : ''}<div class="cl-da">${q.options.map((x, i) => `<button type="button" data-da="${i}"><i>${CHU[i]}</i><span>${esc(x)}</span></button>`).join('')}</div><div class="cl-kq" data-kq role="status" aria-live="assertive"></div>`, 'is-hoi');
     h.tabIndex = -1; h.focus({ preventScroll: true }); G.doc = H.moCau(h, q); // không đặt vào đáp án A, kẻo viền chọn trông như gợi ý
   }
   function traLoi(i) {
     if (G.pha !== 'hoi' || G.daTra || (G.doc && !G.doc.xong())) return; const q = G.q, T = G.T, dung = i === q.correctIdx; G.daTra = true;
-    T.log.push({ q, ok: dung, chosen: i }); K.traLoi(T, dung); A.sfx(dung ? 'correct' : 'wrong'); veBang();
+    T.log.push({ q, ok: dung, chosen: i }); K.traLoi(T, dung); A.sfx(dung ? 'correct' : 'wrong'); veBang(); if (T.thu) global.EduArenaHoc.moiThu($('hop'), ttHtml(T, false, false));
     d.querySelectorAll('[data-da]').forEach((b, k) => { b.disabled = true; if (k === q.correctIdx) b.className = 'is-dung'; else if (k === i) b.className = 'is-sai'; });
     const kq = d.querySelector('[data-kq]'), ban = K.MUC[T.muc].ten;
-    if (dung) { kq.innerHTML = `<b>Đúng. Em giao cầu${T.suc ? `, có ${T.suc} cú đập mạnh` : ''}.</b>`; henGio(vaoPha, 1100); return; }
+    if (dung) { kq.innerHTML = `<b>Đúng. Em giao cầu${T.suc ? `, có ${T.suc} cú đập mạnh` : ''}.</b>${T.ep ? ` <span class="cl-ep">Đúng liền ${T.chuoi} câu: ${esc(ban)} bị dồn, phản xạ chậm hơn ở pha này.</span>` : ''}`; kiemTT(); henGio(vaoPha, T.ep ? 1700 : 1100); return; }
     const lai = global.EduArenaHoc.ghiSai(T, q); kq.innerHTML = `<b>Chưa đúng, ${esc(ban)} giao cầu.</b> Đáp án là <em>${esc(q.options[q.correctIdx])}</em>.${q.expl ? ` ${esc(q.expl)}` : ''}${lai ? ' Câu này sẽ được hỏi lại.' : ''}<button type="button" class="cl-chinh" data-lam="tiepcau">Ra đỡ cầu</button>`;
     const b = kq.querySelector('button'); b.scrollIntoView({ block: 'nearest' }); global.EduArenaHoc.choDoc(b);
   }
@@ -148,7 +156,8 @@
     G.daTra = false; hop(''); G.gio = K.gioCua(G.T.san, A.rng); datCho(); datPha('giao'); veGio(); G.cu = 0; G.cho = 0;
     const em = G.T.giao === 'em', P = G.P, ben = (G.T.em + G.T.ban) % 2 ? -1 : 1; // điểm chẵn giao bên phải, lẻ bên trái
     P.em.x = ben * (em ? .8 : .5); P.em.z = em ? 2.1 : 3.0; P.ban.x = -ben * (em ? .5 : .8); P.ban.z = em ? -3.0 : -2.1; if (G.V && G.V.vao) G.V.vao();
-    goi(em ? 'Em giao cầu' : `${K.MUC[G.T.muc].ten} giao cầu`, em ? (chamTay() ? 'Bổng: giao cao. Bỏ nhỏ: giao ngắn' : 'Bấm A giao cao, S giao ngắn') : 'Chuẩn bị đỡ', 1500); if (document.activeElement && document.activeElement !== d) document.activeElement.blur();
+    const dq = K.diemQuyet(G.T), ten = K.MUC[G.T.muc].ten; d.classList.toggle('is-quyet', !!dq);
+    goi(dq ? 'Điểm quyết định' : em ? 'Em giao cầu' : `${ten} giao cầu`, dq === 'em' ? 'Em giao cầu, ghi điểm này là thắng trận' : dq ? `${ten} giao cầu, em đỡ được là giữ trận` : em ? (chamTay() ? 'Bổng: giao cao. Bỏ nhỏ: giao ngắn' : 'Bấm A giao cao, S giao ngắn') : 'Chuẩn bị đỡ', dq ? 1900 : 1500); if (dq) A.sfx('tick'); if (document.activeElement && document.activeElement !== d) document.activeElement.blur();
     meo();
   }
   function meo() { const c = A.profile().cau || {}, el = $('meo'); el.hidden = (c.tran || 0) > 1 || G.T.pha > 2; el.innerHTML = chamTay() ? 'Kéo nửa trái màn hình để chạy. Vòng tròn thu sát chân em thì bấm nút đánh.' : 'Mũi tên để chạy tới vòng vàng. Vòng tròn thu sát chân em thì bấm <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, giữ mũi tên để chọn hướng.'; }
@@ -159,7 +168,8 @@
   /** Quả cầu rời vợt của ai. dg: đường bay đã tính. */
   function roiVot(ai, dg, kieu, manh) {
     G.F = { d: dg, i: 0, tu: ai, kieu, manh: !!manh }; G.cu++; const N = G.P[khac(ai)]; N.hen = null; N.ke = null; N.khoa = 0; G.P[ai].hen = null; G.P[ai].ke = null;
-    if (laMay(khac(ai))) { const M = K.MUC[mucNay()]; N.ke = { doi: M.nghi * (.7 + A.rng() * .6) * (dg.v0 > 19 ? 1.25 : 1), cao: A.rng() < M.dap + .1 ? 2.1 : 1.45, hong: G.pha !== 'chon' && K.banHong(mucNay(), G.cu, dg.v0, A.rng) }; }
+    if (laMay(khac(ai))) { const M = K.MUC[mucNay()]; const ep = G.pha !== 'chon' && G.T && G.T.ep; N.ke = { doi: M.nghi * (.7 + A.rng() * .6) * (dg.v0 > 19 ? 1.25 : 1) * (ep ? 1.35 : 1), cao: A.rng() < M.dap + .1 ? 2.1 : 1.45, hong: G.pha !== 'chon' && (K.banHong(mucNay(), G.cu, dg.v0, A.rng) || (ep && A.rng() < .07)) }; }
+    if (G.pha === 'bay') veLuot();
   }
   const mucNay = () => (G.pha === 'chon' ? 'vua' : G.T.muc);
   function giaoCau(ai, nut, huong) {
@@ -177,7 +187,7 @@
     const dg = cu.luoi ? K.bay(p, [0, .3, -ph * 9], G.gio) : K.danh(p, c.dich, c.kieu, G.gio, c.manh);
     roiVot(ai, dg, c.kieu, manh); tieng(c.kieu, cu.chat); if (cu.lao) N.nga = .75;
     if (G.V) { G.V.no(p[0], p[1], p[2], manh ? 2 : c.kieu === 'dap' ? 1.5 : cu.chat === 'dep' ? 1.2 : .7); if (c.kieu === 'dap') G.V.rung(manh ? .26 : .14); }
-    if (ai === 'em' && G.T) { if (cu.chat === 'dep') { G.T.dep++; G.dung = .045; } noi(cu.chat === 'dep' ? 'Đẹp' : cu.chat === 'tot' ? K.KIEU[c.kieu].ten : cu.lao ? 'Cứu cầu' : cu.som ? 'Hơi sớm' : 'Hơi muộn', p[0], p[1] + .5, p[2], cu.chat); }
+    if (ai === 'em' && G.T) { if (cu.chat === 'dep') { G.T.dep++; G.dung = .045; kiemTT(); } noi(cu.chat === 'dep' ? 'Đẹp' : cu.chat === 'tot' ? K.KIEU[c.kieu].ten : cu.lao ? 'Cứu cầu' : cu.som ? 'Hơi sớm' : 'Hơi muộn', p[0], p[1] + .5, p[2], cu.chat); }
     else if (G.pha === 'bay' && c.kieu === 'dap') noi('Đập', p[0], p[1] + .5, p[2], 'ban');
   }
 
@@ -269,7 +279,7 @@
   }
   function roiDat(g) {
     if (G.pha === 'chon') { G.F = null; G.P.cau.hien = false; return; }
-    const T = G.T, nhan = khac(g.tu), vao = !g.d.cham && K.trong(g.d.roi, phiaOf(nhan)), thang = vao ? g.tu : nhan, ban = K.MUC[T.muc].ten, r = K.xongPha(T, thang, G.cu); G.P.roi = G.P.vong = null; G.P.em.hen = G.P.ban.hen = null; datPha('xong'); veBang();
+    const T = G.T, nhan = khac(g.tu), vao = !g.d.cham && K.trong(g.d.roi, phiaOf(nhan)), thang = vao ? g.tu : nhan, ban = K.MUC[T.muc].ten, r = K.xongPha(T, thang, G.cu); G.P.roi = G.P.vong = null; G.P.em.hen = G.P.ban.hen = null; datPha('xong'); veBang(); d.classList.remove('is-quyet'); kiemTT();
     const ten = (ai) => (ai === 'em' ? 'Em' : ban);
     goi(g.d.cham ? `${ten(g.tu)} đánh vướng lưới` : vao ? (g.tu === 'em' ? (g.kieu === 'dap' ? 'Đập trúng sân' : 'Cầu rơi trong sân') : `${ban} ghi cầu trong sân`) : `${ten(g.tu)} đánh ra ngoài`,
       r.diem ? `${ten(r.diem)} được 1 điểm, ${T.em} : ${T.ban}` : thang === 'em' ? 'Em thắng pha này nhưng bạn giao cầu nên chưa tính điểm' : `${ban} thắng pha này, em giao cầu nên không mất điểm`, 2300);
@@ -290,6 +300,7 @@
     const s = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
     hop(`<h2>${r.kq === 'thang' ? `Em thắng ${esc(ban)}` : r.kq === 'thua' ? `${esc(ban)} thắng trận này` : 'Hai bạn hoà nhau'}</h2><p class="cl-ti">${T.em} <i>:</i> ${T.ban}</p>
       <div class="cl-tk">${s(`${T.dung}/${T.log.length}`, 'câu đúng')}${s(T.dai, 'lần chạm cầu ở pha dài nhất')}${s(T.dep, 'cú đánh đúng nhịp')}${s('+' + r.xu, `xu, đang có ${p.coins}`)}</div>
+      ${T.thu ? ttHtml(T, true, `Thử thách trận: đạt ${r.tt.filter((x) => x.dat).length}/${r.tt.length}`) : ''}${r.ky.length ? `<p class="cl-ky">Kỷ lục mới của em: ${r.ky.map(([k, v]) => ({ dai: `pha cầu ${v} lần chạm`, lien: `đúng liền ${v} câu`, tl: `đúng ${v}% số câu` }[k])).join(', ')}.</p>` : ''}
       ${r.moi.length ? `<p class="cl-mo">Em vừa mở sân mới: <b>${r.moi.map((x) => K.SAN[x].ten).join(', ')}</b></p>` : ''}${r.kq === 'thang' && T.muc !== 'kho' ? `<p class="cl-luat">Thử đấu với ${T.muc === 'de' ? K.MUC.vua.ten : K.MUC.kho.ten} xem sao.</p>` : r.kq === 'thua' && T.dung / T.log.length < .6 ? '<p class="cl-luat">Đúng nhiều câu hơn thì em được giao cầu nhiều hơn, dễ ghi điểm hơn.</p>' : ''}
       ${lu && !lu.con ? `<p class="cl-luat">${global.EduArenaHoc.chuLuot(lu).trim()}</p>` : ''}<div class="cl-nut"><button type="button" class="cl-chinh" data-lam="lai" ${lu && !lu.con ? 'disabled' : ''}>Đấu tiếp</button><button type="button" class="cl-phu" data-lam="doi">Đổi bạn, đổi sân</button></div>
       ${A.bookNoteHtml(so)}${sai.length ? `<details class="ar-review" open>${A.reviewHtml(sai)}</details>` : ''}`, 'is-het');
@@ -301,7 +312,7 @@
   // ============================================================
   function tamDung() {
     if (!G || !['giao', 'bay', 'xong', 'hoi'].includes(G.pha)) return; G.truoc = G.pha; G.giuHop = G.pha === 'hoi' ? [...$('hop').childNodes] : null; G.giuCls = $('hop').className; datPha('nghi');
-    $('hop').replaceChildren(); hop(`<h2>Tạm dừng</h2><p class="cl-luat">Mũi tên: chạy và chọn hướng. A: Bổng. S: Bỏ nhỏ. D: Đập.<br>Bấm đúng lúc vòng tròn thu sát chân em thì cầu đi nhanh và chính xác. Cầu ngoài tầm với thì em tự lao người cứu.<br>Vòng rơi màu trắng là cầu sẽ ra ngoài, em có thể để cầu rơi.</p><div class="cl-nut"><button type="button" class="cl-chinh" data-lam="tiep">Chơi tiếp</button><button type="button" class="cl-phu" data-lam="bo">Bỏ trận</button></div>`, 'is-nghi');
+    $('hop').replaceChildren(); hop(`<h2>Tạm dừng</h2><p class="cl-luat">Mũi tên: chạy và chọn hướng. A: Bổng. S: Bỏ nhỏ. D: Đập.<br>Bấm đúng lúc vòng tròn thu sát chân em thì cầu đi nhanh và chính xác. Cầu ngoài tầm với thì em tự lao người cứu.<br>Vòng rơi màu trắng là cầu sẽ ra ngoài, em có thể để cầu rơi.</p>${G.T && G.T.thu ? ttHtml(G.T, false) : ''}<div class="cl-nut"><button type="button" class="cl-chinh" data-lam="tiep">Chơi tiếp</button><button type="button" class="cl-phu" data-lam="bo">Bỏ trận</button></div>`, 'is-nghi');
     d.querySelector('[data-lam="tiep"]').focus();
   }
   function tiep() { if (!G || G.pha !== 'nghi') return; const t = G.truoc; if (G.giuHop) { const h = $('hop'); h.className = G.giuCls; h.replaceChildren(...G.giuHop); } else hop(''); datPha(t); veBang(); if (t !== 'hoi' && document.activeElement) document.activeElement.blur(); G.t0 = performance.now(); }
@@ -310,7 +321,7 @@
     const k = (t) => {
       if (G !== me) return; G.raf = requestAnimationFrame(k); const thuc = Math.min(.25, Math.max(0, (t - G.t0) / 1000)); G.t0 = t; if (!G.V || document.hidden || G.pha === 'nghi' && !G.veLai) return;
       let dt = Math.min(.05, thuc); if (G.pha !== 'nghi') { G.hen = G.hen.filter((h) => { h.t -= dt; if (h.t <= 0) { h.t = 0; h.xong = true; } return true; }); const x = G.hen.filter((h) => h.xong); G.hen = G.hen.filter((h) => !h.xong); x.forEach((h) => h.f()); if (G !== me) return; }
-      if (G.goiT > 0) { G.goiT -= dt; if (G.goiT <= 0) $('goi').hidden = true; }
+      if (G.goiT > 0) { G.goiT -= dt; if (G.goiT <= 0) $('goi').hidden = true; } if (G.datT > 0) { G.datT -= thuc; if (G.datT <= 0) $('dat').hidden = true; }
       if (G.chamT > 0) { G.chamT -= dt; dt *= G.cham; if (G.chamT <= 0) G.cham = 1; } if (G.dung > 0) { G.dung -= thuc; dt *= .05; }
       const dongBo = G.pha === 'giao' || G.pha === 'bay' || G.pha === 'xong' || (G.pha === 'chon' && !reduced());
       if (dongBo) { let c = dt; while (c > 1e-6) { const b = Math.min(c, 1 / 60); buoc(b); c -= b; if (G !== me) return; } }

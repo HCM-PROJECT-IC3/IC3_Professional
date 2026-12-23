@@ -34,6 +34,12 @@
   pointer-events: none;
 }
 .mu-dock[hidden] { display: none; }
+/* Màn rộng (12/2026): góc dưới trái đè thanh "Việc của em" ở Đấu trường và ô Thử thách ở trang chủ → lên góc phải trên
+   (Đấu trường: ngay dưới thanh tiêu đề, không che xu / âm thanh). Điện thoại giữ ở dưới. */
+@media (min-width: 760px) {
+  .mu-dock { left: auto; right: max(.9rem, env(safe-area-inset-right)); bottom: auto; top: .9rem; align-items: flex-end; }
+  body:has(#arHome) .mu-dock { top: 68px; }
+}
 .mu-pill {
   pointer-events: auto; display: inline-flex; align-items: center; gap: .55rem;
   padding: .5rem .85rem; border: 1px solid var(--border, #d9dce3); border-radius: 999px;
