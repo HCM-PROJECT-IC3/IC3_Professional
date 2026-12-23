@@ -52,14 +52,9 @@
 
 <main id="arMain" class="ar-main" tabindex="-1">
   <!-- ===== MÀN CHỌN ===== -->
-  <!-- 3 vai: Học sinh · Giáo viên · Chơi một mình (data-role + .only-*/.not-student trong css/arena.css). Link mời ?phong=MÃ → is-invite, chỉ còn ô nhập tên. -->
+  <!-- Màn chính đổi theo data-role: san (Sân trường) · student (Lớp học) · solo (Phòng Tin học) · minigame (Phòng Truyền thống) · teacher.
+       Học sinh đi từ Sân trường vào từng phòng, phòng nào cũng có đường về sân. Link mời ?phong=MÃ → is-invite, chỉ còn ô nhập tên. -->
   <section id="arHome" class="ar-screen" data-role="student">
-    <nav class="ar-roles" id="arRoles" role="tablist" aria-label="Em là ai?">
-      <button type="button" class="ar-role" role="tab" data-role="student"><b>Học sinh</b></button>
-      <button type="button" class="ar-role" role="tab" data-role="teacher"><b>Giáo viên</b></button>
-      <button type="button" class="ar-role" role="tab" data-role="solo"><b>Chơi một mình</b></button>
-    </nav>
-    <!-- Các thẻ trên chỉ còn cho máy cũ đã quen; học sinh đi từ Sân trường vào từng phòng, ở phòng nào cũng có đường về sân (css/arena-san.css) -->
     <!-- Thanh đầu phòng (12/2026): đường về sân + tên phòng đang đứng + MỘT dòng "Việc của em" (cùng chuỗi việc với sân trường, arena-san.js veThanh).
          Việc ở phòng khác thì có nút đưa em ra sân và đi thẳng tới đó: không phải đoán đường. -->
     <div class="sn-ve" id="arVe">
@@ -107,13 +102,6 @@
       </div>
       <button type="button" class="ar-btn ar-btn-pack not-san" data-tu-do>Tủ đồ</button>
       <button type="button" class="ar-btn ar-btn-pack not-san" id="arOpenPacks">Linh vật</button>
-    </div>
-
-    <!-- ── CHƠI MỘT MÌNH = Hành trình (data-role="minigame") + Đấu tự do (data-role="solo") ── -->
-    <div class="ar-solo-switch only-solo also-mini" role="tablist" aria-label="Chơi một mình">
-      <button type="button" role="tab" data-view="san"><b>Sân trường</b></button>
-      <button type="button" role="tab" data-view="minigame"><b>Hành trình IC3</b></button>
-      <button type="button" role="tab" data-view="solo"><b>Đấu tự do</b></button>
     </div>
 
     <!-- ── SÂN TRƯỜNG: em đi tới từng chỗ để mở đấu tự do, bản đồ, mở hộp, tủ đồ, sổ tem; bạn học đố nhanh (js/arena/arena-san.js) ── -->

@@ -18,7 +18,7 @@ export default async function (ctx) {
   // ── Tranh đầu trang ──
   await open('?vai=room');
   let s = await canh();
-  check('nhớ cảnh đã chọn, tranh vẽ được', s.id === 'tet' && s.name === 'Tết Nguyên đán' && s.pics.length === 2 && s.pics.every(Boolean), s);
+  check('nhớ cảnh đã chọn, tranh vẽ được', s.id === 'tet' && s.name === 'Tết Nguyên đán' && s.pics.length === 1 && s.pics.every(Boolean), s);
   await ctx.shot(p, 'viet-join.png', { fullPage: false });
   await open('?vai=solo');
   await ctx.shot(p, 'viet-solo.png', { fullPage: false });
