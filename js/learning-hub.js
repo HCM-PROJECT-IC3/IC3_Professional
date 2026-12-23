@@ -771,7 +771,10 @@
     // Huy hiệu ở sảnh tính trên TOÀN BỘ lịch sử (không chỉ 4 bài gần nhất) — đã đạt thì không mất khi bài cũ trôi đi.
     const good = recs.filter((r) => (Number(r.score) || 0) >= 80).length;
     const perfect = recs.filter((r) => (Number(r.score) || 0) >= 100).length;
-    return { key: st.key, name: st.name, done: recs.length, streak: streakOf(recs).streak, bestStreak: bestStreakOf(recs), good, perfect, due: dueItems(studentBook(st.key)).length, recent };
+    // tuan: 7 ô Thứ 2 → Chủ nhật của tuần này, true = hôm đó có làm bài (dải "Tuần này" ở thanh trái sảnh)
+    const days = new Set(recs.map((r) => dayKey(recTime(r)))), d0 = new Date(); d0.setHours(12, 0, 0, 0); d0.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
+    const tuan = Array.from({ length: 7 }, (_, i) => { const d = new Date(d0); d.setDate(d0.getDate() + i); return days.has(dayKey(d.getTime())); });
+    return { key: st.key, name: st.name, tuan, done: recs.length, streak: streakOf(recs).streak, bestStreak: bestStreakOf(recs), good, perfect, due: dueItems(studentBook(st.key)).length, recent };
   }
 
   global.EduLearningHub = { open, updateBadge, seasonInfo, studentSummary, _keyOf: keyOf };

@@ -1,5 +1,5 @@
 /* ============================================================
-   js/arena/arena-tt-core.js — luật và chuyển động của 4 môn thể thao: bóng rổ, nhảy dây (trong sân), sút phạt đền, chạy vượt rào (ngoài cổng).
+   js/arena/arena-tt-core.js — luật và chuyển động của 4 môn thể thao: bóng rổ, nhảy dây (trong sân), sút phạt đền, chạy vượt rào (cả 4 môn trong sân, 12/2026).
    Không đụng DOM, không mạng; chạy được bằng node (js/arena/__tests__/arena-tt-core.test.js). Người vẽ chỉ đọc trạng thái P.
      tranMoi({ mon, muc })         → T { em, ban, cau, toiDa, dung, log }
      luot(T, dung, rng)            → P  một lượt sau câu hỏi; dung: trả lời đúng thì lượt dễ hơn, nhiều cơ hội hơn
@@ -14,8 +14,8 @@
   const MON = {
     ro: { ten: 'Bóng rổ', noi: 'san', soCau: 6, chu: 'Đúng thì được ném 3 quả, sai thì 1 quả. Vào rổ được 2 điểm, ném từ ngoài vạch cong được 3 điểm.', phim: 'Mũi tên để chọn chỗ đứng. Giữ phím cách để lấy lực, vạch chạy tới vùng vàng thì thả.', cham: 'Kéo nửa trái màn hình để chọn chỗ đứng. Giữ nút Ném, vạch chạy tới vùng vàng thì thả.', nut: 'Ném', nutPhu: 'giữ rồi thả' },
     day: { ten: 'Nhảy dây', noi: 'san', soCau: 5, chu: 'Đúng thì dây quay chậm hơn và được vướng dây 1 lần. Mỗi lượt nhảy nhiều nhất 20 cái, càng nhảy dây càng nhanh.', phim: 'Bấm phím cách ngay trước khi dây chạm đất.', cham: 'Bấm nút Nhảy ngay trước khi dây chạm đất.', nut: 'Nhảy', nutPhu: 'khi dây sắp chạm đất' },
-    sut: { ten: 'Sút phạt đền', noi: 'cong', soCau: 5, chu: 'Mỗi lượt em sút một quả rồi làm thủ môn đỡ một quả. Đúng thì tâm ngắm vững và biết trước hướng bóng của bạn.', phim: 'Mũi tên để ngắm. Giữ phím cách lấy lực, tới vùng vàng thì thả. Làm thủ môn: mũi tên để chạy, phím cách để bay người.', cham: 'Kéo nửa trái màn hình để ngắm và chạy. Giữ nút Sút, tới vùng vàng thì thả. Làm thủ môn: bấm nút để bay người.', nut: 'Sút', nutPhu: 'giữ rồi thả' },
-    chay: { ten: 'Chạy vượt rào', noi: 'cong', soCau: 5, chu: 'Đường chạy có 5 chặng. Đúng thì xuất phát nhanh, sai thì xuất phát chậm. Vấp rào là mất đà.', phim: 'Mũi tên trái, phải để đổi làn. Phím cách để nhảy qua rào thấp. Thùng cao thì phải tránh.', cham: 'Vuốt trái, phải để đổi làn. Bấm nút Nhảy để qua rào thấp. Thùng cao thì phải tránh.', nut: 'Nhảy', nutPhu: 'qua rào thấp' },
+    sut: { ten: 'Sút phạt đền', noi: 'san', soCau: 5, chu: 'Mỗi lượt em sút một quả rồi làm thủ môn đỡ một quả. Đúng thì tâm ngắm vững và biết trước hướng bóng của bạn.', phim: 'Mũi tên để ngắm. Giữ phím cách lấy lực, tới vùng vàng thì thả. Làm thủ môn: mũi tên để chạy, phím cách để bay người.', cham: 'Kéo nửa trái màn hình để ngắm và chạy. Giữ nút Sút, tới vùng vàng thì thả. Làm thủ môn: bấm nút để bay người.', nut: 'Sút', nutPhu: 'giữ rồi thả' },
+    chay: { ten: 'Chạy vượt rào', noi: 'san', soCau: 5, chu: 'Đường chạy có 5 chặng. Đúng thì xuất phát nhanh, sai thì xuất phát chậm. Vấp rào là mất đà.', phim: 'Mũi tên trái, phải để đổi làn. Phím cách để nhảy qua rào thấp. Thùng cao thì phải tránh.', cham: 'Vuốt trái, phải để đổi làn. Bấm nút Nhảy để qua rào thấp. Thùng cao thì phải tránh.', nut: 'Nhảy', nutPhu: 'qua rào thấp' },
   };
   const MUC = { de: { ten: 'Bống', chu: 'Mới tập' }, vua: { ten: 'Nam', chu: 'Chơi quen tay' }, kho: { ten: 'Minh', chu: 'Đội tuyển trường' } };
   const chon = (T, a, b, c) => ({ de: a, vua: b, kho: c }[T.muc]);
@@ -56,7 +56,7 @@
   function luotRo(T, dung) { return { con: dung ? 3 : 1, tong: dung ? 3 : 1, phase: 'em', em: { x: 0, y: 0, z: 0, vx: 0, vz: 0 }, ban: { x: 2.6, y: 0, z: .4, vx: 0, vz: 0 }, luc: 0, nap: false, bong: null, cho: 0, vung: chon(T, .075, .055, .042), banNem: 0 }; }
   function buocRo(T, P, dt, N, rng) {
     const e = P.em;
-    if (P.bong) { const b = P.bong, k = bongBuoc(b, dt); if (k === 'vao') { T[b.ai] += b.diem; if (b.ai === 'em' && b.sach) T.dep++; P.ev.push({ k: 'vao', ai: b.ai, diem: b.diem, sach: b.sach }); } else if (k) P.ev.push({ k }); if (b.cham >= 1 || b.t > 4) { if (!b.vao) P.ev.push({ k: 'truot', ai: b.ai }); P.bong = null; P.cho = .55; if (b.ai === 'em') { P.con--; if (P.con <= 0) { P.phase = 'ban'; P.cho = .9; } } else if (P.banNem < 2) P.cho = .8; else P.xong = true; } }
+    if (P.bong) { const b = P.bong, k = bongBuoc(b, dt); if (k === 'vao') { T[b.ai] += b.diem; if (b.ai === 'em' && b.sach) T.dep++; if (b.ai === 'em' && b.diem === 3) T.ba = (T.ba || 0) + 1; P.ev.push({ k: 'vao', ai: b.ai, diem: b.diem, sach: b.sach }); } else if (k) P.ev.push({ k }); if (b.cham >= 1 || b.t > 4) { if (!b.vao) P.ev.push({ k: 'truot', ai: b.ai }); P.bong = null; P.cho = .55; if (b.ai === 'em') { P.con--; if (P.con <= 0) { P.phase = 'ban'; P.cho = .9; } } else if (P.banNem < 2) P.cho = .8; else P.xong = true; } }
     else P.cho -= dt;
     if (P.phase === 'em') {
       const v = P.bong || P.nap ? 0 : 2.6, l = Math.hypot(N.x, N.y) || 1; e.vx += (N.x / Math.max(1, l) * v - e.vx) * Math.min(1, dt * 12); e.vz += (-N.y / Math.max(1, l) * v - e.vz) * Math.min(1, dt * 12);
@@ -83,7 +83,7 @@
     if (e.y > 0) { P.vy -= G * dt; e.y = Math.max(0, e.y + P.vy * dt); if (e.y <= 0) P.vy = 0; }
     const t0 = P.th; P.th += P.w * dt;
     if (t0 < PI && P.th >= PI) {
-      if (e.y > .055) { P.dem++; T.em++; const dep = e.y > .12; if (dep) T.dep++; P.w = Math.min(chon(T, 7.6, 9.2, 10.8), P.w + chon(T, .17, .25, .33)); P.ev.push({ k: 'qua', dem: P.dem, dep }); if (P.dem >= DAY.toi) { P.xong = true; P.ev.push({ k: 'du' }); } }
+      if (e.y > .055) { P.dem++; T.em++; const dep = e.y > .12; if (dep) T.dep++; P.w = Math.min(chon(T, 7.6, 9.2, 10.8), P.w + chon(T, .17, .25, .33)); P.ev.push({ k: 'qua', dem: P.dem, dep }); if (P.dem >= DAY.toi) { P.xong = true; T.du = (T.du || 0) + 1; P.ev.push({ k: 'du' }); } }
       else { P.vap = 1.0; P.gay = P.mang <= 0; if (P.mang > 0) P.mang--; P.w = Math.max(3.6, P.w * .8); P.ev.push({ k: 'vap', con: !P.gay }); }
     }
     if (P.th >= PI * 2) P.th -= PI * 2;
@@ -119,7 +119,7 @@
       if (P.phase === 'thu') { P.ban.z = .9 + .9 * Math.max(0, 1 - P.t / da) - .55 * Math.max(0, (P.t - da + .3) / .3); P.ban.vz = P.t > da - .55 ? -2.2 : 0; if (P.t >= da) { P.phase = 'bay2'; P.t = 0; P.ban.vz = 0; P.ev.push({ k: 'sut', ai: 'ban' }); } }
       else {
         const u = Math.min(1, P.t / chu), d = P.dich; b.x = d.x * u; b.z = (SUT.z + .35) * u; b.y = .11 + (d.y - .11) * u + Math.sin(u * PI) * .2;
-        if (u >= 1) { const tay = e.x + (P.lao ? P.lao.s * .55 : 0), voi = P.lao ? .60 : .42, dung = Math.abs(tay - d.x) < voi && (d.y < 1.55 || P.lao || Math.abs(e.x - d.x) < .4); P.kq = dung ? 'bat' : 'vao'; if (!dung) T.ban++; else T.dep++; P.ev.push({ k: P.kq, ai: 'ban' }); P.phase = 'nghi2'; P.t = .2; P.bv = dung ? [Math.sign(d.x) * 1.2, 1.4, 3.2] : [d.x * .1, -.4, -1.4]; }
+        if (u >= 1) { const tay = e.x + (P.lao ? P.lao.s * .55 : 0), voi = P.lao ? .60 : .42, dung = Math.abs(tay - d.x) < voi && (d.y < 1.55 || P.lao || Math.abs(e.x - d.x) < .4); P.kq = dung ? 'bat' : 'vao'; if (!dung) T.ban++; else { T.dep++; T.do = (T.do || 0) + 1; } P.ev.push({ k: P.kq, ai: 'ban' }); P.phase = 'nghi2'; P.t = .2; P.bv = dung ? [Math.sign(d.x) * 1.2, 1.4, 3.2] : [d.x * .1, -.4, -1.4]; }
       }
     }
   }
@@ -166,11 +166,29 @@
     const mon = ['ro', 'day', 'sut', 'chay'][h % 4], ds = THU[mon].concat([CHUNG]), v = ds[(h >>> 4) % ds.length];
     return { mon, chu: v[0], xet: v[1], ngay, xu: THU_XU };
   }
+  /** Thử thách trận: 2 việc học (tỉ lệ đúng, đúng liền) + 1 việc của môn, đổi theo số trận đã chơi môn đó. Mỗi việc đạt thêm TRAN_XU xu.
+      Mỗi việc: { id, ten, can }. het: chỉ chấm được khi hết trận. */
+  const TRAN_XU = 2, TRAN = {
+    ro: [{ id: 'ba', ten: 'Ghi 1 quả 3 điểm', can: 1 }, { id: 'sach', ten: '2 quả sạch lưới', can: 2 }],
+    day: [{ id: 'du', ten: 'Một lượt nhảy đủ 20 cái', can: 1 }, { id: 'moc', ten: 'Nhảy qua mốc', can: 0, het: 1 }],
+    sut: [{ id: 'ban', ten: 'Ghi ít nhất 3 bàn', can: 3 }, { id: 'do', ten: 'Đỡ được 2 quả', can: 2 }],
+    chay: [{ id: 'nhat', ten: 'Về nhất', can: 0, het: 1 }, { id: 'vap', ten: 'Không vấp rào nào', can: 0, het: 1 }],
+  };
+  function thuTran(T, n) { return [{ id: 'tl', ten: 'Đúng từ 80% số câu', can: 80, het: 1 }, { id: 'lien', ten: 'Đúng liền 3 câu', can: 3 }, TRAN[T.mon][(n || 0) % 2]]; }
+  const lienMax = (T) => { let m = 0, c = 0; T.log.forEach((x) => { c = x.ok ? c + 1 : 0; m = Math.max(m, c); }); return m; };
+  /** { co, dat }: co là số đang có (để hiện tiến độ). */
+  function tienDoTran(T, x, het) {
+    const n = T.log.length, tl = n ? Math.round(T.dung / n * 100) : 0, kq = het ? ketQua(T) : '';
+    const co = { tl, lien: lienMax(T), ba: T.ba || 0, sach: T.dep, du: T.du || 0, moc: T.em, ban: T.em, do: T.do || 0, nhat: hang(T), vap: T.vap || 0 }[x.id] || 0;
+    const dat = x.id === 'tl' ? het && n >= 4 && tl >= x.can : x.id === 'moc' || x.id === 'nhat' ? het && kq === 'thang' : x.id === 'vap' ? het && !T.vap : co >= x.can;
+    return { co, dat: !!dat };
+  }
   function ghi(p, T, ngay) {
     const kq = ketQua(T), xu = T.dung * 3 + (kq === 'thang' ? { de: 3, vua: 5, kho: 8 }[T.muc] : kq === 'hoa' ? 2 : 1), tt = (p.tt = p.tt || {}), m = (tt[T.mon] = Object.assign({ tran: 0, thang: 0, ky: 0 }, tt[T.mon])), cu = m.ky;
     m.tran++; if (kq === 'thang') m.thang++; if (T.mon !== 'chay') m.ky = Math.max(m.ky, T.em); else m.ky = m.thang; m.muc = T.muc; p.coins = (p.coins || 0) + xu;
     let thu = 0; if (ngay) { const t = thuThach(ngay); if (t.mon === T.mon && !(p.ttNgay && p.ttNgay.ngay === ngay) && t.xet(T, kq)) { thu = t.xu; p.ttNgay = { ngay }; p.coins += thu; } }
-    return { kq, xu: xu + thu, thu, kyMoi: T.mon !== 'chay' && m.ky > cu && cu > 0, hang: T.mon === 'chay' ? hang(T) : 0 };
+    const ds = (T.thu || []).map((x) => Object.assign({}, x, tienDoTran(T, x, true))), xuTT = ds.filter((x) => x.dat).length * TRAN_XU; p.coins += xuTT; m.thu = (m.thu || 0) + 1;
+    return { kq, xu: xu + thu + xuTT, thu, tt: ds, kyMoi: T.mon !== 'chay' && m.ky > cu && cu > 0, hang: T.mon === 'chay' ? hang(T) : 0 };
   }
-  return { MON, MUC, RO, DAY, SUT, CHAY, tranMoi, luot, cho, buoc, het, ketQua, ghi, thuThach, hang, xaRo, nemChuan, caoDay, xetSut };
+  return { MON, MUC, RO, DAY, SUT, CHAY, TRAN_XU, thuTran, tienDoTran, tranMoi, luot, cho, buoc, het, ketQua, ghi, thuThach, hang, xaRo, nemChuan, caoDay, xetSut };
 });

@@ -1,5 +1,5 @@
 /* ============================================================
-   js/arena/san3d/s3-the-thao.js — hình 3D của 4 môn: bóng rổ, nhảy dây (sân trường), sút phạt đền, chạy vượt rào (ngoài cổng trường).
+   js/arena/san3d/s3-the-thao.js — hình 3D của 4 môn: bóng rổ, nhảy dây (sân trường), sút phạt đền, chạy vượt rào (sân trường; sân bóng mini và đường chạy chuyển vào trong sân 12/2026).
    Nạp SAU s3-nguoi.js, s3-cay.js, s3-canh.js. Luật ở js/arena/arena-tt-core.js, file này chỉ đọc trạng thái P mà vẽ. 0 mạng, 0 Firebase.
      EduSan3D.theThao(o) → Promise<V>   o: { khung, mon, canh, em, ban, yen, cham(ly) }; V cùng cách gọi với EduSan3D.cau3: khung(dt, P), goc, chieu, dien, no, rung, co, bo
    ============================================================ */
@@ -58,7 +58,7 @@
   /** Dải đồi, xóm cây xa mờ trong sương, che đường chân trời phẳng. */
   function dai(nhom, L, z, cao, m, ro, pa) { const W = -z * 1.5, N = 120, p = [], c = [], ix = [], a = new T.Color(m).lerp(new T.Color(L.suong), 1 - ro); for (let i = 0; i <= N; i++) { const x = -W + i * 2 * W / N, h = cao * (.55 + .26 * Math.sin(x / cao * .5 + pa) + .14 * Math.sin(x / cao * 1.7 + pa * 2) + .06 * Math.sin(x / cao * 5.3)); p.push(x, -1, z, x, h, z); c.push(a.r, a.g, a.b, a.r * .9, a.g * .9, a.b * .9); if (i < N) { const k = i * 2; ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); const x = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide })); nhom.add(x); return x; }
 
-  // ── Cảnh ngoài cổng trường: tường vàng, cổng, mái ngói phía trong. Quay mặt về +z, gốc ở mép tường ──
+  // ── Tường trường: tường vàng, có thể có cổng (cổng = 0 thì liền một dải), mái ngói phía trong. Quay mặt về +z, gốc ở mép tường ──
   function tuongTruong(nhom, lo, x0, x1, cong, cayHat, mua) {
     const V = '#e6bd6c', doan = (a, b) => { if (b - a < .3) return; lo.hop('tuong', (a + b) / 2, 0, 0, b - a, 1.75, .22, V); lo.hop('tuong', (a + b) / 2, 1.75, 0, b - a + .06, .10, .36, '#b98a68'); lo.hop('tuong', (a + b) / 2, 0, .06, b - a, .42, .22, '#a56a4c'); const n = Math.max(1, Math.round((b - a) / 3.4)); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; lo.hop('tuong', x, 0, .02, .36, 1.95, .38, '#efd9a4'); lo.hop('tuong', x, 1.95, .02, .46, .09, .48, '#b98a68'); } };
     if (!cong) doan(x0, x1); else {
@@ -66,8 +66,12 @@
       lo.hop('tuong', cong, 3.0, 0, 4.9, .62, .30, '#efd9a4'); S3.mai(lo, cong - 2.8, cong + 2.8, 3.62, .72, 4.2, 0, -.72, { buoc: .24 });
     }
     // dãy lớp phía trong nhô mái ngói
-    const g = lo.g0; lo.g = g.clone().multiply(S3.mt(0, 0, -9)); const a = x0, b = x1; lo.hop('tuong', (a + b) / 2, 0, -2, b - a, 3.3, 3.6, V); for (let i = 0; i < (b - a) / 3 - .5; i++) lo.hop('son', a + 1.8 + i * 3, 1.0, -.18, 1.3, 1.5, .06, '#3f7363'); S3.mai(lo, a - .4, b + .4, 3.2, .6, 5.3, -2, -4.6, { buoc: .30 }); lo.g = g.clone();
+    const g = lo.g0; lo.g = g.clone().multiply(S3.mt(0, 0, -9)); dayLop(lo, x0, x1); lo.g = g.clone();
     void cayHat; void mua; void nhom;
+  }
+  /** Dãy lớp một tầng mái ngói chạy dọc trục x của lo.g, mặt có cửa xanh quay về +z (mép trước ở z = -0.2). */
+  function dayLop(lo, a, b) {
+    lo.hop('tuong', (a + b) / 2, 0, -2, b - a, 3.3, 3.6, '#e6bd6c'); for (let i = 0; i < (b - a) / 3 - .5; i++) lo.hop('son', a + 1.8 + i * 3, 1.0, -.18, 1.3, 1.5, .06, '#3f7363'); S3.mai(lo, a - .4, b + .4, 3.2, .6, 5.3, -2, -4.6, { buoc: .30 });
   }
 
   const CANH = {
@@ -84,32 +88,30 @@
         lo.hop('go', 3.9, .36, -2.4, 2.4, .05, .36, '#c49a6a'); [-1, 1].forEach((s) => lo.hop('son', 3.9 + s, 0, -2.4, .06, .36, .3, '#5b6268')); for (let i = 0; i < 3; i++) lo.bo('vai', 3.2 + i * .6, .41, -2.4, .34, .40, .22, ['#2f6f9e', '#b5452f', '#3d7a52'][i], .06);
       }
     },
-    // Sút phạt đền: bãi cỏ trước cổng trường, đầu kia là luỹ tre
+    // Sút phạt đền: sân bóng mini trải cỏ nhân tạo ngay trong sân trường, sau khung thành là dãy lớp (12/2026, trước ở ngoài cổng)
     bai({ lo, nhom, L, c, F }) {
-      lo.tam('coT', [-70, -.02, 60], [140, 0, 0], [0, 0, -130], '#ffffff', 40, 40, (s, t, v) => .94 + .10 * (Math.floor((v.z + 100) / 2.2) % 2)); lo.hinh('dat', new T.CylinderGeometry(1.0, 1.0, .01, 34), S3.mt(0, -.012, .25), '#c39a66'); { const m = S3.mt(0, -.014, SUT.z + .2); m.scale(V3(1, 1, .42)); lo.hinh('dat', new T.CylinderGeometry(2.3, 2.3, .01, 40), m, '#c39a66'); }
-      const v = (x, z, w, d) => lo.hop('son', x, -.012, z, w, .012, d, '#f1f1e8'); v(0, SUT.z, 16, .09); v(0, 2.6, 9.6, .09); [-1, 1].forEach((s) => { v(s * 4.8, (SUT.z + 2.6) / 2, .09, 2.6 - SUT.z); v(s * 3.2, SUT.z + 1.0, .09, 2.0); }); v(0, SUT.z + 2.0, 6.5, .09); lo.hinh('son', new T.CylinderGeometry(.11, .11, .012, 20), S3.mt(0, -.004, 0), '#ffffff');
+      const d = S3.canhSan({ canh: c, mo: { lop: 1, tin: 1, tv: 1, tt: 1, bt: 1 }, xay: [], L, khongLuoi: 1 }); d.nhom.position.z = -13.4; nhom.add(d.nhom); d.co.forEach((x) => { S3.layCo(x, 1.2, 1); F.co.push(x); }); S3.boLa();
+      lo.hop('son', 0, -.012, -2.4, 11.2, .016, 11.6, '#4f8a5a'); lo.hinh('dat', new T.CylinderGeometry(1.0, 1.0, .01, 34), S3.mt(0, .006, .25), '#c39a66'); { const m = S3.mt(0, .005, SUT.z + .2); m.scale(V3(1, 1, .42)); lo.hinh('dat', new T.CylinderGeometry(2.3, 2.3, .01, 40), m, '#c39a66'); }
+      const v = (x, z, w, d) => lo.hop('son', x, .006, z, w, .008, d, '#f1f1e8'); v(0, SUT.z, 10.4, .09); v(0, 2.6, 9.6, .09); [-1, 1].forEach((s) => { v(s * 4.8, (SUT.z + 2.6) / 2, .09, 2.6 - SUT.z); v(s * 3.2, SUT.z + 1.0, .09, 2.0); }); v(0, SUT.z + 2.0, 6.5, .09); lo.hinh('son', new T.CylinderGeometry(.11, .11, .012, 20), S3.mt(0, .008, 0), '#ffffff');
       F.luoiGon = khungThanh(nhom, lo, SUT.z, SUT.w, SUT.h); S3.boLa();
-      lo.g0 = S3.mt(0, 0, 15, 0, PI, 0); lo.g = lo.g0.clone(); tuongTruong(nhom, lo, -24, 24, 1); lo.g0 = new T.Matrix4(); lo.g = new T.Matrix4(); const b = S3.bien(3.4, .50, 'CỔNG TRƯỜNG', '#9a2c22', '#f1c85c'); b.position.set(-1, 3.31, 14.83); b.rotation.y = PI; nhom.add(b);
-      lo.tam('nhua', [-60, -.008, 14.7], [120, 0, 0], [0, 0, -4.6], '#ffffff', 30, 2); lo.hop('via', 0, -.02, 9.95, 120, .10, .3, '#ffffff');
+      // sau lưng người sút: tường rào trường (không có cổng), cây phượng, cây bàng
+      lo.g0 = S3.mt(0, 0, 15, 0, PI, 0); lo.g = lo.g0.clone(); tuongTruong(nhom, lo, -24, 24, 0); lo.g0 = new T.Matrix4(); lo.g = new T.Matrix4();
       S3.cayTo(nhom, lo, -9, 12.4, { kieu: 'phuong', mua: c.mua, cao: 7.4, rong: 3.8, hat: 12, than: .26 }); S3.cayTo(nhom, lo, 10.5, 12.6, { kieu: 'bang', mua: c.mua, cao: 7.2, rong: 3.4, hat: 4, than: .26 });
-      [[-14, -17, 31], [-8.6, -18.6, 32], [-3, -17.8, 33], [3.4, -18.4, 34], [9, -17.4, 35], [15, -18.2, 36]].forEach(([x, z, h]) => S3.tre(lo, x, z, 11, 8 + h % 3, h)); [[-11.6, -13.4, 7, 51], [12.4, -14, 7.6, 52], [-17, -9, 6.6, 53], [17.4, -8, 7, 54]].forEach(([x, z, h, s]) => S3.cau(lo, x, z, h, s)); for (let i = 0; i < 26; i++) S3.co(((i * 37) % 60) / 60 * 24 - 12, -10.6 - (i % 5) * .7, i + 3, 1.3);
-      dai(nhom, L, -150, 15, '#5d7f6a', .45, 2); dai(nhom, L, -72, 5.2, '#4f7746', .75, 5);
       // bảng tỉ số, cờ góc, hàng ghế cổ động
       const t = S3.bien(3.0, .6, 'SÂN BÓNG LỚP EM', '#2b5d43', '#f6efd2'); t.position.set(-6.6, 1.55, -10.4); nhom.add(t); [-1, 1].forEach((s) => lo.tru('go', -6.6 + s * 1.3, 0, -10.45, .05, .05, 1.9, '#8a6a4a', 8)); [-1, 1].forEach((s) => { lo.tru('son', s * 7.4, 0, SUT.z, .018, .018, 1.3, '#e9b23a', 8); lo.tam('vai', [s * 7.4, .98, SUT.z], [.34, 0, 0], [0, .28, 0], '#d2692c', 1, 1); });
       [-1, 1].forEach((s) => { lo.hop('go', s * 6.1, .36, -3, .34, .05, 3.2, '#c49a6a'); [-1.3, 1.3].forEach((z) => lo.hop('son', s * 6.1, 0, -3 + z, .3, .36, .06, '#5b6268')); });
       if (L.dem) [[-5.6, -5], [5.6, -5], [-5.6, 3], [5.6, 3]].forEach(([x, z]) => { lo.tru('son', x, 0, z, .06, .045, 4.8, '#6b7378', 10); lo.hop('sang', x - Math.sign(x) * .2, 4.75, z, .5, .05, .6, '#fff2cf'); const d = new T.PointLight('#ffe9c4', 60, 18, 1.6); d.position.set(x * .9, 4.6, z); nhom.add(d); });
     },
-    // Chạy vượt rào: đường trước cổng trường, một khúc dài 60 m dựng một lần rồi lặp lại
+    // Chạy vượt rào: đường chạy trong sân trường, giữa tường rào và dãy lớp (12/2026, trước là đường ngoài cổng); một khúc dài 60 m dựng một lần rồi lặp lại
     duong({ lo, nhom, L, c, F }) {
       const kh = new T.Group(), D = CHAY.dai, W = CHAY.lan * 1.5; S3.boLa();
-      lo.tam('nhua', [-5.2, 0, 0], [10.4, 0, 0], [0, 0, -D], '#ffffff', 4, 24); lo.hop('son', 0, .002, -D / 2, W * 2 + .1, .008, D, '#b4603c'); [-1, 1].forEach((s) => { lo.hop('via', s * 5.3, 0, -D / 2, .26, .16, D, '#ffffff'); [-1.5, -.5].forEach((k) => lo.hop('son', s * k * CHAY.lan, .010, -D / 2, .06, .006, D, '#f4f2e8')); });
+      lo.tam('san', [-5.2, 0, 0], [10.4, 0, 0], [0, 0, -D], '#ffffff', 4, 24); lo.hop('son', 0, .002, -D / 2, W * 2 + .1, .008, D, '#b4603c'); [-1, 1].forEach((s) => { lo.hop('via', s * 5.3, 0, -D / 2, .26, .16, D, '#ffffff'); [-1.5, -.5].forEach((k) => lo.hop('son', s * k * CHAY.lan, .010, -D / 2, .06, .006, D, '#f4f2e8')); });
       for (let i = 0; i < 6; i++) lo.hop('son', 0, .010, -i * 10 - 10, W * 2, .006, .05, '#e8cdb8'); lo.hop('son', 0, .011, -.25, W * 2 + .1, .008, .16, '#ffffff'); [-1, 1].forEach((s) => lo.hop('son', s * 2.95, .006, -D / 2, .05, .006, D, '#d9d5c8'));
-      // trái: vỉa hè, tường trường có cổng, cây phượng cây bàng; phải: bờ cỏ, ruộng lúa, cau
-      lo.tam('san', [-9.2, .13, 0], [3.8, 0, 0], [0, 0, -D], '#ffffff', 2, 20); lo.g0 = S3.mt(-9.2, 0, -D / 2, 0, PI / 2, 0); lo.g = lo.g0.clone(); tuongTruong(kh, lo, -D / 2, D / 2, 4); lo.g0 = new T.Matrix4(); lo.g = new T.Matrix4();
-      const b = S3.bien(3.4, .50, 'CỔNG TRƯỜNG', '#9a2c22', '#f1c85c'); b.position.set(-9.03, 3.31, -D / 2 - 4); b.rotation.y = PI / 2; kh.add(b);
+      // trái: lối lát gạch, tường rào trường, cây phượng cây bàng; phải: sân lát gạch, cây bàng, dãy lớp quay mặt ra đường chạy
+      lo.tam('san', [-9.2, .13, 0], [3.8, 0, 0], [0, 0, -D], '#ffffff', 2, 20); lo.g0 = S3.mt(-9.2, 0, -D / 2, 0, PI / 2, 0); lo.g = lo.g0.clone(); tuongTruong(kh, lo, -D / 2, D / 2, 0); lo.g0 = new T.Matrix4(); lo.g = new T.Matrix4();
       [[-6.6, -9, 'phuong', 12], [-6.7, -25, 'bang', 4], [-6.6, -44, 'phuong', 14]].forEach(([x, z, k, h]) => { lo.hop('tuong', x, .1, z, 1.3, .22, 1.3, '#b98a68'); S3.cayTo(kh, lo, x, z, { kieu: k, mua: c.mua, cao: 6.4, rong: 2.9, hat: h, than: .2 }); });
-      lo.tam('coT', [5.4, .02, 0], [4.2, 0, 0], [0, 0, -D], '#ffffff', 3, 24); lo.tam('coT', [9.6, -.25, 0], [70, 0, 0], [0, 0, -D], '#cfe08a', 14, 12, (s, t, v) => .82 + .22 * (Math.floor(v.x * .9) % 2)); for (let i = 0; i < 4; i++) lo.hop('dat', 9.7 + i * 11, -.24, -D / 2, .5, .22, D, '#b39a62'); lo.hop('dat', 40, -.24, -14, 62, .22, .5, '#b39a62'); lo.hop('dat', 40, -.24, -46, 62, .22, .5, '#b39a62');
-      [[7.4, -5, 7, 61], [8.0, -18, 7.8, 62], [7.2, -33, 6.8, 63], [7.9, -51, 7.4, 64]].forEach(([x, z, h, s]) => S3.cau(lo, x, z, h, s)); for (let i = 0; i < 30; i++) S3.co(6 + (i * 7 % 10) * .3, -i * 2 - 1, i + 60, 1.2); S3.bui(9, .9, -26, 1.2, 26, 71); S3.bui(9.4, .8, -42, 1.0, 22, 72);
+      lo.tam('san', [5.4, .02, 0], [4.4, 0, 0], [0, 0, -D], '#ffffff', 3, 24); lo.g = S3.mt(9.4, 0, 0, 0, -PI / 2, 0); dayLop(lo, -D, 0); lo.g = new T.Matrix4();
+      [[7.6, -12, 'bang', 5], [7.6, -36, 'phuong', 13], [7.6, -54, 'bang', 6]].forEach(([x, z, k, h]) => { lo.hop('tuong', x, .02, z, 1.3, .22, 1.3, '#b98a68'); S3.cayTo(kh, lo, x, z, { kieu: k, mua: c.mua, cao: 6.0, rong: 2.6, hat: h, than: .2 }); });
       [-13, -38].forEach((z) => { lo.tru('son', 5.75, 0, z, .055, .045, 4.4, '#5d7480', 10); lo.thanh('son', [5.75, 4.35, z], [4.7, 4.6, z], .035, '#5d7480', 8); lo.hop(L.dem ? 'sang' : 'son', 4.6, 4.54, z, .5, .07, .2, L.dem ? '#fff0c8' : '#e9e6da'); });
       lo.xong(kh); S3.xongLa(kh, c.mua); F.khuc = [1, 0, -1, -2].map((i) => { const g = i === 1 ? kh : kh.clone(true); g.position.z = i * D; nhom.add(g); return g; });
       F.xa = [dai(nhom, L, -240, 24, '#5d7f7a', .34, 1), dai(nhom, L, -150, 8, '#4f7746', .42, 4)];
@@ -120,6 +122,10 @@
     },
   };
   const NEN = { ro: 'truong', day: 'truong', sut: 'bai', chay: 'duong' };
+  /* Học sinh đứng cổ động / cầm dây (12/2026): lấy từ bộ 10 dáng khác tóc, màu da, quần áo; đổi theo ngày và môn,
+     không trùng kiểu tóc với bạn đấu → không còn hai bạn giống hệt nhau */
+  const DA_DANG = ['xoan.c.hoodie', 're.a.dongphuc', 'bob.d.vay', 'dinh.b.daban', 'dai.b.baba', 'ngan.c.codo', 'duoi.a.dongphuc', 'bim.d.vay', 're.d.theduc', 'bob.b.hoodie'];
+  const chonBan = (mon, tocTranh) => { const d = new Date(), h = (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 7 + mon.length * 13 + mon.charCodeAt(0); const ds = DA_DANG.filter((l) => l.split('.')[0] !== tocTranh); return (i) => ds[(h + i * 3) % ds.length]; };
   const XEM = { ro: [['bim.a.vay', -5.6, -2.6, 1.2], ['dinh.b.dongphuc', 5.7, -2.4, -1.2]], day: [['xoan.b.theduc', 3.5, -2.36, 0, 1], ['dai.a.vay', 4.1, -2.36, 0, 1]], sut: [['bim.a.vay', -6.0, -4, PI / 2, 1], ['dinh.b.dongphuc', -6.0, -2.4, PI / 2, 1], ['duoi.c.theduc', 6.0, -3.4, -PI / 2, 1]], chay: [['bim.a.vay', -4.5, -CHAY.dai - 1.4, 1.0], ['xoan.b.dongphuc', 4.5, -CHAY.dai - 1.6, -1.0]] };
 
   S3.theThao = async function (o) {
@@ -136,8 +142,8 @@
 
     // ── Người ──
     const nguoi = {}, them = (id, look, hat, net) => { const n = S3.nguoi(Object.assign({}, look, { tay: 'khong' }), { hat, net }); nguoi[id] = n; sc.add(n.goc); return n; };
-    them('em', o.em, 3); them('ban', o.ban, 8); const ban2 = BC.norm(mon === 'day' ? 'bim.a.theduc' : 'xoan.b.theduc'); if (mon === 'day' || mon === 'chay') them('ban2', ban2, 14, .85);
-    const xem = XEM[mon].map(([l, x, z, q, ngoi], i) => { const n = S3.nguoi(BC.norm(l), { hat: i + 21, net: .55 }); if (ngoi) { n.tu = 'ngoi'; n.ngoi = .27; } n.goc.position.set(x, 0, z); n.quay(q, true); for (let j = 0; j < 20; j++) n.khung(.05); sc.add(n.goc); return n; });
+    them('em', o.em, 3); them('ban', o.ban, 8); const chon = chonBan(mon, BC.norm(o.ban).toc), ban2 = BC.norm(chon(0)); if (mon === 'day' || mon === 'chay') them('ban2', ban2, 14, .85);
+    const xem = XEM[mon].map(([l, x, z, q, ngoi], i) => { const n = S3.nguoi(BC.norm(chon(i + 1) || l), { hat: i + 21, net: .55, cao: .95 + ((i * 37) % 9) / 100 }); if (ngoi) { n.tu = 'ngoi'; n.ngoi = .27; } n.goc.position.set(x, 0, z); n.quay(q, true); for (let j = 0; j < 20; j++) n.khung(.05); sc.add(n.goc); return n; });
 
     // ── Đồ chơi được ──
     const bong = mon === 'ro' ? quaBong(RO.bong, true) : mon === 'sut' ? quaBong(.115, false) : null; if (bong) sc.add(bong);

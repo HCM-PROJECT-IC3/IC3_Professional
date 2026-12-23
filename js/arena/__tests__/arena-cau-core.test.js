@@ -52,4 +52,24 @@ t('bạn máy: pha cầu dài dần thì dễ hỏng hơn, mức khó ít hỏng
   const dem = (m, so) => { const r = rngFrom(9); let k = 0; for (let i = 0; i < 4000; i++) k += K.banHong(m, so, 10, r); return k / 4000; };
   assert(dem('de', 2) > dem('kho', 2)); assert(dem('kho', 30) > .4);
 });
+t('đúng liền 3 câu thì bạn bị dồn ở pha sau; sai thì hết', () => {
+  const T = K.tranMoi({ muc: 'vua', san: 'nha', dich: 5, soCau: 20 }), tra = (ok) => { T.log.push({ ok }); K.traLoi(T, ok); };
+  tra(true); tra(true); assert(!T.ep); tra(true); assert(T.ep && T.chuoiMax === 3); K.xongPha(T, 'em', 2); assert(!T.ep); tra(false); assert(!T.ep && T.chuoi === 0 && T.chuoiMax === 3);
+});
+t('điểm quyết định: chỉ khi bên đang giao còn 1 điểm', () => {
+  const T = K.tranMoi({ muc: 'de', san: 'nha', dich: 5, soCau: 20 }); T.em = 4; T.giao = 'em'; assert.strictEqual(K.diemQuyet(T), 'em'); T.giao = 'ban'; assert.strictEqual(K.diemQuyet(T), ''); T.ban = 4; assert.strictEqual(K.diemQuyet(T), 'ban');
+});
+t('thử thách trận: việc đầu là học, đổi việc thứ ba theo trận, chấm đúng và thưởng xu', () => {
+  const T = K.tranMoi({ muc: 'de', san: 'nha', dich: 5, soCau: 20 }); T.thu = K.thuThach(T, 0);
+  assert.strictEqual(T.thu[0].id, 'tl'); assert.notStrictEqual(K.thuThach(T, 0)[2].id, K.thuThach(T, 1)[2].id);
+  for (let i = 0; i < 5; i++) { T.log.push({ ok: true }); K.traLoi(T, true); K.xongPha(T, 'em', 2); }
+  T.dep = 3; assert(T.thu.every((x) => K.tienDo(T, x, true).dat), JSON.stringify(T.thu.map((x) => K.tienDo(T, x, true))));
+  assert(!K.tienDo(T, T.thu[0], false).dat, 'tỉ lệ đúng chỉ chấm khi hết trận');
+  const p = {}, r = K.ghi(p, T); assert.strictEqual(r.tt.filter((x) => x.dat).length, 3); assert.strictEqual(r.xu, Math.min(46, 5 * 3 + 2 + 6));
+  assert.strictEqual(p.cau.thu, 1); assert(r.ky.some(([k]) => k === 'lien'));
+  const U = K.tranMoi({ muc: 'de', san: 'nha', dich: 5, soCau: 20 }); U.thu = K.thuThach(U, 2); U.giao = 'ban'; K.xongPha(U, 'ban', 1); assert.strictEqual(U.thu[2].id, 'giu'); assert(!K.tienDo(U, U.thu[2], true).dat);
+});
+t('dò nhanh (không giữ mẫu) cho cùng chỗ rơi với đường bay đầy đủ', () => {
+  const a = K.bay([0, 1.8, 3], [0, 6, -9], [.4, 0]), b = K.bay([0, 1.8, 3], [0, 6, -9], [.4, 0], 1); assert.deepStrictEqual(a.roi, b.roi); assert.strictEqual(b.ds, null);
+});
 console.log(`arena-cau-core: ${n} kiểm tra đạt`);

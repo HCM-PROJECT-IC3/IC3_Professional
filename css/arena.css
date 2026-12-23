@@ -352,28 +352,11 @@
 #arHome[data-role="teacher"]:not(.is-teacher-ok) .needs-teacher { display: none !important; }
 #arHome.is-teacher-ok .ar-teacher-gate { display: none; }
 
-/* Học sinh: sân khấu tím kiểu Kahoot, hình ▲◆●■ bay chậm phía sau, thẻ "Game PIN" nổi ở giữa */
-.ar-join-stage {
-  position: relative; isolation: isolate; overflow: hidden; margin-bottom: 1rem;
-  padding: clamp(2.6rem, 6vw, 3.4rem) 16px 1.4rem; border-radius: 26px; background: #6b4a2b;
-  border: 3px solid #2d2416;
-}
-/* Cảnh lớp học vẽ tay (np-art) — cùng nét tranh với bản đồ Hành trình và các chế độ chơi */
-.ar-join-scene { position: absolute; inset: 0; z-index: -2; }
-.ar-join-scene svg { width: 100%; height: 100%; display: block; }
-.ar-join-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(28, 20, 10, .28); }
-
-.ar-join-card {
-  position: relative; max-width: 470px; margin: 0 auto; padding: 3.1rem 1.4rem 1.1rem; border: 3px solid #2d2416; border-radius: 24px;
- 
-  animation: ar-pop .5s cubic-bezier(.2, 1.4, .4, 1) both;
-}
-.ar-join-badge {
-  position: absolute; top: -36px; left: 50%; margin-left: -36px; width: 72px; height: 72px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 2.3rem; border: 3px solid #2d2416;
-  background: #ffd23f;
-  animation: ar-bob 2.4s ease-in-out infinite;
-}
+/* Học sinh vào phòng: khung phẳng, thẻ ở giữa (kích thước, kiểu ô nhập, nút: css/arena-home.css "Học sinh vào phòng").
+   12/2026: gộp 4 lớp rule chồng nhau (sân khấu tím, cảnh vẽ, huy hiệu nhún, bản gọn 10/11) còn đúng phần đang có tác dụng. */
+.ar-join-stage { position: relative; margin-bottom: 1rem; }
+#arHome.is-invite .ar-join-stage { padding-top: clamp(1rem, 8vh, 4rem); }
+.ar-join-card { position: relative; }
 .ar-join-title { margin: 0 0 .2rem; text-align: center; font: 800 clamp(1.5rem, 4.5vw, 1.95rem)/1.15 'Baloo 2', Inter, sans-serif; }
 .ar-join-lead { text-align: center; color: var(--muted); margin: 0 0 1.1rem; font-size: .92rem; }
 .ar-join-form { display: flex; flex-direction: column; gap: .95rem; }
@@ -455,11 +438,10 @@ a.ar-btn { text-decoration: none; }
 @keyframes ar-catch { from { transform: translateY(28px) rotate(-35deg) scale(.3); opacity: 0; } }
 
 @media (max-width: 640px) {
-  .ar-join-card { padding: 2.9rem 1rem 1rem; }
   #arHome[data-role="teacher"] .ar-modes { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ar-join-card, .ar-join-badge, .ar-join-go.is-ready, .ar-power, .ar-catch { animation: none !important; }
+  .ar-join-go.is-ready, .ar-power, .ar-catch { animation: none !important; }
 }
 
 /* ============================================================
@@ -530,9 +512,6 @@ div.ar-mrow { cursor: default; }
 .ar-kind .ar-ans { min-height: clamp(64px, 9vh, 110px); }
 .ar-stage { grid-template-columns: minmax(0, 1fr) clamp(240px, 22vw, 320px); }
 .ar-qimg { max-height: clamp(180px, 30vh, 360px); }
-/* Học sinh: sân khấu phủ kín chiều cao màn hình, thẻ vào phòng nằm giữa */
-.ar-join-stage { min-height: calc(100dvh - 230px); display: flex; flex-direction: column; justify-content: center; }
-#arHome.is-invite .ar-join-stage { min-height: calc(100dvh - 110px); }
 /* Giáo viên chưa đăng nhập: thẻ rộng hơn + giới thiệu tính năng */
 .ar-teacher-gate { max-width: 860px; }
 /* Màn kết quả: thẻ không quá rộng trên màn hình lớn */
@@ -550,13 +529,11 @@ div.ar-mrow { cursor: default; }
   .ar-mpick { max-width: 40%; }
   .ar-ans { min-height: 58px; }
   .ar-kind .ar-ans { min-height: 54px; }
-  .ar-join-stage { min-height: 0; }
   .ar-main { padding-top: .7rem; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   /* Điện thoại nằm ngang: giữ ô đáp án thấp để thấy đủ câu hỏi */
   .ar-ans, .ar-kind .ar-ans { min-height: 52px; }
-  .ar-join-stage { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ar-kind-go.is-ready { animation: none !important; }
@@ -1779,16 +1756,6 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 
 /* ══ Màn chọn gọn (10/11/2026) ══ Thẻ vào phòng phẳng: không cảnh vẽ, không nút phập phồng, không emoji. */
 
-.ar-join-stage {
-  overflow: visible; isolation: auto; min-height: 0; padding: clamp(.6rem, 4vh, 2.2rem) 0 .8rem;
-  background: transparent; border: 0; box-shadow: none; border-radius: 0;
-}
-.ar-join-stage::after, .ar-join-scene, .ar-join-badge { display: none; }
-#arHome.is-invite .ar-join-stage { min-height: 0; padding-top: clamp(1rem, 8vh, 4rem); }
-.ar-join-card {
-  max-width: 440px; padding: 1.5rem 1.4rem 1rem; border: 1px solid var(--border); border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .06); animation: none;
-}
 .ar-join-title { display: flex; align-items: center; justify-content: center; gap: .5rem; font: 800 1.45rem/1.2 Inter, sans-serif; letter-spacing: -.01em; }
 .ar-join-face { font-size: 1.35rem; }
 .ar-join-lead { font-size: .86rem; margin-bottom: 1.1rem; }
@@ -1802,10 +1769,6 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 .ar-join-go { padding: .85rem; font-size: 1.1rem; }
 .ar-join-go.is-ready { animation: none; }
 .ar-join-wait { margin-top: .6rem; }
-@media (max-width: 640px) {
-  .ar-join-card { padding: 1.2rem 1rem .9rem; }
-}
-@media (prefers-reduced-motion: reduce) { .ar-join-card { transition: none; } }
 /* "Chưa có mã phòng?" → 1 dòng chữ liên kết, không khung vàng viền dày (trên điện thoại từng bị chia 3 cột) */
 .ar-join-wait {
   display: block; width: auto; max-width: 440px; min-height: 0; margin: .7rem auto 0; padding: .4rem .6rem; text-align: center;
@@ -2157,7 +2120,6 @@ body[data-mode="moon"] .ar-scene { height: clamp(170px, min(30vw, 40vh), 360px);
 /* ── Bớt hiệu ứng trang trí kiểu "demo": biểu tượng nhún mãi, vệt sáng quét qua câu hỏi vàng.
    Cảnh chơi và tín hiệu trạng thái (đồng hồ, căng thẳng, đáp án) giữ nguyên. ── */
 
-.ar-join-badge { animation: none; }
 .ar-qbox.is-gold .ar-q::after { animation: none; display: none; }
 
 /* ══ UX 05/12/2026: rõ vai, dễ đọc, bớt thừa ══ */

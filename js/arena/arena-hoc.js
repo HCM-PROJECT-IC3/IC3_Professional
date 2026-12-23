@@ -9,6 +9,7 @@
      EduArenaHoc.choDoc(nut, ms)       nút "chơi tiếp" sau câu sai chỉ bấm được khi em đã có thời gian đọc lời giải
      EduArenaHoc.luotSan(p, ngay)      lượt ra sân hôm nay: 2 lượt miễn phí, cứ 5 câu đúng ở chế độ học (Chơi một mình, Phòng cả lớp) thêm 1 lượt
      EduArenaHoc.ghiTran(p, ngay)      trừ 1 lượt khi vào trận;  ghiDungChoi(p, ngay, n): câu đúng trong trò chơi không tính ra lượt
+     EduArenaHoc.thuHtml(ds, het, ten)  ô thử thách trận (cầu lông, 4 môn): ds = [{ ten, dat, tien }]; baoThu(el, ten) lời báo vừa đạt
      EduArenaHoc.nhoSai(p, log) / onTruoc(T, p, bo)   nhớ tối đa 2 câu sai của trận này, trận sau hỏi lại trước tiên
    Không mạng: lượt và câu sai lưu trong hồ sơ trên máy (p.choiNgay, p.cauSai).
    ============================================================ */
@@ -57,6 +58,13 @@
   /** Lượt của em lúc này; thầy cô xem thử thì không giới hạn (null). */
   const luotNay = (A) => (A.role && A.role() === 'teacher' ? null : luotSan(A.profile(), A.today()));
   const chuLuot = (lu) => (!lu ? '' : lu.con ? ` Hôm nay em còn <b>${lu.con}</b> lượt ra sân.` : ` <b>Em đã chơi hết lượt hôm nay.</b> Làm đúng thêm ${lu.canThem} câu ở Phòng Tin học hoặc Phòng cả lớp thì có thêm 1 lượt.`);
-  const M = { luotNay, chuLuot, thoiGianDoc, chonCau, ghiSai, chuoi, moCau, choDoc, NHAC_LAI, MIEN_PHI, CAU_MOI_LUOT, luotSan, ghiTran, ghiDungChoi, nhoSai, onTruoc };
+  const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /** Ba ô thử thách. het: màn kết quả (ô đạt ghi thêm xu). tieuDe: dòng chữ trên các ô. */
+  const thuHtml = (ds, het, tieuDe) => `${tieuDe === false ? '' : `<p class="cl-ttc">${escH(tieuDe || 'Thử thách trận này')}</p>`}<ul class="cl-tt${het ? ' is-het' : ''}">${ds.map((x) => `<li class="${x.dat ? 'is-dat' : ''}"><b>${escH(x.ten)}</b><span>${escH(x.dat ? (het ? 'Đạt, +2 xu' : 'Đạt') : x.tien)}</span></li>`).join('')}</ul>`;
+  /** Báo một thử thách vừa đạt ở ô el (ẩn sau vài giây: việc của vòng vẽ bên gọi). */
+  /** Vừa trả lời xong: vẽ lại các ô thử thách đang hiện trong hộp h (nếu có). */
+  function moiThu(h, ulHtml) { const u = h && h.querySelector('.cl-tt'); if (u) u.outerHTML = ulHtml; }
+  function baoThu(el, ten) { if (!el) return; el.innerHTML = `<span>Thử thách đạt</span><b>${escH(ten)}</b>`; el.hidden = false; el.classList.remove('is-moi'); void el.offsetWidth; el.classList.add('is-moi'); }
+  const M = { thuHtml, moiThu, baoThu, luotNay, chuLuot, thoiGianDoc, chonCau, ghiSai, chuoi, moCau, choDoc, NHAC_LAI, MIEN_PHI, CAU_MOI_LUOT, luotSan, ghiTran, ghiDungChoi, nhoSai, onTruoc };
   global.EduArenaHoc = M; if (typeof module === 'object' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);
