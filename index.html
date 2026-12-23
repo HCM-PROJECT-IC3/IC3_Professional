@@ -59,6 +59,7 @@
   <!-- Trang chủ gọn + nổi khối nhẹ (neumorphic tiết chế) — nạp sau cùng để ghi đè lobby-skin/lobby-flat -->
   <link rel="stylesheet" href="css/lobby-soft.css">
   <link rel="stylesheet" href="css/y2k.css">
+  <link rel="stylesheet" href="css/lobby-polish.css">
 <link rel="stylesheet" href="css/motion.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="css/motion.css"></noscript>
 <link rel="preload" as="style" href="lib/fontawesome/css/fa.min.css" onload="this.onload=null;this.rel='stylesheet'">
@@ -90,6 +91,8 @@
     <!-- Nền + sơ đồ 3 vòng tròn đều tự vẽ, không dùng logo Certiport/IC3 hay logo phần mềm. Thanh trái (màn rộng, css/lobby-skin.css). -->
     <aside class="lobby-side" aria-label="Điều hướng">
       <div class="lobby-side-brand"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><div>EduQuiz <span>IC3</span></div></div>
+      <!-- Màn rộng: "Dành cho thầy cô" nằm ngay trên Trang chủ (12/2026; trước ở đáy thanh, bị đẩy khuất khi thanh dài). Menu mở xuống, nổi trên thanh. -->
+      <div class="lobby-side-top" id="lobbySideTop"></div>
       <button type="button" class="lobby-nav mu-tip" data-tip="Về màn chọn bài" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11.2l1.3 1.5L5 11.7V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-8.3l1.2 1 1.3-1.5z"/></svg> Trang chủ</button>
       <button type="button" class="lobby-nav mu-tip" data-tip="Xem các bài đã làm trên máy này" onclick="showRecords()"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Lịch sử bài làm</button>
       <!-- Khám phá máy tính: kể chuyện 3D theo cuộn (kham-pha-may-tinh.html), tiến độ đọc trên máy (js/kham-pha/kp-lobby.js) -->

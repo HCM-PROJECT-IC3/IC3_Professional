@@ -38,4 +38,13 @@ thu('thử thách hôm nay: cùng ngày cùng thử thách, đủ 4 môn trong t
   const p = { coins: 0 }, r1 = K.ghi(p, choi('day', 'de', () => true, GIOI.day), ngay), c1 = p.coins, r2 = K.ghi(p, choi('day', 'de', () => true, GIOI.day), ngay);
   assert.strictEqual(r1.thu, 15); assert.strictEqual(r2.thu, 0); assert.strictEqual(p.coins - c1, r2.xu); assert.strictEqual(K.ghi({ coins: 0 }, choi('day', 'de', () => true, GIOI.day)).thu, 0);
 });
+thu('thử thách trận: 2 việc học + 1 việc của môn, đổi theo trận, chấm khi hết trận, +2 xu mỗi việc', () => {
+  ['ro', 'day', 'sut', 'chay'].forEach((mon) => {
+    const T = K.tranMoi({ mon, muc: 'de' }); T.thu = K.thuTran(T, 0); assert.deepStrictEqual(T.thu.slice(0, 2).map((x) => x.id), ['tl', 'lien']); assert.notStrictEqual(K.thuTran(T, 1)[2].id, T.thu[2].id);
+  });
+  const T = K.tranMoi({ mon: 'sut', muc: 'de' }); T.thu = K.thuTran(T, 0); ['ok', 'ok', 'ok', 'sai', 'ok'].forEach((v) => { T.log.push({ ok: v === 'ok' }); if (v === 'ok') T.dung++; }); T.cau = T.toiDa; T.em = 3; T.ban = 1;
+  assert(!K.tienDoTran(T, T.thu[0], false).dat, 'tỉ lệ chỉ chấm khi hết trận'); assert(T.thu.every((x) => K.tienDoTran(T, x, true).dat));
+  const p = { coins: 0 }, r = K.ghi(p, T); assert.strictEqual(r.tt.filter((x) => x.dat).length, 3); assert.strictEqual(p.coins, r.xu); assert.strictEqual(p.tt.sut.thu, 1);
+  const U = K.tranMoi({ mon: 'chay', muc: 'de' }); U.thu = K.thuTran(U, 1); U.vap = 1; assert(!K.tienDoTran(U, U.thu[2], true).dat);
+});
 console.log(`arena-tt-core: ${dem} kiểm tra đạt`);

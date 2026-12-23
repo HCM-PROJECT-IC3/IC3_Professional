@@ -17,7 +17,6 @@
 .ar-body #arPacks > .ar-card:first-child { border-top: 0; padding-top: .4rem; }
 
 /* ── Học sinh vào phòng: 2 ô to, 1 nút ── */
-.ar-body .ar-join-stage { display: block; min-height: 0; padding: 0; background: none; }
 .ar-body .ar-join-card { width: min(27rem, 100%); max-width: none; margin: 1.6rem auto 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; }
 .ar-body .ar-join-title { justify-content: flex-start; margin: 0 0 .2rem; font-size: 1.6rem; font-weight: 700; }
 .ar-body .ar-join-face:empty { display: none; }

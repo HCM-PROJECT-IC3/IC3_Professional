@@ -1,0 +1,111 @@
+/* ============================================================
+   css/lobby-polish.css — trang chủ gọn và chắc tay hơn (12/2026). Nạp SAU css/y2k.css.
+     1. Thanh trái "Kết quả của em": 3 ô số liệu có màu riêng + dải "Tuần này" (7 ô T2 → CN)
+     2. Dải Sân trường: tranh viền mảnh bo góc (không xoay, không khung ảnh dán), khối bên phải (.ls-ben)
+        là nền đặc chứa thẻ sự kiện và nút "Vào sân" — chữ không nằm trên nền ô cờ
+     3. Bốn ô dưới cùng: nền đặc, viền rõ, mũi tên ›; hoa tuyết nền trang không lọt lên chữ
+   Phẳng: không đổ bóng lệch, không gradient, không phát sáng. Màu theo 3 bước: xanh dương, xanh lá, cam.
+   ============================================================ */
+
+/* ── 1. Kết quả của em ── */
+.lobby-me { padding-left: .15rem; padding-right: .15rem; }
+.lobby-me h2 { margin-bottom: .5rem; padding-left: .45rem; }
+.lobby-me h3 { padding-left: .45rem; }
+.lobby-me dl { gap: .35rem; }
+/* Ba dòng số liệu mảnh: vạch màu bên trái, nhãn bên trái, số bên phải. Gọn để thanh trái không phải cuộn ở màn thấp / phóng to. */
+.lobby-me dl > div, .lobby-me dl > div + div {
+  --m: var(--ic-blue, #1f78c8);
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .4rem .6rem .4rem .55rem;
+  border: 1px solid color-mix(in srgb, var(--m) 25%, var(--glass-line)); border-left: 4px solid var(--m); border-radius: 8px;
+  background: color-mix(in srgb, var(--m) 7%, var(--glass));
+}
+.lobby-me dl > .lm-chuoi { --m: var(--ic-orange, #e07b1a); }
+.lobby-me dl > .lm-on { --m: var(--ic-green, #2f8a52); }
+.lobby-me dt { min-width: 0; font-size: max(14px, .84rem); line-height: 1.25; color: var(--sky-ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lobby-me dd { flex: none; font-size: 1.15rem; line-height: 1.1; }
+
+/* Tuần này: 7 ô, đã học thì tô xanh lá, hôm nay viền đậm */
+.lobby-me .lm-tuan { padding: 0 .3rem; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; margin: 0 0 .2rem; }
+.lobby-me .lm-tuan span { display: grid; justify-items: center; gap: .25rem; font-size: max(12px, .72rem); font-weight: 700; color: var(--sky-sub); }
+.lobby-me .lm-tuan i { width: 100%; max-width: 1.6rem; aspect-ratio: 1; border-radius: 6px; border: 1.5px solid var(--glass-line); background: transparent; }
+.lobby-me .lm-tuan .is-co i { background: var(--ic-green, #2f8a52); border-color: var(--ic-green, #2f8a52); }
+.lobby-me .lm-tuan .is-nay { color: var(--sky-ink); }
+.lobby-me .lm-tuan .is-nay i { border: 2px solid var(--sky-ink); }
+.lobby-me .lm-tuan .is-co.is-nay i { border-color: var(--sky-ink); }
+
+/* ── 2. Dải Sân trường ── */
+#lobby .ls-san.co-y2k .ls-canh { border: 3px solid var(--glass); border-radius: 12px; box-shadow: none; transform: none; overflow: hidden; }
+.ls-ben { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+#lobby .ls-san.co-y2k .ls-ben { padding: 1rem; border: 1px solid var(--glass-line); border-radius: 14px; background: var(--glass); }
+#lobby .ls-san.co-y2k .ls-sk {
+  transform: none; box-shadow: none; border: 1px solid color-mix(in srgb, var(--sk) 35%, var(--glass-line)); border-left: 5px solid var(--sk);
+  border-radius: 10px; background: color-mix(in srgb, var(--sk) 9%, var(--glass));
+}
+#lobby .ls-san.co-y2k .ls-sk-dem { border-radius: 8px; }
+#lobby .lobby-card > .lobby-col-more > .ls-san.co-y2k .ls-di,
+#lobby .ls-san.co-y2k .ls-di {
+  display: flex; align-items: center; justify-content: center; gap: .4rem; width: 100%; box-sizing: border-box; min-height: 3rem; padding: .6rem 1rem;
+  border-radius: 10px; box-shadow: none; transform: none; background: #eaba36; color: #1e1c16; font-size: 1.1rem; font-weight: 800; text-decoration: none;
+}
+#lobby .ls-san.co-y2k .ls-di::after { content: "\203A"; font-size: 1.5rem; line-height: 1; margin-top: -.15rem; transition: transform .15s ease; }
+#lobby .lobby-card > .lobby-col-more > .ls-san.co-y2k:hover .ls-di { background: #f2c84e; box-shadow: none; transform: none; text-decoration: none; }
+#lobby .ls-san.co-y2k:hover .ls-di::after { transform: translateX(3px); }
+#lobby .ls-san.co-y2k:hover { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+
+@media (min-width: 1200px) {
+  /* [tranh | khối bên phải]: khối bên phải là 1 ô lưới, nằm giữa theo chiều cao */
+  #lobby .lobby-card > .lobby-col-more > .ls-san:has(.ls-sk) .ls-ben { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+}
+@media (max-width: 1199px) {
+  .ls-san .ls-ben { order: 5; flex: 1 1 100%; }
+  .ls-san .ls-ben .ls-sk { order: 0; flex: none; }
+}
+@media (prefers-reduced-motion: reduce) { #lobby .ls-san.co-y2k .ls-di::after { transition: none; } }
+
+/* ── 3. Bốn ô dưới cùng (màn rộng; điện thoại giữ kiểu danh sách) ── */
+@media (min-width: 601px) {
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) {
+    background: var(--glass) !important; border: 1px solid var(--glass-line) !important; border-radius: 12px; transition: border-color .15s ease, transform .15s ease;
+  }
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::after {
+    content: "\203A"; margin-left: auto; padding-left: .5rem; font-size: 1.5rem; line-height: 1; color: var(--sky-sub);
+  }
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn):hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--glass-line)); transform: translateY(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn):hover { transform: none; }
+}
+
+/* ── 4. "Dành cho thầy cô" ở đầu thanh trái (trên Trang chủ): nút rộng bằng thanh, menu mở xuống, nổi trên thanh, không đẩy gì ── */
+.lobby-side-top:empty, .lobby-side-foot:empty { display: none; }
+#lobby .lobby-side-top { position: relative; z-index: 20; margin: 0 0 .45rem; }
+#lobby .lobby-side-top .lobby-staff { position: relative; margin: 0; display: block; background: none; }
+#lobby .lobby-side-top .lobby-staff-label {
+  display: flex; align-items: center; gap: .5rem; width: 100%; box-sizing: border-box; padding: .55rem .55rem; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--glass-line); background: transparent; box-shadow: none; color: var(--sky-ink); font-size: max(14px, .84rem); font-weight: 700; white-space: nowrap; gap: .4rem;
+}
+#lobby .lobby-side-top .lobby-staff-label > i:first-child { color: var(--ic-blue, #1f78c8); }
+#lobby .lobby-side-top .lobby-staff-label:hover, #lobby .lobby-side-top .lobby-staff[open] > .lobby-staff-label {
+  border-color: color-mix(in srgb, var(--ic-blue, #1f78c8) 55%, var(--glass-line)); background: color-mix(in srgb, var(--ic-blue, #1f78c8) 10%, transparent); box-shadow: none;
+}
+#lobby .lobby-side-top .lobby-staff-chev { margin-left: auto; flex: none; font-size: 12px; transform: none; }
+#lobby .lobby-side-top .lobby-staff[open] .lobby-staff-chev { transform: rotate(180deg); }
+#lobby .lobby-side-top .lobby-staff-links {
+  position: absolute; top: calc(100% + .3rem); left: 0; right: 0; width: auto; max-width: none; display: grid; gap: .1rem; padding: .35rem;
+  border: 1px solid var(--glass-line); border-radius: 12px; background: var(--glass); box-shadow: 0 10px 24px rgba(0, 0, 0, .22);
+}
+#lobby .lobby-side-top .lobby-staff-btn { min-height: 2.4rem; padding: .35rem .6rem; border-radius: 8px; font-size: max(14px, .85rem); font-weight: 600; white-space: nowrap; color: var(--sky-ink); }
+
+/* Màn vừa (601–1199px, ví dụ máy 1180px): [tranh to | khối sự kiện + nút] — trước đây tranh chỉ còn 210px giữa mảng ô cờ lớn */
+@media (min-width: 601px) and (max-width: 1199px) {
+  #lobby .ls-san:has(.ls-ben) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem); column-gap: 1.1rem; align-items: center; }
+  #lobby .ls-san:has(.ls-ben) .ls-canh { width: 100%; height: auto; max-height: none; aspect-ratio: 200 / 92; }
+  #lobby .ls-san:has(.ls-ben) .ls-ben { order: 0; }
+  #lobby .ls-san:has(.ls-ben) .ls-di { display: flex; }
+}
+/* 601–899px: 4 ô dưới chia 2 cột (1 hàng 4 ô thì chữ gãy dòng, bị cắt) */
+@media (min-width: 601px) and (max-width: 899px) {
+  #lobby .lobby-card .lobby-col-more > .lobby-extras:not(.lobby-more-panel) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
