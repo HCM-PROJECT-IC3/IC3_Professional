@@ -104,7 +104,9 @@ Góc học tập, Sổ tay câu sai, mục tiêu tuần đang nằm trong `local
    Thầy cô kể chuyện cho việc chính, có việc phụ, vệt chân, la bàn. Bản đồ sà thẳng vào phòng. 0 Firebase.
    G7 (25/12/2026): hai phòng khu sau (Phòng Mạng, Phòng Điều tra) đi vào được qua lối thông và sân sau, mở theo nhánh kỹ năng,
    trong phòng mở trận Phòng thủ dữ liệu / Thám tử mạng. Thầy cô đi lại theo đồ thị đường đi, em đến gần thì dừng.
-   Tiếp theo có thể làm: thêm chương 2 trong `data/nhiem-vu/`, nướng ánh sáng nội thất trong Blender.
+   Chương 2 (25/12/2026, `data/nhiem-vu/chuong-2.json`): "Thư lạ gửi đến trường", mở sau Bảng tin, ghép lên chương 1
+   (`EduArenaNvCore.gop`). Có 3 việc phụ mới ở Lớp học, Phòng Mạng và Phòng Điều tra.
+   Tiếp theo có thể làm: chương 3, nướng ánh sáng nội thất trong Blender.
 
 ## 5. Thứ tự đề xuất
 

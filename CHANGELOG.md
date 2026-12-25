@@ -23,6 +23,20 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 25/12/2026 — Chương nhiệm vụ 2: Thư lạ gửi đến trường
+
+**Firebase / Apps Script: 0 thay đổi.** Thêm một tệp tĩnh `data/nhiem-vu/chuong-2.json` (khoảng 7 KB), tải một lần cùng chương 1.
+
+- **Chương 2 mở sau khi em xem Bảng tin** (bước cuối của tuần đầu). Ở các việc trong ngày, thầy Tin học kể chuyện có thư lạ
+  giả danh nhà trường để xin mật khẩu và nhờ em giúp. Em bấm "Em nhận lời giúp thầy" thì từ lần sau thầy nói lời khác, không hỏi lại.
+  Cô thủ thư (ôn câu sai) và thầy Phòng Truyền thống (nhiệm vụ Hành trình) cũng kể theo chuyện này. Lựa chọn cách ôn ở chương 1 vẫn được nhớ.
+- **Ba việc phụ mới**, mỗi việc thưởng 5 xu một lần và có lời giải cho từng câu:
+  Mật khẩu của lớp (cô chủ nhiệm, Lớp học, 2 câu), Mạng phòng máy chậm (thầy Tin học, Phòng Mạng máy tính, 3 câu về mạng),
+  Bức thư lạ (cô Tổng phụ trách, Phòng Điều tra, 3 câu nhận ra thư lừa đảo). Việc ở phòng khu sau chỉ được giao khi phòng đó
+  đã mở theo nhánh kỹ năng, và chỉ ở cảnh 3D (tranh vẽ không có khu sau).
+- Sửa: trong cảnh 3D, vật của việc phụ (cả Sửa máy hỏng ở chương 1) từng đứng cùng chỗ với vật chính của phòng, nên nhãn và phím
+  Enter luôn chọn vật chính. Nay mỗi vật việc phụ có chỗ đứng riêng gần nó, em đi tới là thấy nhãn và bấm Enter được.
+
 ## 25/12/2026 — Hai phòng khu sau đi vào được, thầy cô đi lại (G7 của docs/PROMPT-NANG-CAP-3D-RPG.md)
 
 **Firebase / Apps Script: 0 thay đổi.** Không thêm lượt đọc, ghi, không thêm tệp tải về.

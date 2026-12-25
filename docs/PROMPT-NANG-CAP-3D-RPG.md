@@ -188,5 +188,6 @@ Giai đoạn 6:
 | G5 | Lời kể có lựa chọn, việc phụ, vệt chân, la bàn, thầy cô đổi chỗ theo buổi | `data/nhiem-vu/chuong-1.json`, `js/arena/arena-nv-core.js` |
 | G6 | Bản đồ sà thẳng vào phòng, dải Khu sau trường, điểm đưa đón trước cổng | `arena-san.js`, `s3-canh.js` |
 | G7 | Hai phòng khu sau đi vào được (mở theo nhánh kỹ năng, vào trận trong phòng), sân sau, thầy cô đi lại theo đường | `s3-canh.js` phongSau, `s3-mat-bang.js`, `arena-san.js`, `chuong-1.json` diLai |
+| Chương 2 | Thư lạ gửi đến trường: lời kể cho việc trong ngày, lời đổi theo lựa chọn (`lai`), 3 việc phụ mới (Lớp học, Phòng Mạng, Phòng Điều tra) | `data/nhiem-vu/chuong-2.json`, `arena-nv-core.js` gop, `arena-san.js` phuMo |
 
-Chưa làm (để đợt sau): chưa nướng ánh sáng nội thất trong Blender, chưa có chương nhiệm vụ 2. Lượt lượn mở đầu và đèn cửa kính buổi tối đã có từ trước.
+Chưa làm (để đợt sau): chưa nướng ánh sáng nội thất trong Blender, chưa có chương nhiệm vụ 3. Lượt lượn mở đầu và đèn cửa kính buổi tối đã có từ trước.
