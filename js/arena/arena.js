@@ -436,9 +436,11 @@
     const ticket = C.addDaily(profile(), correct, today());
     const tem = VN ? VN.stampNote(profile(), correct) : null; // tem của dịp lễ, hội đang diễn ra (js/arena/arena-viet.js)
     $('arTemNote').innerHTML = tem ? tem.html : '';
+    if (global.EduArenaRpgCore) global.EduArenaRpgCore.cong(profile(), correct); // kinh nghiệm nhập vai (arena-rpg-core.js)
     save();
     if (tem && tem.fresh) { refreshWallet(); toast(ticket ? `${tem.text}, thêm 1 vé mở hộp miễn phí` : tem.text); }
     else if (ticket) toast('Xong nhiệm vụ hôm nay: em nhận 1 vé mở hộp miễn phí');
+    if (global.EduArenaRpg) global.EduArenaRpg.bao(!!(ticket || (tem && tem.fresh))); // lên cấp, mở phòng mới
     return ticket;
   }
   function renderPacks(fresh) {

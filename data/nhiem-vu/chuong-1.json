@@ -1,0 +1,81 @@
+{
+  "id": "chuong-1",
+  "ten": "Tuần đầu ở trường mới",
+  "ghi": "G5 (docs/PROMPT-NANG-CAP-3D-RPG.md). Mỗi bước khớp một việc của EduArenaBanCore.nhiemVu (id), vẫn mỗi lúc một việc chính. ai: người kể (id trong KHU.san.ai của arena-san.js). Lời không có dấu chấm than, không emoji.",
+  "buoc": {
+    "tin1": {
+      "ai": "thay",
+      "ke": "Em là học sinh mới của lớp à. Phòng Tin học là chỗ đầu tiên em nên biết: mỗi trận luyện có 5 đến 10 câu, sai câu nào thầy giữ lại cho em ôn.",
+      "them": "Trận đầu em cứ chọn bộ câu dễ. Xong một trận là Thư viện mở cửa cho em.",
+      "chon": [["Em vào luyện ngay", "di"], ["Thầy kể thêm", "them"]]
+    },
+    "tv": {
+      "ai": "tt1",
+      "ke": "Cô giữ Sổ tay câu sai của cả trường. Cô hỏi em: em thích ôn kiểu nào?",
+      "chon": [["Ít mà chắc", "ghi:on:it"], ["Nhiều cho nhanh", "ghi:on:nhieu"]],
+      "dap": {
+        "on:it": "Vậy mỗi lần em ôn vài câu thôi, nhưng đọc kỹ lời giải. Vào Thư viện với cô nhé.",
+        "on:nhieu": "Được, nhưng câu nào sai hai lần thì em dừng lại đọc lời giải đã. Vào Thư viện với cô nhé."
+      }
+    },
+    "tin2": {
+      "ai": "thay",
+      "ke": "Em làm quen nhanh đấy. Thêm một trận nữa là thầy Phòng Truyền thống mở cửa cho em đi Hành trình IC3.",
+      "chon": [["Em vào luyện", "di"], ["Để lát nữa", "dong"]]
+    },
+    "tt": {
+      "ai": "tt2",
+      "ke": "Phòng Truyền thống giữ tấm bản đồ Hành trình IC3: bảy vùng kiến thức, mỗi vùng một chặng. Sao em lấy ở mỗi vùng sẽ làm nhánh kỹ năng của em lớn lên.",
+      "them": "Em bấm phím C ở sân trường là thấy bảy nhánh của mình. Vùng An toàn và bảo mật đủ sao thì khu sau trường mở thêm một phòng.",
+      "chon": [["Em xem bản đồ", "di"], ["Thầy kể thêm", "them"]]
+    },
+    "tin3": {
+      "ai": "thay",
+      "ke": "Còn một trận nữa là Bảng tin mở. Ở đó có lịch các ngày lễ và sổ tem của em.",
+      "chon": [["Em vào luyện", "di"], ["Để lát nữa", "dong"]]
+    },
+    "bt": {
+      "ai": "tpt",
+      "ke": "Em đã đi gần hết trường rồi. Bảng tin ở giữa hiên, cô dán lịch các ngày lễ và sổ tem ở đó.",
+      "chon": [["Em xem Bảng tin", "di"], ["Để sau", "dong"]]
+    },
+    "on": {
+      "ai": "tt1",
+      "ke": "Có câu đến hạn ôn rồi em ạ.",
+      "theo": { "on:it": "Em chọn ôn ít mà chắc, nên đọc kỹ lời giải từng câu nhé.", "on:nhieu": "Em chọn ôn nhiều, nhớ dừng lại ở câu sai hai lần." },
+      "chon": [["Em vào ôn", "di"], ["Để sau", "dong"]]
+    }
+  },
+  "phu": {
+    "sach": {
+      "ai": "tt1",
+      "phong": "tv",
+      "ten": "Tìm sách thất lạc",
+      "nho": "Cô thủ thư nhờ em tìm quyển Máy tính quanh em bị để nhầm giá.",
+      "loi": "Sáng nay có bạn trả quyển Máy tính quanh em nhưng để nhầm giá. Em vào Thư viện tìm giúp cô được không?",
+      "vat": ["Quyển sách lạc", 2.0, -6.5, 1.25],
+      "xong": "Đúng quyển này rồi. Cô cảm ơn em, cô tặng em 5 xu.",
+      "xu": 5
+    },
+    "may": {
+      "ai": "thay",
+      "phong": "tin",
+      "ten": "Sửa máy hỏng",
+      "nho": "Thầy Tin học nhờ em xem máy ở bàn cuối không lên hình.",
+      "loi": "Máy ở bàn cuối phòng Tin không lên hình. Em trả lời đúng ba câu về phần cứng là tìm ra lỗi đấy.",
+      "vat": ["Máy không lên hình", -1.6, -6.2, 1.15],
+      "xong": "Máy chạy lại rồi. Thầy cảm ơn em, thầy tặng em 5 xu.",
+      "xu": 5,
+      "cau": [
+        { "hoi": "Màn hình tối đen dù máy vẫn kêu. Em kiểm tra gì trước?", "chon": ["Dây nối màn hình với thân máy", "Cài lại hệ điều hành", "Thay bàn phím"], "dung": 0, "giai": "Lỗi hay gặp nhất là dây tín hiệu lỏng. Kiểm tra dây trước khi làm việc khó hơn." },
+        { "hoi": "Bộ phận nào xử lý lệnh, được gọi là bộ não của máy tính?", "chon": ["Ổ cứng", "Bộ xử lý (CPU)", "Màn hình"], "dung": 1, "giai": "CPU thực hiện các lệnh. Ổ cứng chỉ lưu dữ liệu." },
+        { "hoi": "Bộ nhớ nào mất dữ liệu khi tắt máy?", "chon": ["RAM", "Ổ cứng", "Thẻ nhớ"], "dung": 0, "giai": "RAM chỉ giữ dữ liệu khi máy đang chạy. Ổ cứng và thẻ nhớ giữ được cả khi tắt máy." }
+      ]
+    }
+  },
+  "lich": {
+    "ghi": "Thầy cô đổi chỗ theo buổi của cảnh (sáng giữ chỗ gốc). Toạ độ trò chơi 1280×430, đứng trên sân (y 306..416) hoặc trên hiên.",
+    "chieu": { "thay": [520, 340], "tt1": [780, 344], "cn": [150, 352] },
+    "toi": { "thay": [430, 300], "tt1": [905, 300], "cn": [110, 318] }
+  }
+}

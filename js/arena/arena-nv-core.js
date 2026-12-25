@@ -1,0 +1,61 @@
+/* ============================================================
+   js/arena/arena-nv-core.js — chuỗi nhiệm vụ kể chuyện và việc phụ của Sân trường (G5, docs/PROMPT-NANG-CAP-3D-RPG.md).
+   Hàm thuần, chạy được trong Node. Dữ liệu ở data/nhiem-vu/*.json (tải một lần, tệp tĩnh), giao diện ở arena-san.js.
+   Việc chính vẫn do EduArenaBanCore.nhiemVu quyết định (mỗi lúc MỘT việc); tệp này chỉ thêm lời kể, lựa chọn và việc phụ.
+     kiem(d)               → [] nếu dữ liệu hợp lệ, không thì danh sách lỗi (dùng trong kiểm thử)
+     ke(d, nv, p)          → { ai, chu, chon: [[nhãn, lệnh]] } lời kể cho việc chính nv (lệnh: di | them | dong | ghi:khoá:giá trị) hoặc null
+     ghi(p, lenh)          ghi lựa chọn "ghi:khoá:giá trị" vào p.nv.chon; trả khoá:giá trị
+     phuCua(d, p, aiId, mo) → việc phụ người này có thể giao (phòng đã mở, chưa nhận, chưa xong) hoặc null
+     nhan(p, id) / dangLam(p, id) / xong(p, id, d) → nhận việc phụ, hỏi đang làm, xong việc (thưởng xu MỘT lần) → số xu
+     lich(d, buoi)         → { aiId: [x, y] } chỗ đứng theo buổi của cảnh
+   Lưu trên hồ sơ biệt danh: p.nv = { chon: {}, phu: { id: 1 đang làm | 2 xong } }. 0 mạng ngoài tệp tĩnh, 0 Firebase.
+   ============================================================ */
+(function (global) {
+  'use strict';
+  const nvOf = (p) => { if (!p.nv || typeof p.nv !== 'object') p.nv = {}; if (!p.nv.chon) p.nv.chon = {}; if (!p.nv.phu) p.nv.phu = {}; return p.nv; };
+  const LENH = /^(di|them|dong|ghi:[a-z]+:[a-z]+)$/;
+
+  function kiem(d) {
+    const loi = [];
+    if (!d || typeof d !== 'object') return ['không có dữ liệu'];
+    Object.entries(d.buoc || {}).forEach(([id, b]) => {
+      if (!b.ai || !b.ke) loi.push(id + ': thiếu ai hoặc ke');
+      (b.chon || []).forEach((c) => { if (!Array.isArray(c) || !LENH.test(c[1])) loi.push(id + ': lệnh lạ ' + JSON.stringify(c)); if (c[1] === 'them' && !b.them) loi.push(id + ': có "them" mà không có lời'); if (/^ghi:/.test(c[1]) && !(b.dap && b.dap[c[1].slice(4)])) loi.push(id + ': thiếu lời đáp ' + c[1]); });
+    });
+    Object.entries(d.phu || {}).forEach(([id, v]) => {
+      if (!v.ai || !v.phong || !v.loi || !v.xong || !Array.isArray(v.vat) || v.vat.length !== 4) loi.push('phụ ' + id + ': thiếu trường');
+      if (!(v.xu >= 0 && v.xu <= 10)) loi.push('phụ ' + id + ': xu phải từ 0 đến 10');
+      (v.cau || []).forEach((q, i) => { if (!q.hoi || !Array.isArray(q.chon) || !(q.dung >= 0 && q.dung < q.chon.length)) loi.push('phụ ' + id + ' câu ' + i + ' sai'); });
+    });
+    const chu = JSON.stringify(d);
+    if (/!/.test(chu.replace(/"ghi":"[^"]*"/g, ''))) loi.push('có dấu chấm than');
+    if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}]/u.test(chu)) loi.push('có emoji');
+    return loi;
+  }
+  function ke(d, nv, p) {
+    const b = d && nv && d.buoc && d.buoc[nv.id];
+    if (!b) return null;
+    const chon = nvOf(p || {}).chon, them = b.theo ? Object.keys(b.theo).filter((k) => chon[k.split(':')[0]] === k.split(':')[1]).map((k) => b.theo[k]).join(' ') : '';
+    return { ai: b.ai, chu: b.ke + (them ? ' ' + them : ''), chon: (b.chon || []).slice(), them: b.them || '', dap: b.dap || {} };
+  }
+  function ghi(p, lenh) { const m = /^ghi:([a-z]+):([a-z]+)$/.exec(lenh || ''); if (!m) return ''; nvOf(p).chon[m[1]] = m[2]; return m[1] + ':' + m[2]; }
+  const dangLam = (p, id) => !!p && !!p.nv && !!p.nv.phu && p.nv.phu[id] === 1;
+  const daXong = (p, id) => !!p && !!p.nv && !!p.nv.phu && p.nv.phu[id] === 2;
+  function phuCua(d, p, aiId, mo) {
+    const ds = Object.entries((d && d.phu) || {}).filter(([id, v]) => v.ai === aiId && !daXong(p, id) && (!mo || mo(v.phong)));
+    return ds.length ? Object.assign({ id: ds[0][0] }, ds[0][1]) : null;
+  }
+  function nhan(p, id) { const n = nvOf(p); if (n.phu[id] !== 2) n.phu[id] = 1; return n.phu[id]; }
+  function xong(p, id, d) {
+    const n = nvOf(p); if (n.phu[id] === 2) return 0;
+    n.phu[id] = 2;
+    const xu = Math.max(0, Math.min(10, (d && d.phu && d.phu[id] && d.phu[id].xu) || 0));
+    p.coins = (p.coins || 0) + xu;
+    return xu;
+  }
+  function lich(d, buoi) { return (d && d.lich && d.lich[buoi] && typeof d.lich[buoi] === 'object') ? d.lich[buoi] : {}; }
+
+  const API = { kiem, ke, ghi, phuCua, nhan, dangLam, daXong, xong, lich };
+  global.EduArenaNvCore = API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -23,6 +23,34 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 25/12/2026 — Trường 3D liền một cảnh, lớp nhập vai, nhiệm vụ kể chuyện (G1–G6 của docs/PROMPT-NANG-CAP-3D-RPG.md)
+
+**Firebase / Apps Script: 0 thay đổi.** Không thêm lượt đọc, ghi nào. Mọi dữ liệu mới (cấp, lựa chọn, việc phụ) nằm trong hồ sơ
+biệt danh ở localStorage như xu và đồ. Chương nhiệm vụ là tệp tĩnh `data/nhiem-vu/chuong-1.json`, tải một lần.
+
+- **G1, mặt bằng trường:** `js/arena/san3d/s3-mat-bang.js` ghi khu, phòng, cửa, đồ thị đường đi và lý do đặt từng phòng.
+  Dữ liệu thuần, không cần three.js. Bản vẽ ở `docs/architecture/mat-bang-truong.svg` (`node scripts/mat-bang-svg.mjs`).
+  Khối xám Blender: `scripts/blender/mat-bang-xam.py`.
+- **G2, đi liền mạch (3D):** bấm cửa phòng thì em tự đi lên hiên, qua cửa vào trong rồi mới mở việc của phòng, không mờ màn hình.
+  Ra cổng cũng là đi bộ qua khung cổng. Em không đi xuyên tường: đi dọc theo tường.
+- **G3, phòng ngay trong cảnh:** trong phòng có trần, đèn, tường sơn trắng. Lần đầu vào thì máy quay nhìn quanh phòng ngay trong cảnh.
+  Đứng trong phòng có thẻ tên phòng (nút Vào, Nhìn quanh) và hàng nút sang phòng bên cạnh. Có nhãn vật để bấm (Ngồi vào máy…).
+- **G4, nhân vật:** phím C (hoặc nút Nhân vật) mở bảng cấp, kinh nghiệm, danh hiệu và 7 nhánh kỹ năng (7 vùng IC3).
+  Bảng còn có túi đồ (xu, vé, linh vật). Kinh nghiệm = câu đúng + 10 cho mỗi sao Hành trình, nên em cũ không bắt đầu từ 0.
+  Đủ bậc nhánh An toàn và bảo mật thì mở Phòng Điều tra (sang Thám tử mạng); nhánh Quản lý thông tin mở Phòng Mạng (Phòng thủ dữ liệu).
+  Lên cấp, mở phòng có một dòng báo. Không cộng điểm bài kiểm tra.
+- **G5, nhiệm vụ kể chuyện:** thầy cô kể chuyện cho việc chính và cho em chọn câu trả lời. Ví dụ cô thủ thư hỏi em thích ôn
+  "ít mà chắc" hay "nhiều cho nhanh", rồi lần sau nhắc theo lựa chọn đó. Thầy cô vẫn nói tin có ích như cũ (số câu đến hạn ôn, bộ vừa luyện).
+  Việc phụ: tìm sách thất lạc ở Thư viện; sửa máy hỏng ở Phòng Tin học bằng 3 câu phần cứng (sai thì đọc lời giải rồi thử lại).
+  Mỗi việc phụ thưởng 5 xu, chỉ một lần. 3D: vệt chân mờ trên sân theo đường đi thật, la bàn nhỏ ở góc ghi tên chỗ và số mét.
+  Thầy cô đứng chỗ khác theo buổi chiều, tối. Giới hạn 5 câu đố có xu mỗi ngày giữ nguyên.
+- **G6, bản đồ và sân trước:** Bản đồ nhà búp bê, bấm thẻ phòng đã mở thì máy quay sà xuống và em đứng luôn trong phòng, cùng một cảnh.
+  Trên cùng có dải Khu sau trường. Trước cổng có điểm đưa đón kiểu trường mới: mái sảnh phẳng trắng, trần gỗ nan, đèn âm trần sáng buổi tối,
+  vòng quay đầu sơn vàng, biển "Điểm đón trả học sinh". Điện thoại dọc dùng hàng Đi nhanh như cũ. Tranh vẽ 2D và `?3d=0/1` giữ nguyên.
+- Số lượt vẽ mỗi khung (máy thử): sân 122–132, trong phòng ~104, trước cổng 91 (ban ngày) và 130 (buổi tối). Chưa cần chia vùng tải.
+- Kiểm thử: `node js/arena/__tests__/{s3-mat-bang,arena-rpg-core,arena-nv-core}.test.js`. `cd tests/e2e && node run.mjs arena-san`: 130 kiểm tra.
+  Vài kiểm tra phím đi lại ở tranh vẽ 2D thỉnh thoảng trượt trên máy chậm. Chạy lại thì đạt; phần đó không đổi trong đợt này.
+
 ## 24/12/2026 — Sân trường lấp đầy màn rộng, nhãn rõ hơn, dựng lại cảnh bằng một lệnh
 
 - Màn rộng (từ 1500px): Sân trường dùng hết bề ngang, không còn hai dải trống hai bên. Thanh đầu trang thẳng mép với khung sân.
