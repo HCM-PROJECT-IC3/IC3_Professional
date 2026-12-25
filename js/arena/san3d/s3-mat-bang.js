@@ -32,11 +32,12 @@
     { id: 'dong', ten: 'Sân thể thao phía đông', hop: [6, HIEN, 18.6, CONG], tang: 0, viec: 'đường chạy, sân cầu lông, sân bóng rổ' },
     { id: 'hien', ten: 'Hiên dãy phòng', hop: [-16.8, TRUOC, 16.8, HIEN], tang: 1, viec: 'hành lang có mái nối mọi phòng, đi mưa không ướt' },
     { id: 'day', ten: 'Dãy phòng chức năng', hop: [-16.8, SAU, 16.8, TRUOC], tang: 1, viec: 'bốn phòng học và lối thông giữa' },
-    { id: 'sau', ten: 'Vườn sau', hop: [-6, -14, 6, SAU], tang: 0, viec: 'vườn chuối, giếng, chỗ dựng phòng mới sau này' },
+    { id: 'sau', ten: 'Vườn sau', hop: [-6, -16, 6, SAU], tang: 0, viec: 'vườn chuối, giếng, chỗ dựng phòng mới sau này' },
   ];
   /**
    * Phòng: hop trong nhà, cua = { x, z, huong } (huong = phía cửa mở ra: 'nam' là về phía sân), mo = số trận để mở (khớp
-   * EduArenaBanCore.PHONG), ly = lý do đặt ở đây. Phòng có du = true là phòng dự kiến (chưa dựng 3D, G4 mở bằng kỹ năng).
+   * EduArenaBanCore.PHONG), ly = lý do đặt ở đây. Phòng có du = true là phòng khu sau: G7 dựng 3D (s3-canh.js
+   * phongSau), cửa mở khi nhánh kỹ năng đủ bậc (arena-rpg-core.js). di = [x1, x2, z1]: lối đi trong phòng (tủ, bàn kê ngoài dải đó).
    */
   const PHONG = {
     tin: { ten: 'Phòng Tin học', hop: [-10.1, SAU, -1.62, TRUOC], tam: TAM.tin, mo: 0, ly: 'sát lối thông giữa, gần cổng nhất: việc đầu tiên của em là luyện câu hỏi ở đây' },
@@ -45,14 +46,14 @@
     lop: { ten: 'Lớp học', hop: [-16.8, SAU, -10.1, TRUOC], tam: TAM.lop, mo: 0, theoMa: true, ly: 'cuối dãy phía tây, yên tĩnh nhất; em vào theo mã thầy cô chiếu trên bảng, không cần tìm đường' },
     bt: { ten: 'Bảng tin', hop: [-3.4, -0.2, -1.4, .2], tam: tuNg(548, 0)[0], mo: 3, ngoai: true, ly: 'mép sân chính cạnh lối lên hiên, ai đi qua cũng thấy lịch ngày lễ' },
     tu: { ten: 'Phòng thay đồ', hop: [3.7, -2.4, 5.0, -1.5], tam: tuNg(803, 0)[0], mo: 0, ngoai: true, ly: 'trên hiên cạnh lối thông, giữa hai sân thể thao: thay đồ thể dục xong ra sân bên nào cũng gần' },
-    mang: { ten: 'Phòng Mạng máy tính', hop: [-5.5, -13.5, -.6, -9.4], tam: -3.05, mo: 0, du: true, nhanh: 'mang', ly: 'khu sau, đi qua lối thông: phòng máy chủ cần yên và mát, xa sân chơi' },
-    dt: { ten: 'Phòng Điều tra', hop: [.6, -13.5, 5.5, -9.4], tam: 3.05, mo: 0, du: true, nhanh: 'antoan', ly: 'khu sau, cạnh Phòng Mạng: tìm dấu vết an toàn thông tin cần máy chủ bên cạnh' },
+    mang: { ten: 'Phòng Mạng máy tính', hop: [-5.5, -15.1, -.6, -11.0], tam: -3.05, mo: 0, du: true, nhanh: 'mang', di: [-4.5, -1.0, -13.8], ly: 'khu sau, đi qua lối thông: phòng máy chủ cần yên và mát, xa sân chơi' },
+    dt: { ten: 'Phòng Điều tra', hop: [.6, -15.1, 5.5, -11.0], tam: 3.05, mo: 0, du: true, nhanh: 'antoan', di: [1.0, 4.5, -13.8], ly: 'khu sau, cạnh Phòng Mạng: tìm dấu vết an toàn thông tin cần máy chủ bên cạnh' },
   };
   Object.keys(PHONG).forEach((id) => {
     const p = PHONG[id];
     p.id = id; p.tang = p.ngoai || p.du ? (p.du ? 0 : 1) : 1;
     if (!p.ngoai && !p.du) p.cua = { x: r2(p.tam + 1.0), z: TRUOC, huong: 'nam' };
-    else if (p.du) p.cua = { x: r2(p.tam), z: -9.4, huong: 'bac' };
+    else if (p.du) p.cua = { x: r2(p.tam), z: p.hop[3], huong: 'nam' }; /* G7: cửa nhìn về phía dãy phòng trước, qua sân sau */
     else p.cua = { x: r2(p.tam), z: id === 'tu' ? -1.5 : .2, huong: 'nam' };
   });
 
@@ -60,7 +61,7 @@
   const NUT = {
     pho: [0, 13.2], cong: [0, CONG], sanGiua: [0, 5.6], coDo: [1.6, 1.9], bac: [0, .4], hienGiua: [0, ZH],
     sanTay: [-9.5, 4.6], sanDong: [9.5, 4.6], hienTay: [-16.3, ZH], hienDong: [16.3, ZH],
-    loi: [0, -4.6], sau: [0, -9.0],
+    loi: [0, -4.6], sau: [0, -9.4],
     // chỗ chơi trên sân (đúng KHU.san.cho trong arena-san.js, đổi qua tuNg)
     sut: tuNg(150, 382), day: tuNg(304, 384), chay: tuNg(858, 410), cau: tuNg(1000, 366), ro: tuNg(1186, 378),
   };
@@ -74,7 +75,7 @@
   const hang = [['hienTay', NUT.hienTay[0]], ['hienGiua', 0]];
   Object.keys(PHONG).forEach((id) => {
     const p = PHONG[id], c = p.cua;
-    if (p.du) { NUT['cua_' + id] = [c.x, c.z]; NUT['trong_' + id] = [c.x, r2((p.hop[1] + p.hop[3]) / 2)]; CANH.push(['sau', 'cua_' + id], ['cua_' + id, 'trong_' + id]); return; }
+    if (p.du) { NUT['cua_' + id] = [c.x, c.z]; NUT['trong_' + id] = [r2(c.x + (c.x < 0 ? .45 : -.45)), r2(c.z - 1.3)]; /* G7: đứng ở lối đi, vào cửa được hai bước; tủ, bảng ở trước mặt */ CANH.push(['sau', 'cua_' + id], ['cua_' + id, 'trong_' + id]); return; }
     if (p.ngoai) { NUT['cua_' + id] = id === 'tu' ? [c.x, ZH] : [c.x, .5]; if (id === 'tu') hang.push(['cua_tu', c.x]); else CANH.push(['bac', 'cua_bt'], ['coDo', 'cua_bt']); return; }
     NUT['hien_' + id] = [c.x, ZH]; NUT['chan_' + id] = [c.x, tuNg(0, 306)[1]]; NUT['cua_' + id] = [c.x, TRUOC]; NUT['trong_' + id] = [r2(p.tam + 1.75), -4.3]; /* trong phòng: đứng ở lối đi bên phải, bàn ghế ở nửa trái */
     hang.push(['hien_' + id, c.x]);
@@ -127,7 +128,14 @@
     if (z >= ZS && z <= ZY) return true;
     if (z >= -.3 && z < ZS) return !(x > -3.5 && x < -1.3 && z < .25); /* bậc hiên, trừ chân bảng tin */
     if (z >= -2.15 && z < -.3) return !(x > 3.62 && x < 5.08 && z < -1.42); /* hiên, trừ Phòng thay đồ */
-    if (z < -2.15 && z >= -5.2 && Math.abs(x) <= 1.35) return true; /* lối thông giữa */
+    if (z < -2.15 && z >= -7.8 && Math.abs(x) <= 1.35) return true; /* lối thông giữa, thông ra vườn sau (G7) */
+    if (z < -7.8 && z >= -11.0) return Math.abs(x) <= 5.8; /* sân sau lát gạch trước hai phòng khu sau */
+    for (const id of ['mang', 'dt']) {
+      const p = PHONG[id];
+      if (!mo || !mo[id] || z >= p.hop[3] || z < p.hop[1]) continue;
+      if (z >= p.hop[3] - .25) { if (Math.abs(x - p.cua.x) <= .55) return true; continue; } /* khung cửa kính */
+      if (z >= p.di[2] && x >= p.di[0] && x <= p.di[1]) return true;
+    }
     for (const id of ['lop', 'tin', 'tv', 'tt']) {
       const p = PHONG[id];
       if (!mo || !mo[id] || x < p.hop[0] || x > p.hop[2]) continue;
@@ -141,6 +149,7 @@
   function nutDau(x, z) {
     const k = khuCua(x, z), trong = PHONG[k] && !PHONG[k].ngoai;
     if (trong) return ganNhat(x, z, (n) => n === 'trong_' + k || n === 'cua_' + k);
+    if (k === 'sau' || (k === 'day' && z < -5.2 && Math.abs(x) <= 1.6)) return ganNhat(x, z, (n) => /^(loi|sau|cua_(mang|dt))$/.test(n)); /* G7: vườn sau */
     if (k === 'hien' || (k === 'day' && Math.abs(x) <= 1.6)) return ganNhat(x, z, (n) => /^(hien|cua_tu|loi)/.test(n) || (k === 'day' && n === 'loi'));
     return ganNhat(x, z, (n) => !/^(hien|cua_(lop|tin|tv|tt|tu|mang|dt)|trong_|loi|sau)/.test(n));
   }
@@ -157,7 +166,7 @@
   /** Bản vẽ SVG mặt bằng, nhìn từ trên xuống (bắc ở trên). o: { w, dau: [id phòng đã mở], noi: id nút "em đang ở", di: [id nút đường đi] } */
   function svg(o) {
     o = o || {};
-    const x0 = -20, z0 = -15, x1 = 20, z1 = 16.5, s = (o.w || 960) / (x1 - x0), W = (x1 - x0) * s, H = (z1 - z0) * s;
+    const x0 = -20, z0 = -17, x1 = 20, z1 = 16.5, s = (o.w || 960) / (x1 - x0), W = (x1 - x0) * s, H = (z1 - z0) * s;
     const P = (x, z) => `${r2((x - x0) * s)} ${r2((z - z0) * s)}`;
     const hop = (h, mau, net) => `<rect x="${r2((h[0] - x0) * s)}" y="${r2((h[1] - z0) * s)}" width="${r2((h[2] - h[0]) * s)}" height="${r2((h[3] - h[1]) * s)}" fill="${mau}" stroke="${net || '#4b5056'}" stroke-width="1.2"/>`;
     const chu = (x, z, t, c, dam) => `<text x="${r2((x - x0) * s)}" y="${r2((z - z0) * s)}" font-size="${c || 13}" text-anchor="middle" font-family="Arial, sans-serif" fill="#22313f"${dam ? ' font-weight="700"' : ''}>${t}</text>`;
@@ -172,7 +181,7 @@
       if (p.du) g = g.replace(/stroke-width="1.2"\/>$/, 'stroke-width="1.2" stroke-dasharray="5 4"/>');
       const cx = (p.hop[0] + p.hop[2]) / 2, cz = (p.hop[1] + p.hop[3]) / 2, nho = p.ngoai;
       if (!nho) g += chu(cx, cz, p.ten, p.du ? 12 : 14, 1);
-      if (!nho && (p.du || khoa)) g += chu(cx, cz + 1.1, p.du ? 'dự kiến' : 'còn khoá', 12);
+      if (!nho && (p.du || khoa)) g += chu(cx, cz + 1.1, p.du ? 'mở theo kỹ năng' : 'còn khoá', 12);
       g += `<line x1="${r2((p.cua.x - .8 - x0) * s)}" y1="${r2((p.cua.z - z0) * s)}" x2="${r2((p.cua.x + .8 - x0) * s)}" y2="${r2((p.cua.z - z0) * s)}" stroke="#f4b740" stroke-width="4"/>`;
     });
     g += chu(PHONG.bt.tam, 1.3, 'Bảng tin', 12) + chu(PHONG.tu.tam + .2, -2.9, 'Phòng thay đồ', 12);
@@ -182,7 +191,7 @@
     // cột cờ, cổng, tên khu
     g += `<circle cx="${r2((0 - x0) * s)}" cy="${r2((.42 - z0) * s)}" r="5" fill="#c62f25"/>` + chu(0, -.25 + 1.75, 'Cột cờ', 12);
     g += `<line x1="${r2((-3 - x0) * s)}" y1="${r2((CONG - z0) * s)}" x2="${r2((3 - x0) * s)}" y2="${r2((CONG - z0) * s)}" stroke="#4b5056" stroke-width="5"/>` + chu(0, CONG + 1.3, 'Cổng trường', 13, 1);
-    [['pho', 0, 15.3], ['san', 0, 8], ['tay', -12, 9.6], ['dong', 12, 9.6], ['hien', -5, -.7], ['sau', 0, -14.2]].forEach(([id, x, z]) => { g += chu(x, z, KHU.find((k) => k.id === id).ten, 12); });
+    [['pho', 0, 15.3], ['san', 0, 8], ['tay', -12, 9.6], ['dong', 12, 9.6], ['hien', -5, -.7], ['sau', 0, -16.2]].forEach(([id, x, z]) => { g += chu(x, z, KHU.find((k) => k.id === id).ten, 12); });
     return g + '</svg>';
   }
 

@@ -92,6 +92,10 @@
     M.nhinEm = (id) => { const n = M.nv[id]; if (n && emNv && n.tu !== 'xom') n.quay(Math.atan2(emNv.goc.position.x - n.X, emNv.goc.position.z - n.Zz)); };
     M.thoiNhin = (id) => { const n = M.nv[id]; if (n && n.tu !== 'di') n.quay(n.huong0); };
     M.dien = (id, kieu, ms) => { const n = M.nv[id]; if (n) n.dien(kieu, ms); };
+    /** G7: người id đi theo chuỗi điểm ds = [[X, Z] mét] (đường của s3-mat-bang.js), tới nơi gọi xong(). dung(id, true) dừng tại chỗ, false đi tiếp. */
+    M.diDuong = (id, ds, xong) => { const n = M.nv[id]; if (!n || !ds || !ds.length) return false; n.dich = { ds: ds.map((p) => [p[0], p[1]]), xong, lai: 1, dung: false }; return true; };
+    M.dungDi = (id, on) => { const n = M.nv[id]; if (n && n.dich && n.dich.lai) n.dich.dung = !!on; };
+    M.viTriNv = (id) => { const n = M.nv[id]; return n ? [n.X, n.Zz, !!(n.dich && n.dich.lai)] : null; };
     M.di = (id, x, xong) => { const n = M.nv[id]; if (!n) { xong(); return; } n.dich = { X: X(x), xong }; };
     M.daCau = (tu, den, xong) => { const C = M.C, a = M.nv[tu], b = M.nv[den]; if (!C.cau || !a || !b) { xong(); return; } a.quay(Math.atan2(b.X - a.X, b.Zz - a.Zz)); b.quay(Math.atan2(a.X - b.X, a.Zz - b.Zz)); C.cau.bay = { t: -.45, a, b, xong, da: false, den }; };
     M.trong = () => { M.rung = .62 * 3; };
@@ -113,7 +117,7 @@
       g.goc.position.set(ex, g.yNen, ez); g.v += (v - g.v) * (1 - Math.exp(-dt * 12)); if (v > .25) { g.tu = 'di'; g.ph += Math.min(nhich, .5) / (v > 3 ? 1.75 : 1.15) * PI * 2; g.quay(Math.atan2(vx, vz)); const b = Math.floor(g.ph / PI); if (b !== g.b && v > 2.6 && !S3.chung.uUot.value) { C.bui.them(ex - vx * .04, 0, ez - vz * .04, 0, .7); } g.b = b; } else if (g.tu === 'di') { g.tu = 'dung'; g.ph = 0; }
       if (S.nhin && v < .25) { const n = M.nv[S.nhin]; if (n) g.quay(Math.atan2(n.X - ex, n.Zz - ez)); }
       g.khung(dt);
-      for (const id in C.nv) { const n = C.nv[id]; if (n.dich) { const d = n.dich.X - n.X, b = 1.15 * dt; if (Math.abs(d) <= b) { n.X = n.dich.X; const x = n.dich.xong; n.dich = null; n.tu = n.tu0; n.v = 0; x(); } else { n.X += Math.sign(d) * b; n.tu = 'di'; n.v = 1.15; n.ph += b / 1.05 * PI * 2; n.quay(Math.sign(d) * PI / 2); } } n.goc.position.set(n.X, C.D.caoNen(n.Zz), n.Zz); if (Math.abs(n.X - tam.x) < 15 || M.b > .05) n.khung(M.yen ? 0 : dt); }
+      for (const id in C.nv) { const n = C.nv[id]; if (n.dich && n.dich.ds) { const q = n.dich.ds[0], dX = q[0] - n.X, dZ = q[1] - n.Zz, l = Math.hypot(dX, dZ), b = .95 * dt; if (n.dich.dung) { n.tu = n.tu0; n.v = 0; } else if (l <= b) { n.X = q[0]; n.Zz = q[1]; n.dich.ds.shift(); if (!n.dich.ds.length) { const x = n.dich.xong; n.dich = null; n.tu = n.tu0; n.v = 0; if (x) x(); } } else { n.X += dX / l * b; n.Zz += dZ / l * b; n.tu = 'di'; n.v = .95; n.ph += b / 1.05 * PI * 2; n.quay(Math.atan2(dX, dZ)); } } /* G7: đi theo chuỗi điểm của mặt bằng */ else if (n.dich) { const d = n.dich.X - n.X, b = 1.15 * dt; if (Math.abs(d) <= b) { n.X = n.dich.X; const x = n.dich.xong; n.dich = null; n.tu = n.tu0; n.v = 0; x(); } else { n.X += Math.sign(d) * b; n.tu = 'di'; n.v = 1.15; n.ph += b / 1.05 * PI * 2; n.quay(Math.sign(d) * PI / 2); } } n.goc.position.set(n.X, C.D.caoNen(n.Zz), n.Zz); if (Math.abs(n.X - tam.x) < 15 || M.b > .05) n.khung(M.yen ? 0 : dt); }
       if (dem % 2 === 0 && !M.yen) C.D.co.forEach((c) => S3.layCo(c, tg, gio)); else if (M.yen && dem < 3) C.D.co.forEach((c) => S3.layCo(c, 1.2, 1));
       if (!M.yen) C.hat(dt, tg); C.bui.khung(dt); if (C.se) C.se.khung(dt, tg);
       if (C.cau) { const c = C.cau, n = C.nv[c.o], k = c.bay; if (k) { k.t += dt; if (k.t > -.22 && !k.da) { k.da = true; k.a.dien('da', 620); } const u = kep(k.t / 1.15, 0, 1), dau = (p, q2) => { const r = Math.atan2(q2.X - p.X, q2.Zz - p.Zz); return [p.X + Math.sin(r) * .42, p.Zz + Math.cos(r) * .42]; }, a = dau(k.a, k.b), b = dau(k.b, k.a); c.g.position.set(a[0] + (b[0] - a[0]) * u, .32 + 4 * u * (1 - u) * 2.3, a[1] + (b[1] - a[1]) * u); c.g.rotation.set(u * 5, u * 3, (1 - 2 * u) * .9); if (u >= 1) { c.bay = null; c.o = k.den; k.b.dien('da', 520); k.xong(); } } else if (n) { c.g.position.set(n.X + Math.sin(n.gocQuay) * .34, .03, n.Zz + Math.cos(n.gocQuay) * .34); c.g.rotation.set(0, 0, .5); } }
@@ -136,12 +140,14 @@
       // trong phòng (mặt bằng s3-mat-bang.js): máy theo em vào qua cửa, đứng sát tường trước phía trong, thấp hơn, góc rộng hơn; không xuyên tường
       const MB = global.EduMatBang, kv = MB && S.khu === 'san' && ez < -2.45 ? MB.khuCua(ex, ez) : null, ph = kv && MB.PHONG[kv] && !MB.PHONG[kv].ngoai ? MB.PHONG[kv] : null;
       M.vaoTrong += ((ph ? 1 : 0) - (M.vaoTrong || 0)) * (datNgay ? 1 : 1 - Math.exp(-dt * 4)); const tg = em(kep(M.vaoTrong, 0, 1));
-      const D = (hep ? 7.4 : 6.7) * (1 - .62 * M.tien), lim = 13.4 + 2.6 * tg, tx = kep(ex + kep(vx * .24, -1.1, 1.1), -lim, lim), g = M.goc * (1 - tg) - tx * .012 * (1 - tg), H = 2.05 - .35 * M.tien - .3 * tg, b = em(kep(M.b, 0, 1));
+      const oSau = !ph && MB && S.khu === 'san' && ez < -7.75; M.vaoSau = (M.vaoSau || 0) + ((oSau ? 1 : 0) - (M.vaoSau || 0)) * (datNgay ? 1 : 1 - Math.exp(-dt * 4)); const ts = em(kep(M.vaoSau, 0, 1)); /* G7: vườn sau */
+      const D = (hep ? 7.4 : 6.7) * (1 - .62 * M.tien), lim = 13.4 + 2.6 * tg, tx = kep(ex + kep(vx * .24, -1.1, 1.1), -lim, lim), g = M.goc * (1 - tg) - tx * .012 * (1 - tg), H = 2.05 - .35 * M.tien - .3 * tg + .75 * ts, b = em(kep(M.b, 0, 1));
       let ax = tx + Math.sin(g) * D, az = ez + Math.cos(g) * D;
-      if (ph) { az = Math.min(az, -2.72); ax = kep(ax, ph.tam - 2.35, ph.tam + 2.4); M.phong = ph.id; } else M.phong = '';
+      if (ph) { az = Math.min(az, ph.hop[3] - .32); ax = ph.du ? kep(ax, ph.hop[0] + .4, ph.hop[2] - .4) : kep(ax, ph.tam - 2.35, ph.tam + 2.4); M.phong = ph.id; } else M.phong = '';
+      if (oSau) { az = Math.min(az, -8.0); ax = ax * .4; } /* G7: vườn sau: máy đứng dưới mái hiên sau của dãy phòng (cao, góc rộng, nhìn thấy cả hai cửa), không lùi vào lối thông, không xuyên tường */
       const bk = Math.max(1, 1.95 / (M.w / M.h)), bm = banMay(), sx = bm ? bm.vi[0] : 0, sy = bm ? bm.vi[1] : 14.5 * bk, sz = bm ? bm.vi[2] : 21 * bk + 1.5;
       _p.set(ax + (sx - ax) * b, H + (sy - H) * b, az + (sz - az) * b); _q.set((tx - Math.sin(g) * 2) * (1 - b) + (bm ? bm.nhin[0] : 0) * b, (1.52 + .1 * M.tien) * (1 - b) + (bm ? bm.nhin[1] : .8) * b, (ez - Math.cos(g) * 2.4) * (1 - b) + (bm ? bm.nhin[2] : 1.2) * b);
-      vt.lerp(_p, b > .02 && b < .98 ? 1 : k); tam.lerp(_q, b > .02 && b < .98 ? 1 : k); datNgay = false; cam.position.copy(vt); cam.lookAt(tam); cam.fov = (hep ? 44 : 38) + 16 * tg + (bm ? (bm.goc - 38) * b : 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      vt.lerp(_p, b > .02 && b < .98 ? 1 : k); tam.lerp(_q, b > .02 && b < .98 ? 1 : k); datNgay = false; cam.position.copy(vt); cam.lookAt(tam); cam.fov = (hep ? 44 : 38) + 16 * tg + 20 * ts + (bm ? (bm.goc - 38) * b : 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     }
     // Khung ngoài màn hình, trang ẩn, có hộp thoại mở: ngừng vẽ
     let io = null; M.thay = true;

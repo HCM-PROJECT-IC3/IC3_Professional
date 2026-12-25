@@ -23,6 +23,20 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 25/12/2026 — Hai phòng khu sau đi vào được, thầy cô đi lại (G7 của docs/PROMPT-NANG-CAP-3D-RPG.md)
+
+**Firebase / Apps Script: 0 thay đổi.** Không thêm lượt đọc, ghi, không thêm tệp tải về.
+
+- **Phòng Mạng máy tính, Phòng Điều tra** (cảnh 3D): hai nhà một tầng mái bằng ở khu sau, đi bộ tới qua lối thông giữa dãy phòng
+  và một sân sau lát gạch. Cửa kính mở khi nhánh kỹ năng đủ bậc (Quản lý thông tin, An toàn và bảo mật, bậc 2); chưa đủ thì cửa
+  đóng, trên kính ghi "Mở theo kỹ năng". Phòng Mạng có tủ máy chủ đèn xanh vàng; Phòng Điều tra có bảng ghim manh mối nối dây đỏ.
+  Đứng trước tủ, trước bảng bấm Enter là vào trận Phòng thủ dữ liệu / Thám tử mạng. Thẻ tên phòng có hàng nút sang phòng kia
+  (em đi bộ qua sân sau) và về dãy phòng trước. Trên Bản đồ, dải "Khu sau trường" bấm được: em đứng luôn trong phòng đó.
+- **Thầy cô đi lại** (5 người, dữ liệu `diLai` trong `data/nhiem-vu/chuong-1.json`): đi theo đường của mặt bằng ra trước cửa
+  phòng mình, cột cờ, đứng một lúc rồi về chỗ theo buổi; mỗi lúc nhiều nhất 2 người rời chỗ. Em đến gần hoặc nói chuyện thì
+  dừng lại, quay sang em. Tranh vẽ: đi ngang trên dải sân. Máy đặt giảm chuyển động: thầy cô đứng yên.
+- Tên phòng trên thẻ dùng Times New Roman trước Georgia: Georgia thiếu chữ "ề" nên "Điều", "Truyền" bị tách dấu.
+
 ## 25/12/2026 — Trường 3D liền một cảnh, lớp nhập vai, nhiệm vụ kể chuyện (G1–G6 của docs/PROMPT-NANG-CAP-3D-RPG.md)
 
 **Firebase / Apps Script: 0 thay đổi.** Không thêm lượt đọc, ghi nào. Mọi dữ liệu mới (cấp, lựa chọn, việc phụ) nằm trong hồ sơ

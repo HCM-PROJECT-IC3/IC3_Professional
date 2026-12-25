@@ -102,8 +102,9 @@ Góc học tập, Sổ tay câu sai, mục tiêu tuần đang nằm trong `local
 9. ✅ **Trường 3D nhập vai** (25/12/2026, G1–G6 trong `docs/PROMPT-NANG-CAP-3D-RPG.md`). Mặt bằng có đồ thị đường đi (`s3-mat-bang.js`).
    Em đi bộ liền mạch vào phòng, phòng dựng ngay trong cảnh. Có cấp và 7 nhánh kỹ năng theo vùng IC3 (phím C).
    Thầy cô kể chuyện cho việc chính, có việc phụ, vệt chân, la bàn. Bản đồ sà thẳng vào phòng. 0 Firebase.
-   Tiếp theo có thể làm: dựng thật hai phòng khu sau (Phòng Mạng, Phòng Điều tra) để đi vào được; thêm chương 2 trong `data/nhiem-vu/`.
-   Có thể cho thầy cô đi lại giữa các chỗ trên đồ thị đường đi (hiện chỉ đổi chỗ theo buổi), và nướng ánh sáng nội thất trong Blender.
+   G7 (25/12/2026): hai phòng khu sau (Phòng Mạng, Phòng Điều tra) đi vào được qua lối thông và sân sau, mở theo nhánh kỹ năng,
+   trong phòng mở trận Phòng thủ dữ liệu / Thám tử mạng. Thầy cô đi lại theo đồ thị đường đi, em đến gần thì dừng.
+   Tiếp theo có thể làm: thêm chương 2 trong `data/nhiem-vu/`, nướng ánh sáng nội thất trong Blender.
 
 ## 5. Thứ tự đề xuất
 

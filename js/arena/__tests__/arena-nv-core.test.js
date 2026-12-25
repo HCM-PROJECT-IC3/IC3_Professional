@@ -37,5 +37,11 @@ assertEq('xong việc phụ: thưởng 5 xu một lần, lần sau 0', [N.xong(h
 assertEq('xong rồi thì không giao lại', N.phuCua(D, hs, 'thay', mo), null);
 assertEq('máy hỏng có 3 câu phần cứng, mỗi câu có lời giải', D.phu.may.cau.length === 3 && D.phu.may.cau.every(function (q) { return q.giai; }), true);
 assertEq('lịch buổi chiều có chỗ cho thầy Tin, buổi lạ thì rỗng', [Array.isArray(N.lich(D, 'chieu').thay), N.lich(D, 'xyz')], [true, {}]);
+// G7: thầy cô đi lại theo đường của mặt bằng
+require(path.join(__dirname, '..', 'san3d', 's3-mat-bang.js'));
+var MB = globalThis.EduMatBang, DL = N.diLai(D);
+assertEq('đi lại: mỗi người là thầy cô có trong sân, mỗi chỗ là nút của mặt bằng', Object.keys(DL).every(function (id) { return aiCo.indexOf(id) >= 0 && DL[id].every(function (n) { return !!MB.NUT[n]; }); }), true);
+assertEq('đi lại: không ai đi vào trong phòng hay ra khu sau (chỉ sân, bậc, hiên)', Object.keys(DL).every(function (id) { return DL[id].every(function (n) { return !/^(trong_|cua_|loi|sau)/.test(n); }); }), true);
+assertEq('đi lại: dữ liệu lạ thì báo lỗi, khoá ghi bỏ qua', [N.kiem({ diLai: { thay: [1] } }).length > 0, Object.keys(N.diLai({ diLai: { ghi: 'x', a: ['coDo'] } }))], [true, ['a']]);
 console.log(failures ? failures + ' FAIL' : 'ALL PASS');
 process.exitCode = failures ? 1 : 0;
