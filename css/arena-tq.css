@@ -8,7 +8,6 @@ html.tq-mo { overflow: hidden; }
 .tq::backdrop { background: #dcebf6; }
 .tq-cuon { position: relative; height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scroll-snap-type: y proximity; outline: none; }
 .tq-dinh { position: sticky; top: 0; height: 100vh; height: 100dvh; margin-bottom: -100vh; margin-bottom: -100dvh; overflow: hidden; pointer-events: none; }
-.tq-dinh > .tq-dau { pointer-events: auto; }
 
 /* ── Cảnh 3D: điểm nhìn lệch phải trên màn rộng (thẻ chữ ở bên trái), lệch lên trên ở điện thoại (thẻ chữ ở dưới) ── */
 .tq-canh { position: absolute; inset: 0; perspective-origin: 62% 50%; }
@@ -74,13 +73,16 @@ html.tq-mo { overflow: hidden; }
 .tq-nhap b { margin-top: 6px; padding: 6px; border-radius: 6px; background: #15803d; color: #ffffff; text-align: center; }
 
 /* ── Đầu trang: tên phòng, chấm các chặng, Bỏ qua / Đóng; thanh tiến độ ── */
-.tq-dau { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: 1rem; padding: .55rem 1rem; background: #ffffff; border-bottom: 2px solid #1f2a37; }
+.tq-dau { position: absolute; left: 0; right: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 1rem; padding: .55rem 1rem; background: #ffffff; border-bottom: 2px solid #1f2a37; }
 .tq-dau > b { display: flex; align-items: center; gap: .55rem; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tq-dau > b i { flex: none; width: 14px; height: 14px; border-radius: 3px; }
-.tq-cham { display: flex; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
-.tq-cham button { display: block; width: 28px; height: 10px; padding: 0; border: 2px solid #1f2a37; border-radius: 3px; background: #ffffff; cursor: pointer; }
-.tq-cham button.is-qua { background: var(--mau, #2f7fc4); }
-.tq-cham button[aria-current] { background: #1f2a37; }
+.tq-cham { display: flex; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; min-width: 0; }
+/* Nút chặng có tên ngắn (giai đoạn 3, KE-HOACH.md): như hàng nút phòng của mẫu nhà, màn hẹp chỉ còn số */
+.tq-cham button { display: flex; align-items: center; gap: .35rem; min-height: 36px; padding: .2rem .65rem .2rem .3rem; border: 2px solid #1f2a37; border-radius: 999px; background: #ffffff; color: #1f2a37; font: 600 .875rem/1 Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.tq-cham button b { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #eef1f4; font-size: .875rem; }
+.tq-cham button.is-qua b { background: var(--mau, #2f7fc4); color: #ffffff; }
+.tq-cham button[aria-current] { background: #f4c84a; }
+.tq-cham button:hover { background: #f3f5f7; } .tq-cham button[aria-current]:hover { background: #f0bf36; }
 .tq-cham button:focus-visible { outline: 3px solid var(--mau, #2f7fc4); outline-offset: 2px; }
 .tq-bo { flex: none; min-height: 40px; padding: .4rem .9rem; font-size: .95rem; }
 .tq-thanh { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 6px; background: #ffffff; border-top: 1px solid #1f2a37; }
@@ -88,7 +90,8 @@ html.tq-mo { overflow: hidden; }
 
 /* ── Từng chặng: cao đúng một màn, thẻ chữ cuộn theo ── */
 .tq-c { position: relative; box-sizing: border-box; height: 100vh; height: 100dvh; display: flex; align-items: center; padding: 4.5rem 0 1.5rem 3.5vw; scroll-snap-align: start; pointer-events: none; }
-.tq-the { width: min(430px, 92vw); padding: 1.1rem 1.3rem 1.2rem; border: 2px solid #1f2a37; border-left: 10px solid var(--mau, #2f7fc4); border-radius: 8px; background: #ffffff; pointer-events: auto; opacity: .35; transition: opacity .3s; }
+.tq-the { width: min(430px, 92vw); padding: 1.1rem 1.3rem 1.2rem; border: 2px solid #3a2a1e; border-left: 10px solid var(--mau, #2f7fc4); border-radius: 4px; background: #fffdf6; box-shadow: 4px 4px 0 #3a2a1e; transform: rotate(-.6deg); pointer-events: auto; opacity: .35; transition: opacity .3s; } /* thẻ giấy dán, cùng kiểu thẻ Tham quan trường */
+.tq-c:nth-child(even) .tq-the { transform: rotate(.5deg); }
 .tq-c.is-on .tq-the { opacity: 1; }
 .tq-so-chang { display: block; font-size: .9rem; font-weight: 700; color: #4b5866; }
 .tq-the h3 { margin: .2rem 0 .5rem; font-size: 1.45rem; line-height: 1.25; }
@@ -97,6 +100,8 @@ html.tq-mo { overflow: hidden; }
 .tq-nut { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
 .tq-nut .ar-btn { min-height: 44px; }
 
+/* Khung chưa đủ rộng cho tên chặng: chỉ còn số (tên vẫn có trong aria-label và trên thẻ) */
+@media (max-width: 1179px) { .tq-cham button { padding: .2rem; } .tq-cham button span { display: none; } }
 /* Màn thấp (phòng máy 1366×768, trình duyệt còn ~650px) */
 @media (max-height: 700px) {
   .tq-the { padding: .9rem 1.1rem 1rem; }
@@ -109,7 +114,8 @@ html.tq-mo { overflow: hidden; }
   .tq-c { align-items: flex-end; justify-content: center; padding: 4rem .75rem 1.2rem; }
   .tq-dau { gap: .6rem; padding: .5rem .7rem; }
   .tq-dau > b { font-size: .95rem; }
-  .tq-cham button { width: 16px; }
+  .tq-cham { gap: 4px; }
+  .tq-cham button { min-height: 32px; }
   .tq-the p { font-size: 1rem; }
 }
 @media (max-width: 520px) {

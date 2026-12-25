@@ -42,7 +42,7 @@
     const vet = (x, y, rx, ry, m, a) => { g.save(); g.translate(px(x), py(y)); g.scale(rx / .2 * W, ry / .26 * W); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, m); r.addColorStop(.5, m + '80'); r.addColorStop(1, m + '00'); g.globalAlpha = a; g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); };
     vet(0, .058, .058, .036, sang, .45); vet(0, -.012, .007, .024, sang, .35); vet(0, -.084, .020, .014, sang, .25);
     [-1, 1].forEach((s) => {
-      vet(s * .050, -.036, .030, .022, hong, o.lon ? .26 : .58); vet(s * MX, MY + .007, .025, .012, toi, .20); vet(s * MX, MY - .013, .020, .006, toi, .10); g.save(); g.globalAlpha = o.lon ? .30 : .22; g.strokeStyle = toi; g.lineWidth = 2; g.beginPath(); g.moveTo(px(s * (MX - .017)), py(MY + .016)); g.quadraticCurveTo(px(s * (MX + .002)), py(MY + .025), px(s * (MX + .020)), py(MY + .015)); g.stroke(); g.restore(); /* nếp mí trên */ vet(s * .0082, -.0375, .0052, .0034, tronMau(da, '#4a1c12', .55), .85);
+      vet(s * .050, -.036, .030, .022, hong, o.lon ? .26 : .70); vet(s * MX, MY + .007, .025, .012, toi, .20); vet(s * MX, MY - .013, .020, .006, toi, .10); g.save(); g.globalAlpha = o.lon ? .30 : .22; g.strokeStyle = toi; g.lineWidth = 2; g.beginPath(); g.moveTo(px(s * (MX - .017)), py(MY + .016)); g.quadraticCurveTo(px(s * (MX + .002)), py(MY + .025), px(s * (MX + .020)), py(MY + .015)); g.stroke(); g.restore(); /* nếp mí trên */ vet(s * .0082, -.0375, .0052, .0034, tronMau(da, '#4a1c12', .55), .85);
       vet(s * .078, -.02, .018, .07, toi, o.lon ? .22 : .10); vet(s * .024, -.057, .006, .008, toi, .28);
     });
     vet(0, -.029, .011, .009, hong, .34); vet(0, -.041, .014, .005, toi, .34); vet(0, -.072, .016, .004, toi, .30); vet(0, -.104, .05, .014, toi, o.lon ? .42 : .16); /* bóng cằm: học sinh nhạt (da nâu không còn sẫm như đeo khẩu trang) */
@@ -188,5 +188,15 @@
     g.loai = 0;
   }
 
-  S3.Dau = { DY, MY, em, tronMau, huong, matDau, veMat, doiMat, toc, vlNguoi, vlMat };
+  /* viền người giấy: vỏ lộn ngược đẩy ra theo pháp tuyến, nét dày gần như đều trên màn hình (xa thì đẩy nhiều hơn), màu là màu chỗ đó pha sẫm như nét bút chì màu */
+  let mVien = null;
+  function vlVien() {
+    if (!mVien) {
+      mVien = new T.MeshBasicMaterial({ vertexColors: true, color: '#4a3226', side: T.BackSide });
+      mVien.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float chat;').replace('#include <project_vertex>', '#include <project_vertex>\n  { vec3 nV = normalize(normalMatrix * objectNormal); mvPosition.xyz += nV * (chat > 1.5 ? -.004 : max(.0062, .0026 * min(-mvPosition.z, 9.))); gl_Position = projectionMatrix * mvPosition; }'); }; /* tóc (chat 2) thu vào trong: các lọn tóc không bị viền đen chen khe */
+      mVien.customProgramCacheKey = () => 's3vien2';
+    }
+    return mVien;
+  }
+  S3.Dau = { DY, MY, em, tronMau, huong, matDau, veMat, doiMat, toc, vlNguoi, vlMat, vlVien };
 })(window);

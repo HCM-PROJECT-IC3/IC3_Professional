@@ -80,8 +80,10 @@
     coT: ['co', 3, '#a9cc62', 1, 'tuoi', 1, 2.0],
     tuongT: ['tuong', 2.2, '#ffffff', .94, 'nhe', .55, 2.15], // tường trong nhà: không ố nước mưa
   };
+  const BI_DANH = { maiS: 'son', maiT: 'tuong', maiN: 'tron' }; // phần mái (s3-canh.js mai): nhóm riêng để nhấc mái, dùng chung vật liệu
   function vl(ten) {
     if (kho[ten]) return kho[ten];
+    if (BI_DANH[ten]) return (kho[ten] = vl(BI_DANH[ten]));
     const b = BANG[ten];
     let m;
     if (b) {
@@ -91,6 +93,7 @@
     else if (ten === 'ban') m = phu(new T.MeshStandardMaterial({ roughness: .46, vertexColors: true }), 'van'); // gỗ đánh véc ni: bàn, kệ, ghế trong phòng
     else if (ten === 'gach') m = phu(new T.MeshStandardMaterial({ roughness: .62, vertexColors: true }), 'gach'); // gạch men 40 × 40
     else if (ten === 'nhua2') m = new T.MeshStandardMaterial({ roughness: .48, vertexColors: true }); // vỏ máy tính, nhựa cứng
+    else if (ten === 'sonT') m = new T.MeshStandardMaterial({ roughness: .92, vertexColors: true, emissive: '#f2e9da', emissiveIntensity: .32 }); // G6: tường, trần trong phòng sơn nước trơn (trường mới), không vân ảnh
     else if (ten === 'tron') m = phu(new T.MeshStandardMaterial({ roughness: .8, vertexColors: true, side: T.DoubleSide }), 'son');
     else if (ten === 'dat') m = phu(new T.MeshStandardMaterial({ roughness: .97, vertexColors: true }), 'cat'); // đất nện, bãi cát
     else if (ten === 'sat') m = new T.MeshStandardMaterial({ roughness: .38, metalness: .75, vertexColors: true });
@@ -179,7 +182,7 @@
       const b = this.o[ten], g = new T.BufferGeometry();
       g.setAttribute('position', new T.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(b.c, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(b.u, 2));
       g.setIndex(b.i);
-      const m = new T.Mesh(g, vl(ten)); m.receiveShadow = ten !== 'sang'; m.castShadow = !['kinh', 'kinhT', 'sang', 'san', 'via', 'nhua', 'co', 'coT', 'dat', 'gach'].includes(ten) && !o.khongBong;
+      const m = new T.Mesh(g, vl(ten)); m.name = ten; m.receiveShadow = ten !== 'sang'; m.castShadow = !['kinh', 'kinhT', 'sang', 'san', 'via', 'nhua', 'co', 'coT', 'dat', 'gach'].includes(ten) && !o.khongBong;
       m.matrixAutoUpdate = false; cha.add(m);
     });
     this.o = {};

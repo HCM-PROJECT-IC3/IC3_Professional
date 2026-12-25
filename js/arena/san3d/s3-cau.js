@@ -40,14 +40,14 @@
     nha: { canh: () => SANG, trongNha: 1, dung({ lo, nhom }) {
       lo.tam('ban', [-11, -.03, 15], [22, 0, 0], [0, 0, -26], '#b98a58', 22, 26, (s, t, v) => .86 + .16 * ((Math.floor(v.x * 3.1) * 7 + Math.floor(v.z * .7) * 3 + 90) % 5) / 5);
       thamSan(lo, '#2f7a60', '#2b5d7e');
-      // tường: chân xanh cao quá đầu để quả cầu trắng nổi lên, trên vôi vàng; cửa sổ cao có trời sáng
-      const tuong = (ax, az, u) => { lo.tam('tuongT', [ax, -.03, az], u, [0, 2.72, 0], '#3f7566', 8, 2, (s, t) => .8 + .2 * t); lo.tam('tuongT', [ax, 2.69, az], u, [0, 3.6, 0], '#ecd7a6', 8, 4); };
+      // tường (12/2026 kiểu hiện đại): chân ốp gỗ tối cao quá đầu để quả cầu trắng nổi lên, trên sơn trắng; dải cửa kính cao có trời sáng
+      const tuong = (ax, az, u) => { lo.tam('go', [ax, -.03, az], u, [0, 2.72, 0], '#b98552', 8, 2, (s, t) => .8 + .2 * t); lo.tam('tuongT', [ax, 2.69, az], u, [0, 3.6, 0], '#f2f1ec', 8, 4); };
       tuong(-11, -10.6, [22, 0, 0]); tuong(-11, 15, [0, 0, -25.6]); tuong(11, -10.6, [0, 0, 25.6]);
-      lo.hop('son', 0, 2.66, -10.55, 22, .06, .06, '#f1ead9');
-      for (let i = 0; i < 6; i++) { const x = -8.4 + i * 3.36; lo.hop('son', x, 3.45, -10.58, 2.3, 1.5, .06, '#f3efe4'); lo.hop('sang', x, 3.53, -10.54, 2.12, 1.34, .02, '#cfe6f2'); [-.35, .35].forEach((a) => lo.hop('son', x + a, 3.5, -10.52, .05, 1.4, .03, '#f3efe4')); }
-      [-1, 1].forEach((s) => { for (let i = 0; i < 5; i++) { const z = -7.5 + i * 4.2; lo.hop('sang', s * 10.93, 3.5, z, .02, 1.3, 2.2, '#cfe6f2'); lo.hop('son', s * 10.92, 3.42, z, .05, .07, 2.4, '#f3efe4'); lo.hop('son', s * 10.92, 4.8, z, .05, .07, 2.4, '#f3efe4'); } });
-      for (let i = 0; i < 6; i++) { const z = -9 + i * 4; lo.thanh('son', [-11, 5.2, z], [0, 6.6, z], .07, '#5d7f93', 6); lo.thanh('son', [11, 5.2, z], [0, 6.6, z], .07, '#5d7f93', 6); lo.thanh('son', [-11, 5.2, z], [11, 5.2, z], .05, '#5d7f93', 6); }
-      const tran = new S3.Lo(); tran.tam('tron', [-11.2, 5.2, 15], [11.2, 1.45, 0], [0, 0, -26], '#d8dcd6', 4, 4); tran.tam('tron', [0, 6.65, 15], [11.2, -1.45, 0], [0, 0, -26], '#d8dcd6', 4, 4); tran.xong(nhom, { khongBong: 1 });
+      lo.hop('sat', 0, 2.66, -10.55, 22, .06, .06, '#3d4247');
+      for (let i = 0; i < 6; i++) { const x = -8.4 + i * 3.36; lo.hop('sat', x, 3.3, -10.58, 3.0, 1.9, .06, '#3d4247'); lo.hop('sang', x, 3.35, -10.54, 2.9, 1.8, .02, '#cfe6f2'); [-.5, .5].forEach((a) => lo.hop('sat', x + a, 3.35, -10.52, .04, 1.8, .03, '#3d4247')); }
+      [-1, 1].forEach((s) => { for (let i = 0; i < 5; i++) { const z = -7.5 + i * 4.2; lo.hop('sang', s * 10.93, 3.5, z, .02, 1.3, 2.2, '#cfe6f2'); lo.hop('sat', s * 10.92, 3.42, z, .05, .07, 2.4, '#3d4247'); lo.hop('sat', s * 10.92, 4.8, z, .05, .07, 2.4, '#3d4247'); } });
+      for (let i = 0; i < 6; i++) { const z = -9 + i * 4; lo.thanh('son', [-11, 5.2, z], [0, 6.6, z], .07, '#3d4247', 6); lo.thanh('son', [11, 5.2, z], [0, 6.6, z], .07, '#3d4247', 6); lo.thanh('son', [-11, 5.2, z], [11, 5.2, z], .05, '#3d4247', 6); }
+      const tran = new S3.Lo(); tran.tam('tron', [-11.2, 5.2, 15], [11.2, 1.45, 0], [0, 0, -26], '#eef0ee', 4, 4); tran.tam('tron', [0, 6.65, 15], [11.2, -1.45, 0], [0, 0, -26], '#eef0ee', 4, 4); tran.xong(nhom, { khongBong: 1 });
       const b = S3.bien(6.4, .72, 'KHỎE ĐỂ HỌC TỐT', '#a53a2b', '#fff2d0'); b.position.set(-6.4, 1.75, -10.5); b.scale.setScalar(.7); nhom.add(b);
       [-1, 1].forEach((s) => { khan(lo, s * 4.55, -1.9, 5, PI / 2); lo.hop('son', s * 7.6, -.03, -9.6, 2.6, .8, .5, '#7d5a40'); for (let i = 0; i < 6; i++) lo.cau('son', s * 7.6 - 1 + i * .4, .95, -9.6, .13, .13, .13, ['#c86a35', '#e8e4d8', '#3f6f9e'][i % 3]); });
       dayCo(lo, [-10.8, 5.0, -8], [10.8, 5.0, -8], 40, .5);

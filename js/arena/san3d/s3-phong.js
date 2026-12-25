@@ -3,7 +3,7 @@
    Nạp SAU s3-nguoi.js, s3-cay.js, s3-canh.js, s3-anh.js. Toạ độ giống bản CSS 3D: 100 đơn vị = 1 mét, tường cuối ở z = -8 m.
      EduSan3D.phong(o) → Promise<{ dung() }>
        o: { khung (hộp .tq-canh), id, ctx, canh (mùa, buổi, trời), vung, cam() → [x, y, z, quay, cúi], P() px, tam() → [x, y] tâm nhìn (phần của khung), yen, sanSang(), cham() }
-   Nắng qua cửa sổ song sắt, ánh sáng dội lại từ chính căn phòng, bóng đổ và bóng chân đồ vật. 0 mạng, 0 Firebase.
+   Nắng qua cửa sổ kính lớn, ánh sáng dội lại từ chính căn phòng, bóng đổ và bóng chân đồ vật. 0 mạng, 0 Firebase.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -26,7 +26,8 @@
   const co = (g, px, dam) => { g.font = `${dam || 400} ${px}px ${HO}`; };
   const giay = (g, W, H, mau, hat) => { const q = S3.ngau(hat || 3); g.fillStyle = mau || '#f5f1e6'; g.fillRect(0, 0, W, H); for (let i = 0; i < 240; i++) { g.globalAlpha = .035 * q(); g.fillStyle = q() > .5 ? '#fff' : '#6a5638'; g.fillRect(q() * W, q() * H, q() * W * .3, 1 + q() * 3); } g.globalAlpha = 1; };
 
-  // ══ VỎ PHÒNG: tường dày, cửa sổ song sắt cánh chớp xanh, nền gạch men, trần có quạt và đèn tuýp ══
+  // ══ VỎ PHÒNG (12/2026, kiểu trường hiện đại): tường dày, cửa sổ kính lớn khung nhôm, nền gạch men sáng, trần có đèn panel âm trần,
+  //    chân tường gỗ thấp, cửa gỗ có ô kính ══
   const CUA = [2.9, .6, -1.8, -4.2, -6.6];
   function vo(o) {
     const nhom = new T.Group(), lo = new S3.Lo(), F = { nhom, lo, quat: [], bong: [], nguoi: [], co: [], L: o.L }, tuong = o.tuong, chan = o.chan, S = 4.4, dem = o.L.dem;
@@ -36,35 +37,28 @@
     const manh = (a, u, nu) => { lo.tam('tuongT', a, u, [0, CAO, 0], tuong, nu, 12, goc); };
     manh([-5, 0, -8], [10, 0, 0], 16); manh([5, 0, -8], [0, 0, 8 + S], 16); manh([5, 0, S], [-10, 0, 0], 8);
     // tường trái có cửa sổ: khối dày 0,22 m nên thành cửa sổ bắt nắng
-    const rg = 1.7, y1 = .95, y2 = 2.55; let z0 = S;
+    const rg = 1.7, y1 = .62, y2 = 2.86; let z0 = S;
     CUA.concat([null]).forEach((z) => { const za = z === null ? -8 : z + rg / 2; lo.hop('tuongT', -5.11, 0, (z0 + za) / 2, .22, CAO, z0 - za, tuong); if (z !== null) { lo.hop('tuongT', -5.11, 0, z, .22, y1, rg, tuong); lo.hop('tuongT', -5.11, y2, z, .22, CAO - y2, rg, tuong); z0 = z - rg / 2; } });
     CUA.forEach((z) => {
-      const X = -5.06, x = '#3f6f5f';
-      [[y1, .07], [y2 - .07, .07], [1.98, .05]].forEach(([y, h]) => lo.bo('son', X, y, z, .10, h, rg, x, .01)); [-1, 0, 1].forEach((s) => lo.bo('son', X, y1, z + s * (rg / 2 - .035), .10, y2 - y1, .06, x, .01));
-      for (let i = 1; i < 14; i++) lo.thanh('sat', [X - .02, y1, z - rg / 2 + i * rg / 14], [X - .02, y2, z - rg / 2 + i * rg / 14], .007, '#4b5257', 6);
-      [1.3, 1.65, 2.28].forEach((y) => lo.thanh('sat', [X - .02, y, z - rg / 2], [X - .02, y, z + rg / 2], .006, '#4b5257', 5));
-      lo.bo('tuongT', -4.96, y1 - .05, z, .16, .05, rg + .12, '#e9e4d6', .01);
-      // cánh chớp mở ra ngoài
-      [-1, 1].forEach((s) => { lo.tai(-5.60, 0, z + s * (rg / 2 + .12), s * .30); lo.hop('son', 0, y1 + .03, 0, .80, y2 - y1 - .06, .012, '#35604f'); for (let k = 0; k < 20; k++) lo.hop('son', 0, y1 + .10 + k * .073, 0, .70, .045, .035, '#4b806c', [.5, 0, 0]); lo.tai(); });
+      const X = -5.06, x = '#33383d';
+      lo.hop('kinh', X - .02, y1, z, .012, y2 - y1, rg - .04, '#ffffff');
+      [[y1, .05], [y2 - .05, .05], [2.3, .04]].forEach(([y, h]) => lo.bo('sat', X, y, z, .08, h, rg, x, .006)); [-1, 1].forEach((s) => lo.bo('sat', X, y1, z + s * (rg / 2 - .025), .08, y2 - y1, .05, x, .006)); lo.bo('sat', X, y1, z, .07, y2 - y1, .035, x, .005);
+      lo.bo('go', -4.94, y1 - .04, z, .2, .04, rg + .1, '#b98552', .01); // bậu cửa gỗ
     });
     // chân tường sơn dầu, chỉ ngang
-    const cc = o.caoChan || .95, cm = (a, u) => lo.tam('son', a, u, [0, cc, 0], chan, 12, 4, (s, t) => .80 + .20 * Math.min(1, t * 3));
+    const cc = o.caoChan || .12, cm = (a, u) => lo.tam('son', a, u, [0, cc, 0], chan, 12, 4, (s, t) => .80 + .20 * Math.min(1, t * 3));
     cm([-5, 0, -7.994], [10, 0, 0]); cm([4.994, 0, -8], [0, 0, 8 + S]); cm([-4.994, 0, S], [0, 0, -8 - S]);
     lo.hop('son', 0, cc, -7.99, 10, .03, .02, GO3); lo.hop('son', 4.99, cc, -1.8, .02, .03, 8 + S, GO3); lo.hop('son', -4.99, cc - .001, -1.8, .02, .03, 8 + S, GO3);
     lo.hop('son', 0, 0, -7.985, 10, .10, .03, '#6f4a35'); lo.hop('son', 4.985, 0, -1.8, .03, .10, 8 + S, '#6f4a35'); lo.hop('son', -4.985, 0, -1.8, .03, .10, 8 + S, '#6f4a35');
     // dầm trần, đèn tuýp, quạt trần
     [-2.2, -5.4].forEach((z) => lo.hop('tuongT', 0, CAO - .22, z, 10, .24, .22, '#e9e5da'));
-    [[-2.6, -1.0], [2.6, -1.0], [-2.6, -3.8], [2.6, -3.8], [-2.6, -6.6], [2.6, -6.6]].forEach(([x, z]) => { lo.bo('nhua2', x, CAO - .075, z, 1.26, .05, .09, '#eceae4', .01); lo.hinh(dem ? 'sang' : 'nhua2', new T.CylinderGeometry(.015, .015, 1.18, 10), S3.mt(x, CAO - .10, z, 0, 0, PI / 2), dem ? '#ffffff' : '#fbfbf6'); });
-    [[-2.5, -3.0], [2.5, -3.0], [-2.5, .2], [2.5, .2]].forEach(([x, z], k) => {
-      lo.tru('nhua2', x, CAO - .08, z, .05, .08, .08, '#e7e4db', 16); lo.tru('nhua2', x, CAO - .52, z, .013, .013, .46, '#e7e4db', 8); lo.hinh('nhua2', new T.CylinderGeometry(.10, .13, .13, 22), S3.mt(x, CAO - .58, z), '#e7e4db');
-      const q = new T.Group(), l = new S3.Lo(); for (let i = 0; i < 3; i++) { const a = i * PI * 2 / 3; l.hinh('nhua2', new T.BoxGeometry(.50, .006, .13), S3.mt(Math.cos(a) * .42, 0, -Math.sin(a) * .42, .18, a, 0), '#dfe3e0'); l.hop('sat', Math.cos(a) * .15, -.004, -Math.sin(a) * .15, .16, .008, .04, '#9ba0a0', [0, a, 0]); } l.xong(q, { khongBong: true }); q.children.forEach((m) => { m.matrixAutoUpdate = true; }); q.position.set(x, CAO - .62, z); q.userData.v = 4.4 + k * .4; nhom.add(q); F.quat.push(q);
-    });
+    [[-2.6, -.6], [2.6, -.6], [-2.6, -3.8], [2.6, -3.8], [-2.6, -6.6], [2.6, -6.6], [-2.6, 2.4], [2.6, 2.4]].forEach(([x, z]) => { lo.bo('nhua2', x, CAO - .03, z, .66, .03, .66, '#e4e2dc', .006); lo.hop(dem ? 'sang' : 'nhua2', x, CAO - .035, z, .58, .012, .58, dem ? '#ffffff' : '#fbfbf8'); }); /* đèn panel âm trần */
     // cửa ra vào hai cánh bên phải
-    const zc = .9; lo.bo('son', 4.97, 0, zc, .09, 2.36, 1.62, '#2f5a4b', .012); [-1, 1].forEach((s) => { lo.bo('son', 4.945, .03, zc + s * .375, .06, 2.24, .72, '#447a67', .012); [.16, .98].forEach((y, i) => lo.bo('son', 4.915, y, zc + s * .375, .02, i ? 1.16 : .68, .54, '#3a6b5a', .01)); }); lo.cau('sat', 4.89, 1.06, zc + .08, .022, .05, .022, '#c9b36a');
+    const zc = .9; lo.bo('sat', 4.97, 0, zc, .09, 2.36, 1.62, '#33383d', .008); [-1, 1].forEach((s) => { lo.bo('go', 4.945, .03, zc + s * .375, .06, 2.24, .72, '#b98552', .01); lo.hop('kinh', 4.91, 1.2, zc + s * .375, .01, .8, .22, '#ffffff'); lo.hop('sat', 4.9, .98, zc + s * .08, .03, .4, .025, '#c9ccce'); });
     // ổ điện, dây đi nổi trên tường cuối
     lo.bo('nhua2', 4.3, 1.22, -7.985, .13, .13, .03, '#f3f1ea', .008); lo.hop('nhua2', 4.3, 1.35, -7.99, .022, 2.05, .014, '#f0ede4');
     // bên ngoài: sân, cây bàng, bụi dâm bụt
-    S3.boLa(); lo.tam('san', [-30, -.35, 14], [25, 0, 0], [0, 0, -34], '#ffffff', 1, 1); lo.hop('tuong', -17, -.35, -4, .25, 2.0, 34, '#eadcb4');
+    S3.boLa(); lo.tam('san', [-30, -.35, 14], [25, 0, 0], [0, 0, -34], '#ffffff', 1, 1); lo.hop('tuong', -17, -.35, -4, .25, 2.0, 34, '#f1efe9');
     [[-13.6, .4, 31], [-12.8, -7.4, 33]].forEach(([x, z, h], i) => S3.cayTo(nhom, lo, x, z, { kieu: i ? 'phuong' : 'bang', mua: o.mua, cao: 5.6, rong: 2.5, hat: h, than: .16, day: .8 }));
     for (let i = 0; i < 8; i++) S3.bui(-7.6 - (i % 2) * .5, .15, 3.4 - i * 1.7, .62, 34, 60 + i);
     for (let i = 0; i < 4; i++) S3.bui(-18.6, 1.9, 6 - i * 5, 1.9, 40, 80 + i);
@@ -116,7 +110,7 @@
     const tx = x + .455; lo.bo('nhua2', tx, y, z - .05, .165, .385, .40, VAI, .008); lo.bo('nhua2', tx, y + .008, z + .152, .150, .368, .012, '#2d3136', .006); [.315, .268].forEach((h) => lo.bo('nhua2', tx, y + h, z + .159, .132, .036, .006, '#3c4148', .003)); lo.bo('nhua2', tx, y + .215, z + .159, .05, .010, .006, '#0f1113', .002); lo.hinh('sat', new T.CylinderGeometry(.013, .013, .008, 18), S3.mt(tx + .045, y + .24, z + .161, PI / 2), '#b9bec2'); lo.cau('sang', tx + .045, y + .212, z + .162, .004, .004, .002, '#69d684'); for (let i = 0; i < 9; i++) lo.hop('nhua2', tx, y + .04 + i * .015, z + .158, .10, .005, .003, '#0f1113');
   }
   function phongTin(o) {
-    const F = vo({ L: o.L, mua: o.mua, tuong: '#e9dfc4', chan: '#7f9fae', san: '#d8d3c8' }), lo = F.lo, c = o.ctx;
+    const F = vo({ L: o.L, mua: o.mua, tuong: '#eef1f3', chan: '#b98552', san: '#e4e1db' }), lo = F.lo, c = o.ctx;
     // bảng trắng khung nhôm, khay bút, máy chiếu
     khungGo(lo, 0, 2.0, -7.965, 4.4, 1.5, 0, '#b9bfc3', .035); lo.bo('sat', 0, 1.20, -7.93, 4.3, .018, .09, '#b9bfc3', .004); [['#1f4f9a', -.3], ['#b3261e', -.1], ['#23262a', .1]].forEach(([m, x]) => lo.hinh('nhua2', new T.CylinderGeometry(.009, .009, .13, 10), S3.mt(x, 1.228, -7.92, 0, 0, PI / 2), m)); lo.bo('nhua2', .62, 1.218, -7.92, .15, .035, .05, '#31588a', .008);
     tam(F, 0, 2.0, -7.955, 4.4, 1.5, (g, W, H) => { giay(g, W, H, '#f4f5f3', 5); g.fillStyle = '#1f4f7a'; g.textAlign = 'center'; co(g, H * .135, 600); g.fillText('Việc hôm nay', W / 2, H * .27); co(g, H * .30, 700); g.fillText(`Đúng ${c.goal || 10} câu`, W / 2, H * .60); co(g, H * .115, 400); g.fillStyle = '#33465a'; g.fillText(`Đã đúng: ${Math.min(c.correct || 0, c.goal || 10)}`, W / 2, H * .83); }, { px: 300, nham: .35 });
@@ -165,7 +159,7 @@
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.SphereGeometry(.125, 34, 24), new T.MeshStandardMaterial({ map: t, roughness: .35 })); m.castShadow = true; return m;
   }
   function phongTv(o) {
-    const F = vo({ L: o.L, mua: o.mua, tuong: '#efe3c4', chan: '#a9b48e', san: '#cfc3ae' }), lo = F.lo;
+    const F = vo({ L: o.L, mua: o.mua, tuong: '#f3f0e8', chan: '#b98552', san: '#dcd6cc' }), lo = F.lo;
     [-3.6, -1.2, 1.2, 3.6].forEach((x, i) => { keSach(F, x, -7.74, 0, 2.22, 11 + i * 7); F.bong.push([x, -7.74, 2.2, .36, .8, 34]); lo.bo('nhua2', x, 2.34, -7.60, .62, .18, .015, '#f4f1e6', .004); tam(F, x, 2.43, -7.59, .58, .15, (g, W, H) => { g.fillStyle = '#f7f4ea'; g.fillRect(0, 0, W, H); g.fillStyle = '#2f5a3f'; co(g, H * .74, 700); g.textAlign = 'center'; g.fillText(`Bài ${i + 1}`, W / 2, H * .77); }, { px: 400 }); });
     [-3.0, -5.4].forEach((z, i) => { keSach(F, -4.80, z, PI / 2, .72, 41 + i * 5); F.bong.push([-4.8, z, .36, .8, .8, 30]); });
     tieuDe(F, 'THƯ VIỆN TRƯỜNG EM', 2.92, 3.2, .36, '#2f5f48', '#f4e7c0');
@@ -206,7 +200,7 @@
     for (let i = 0; i < 60; i++) { const a = i * PI / 30; g.fillRect(c + Math.cos(a) * W * .435 - 2, c + Math.sin(a) * W * .435 - 2, W * .009, W * .009); } for (let i = 0; i < 36; i++) { const a = i * PI / 18; g.beginPath(); g.arc(c + Math.cos(a) * W * .222, c + Math.sin(a) * W * .222, W * .013, 0, 7); g.stroke(); }
   }
   function phongTt(o) {
-    const F = vo({ L: o.L, mua: o.mua, tuong: '#efe0bd', chan: '#9a6a45', san: '#cbbda6' }), lo = F.lo, v = o.vung, MAU = ['#2f6f9f', '#3f7f58', '#b9722e', '#74508a', '#a53a2e', '#2f807d', '#566575'];
+    const F = vo({ L: o.L, mua: o.mua, tuong: '#f2eee6', chan: '#8f6440', san: '#d9d2c5' }), lo = F.lo, v = o.vung, MAU = ['#2f6f9f', '#3f7f58', '#b9722e', '#74508a', '#a53a2e', '#2f807d', '#566575'];
     // thảm đỏ, viền vàng
     lo.hop('vai', 0, 0, -4.2, 3.6, .012, 6.8, '#8c2a20'); [-1, 1].forEach((s) => lo.hop('vai', s * 1.68, .0125, -4.2, .05, .002, 6.6, '#c79a45'));
     tieuDe(F, 'HÀNH TRÌNH IC3', 3.02, 5.6, .42, '#8c231b', '#f2cf72');
@@ -258,7 +252,7 @@
     g.globalCompositeOperation = 'destination-over'; g.globalAlpha = 1; g.fillStyle = '#23483a'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
   }
   function phongLop(o) {
-    const F = vo({ L: o.L, mua: o.mua, tuong: '#efdca4', chan: '#8fae97', san: '#d3c8b5' }), lo = F.lo;
+    const F = vo({ L: o.L, mua: o.mua, tuong: '#f4f1ea', chan: '#b98552', san: '#e0dbd2' }), lo = F.lo;
     tieuDe(F, 'DẠY TỐT, HỌC TỐT', 3.06, 3.8, .34, '#a3241b', '#f4d27a');
     khungGo(lo, 0, 1.98, -7.965, 4.7, 1.6, 0, '#9a6a3e', .05); lo.bo('ban', 0, 1.10, -7.92, 4.7, .022, .11, '#9a6a3e', .005); [-1.4, -1.28, .9].forEach((x, i) => lo.hinh('vai', new T.CylinderGeometry(.006, .006, .07, 8), S3.mt(x, 1.13, -7.9, 0, i, PI / 2), ['#f4f2ea', '#f0c6b8', '#f4f2ea'][i])); lo.bo('vai', 1.6, 1.122, -7.91, .15, .05, .06, '#9a6a3e', .006); lo.bo('vai', -.4, 1.124, -7.89, .17, .03, .11, '#c9bfa8', .012);
     tam(F, 0, 1.98, -7.952, 4.7, 1.6, bangDen, { px: 300, nham: .88 }); dongHo(F, 3.4, 2.72, -7.98);

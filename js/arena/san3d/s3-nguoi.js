@@ -234,6 +234,7 @@
     { const e = new T.Group(); e.position.z = .004; e.scale.setScalar(dauNho); mat2.goc.position.y -= XUONG[B.dau][3]; e.add(mat2.goc); xs[B.dau].add(e); }
     const than3 = new T.SkinnedMesh(g.geo(), S3.Dau.vlNguoi()), mat3 = new T.SkinnedMesh(mat.geo(), S3.Dau.vlMat(tx2));
     [than3, mat3].forEach((m) => { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; goc.add(m); m.bind(khung, new T.Matrix4()); });
+    [than3, mat3].forEach((m) => { const v3 = new T.SkinnedMesh(m.geometry, S3.Dau.vlVien()); v3.frustumCulled = false; goc.add(v3); v3.bind(khung, new T.Matrix4()); }); /* viền mực quanh người: nhìn như người giấy cắt dán, cả lớp da mặt (quả cầu kín) để có nét cằm, má; dùng chung lưới và khung xương */
     mat3.castShadow = !lon;
     goc.scale.setScalar(ti); goc.rotation.order = 'YXZ';
     return new Nguoi(goc, xs, tx2, { ti, chopMi: mat2.chop, hat: o.hat || 1, cam, lon, cao: 1.34 * ti * (lon ? .975 : .935), nu, dai: lon ? k.duoi === 'aodai' : /^aodai/.test(L.ao) });
@@ -246,6 +247,12 @@
   const A = new Float32Array(N * 3), R = (b, x, y, z) => { const i = B[b] * 3; A[i] += x || 0; A[i + 1] += y || 0; A[i + 2] += z || 0; };
   const bam = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }, CAM_NHE = { sach: 1, may: 1, bh: 1 };
   S3.XUONG = B;
+  /* Động tác Blender: 1 tệp tĩnh nhỏ, tải một lần khi mở cảnh 3D (không gọi Firebase). Chưa tải xong hoặc thiếu tệp thì các động tác này bỏ qua. */
+  let DB = {}, FPSB = 30;
+  S3.dongBlender = () => Object.keys(DB);
+  if (global.fetch) global.fetch('data/dong-tac-blender.json').then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (!j || !j.dong || String(j.xuong) !== XUONG.map((x) => x[0]).join()) return; FPSB = j.fps || 30; DB = j.dong;
+  }).catch(() => {});
   // Cú vợt (tay phải): khớp → [lấy đà, chạm cầu, thu vợt], góc (rad). y: người thấp xuống (m)
   const VOT = {
     dap: { hong: [[-.10, -.45, 0], [.14, .30, 0], [.26, .50, 0]], nguc: [[-.24, -.45, 0], [.20, .28, 0], [.40, .40, 0]], dau: [[-.30, .3, 0], [-.10, -.2, 0], [-.2, -.3, 0]], vaiP: [[-2.05, 0, -.75], [-2.85, 0, -.12], [-.75, 0, .42]], khuyuP: [[-2.05, 0, 0], [-.08, 0, 0], [-.45, 0, 0]], vaiT: [[-1.5, 0, .35], [-.4, 0, .3], [.2, 0, .3]], dui2: [[.2, 0, 0], [-.1, 0, 0], [-.4, 0, 0]] },
@@ -258,7 +265,7 @@
   function Nguoi(goc, xs, tex, o) { Object.assign(this, o); this.goc = goc; this.xs = xs; this.tex = tex; this.tu = 'dung'; this.ph = 0; this.v = 0; this.t = o.hat * 1.7; this.gocQuay = 0; this.muon = 0; this.r = new Float32Array(N * 3); this.vr = new Float32Array(N * 3); this.y = 0; this.xx = 0; this.lan = 0; this.liec = .4 + (o.hat % 5) * .5; this.nd = [.02, 0]; this.buocX = 0; this.chop = 1 + o.hat % 4; this.lam = null; this.doc = false; }
   Nguoi.prototype = {
     /** Một động tác ngắn chồng lên dáng đang có: 'vay' (vẫy tay), 'da' (đá cầu), 'noi' (nói chuyện), 'quet'. */
-    dien(kieu, ms) { this.lam = { kieu, t: 0, dai: (ms || 1400) / 1000 }; },
+    dien(kieu, ms) { this.lam = { kieu, t: 0, dai: DB[kieu] ? (DB[kieu].khung - 1) / FPSB : (ms || 1400) / 1000 }; },
     khung(dt) {
       this.t += dt; const t = this.t, a = A; A.fill(0);
       let y = 0, x = 0; const tho = Math.sin(t * 1.5), nd = this.liecMat(dt);
@@ -314,6 +321,11 @@
         else if (L.kieu === 'so') { const o = B.khuyuT * 3; R('nguc', .16 * k); R('dau', .20 * k, Math.sin(L.t * 9) * .16 * k); a[B.vaiT * 3] += (-2.15 - a[B.vaiT * 3]) * k; a[i] += (-2.15 - a[i]) * k; R('vaiT', 0, 0, .10 * k); R('vaiP', 0, 0, -.10 * k); a[o] += (-1.95 - a[o]) * k; a[j] += (-1.95 - a[j]) * k; }
         else if (L.kieu === 'trung') { R('hong', -.16 * k); R('nguc', -.14 * k, Math.sin(L.t * 20) * .10 * k); R('dau', .20 * k); R('vaiT', -.70 * k, 0, .55 * k); R('vaiP', -.70 * k, 0, -.55 * k); R('khuyuT', -.60 * k); R('khuyuP', -.60 * k); R('dui2', .30 * k); R('goi2', .25 * k); }
         else if (L.kieu === 'nem') { const g = em(0, .35, u), h = em(.35, .55, u); R('hong', .10 * h * k, (.35 * g - .75 * h) * k); R('nguc', (-.10 * g + .22 * h) * k, (.25 * g - .45 * h) * k); a[i] += ((-2.7 * g + 1.9 * h) - a[i]) * k; a[j] += ((-1.2 * g + .95 * h) - a[j]) * k; R('vaiT', -.5 * g * k, 0, .2 * k); R('dui1', -.28 * h * k); R('dui2', .22 * h * k); }
+        else if (DB[L.kieu]) { /* động tác dựng bằng Blender (scripts/blender/dong-tac.py): đường cong lấy mẫu 30 khung/giây, nội suy giữa hai khung; this.giay = 12: giữ mỗi tư thế 1/12 giây như phim cắt giấy */
+          const D = DB[L.kieu], f = Math.min(D.khung - 1.001, (this.giay ? Math.floor(L.t * this.giay) / this.giay : L.t) * FPSB), f0 = f | 0, r2 = f - f0, g0 = D.goc[f0], g1 = D.goc[f0 + 1];
+          for (let q = 0; q < g0.length; q++) a[q] += g0[q] + (g1[q] - g0[q]) * r2;
+          y += D.y[f0] + (D.y[f0 + 1] - D.y[f0]) * r2;
+        }
         else if (VOT[L.kieu]) { // vung vợt: lấy đà → chạm cầu (đúng .22 giây) → thu vợt
           const V = VOT[L.kieu], p = L.t, g = em(0, .10, p), c = em(.10, .22, p), th = em(.22, .40, p), kh = em(L.dai, L.dai - .16, p);
           for (const ten in V) {
@@ -328,10 +340,11 @@
       if (this.cam && !this.doc && (!L || L.kieu !== 'quet') && this.tu !== 'xom') { const i = B.khuyuT * 3; if (CAM_NHE[this.cam]) { if (this.cam === 'bh') a[i] -= .15; else if (this.tu !== 'di') { a[i] -= .30; } } else if (this.cam === 'choi') { R('vaiT', -.34, 0, -.04); R('khuyuT', -.25); } else if (this.tu !== 'ngoi') { a[i] -= .95; R('vaiT', -.10); } else a[i] -= .35; }
       // trôi mềm
       // lò xo tắt dần (không nảy): khớp tăng tốc rồi hãm êm khi đổi dáng, không giật ở đầu động tác như cách đuổi theo đơn thuần
-      const w = this.lam && VOT[this.lam.kieu] ? 72 : this.tu === 'rieng' ? (this.nhanh || 14) * 1.8 : this.tu === 'di' ? 34 : 15, r = this.r, vr = this.vr;
+      const w = this.lam && VOT[this.lam.kieu] ? 72 : this.lam && DB[this.lam.kieu] ? 38 : this.tu === 'rieng' ? (this.nhanh || 14) * 1.8 : this.tu === 'di' ? 34 : 15, r = this.r, vr = this.vr;
       if (!this.moi) { r.set(a); vr.fill(0); this.moi = true; this.yy = y; this.xx = x; }
       else if (dt > 0) { const deu = (this.lam && VOT[this.lam.kieu]) || this.tu === 'rieng'; for (let b = 0; b < N; b++) EB[b] = deu ? w : w * MEM[b]; for (let i = 0; i < a.length; i++) { const w = EB[(i / 3) | 0], e = Math.exp(-w * dt), d = r[i] - a[i], v = vr[i], j = (v + w * d) * dt; r[i] = a[i] + (d + j) * e; vr[i] = (v - w * j) * e; } }
-      const m = 1 - Math.exp(-dt * w * .6); this.yy += (y - this.yy) * m; this.xx += (x - this.xx) * m;
+      if (this.giay && this.lam && DB[this.lam.kieu]) { r.set(a); vr.fill(0); this.yy = y; this.xx = x; } /* kiểu phim giấy: tư thế nhảy nấc, không trôi mềm qua lò xo */
+      else { const m = 1 - Math.exp(-dt * w * .6); this.yy += (y - this.yy) * m; this.xx += (x - this.xx) * m; }
       for (let i = 0; i < N; i++) this.xs[i].rotation.set(this.r[i * 3], this.r[i * 3 + 1], this.r[i * 3 + 2]);
       this.xs[0].position.y = XUONG[0][3] + this.yy; this.xs[0].position.x = this.xx;
       let d = this.muon - this.gocQuay; d = Math.atan2(Math.sin(d), Math.cos(d)); this.gocQuay += d * (1 - Math.exp(-dt * 9)); this.goc.rotation.y = this.gocQuay;
