@@ -188,6 +188,7 @@
   function xep3() {
     if (!S || !S.xep || !M3) return;
     const E = global.EduSan3D, W3 = M3.w, H3 = M3.h;
+    if (S.dl) diLaiKhung();
     { const ph = S.bay ? '' : M3.phong || ''; if (ph !== S.phongNay) { S.phongNay = ph; hudPhong(ph); box.classList.toggle('is-trong', !!ph); } } /* G3: vào phòng thì hiện thẻ tên phòng, hàng nút các phòng */
     if (S.bb) {
       const on = !!S.ban && !S.bay && M3.coNha() && M3.b > .6; if (on !== S.bbOn) { S.bbOn = on; box.classList.toggle('is-nha', on); }
@@ -551,6 +552,7 @@
     if (S && S.chieu) S.chieu.xong();
     const k = KHU[id], p = A.profile(), con = BC.doLeft(p, A.today()), nv = nvNay(), dich = dichOf(id, nv), mo = {};
     Object.keys(P).forEach((x) => { mo[x] = BC.daMo(p, x); });
+    { const R = global.EduArenaRpgCore, cs = R && R.chiSo(p).phong; if (cs) Object.keys(cs).forEach((x) => { mo[x] = cs[x].mo; }); } /* G7: hai phòng khu sau mở theo nhánh kỹ năng (arena-rpg-core.js) */
     const cu = giu && S && S.khu === id && Number.isFinite(S.x) && Number.isFinite(S.y);
     const x0 = cu ? ghim(S.x, 24, W - 24) : k.vao[0], y0 = cu ? ghim(S.y, Y0, Y1) : k.vao[1];
     const cn = canhNay();
@@ -610,6 +612,7 @@
     if (!S.khung) return;
     if (tt3 === 'khong' && id === 'san' && !daTq()) { const me = S; setTimeout(() => { if (S === me && !S.bay) thamTruong(); }, reduced() ? 0 : 700); } /* Tranh vẽ: lần đầu cũng có Tham quan trường, dạng trình chiếu ảnh */
     k.ai.forEach((a) => { a.ban = 0; }); lichCanh();
+    if (id === 'san') diLaiBat();
     if (moiXay && id === 'san') { const m = XA[moiXay]; moiXay = ''; if (!reduced()) for (let i = 0; i < 7; i++) bui(m.x - 50 + i * 16.6, m.y + 2, i * 40); }
     // Nhiệm vụ mới: thầy cô gần nhất nhắc một lần (lần sau chỉ còn dòng "Việc của em" và vạch chỉ đường)
     if (nv.phong && p.sanNv !== nv.id) { p.sanNv = nv.id; A.save(); setTimeout(() => { if (S && S.khu === id) giaoViec(); }, reduced() ? 0 : 450); }
@@ -731,7 +734,13 @@
   function khuBang(p) {
     const R = global.EduArenaRpgCore, cs = R && R.chiSo(p).phong;
     if (!cs) return '';
-    return `<aside class="sn-khubang" aria-label="Khu sau trường"><b>Khu sau trường</b>${Object.keys(cs).map((id) => `<span class="${cs[id].mo ? 'is-mo' : 'is-khoa'}" title="${cs[id].mo ? 'Đã mở' : `Mở khi nhánh ${esc(cs[id].ten)} đạt bậc ${cs[id].can} (phím C xem nhánh)`}">${id === 'mang' ? 'Phòng Mạng' : 'Phòng Điều tra'}<em>${cs[id].mo ? 'đã mở' : `${esc(cs[id].ten)}, bậc ${cs[id].can}`}</em></span>`).join('')}</aside>`;
+    return `<aside class="sn-khubang" aria-label="Khu sau trường"><b>Khu sau trường</b>${Object.keys(cs).map((id) => `<${cs[id].mo ? `button type="button" data-kb-sau="${id}"` : 'span'} class="${cs[id].mo ? 'is-mo' : 'is-khoa'}" title="${cs[id].mo ? 'Đã mở' : `Mở khi nhánh ${esc(cs[id].ten)} đạt bậc ${cs[id].can} (phím C xem nhánh)`}">${id === 'mang' ? 'Phòng Mạng' : 'Phòng Điều tra'}<em>${cs[id].mo ? 'đã mở, bấm để tới' : `${esc(cs[id].ten)}, bậc ${cs[id].can}`}</em></${cs[id].mo ? 'button' : 'span'}>`).join('')}</aside>`;
+  }
+  /** G7: từ dải Khu sau trường trên Bản đồ: máy quay hạ xuống, em đứng luôn ở lối đi trong phòng (dịch chuyển nhanh, không mờ màn). */
+  function sauVao(ph) {
+    const M = MB(); banDo(false);
+    if (!M || !S.mo[ph]) return;
+    const t = M.NUT['trong_' + ph], g = M.veNg(t[0], t[1]); S.dich = null; S.x = g[0]; S.y = g[1]; S.daDi = true; dat();
   }
   function nhaVao(ph) {
     const d = DTQ && DTQ.xuong && DTQ.xuong[ph];
@@ -849,10 +858,22 @@
     });
   }
   /** Chỗ bấm trong phòng (chỉ cảnh 3D, sân trong): đứng ở lối đi cạnh vật, Enter hoặc bấm nhãn là mở việc của phòng. */
+  /* G7: phòng khu sau: vật để bấm và trò chơi của phòng (trận đấu như ở Hành trình, js/arena/arena-mini.js, 0 Firebase). */
+  const SAU_PH = {
+    mang: { vat: ['Mở tủ máy chủ', -.45, -14.1, 1.45], tro: 'pz-defense', trang: 'pz-defense.html', muc: 'Giữ máy chủ an toàn trước mã độc: mỗi câu đúng dựng thêm một lớp lá chắn.', nut: 'Phòng thủ dữ liệu' },
+    dt: { vat: ['Xem bảng manh mối', 0, -14.8, 1.7], tro: 'cyber-detective', trang: 'cyber-detective.html', muc: 'Lần theo dấu vết thư lừa đảo, tìm ra kẻ giả danh bằng kiến thức an toàn thông tin.', nut: 'Thám tử mạng' },
+  };
+  function moSau(id) {
+    const v = SAU_PH[id], R = global.EduArenaRpgCore, cs = R && R.chiSo(A.profile()).phong;
+    if (!v || !cs || !cs[id] || !cs[id].mo) return;
+    dong(); A.sfx('click');
+    if (global.EduArenaMini) global.EduArenaMini.openVs(v.tro); else location.href = v.trang;
+  }
   function choTrong() {
     if (!ba() || !global.EduMatBang) return [];
-    const M = global.EduMatBang;
-    return Object.keys(VAT).map((id) => { const n = M.NUT['trong_' + id], g = M.veNg(n[0], n[1]), v = M.veNg(M.PHONG[id].tam + VAT[id][1], VAT[id][2]); return { id: 'vat_' + id, trong: id, x: g[0], y: g[1], bx: v[0], vy: v[1], vcao: VAT[id][3], nhan: VAT[id][0], chu: VAT[id][0], di: () => raVao(id) }; });
+    const M = global.EduMatBang, R = global.EduArenaRpgCore, cs = R && R.chiSo(A.profile()).phong;
+    const sau = Object.keys(SAU_PH).filter((id) => cs && cs[id] && cs[id].mo).map((id) => { const v = SAU_PH[id].vat, n = M.NUT['trong_' + id], g = M.veNg(n[0], n[1]), b = M.veNg(M.PHONG[id].tam + v[1], v[2]); return { id: 'vat_' + id, trong: id, x: g[0], y: g[1], bx: b[0], vy: b[1], vcao: v[3], nhan: v[0], chu: v[0], di: () => moSau(id) }; });
+    return sau.concat(Object.keys(VAT).map((id) => { const n = M.NUT['trong_' + id], g = M.veNg(n[0], n[1]), v = M.veNg(M.PHONG[id].tam + VAT[id][1], VAT[id][2]); return { id: 'vat_' + id, trong: id, x: g[0], y: g[1], bx: v[0], vy: v[1], vcao: VAT[id][3], nhan: VAT[id][0], chu: VAT[id][0], di: () => raVao(id) }; }));
   }
   /** G5: vật của việc phụ em đã nhận. 3D: đặt trong phòng (hiện khi máy quay vào phòng); tranh vẽ: đặt trước cửa phòng. */
   function choPhu() {
@@ -915,9 +936,59 @@
   /** Mở việc của phòng từ trong phòng: lúc ra, em đứng trước cửa phòng đó. */
   function raVao(id) { const c = S.cho.find((x) => x.id === id); if (c) { S.x = c.x; S.y = c.y; } vaoNgay(id); }
   const hoa = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  /* ── G7: thầy cô đi lại. Từ chỗ đứng theo buổi (G5) đi theo đường của mặt bằng ra từng chỗ trong data/nhiem-vu/*.json diLai
+     (trước cửa phòng mình, cột cờ), đứng một lúc rồi về. Em đến gần (dưới 2 m) hoặc nói chuyện thì dừng, quay sang em; em đi khỏi
+     thì đi tiếp. Tranh vẽ: đi ngang tới đúng chỗ đó trên dải sân (diToiX). Máy giảm chuyển động, đang tham quan, mở Bản đồ: đứng yên. ── */
+  const DL_O = [6000, 9500], DL_NHA = [15000, 28000], ngauMs = (r) => r[0] + Math.random() * (r[1] - r[0]);
+  function diLaiBat() {
+    const me = S; me.dl = null;
+    if (!NV || !NVD || reduced()) return;
+    const ds = NV.diLai(NVD); me.dl = {};
+    KHU.san.ai.forEach((a) => { if (ds[a.id]) { me.dl[a.id] = { a, dich: ds[a.id], i: 0, tt: 'nha', nha: [a.x, a.y], hen: 0, di: null }; dlHen(me, a.id, ngauMs([6000, 20000])); } });
+  }
+  function dlHen(me, id, ms) { const w = me.dl && me.dl[id]; if (!w) return; clearTimeout(w.hen); w.hen = setTimeout(() => dlBuoc(me, id), ms); }
+  const dlSong = (me) => S === me && me.khung && me.khung.isConnected && A.role() === 'san';
+  function dlBuoc(me, id) {
+    if (!dlSong(me)) return;
+    const w = me.dl[id], a = w.a, ban = me.bay || me.ban || me.canhDang || document.hidden || (me.loi && !me.loi.hidden && me.loiAi === id);
+    const dangDi = Object.keys(me.dl).filter((k) => k !== id && me.dl[k].tt !== 'nha').length; /* mỗi lúc nhiều nhất 2 người rời chỗ */
+    if (ban || (ba() && !M3C()) || (w.tt === 'nha' && dangDi >= 2)) { dlHen(me, id, ban ? 3000 : ngauMs([5000, 11000])); return; }
+    const veNha = w.tt === 'o', nut = w.dich[w.i % w.dich.length], xong = () => {
+      if (!dlSong(me)) return;
+      if (veNha) { w.tt = 'nha'; a.x = w.nha[0]; a.y = w.nha[1]; a.dx = 0; if (M3C()) M3.thoiNhin(id); w.i++; dlHen(me, id, ngauMs(DL_NHA)); } else { w.tt = 'o'; dlHen(me, id, ngauMs(DL_O)); }
+      ganDay();
+    };
+    if (M3C()) {
+      const M = global.EduMatBang, E = global.EduSan3D; if (!M) { dlHen(me, id, 3000); return; }
+      if (!veNha) { const d = M.duongTu(E.X(w.nha[0]), E.Z(w.nha[1]), nut); if (!d || d.length < 2) { w.i++; dlHen(me, id, ngauMs(DL_NHA)); return; } w.di = d; }
+      const ds = veNha ? w.di.slice(0, -1).reverse() : w.di.slice(1);
+      w.tt = veNha ? 've' : 'ra'; if (!M3.diDuong(id, ds, xong)) { w.tt = veNha ? 'o' : 'nha'; dlHen(me, id, 3000); }
+      return;
+    }
+    const M = global.EduMatBang, x = veNha ? w.nha[0] : M ? M.veNg(M.NUT[nut][0], 0)[0] : w.nha[0];
+    w.tt = veNha ? 've' : 'ra'; diToiX(id, x, () => { if (veNha) a.dx = 0; xong(); });
+  }
+  /** Mỗi khung (3D): người đang đi thì nhãn, chỗ bấm theo người; em đến gần hoặc đang nói chuyện thì dừng lại, quay sang em. */
+  function diLaiKhung() {
+    const E = global.EduSan3D, M = global.EduMatBang; if (!M || !M3C()) return;
+    const ex = E.X(S.x), ez = E.Z(S.y);
+    Object.keys(S.dl).forEach((id) => {
+      const w = S.dl[id]; if (w.tt !== 'ra' && w.tt !== 've') return;
+      const v = M3.viTriNv(id); if (!v || !v[2]) return;
+      const g = M.veNg(v[0], v[1]); w.a.x = g[0]; w.a.y = g[1]; w.a.dx = 0;
+      const dung = Math.hypot(v[0] - ex, v[1] - ez) < 2 || (S.loi && !S.loi.hidden && S.loiAi === id) || !!S.bay;
+      if (dung !== !!w.dung) { w.dung = dung; M3.dungDi(id, dung); if (dung && !S.bay) M3.nhinEm(id); }
+    });
+  }
   /** Thẻ tên phòng + hàng nút các phòng cùng dãy, hiện khi máy quay đang ở trong phòng (s3-may.js đặt M3.phong). */
   function hudPhong(id) {
     const h = S && S.dat && S.khung.querySelector('.sn-dangphong'); if (!h) return;
+    if (id && SAU_PH[id] && !S.bay) { /* G7: phòng khu sau */
+      const R = global.EduArenaRpgCore, cs = R ? R.chiSo(A.profile()).phong : {}, M = global.EduMatBang;
+      h.innerHTML = `<div class="sn-dangphong-the"><b>${esc(M.PHONG[id].ten)}</b><span>${esc(SAU_PH[id].muc)}</span><div class="sn-dangphong-nut"><button type="button" class="ar-btn ar-btn-play" data-vao-sau="${id}">${esc(SAU_PH[id].nut)}</button></div></div>
+      <nav class="sn-dangphong-day" aria-label="Các phòng khu sau">${Object.keys(SAU_PH).map((x) => { const mo = cs[x] && cs[x].mo; return `<button type="button" data-sang-sau="${x}"${x === id ? ' aria-current="true"' : ''}${mo ? '' : ` aria-disabled="true" title="Mở khi nhánh ${esc(cs[x] ? cs[x].ten : '')} đạt bậc ${cs[x] ? cs[x].can : ''}"`}>${esc(M.PHONG[x].ten)}${mo ? '' : ' (khoá)'}</button>`; }).join('')}<button type="button" data-sang-phong="tin">Về dãy phòng trước</button></nav>`;
+      h.hidden = false; return;
+    }
     if (!id || !PH[id] || S.bay) { h.hidden = true; return; }
     const p = A.profile(), TC = global.EduArenaTqCore, vaoChu = TC && TC.PHONG[id] ? TC.PHONG[id].vao : `Vào ${P[id].ten}`;
     h.innerHTML = `<div class="sn-dangphong-the"><b>${esc(P[id].ten)}</b><span>${esc(hoa(P[id].muc))}.</span><div class="sn-dangphong-nut"><button type="button" class="ar-btn ar-btn-play" data-vao-phong="${id}">${esc(vaoChu)}</button>${TQ && TQ.co(id) ? `<button type="button" class="ar-btn ar-btn-ghost" data-xem-phong="${id}">Nhìn quanh</button>` : ''}</div></div>
@@ -1105,7 +1176,7 @@
     L._nut = nut || [];
     ganDay();
     S.em.classList.remove('is-lung'); // nói chuyện thì quay mặt lại
-    S.loiAi = S.nhin = aiId; if (M3C()) { M3.nhinEm(aiId); M3.dien(aiId, 'noi', 3200); }
+    S.loiAi = S.nhin = aiId; if (M3C()) { M3.dungDi(aiId, true); M3.nhinEm(aiId); M3.dien(aiId, 'noi', 3200); }
     /* lễ phép: lần đầu gặp thầy cô, cô bác trong buổi, em khoanh tay cúi chào (động tác dựng bằng Blender, có tệp mới làm) */
     if (a.lon && M3C() && M3.dienEm && !(S.daChao || (S.daChao = {}))[aiId] && global.EduSan3D && global.EduSan3D.dongBlender && global.EduSan3D.dongBlender().includes('chao')) { S.daChao[aiId] = 1; M3.dienEm('chao'); }
     datLoi();
@@ -1265,6 +1336,10 @@
       { const v = e.target.closest('[data-vao-phong]'), xp = e.target.closest('[data-xem-phong]'), sp = e.target.closest('[data-sang-phong]');
         if (v) { A.sfx('click'); raVao(v.dataset.vaoPhong); return; }
         if (xp) { A.sfx('click'); trongTq(xp.dataset.xemPhong); return; }
+        const vs = e.target.closest('[data-vao-sau]'), ss = e.target.closest('[data-sang-sau]'), ks = e.target.closest('[data-kb-sau]');
+        if (vs) { moSau(vs.dataset.vaoSau); return; }
+        if (ss) { A.sfx('click'); if (ss.getAttribute('aria-disabled') === 'true') { if (global.EduArenaRpg) global.EduArenaRpg.mo(); return; } if (ss.dataset.sangSau !== S.phongNay) diDuong('trong_' + ss.dataset.sangSau, null); return; }
+        if (ks) { A.sfx('click'); sauVao(ks.dataset.kbSau); return; }
         if (sp) { A.sfx('click'); const id = sp.dataset.sangPhong; if (sp.getAttribute('aria-disabled') === 'true') { const c = S.cho.find((x) => x.id === id); if (c) toi(c); return; } if (id !== S.phongNay) diDuong('trong_' + id, null); return; } }
       const bb = e.target.closest('[data-bb]');
       if (bb) { A.sfx('click'); nhaVao(bb.dataset.bb); return; }

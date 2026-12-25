@@ -77,5 +77,13 @@
     "ghi": "Thầy cô đổi chỗ theo buổi của cảnh (sáng giữ chỗ gốc). Toạ độ trò chơi 1280×430, đứng trên sân (y 306..416) hoặc trên hiên.",
     "chieu": { "thay": [520, 340], "tt1": [780, 344], "cn": [150, 352] },
     "toi": { "thay": [430, 300], "tt1": [905, 300], "cn": [110, 318] }
+  },
+  "diLai": {
+    "ghi": "G7: thầy cô đi bộ theo đường của mặt bằng (s3-mat-bang.js NUT) ra từng chỗ trong danh sách, đứng một lúc rồi về chỗ đứng theo buổi. Em đến gần thì dừng lại.",
+    "thay": ["hien_tin", "coDo"],
+    "tt1": ["hien_tv"],
+    "tt2": ["hien_tt", "chan_tt"],
+    "cn": ["hien_lop"],
+    "tpt": ["coDo", "bac"]
   }
 }

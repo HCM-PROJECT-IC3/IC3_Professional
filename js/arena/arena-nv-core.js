@@ -8,6 +8,7 @@
      phuCua(d, p, aiId, mo) → việc phụ người này có thể giao (phòng đã mở, chưa nhận, chưa xong) hoặc null
      nhan(p, id) / dangLam(p, id) / xong(p, id, d) → nhận việc phụ, hỏi đang làm, xong việc (thưởng xu MỘT lần) → số xu
      lich(d, buoi)         → { aiId: [x, y] } chỗ đứng theo buổi của cảnh
+     diLai(d)              → { aiId: [id nút mặt bằng] } G7: thầy cô lần lượt đi ra các chỗ này (s3-mat-bang.js NUT) rồi về chỗ đứng
    Lưu trên hồ sơ biệt danh: p.nv = { chon: {}, phu: { id: 1 đang làm | 2 xong } }. 0 mạng ngoài tệp tĩnh, 0 Firebase.
    ============================================================ */
 (function (global) {
@@ -27,6 +28,7 @@
       if (!(v.xu >= 0 && v.xu <= 10)) loi.push('phụ ' + id + ': xu phải từ 0 đến 10');
       (v.cau || []).forEach((q, i) => { if (!q.hoi || !Array.isArray(q.chon) || !(q.dung >= 0 && q.dung < q.chon.length)) loi.push('phụ ' + id + ' câu ' + i + ' sai'); });
     });
+    Object.entries(d.diLai || {}).forEach(([id, v]) => { if (id !== 'ghi' && (!Array.isArray(v) || !v.length || !v.every((n) => typeof n === 'string' && /^[a-zA-Z_]+$/.test(n)))) loi.push('đi lại ' + id + ': cần danh sách id nút'); });
     const chu = JSON.stringify(d);
     if (/!/.test(chu.replace(/"ghi":"[^"]*"/g, ''))) loi.push('có dấu chấm than');
     if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}]/u.test(chu)) loi.push('có emoji');
@@ -53,9 +55,10 @@
     p.coins = (p.coins || 0) + xu;
     return xu;
   }
+  function diLai(d) { const o = {}; Object.entries((d && d.diLai) || {}).forEach(([id, v]) => { if (id !== 'ghi' && Array.isArray(v) && v.length) o[id] = v.slice(); }); return o; }
   function lich(d, buoi) { return (d && d.lich && d.lich[buoi] && typeof d.lich[buoi] === 'object') ? d.lich[buoi] : {}; }
 
-  const API = { kiem, ke, ghi, phuCua, nhan, dangLam, daXong, xong, lich };
+  const API = { kiem, ke, ghi, phuCua, nhan, dangLam, daXong, xong, lich, diLai };
   global.EduArenaNvCore = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -446,8 +446,8 @@ export default async function (ctx) {
     const nha = await cho(() => document.getElementById('arSan').classList.contains('is-nha') && document.querySelectorAll('.sn-bb [data-bb]').length === 4, 30000);
     const bb = await p.evaluate(() => { const r = [...document.querySelectorAll('.sn-bb [data-bb]')].map((e) => e.getBoundingClientRect()), k = document.querySelector('.sn-khung').getBoundingClientRect(); return { chong: r.some((a, i) => r.some((c, j) => j > i && a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom)), trong: r.every((a) => a.top >= k.top - 1 && a.bottom <= k.bottom + 1), co: Math.min(...[...document.querySelectorAll('.sn-bb span')].map((e) => parseFloat(getComputedStyle(e).fontSize))), cua: getComputedStyle(document.querySelector('[data-cho="tin"]')).visibility, ten: [...document.querySelectorAll('.sn-bb b')].map((e) => e.textContent).join() }; });
     check('3D: Bản đồ nhấc mái thành nhà búp bê, 4 thẻ phòng không chồng nhau, chữ từ 14px, nhãn cửa tạm ẩn', nha && !bb.chong && bb.trong && bb.co >= 14 && bb.cua === 'hidden' && bb.ten === 'Lớp học,Phòng Tin học,Thư viện,Phòng Truyền thống', { nha, bb });
-    const kb = await p.evaluate(() => { const a = document.querySelector('.sn-khubang'), r = a && a.getBoundingClientRect(); return a && { hien: getComputedStyle(a).display !== 'none', so: a.querySelectorAll('span').length, chu: a.innerText.replace(/\s+/g, ' '), mot: r.height < 60 }; });
-    check('3D G6: Bản đồ nhà búp bê có dải Khu sau trường (2 phòng mở theo nhánh kỹ năng) một dòng ở mép trên', kb && kb.hien && kb.so === 2 && /Phòng Mạng/.test(kb.chu) && /Phòng Điều tra/.test(kb.chu) && kb.mot, kb);
+    const kb = await p.evaluate(() => { const a = document.querySelector('.sn-khubang'), r = a && a.getBoundingClientRect(); return a && { hien: getComputedStyle(a).display !== 'none', so: a.querySelectorAll('span, button').length, nut: a.querySelectorAll('[data-kb-sau]').length, chu: a.innerText.replace(/\s+/g, ' '), mot: r.height < 60 }; });
+    check('3D G6: Bản đồ nhà búp bê có dải Khu sau trường (2 phòng mở theo nhánh kỹ năng) một dòng ở mép trên', kb && kb.hien && kb.so === 2 && kb.nut === 0 && /Phòng Mạng/.test(kb.chu) && /Phòng Điều tra/.test(kb.chu) && kb.mot, kb);
     await p.evaluate(() => document.querySelector('[data-bb="tin"]').click());
     const xuong = await p.evaluate(() => document.getElementById('arSan').classList.contains('is-xuong'));
     const vao = await cho(() => EduArenaSan.may3().phong === 'tin' && document.querySelector('.sn-dangphong:not([hidden]) b')?.textContent === 'Phòng Tin học' && EduArena.api.role() === 'san' && !document.getElementById('arTq')?.open, 30000);
@@ -524,6 +524,41 @@ export default async function (ctx) {
     const link = await p.evaluate(() => document.querySelector('.rp-phong.is-mo a')?.getAttribute('href'));
     check('G4: đủ sao vùng An toàn và bảo mật → báo mở Phòng Điều tra, bảng có lối sang Thám tử mạng', moDt && link === 'cyber-detective.html', { moDt, link });
     check('G4: không lỗi JS, không gọi Firebase', !p.errors.length && ![...p.external].some((h) => FIREBASE.test(h)), p.errors);
+    await p.closeAll();
+  }
+  // ── G7: hai phòng khu sau đi vào được (mở theo nhánh kỹ năng), thầy cô đi lại theo đường của mặt bằng ──
+  {
+    const p = await page({ width: 1366, height: 700 });
+    await mo(p, 60, { games: 3, tqXem: { lop: 1, tin: 1, tv: 1, tt: 1 } });
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('eduquiz_arena_v1')), pr = d.players.bin, Q = window.EduArenaQuestCore; pr.quest = Q.norm({});
+      const m = Q.mapOf(pr.quest, 'IC3 LV1'); ['r3', 'r7'].forEach((r) => { m.s[Q.nodesOf(r).find((n) => n.kind !== 'mini').id] = 3; }); /* 3 sao mỗi vùng: nhánh bậc 2, mở hai phòng */
+      localStorage.setItem('eduquiz_arena_v1', JSON.stringify(d)); localStorage.setItem('arena_tham_quan_v1', '1');
+    });
+    await p.goto(base + 'arena.html?3d=1&canh=he,sang,nang,khong', { waitUntil: 'domcontentloaded' });
+    await p.waitForFunction(() => { const b = document.getElementById('arSan'); return b && b.classList.contains('is-3d') && !b.classList.contains('is-cho3d') && EduArenaSan.state().cho.some((c) => c.trong); }, { timeout: 90000, polling: 200 }).catch(() => {});
+    await p.evaluate(() => { document.querySelector('.sn-loi-dong')?.click(); document.querySelector('.sn-loi-x')?.click(); });
+    // thầy cô đi lại: trong khoảng nửa phút có người rời chỗ đứng, đi theo đường (lên hiên trước phòng mình, ra cột cờ) rồi về
+    const dl = await p.waitForFunction(() => { const S = EduArenaSan.state(), M = EduArenaSan.may3(); if (!S.dl || !M) return false; const k = Object.keys(S.dl).find((id) => S.dl[id].tt === 'o'); return k && { id: k, vi: M.viTriNv(k).slice(0, 2).map((v) => +v.toFixed(1)), so: Object.keys(S.dl).length }; }, { timeout: 45000, polling: 300 }).then((h) => h.jsonValue(), () => null);
+    check('3D G7: thầy cô đi lại: có người đi theo đường của mặt bằng ra chỗ trong danh sách rồi đứng đó (5 thầy cô có lịch đi lại)', dl && dl.so === 5 && Number.isFinite(dl.vi[0]), dl);
+    // Bản đồ: dải Khu sau trường có nút tới hai phòng đã mở; bấm là đứng luôn trong Phòng Mạng
+    await p.evaluate(() => document.querySelector('[data-bd]').click());
+    const kb = await p.waitForFunction(() => document.querySelectorAll('.sn-khubang [data-kb-sau]').length === 2, { timeout: 30000, polling: 200 }).then(() => true, () => false);
+    await p.evaluate(() => document.querySelector('[data-kb-sau="mang"]').click());
+    const mang = await p.waitForFunction(() => { const h = document.querySelector('.sn-dangphong'); return EduArenaSan.may3().phong === 'mang' && h && !h.hidden && { ten: h.querySelector('b').textContent, nut: h.querySelector('[data-vao-sau]')?.textContent, day: [...h.querySelectorAll('[data-sang-sau]')].map((b) => b.dataset.sangSau).join(), co: Math.min(...[...h.querySelectorAll('span, button')].map((e) => parseFloat(getComputedStyle(e).fontSize))), vat: [...document.querySelectorAll('.sn-bien')].filter((e) => getComputedStyle(e).display !== 'none' && e.offsetParent).map((e) => e.textContent.trim()) }; }, { timeout: 20000, polling: 200 }).then((h) => h.jsonValue(), () => null);
+    check('3D G7: Bản đồ → dải Khu sau trường bấm được, em đứng luôn trong Phòng Mạng máy tính: thẻ phòng, nút trò chơi, hàng nút khu sau, nhãn "Mở tủ máy chủ", chữ từ 14px', kb && mang && mang.ten === 'Phòng Mạng máy tính' && mang.nut === 'Phòng thủ dữ liệu' && mang.day === 'mang,dt' && mang.co >= 14 && mang.vat.includes('Mở tủ máy chủ'), { kb, mang });
+    // sang Phòng Điều tra bằng chân: ra cửa, qua sân sau, vào cửa kia; không mờ màn hình
+    await p.evaluate(() => { window.__mo = 0; window.__sau = 0; new MutationObserver(() => { if (document.getElementById('arSan').classList.contains('is-sang')) window.__mo++; }).observe(document.getElementById('arSan'), { attributes: true, attributeFilter: ['class'] }); const t = setInterval(() => { const S = EduArenaSan.state(); if (!S) return; const z = EduSan3D.Z(S.y); if (z < -7.8 && z > -11) window.__sau++; if (EduArenaSan.may3().phong === 'dt') clearInterval(t); }, 50); });
+    await p.evaluate(() => document.querySelector('[data-sang-sau="dt"]').click());
+    const dt = await p.waitForFunction(() => EduArenaSan.may3().phong === 'dt' && document.querySelector('.sn-dangphong:not([hidden]) b')?.textContent === 'Phòng Điều tra', { timeout: 30000, polling: 100 }).then(() => true, () => false);
+    await sleep(900);
+    const qua = await p.evaluate(() => ({ sau: window.__sau, mo: window.__mo }));
+    check('3D G7: từ Phòng Mạng sang Phòng Điều tra em đi bộ qua sân sau (một cảnh liền, không mờ màn hình)', dt && qua.sau > 3 && qua.mo === 0, { dt, qua });
+    await shot(p, 'san-3d-g7-dieu-tra.png');
+    await p.keyboard.press('Enter');
+    const tran = await p.waitForFunction(() => { const g = document.getElementById('arMgGo'), m = document.getElementById('arMini'); return !!g && g.offsetParent !== null && /Thám Tử Mạng/i.test(m.innerText); }, { timeout: 8000, polling: 100 }).then(() => true, () => false);
+    check('3D G7: Enter trước bảng manh mối mở trận Thám tử mạng (trò chơi có sẵn, 0 Firebase)', tran, tran);
+    check('3D G7: không lỗi JS, không gọi Firebase', !p.errors.length && ![...p.external].some((h) => FIREBASE.test(h)), p.errors);
     await p.closeAll();
   }
   // ── G5: chuỗi nhiệm vụ kể chuyện (data/nhiem-vu/chuong-1.json): lời kể có lựa chọn, việc phụ có câu hỏi phần cứng, thưởng một lần ──
