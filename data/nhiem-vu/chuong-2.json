@@ -1,0 +1,81 @@
+{
+  "id": "chuong-2",
+  "ten": "Thư lạ gửi đến trường",
+  "mo": "bt",
+  "ghi": "Chương 2 mở khi em đã xem Bảng tin (p.sanDi.bt, bước cuối của chương 1). EduArenaNvCore.gop ghép lên chương 1: bước cùng id thì lời chương 2 thay lời chương 1, việc phụ của chương 1 vẫn giữ. Việc phụ ở phòng khu sau (mang, dt) chỉ giao khi phòng đã mở theo nhánh kỹ năng (arena-rpg-core.js). lai: lời khác sau khi em đã chọn (khoá:giá trị trong p.nv.chon). Lời không có dấu chấm than, không emoji.",
+  "buoc": {
+    "ngay": {
+      "ai": "thay",
+      "ke": "Tuần đầu của em xong rồi. Tuần này trường có chuyện lạ: vài thầy cô nhận được thư tự xưng là nhà trường, xin mật khẩu tài khoản. Thầy cần một bạn hiểu mạng và an toàn thông tin để lần ra người gửi.",
+      "them": "Hai phòng ở khu sau trường sẽ giúp em. Phòng Mạng máy tính mở khi nhánh Quản lý thông tin lên bậc 2, Phòng Điều tra mở khi nhánh An toàn và bảo mật lên bậc 2. Sao Hành trình ở vùng nào làm nhánh đó lớn lên.",
+      "chon": [["Em nhận lời giúp thầy", "ghi:thu:nhan"], ["Thầy kể thêm", "them"]],
+      "dap": {
+        "thu:nhan": "Tốt lắm. Việc đầu tiên vẫn là học: hôm nay em luyện cho đủ câu ở phòng Tin. Câu nào về mạng hay mật khẩu em đọc kỹ lời giải, vụ thư lạ cần đến đấy."
+      },
+      "lai": {
+        "thu:nhan": {
+          "ke": "Hôm nay em luyện cho đủ câu ở phòng Tin nhé. Thầy vẫn đang soát hộp thư của trường, câu nào về mạng hay mật khẩu em đọc kỹ lời giải.",
+          "chon": [["Em vào luyện", "di"], ["Thầy kể thêm", "them"]]
+        }
+      }
+    },
+    "on": {
+      "ai": "tt1",
+      "ke": "Cô vừa xếp riêng một giá sách về an toàn thông tin. Có câu đến hạn ôn rồi em ạ, ôn kỹ thì kẻ gian khó lừa được em.",
+      "theo": { "on:it": "Em chọn ôn ít mà chắc, nên đọc kỹ lời giải từng câu nhé.", "on:nhieu": "Em chọn ôn nhiều, nhớ dừng lại ở câu sai hai lần." },
+      "chon": [["Em vào ôn", "di"], ["Để sau", "dong"]]
+    },
+    "ht": {
+      "ai": "tt2",
+      "ke": "Thầy Tin học kể với thầy về vụ thư lạ rồi. Mỗi nhiệm vụ Hành trình hôm nay em làm xong là thêm một manh mối, nhất là ở vùng An toàn và bảo mật.",
+      "them": "Em bấm phím C ở sân trường để xem nhánh nào sắp lên bậc. Nhánh Quản lý thông tin và nhánh An toàn và bảo mật lên bậc 2 thì khu sau mở hai phòng.",
+      "chon": [["Em vào làm nhiệm vụ", "di"], ["Thầy kể thêm", "them"]]
+    }
+  },
+  "phu": {
+    "matkhau": {
+      "ai": "cn",
+      "phong": "lop",
+      "ten": "Mật khẩu của lớp",
+      "nho": "Cô chủ nhiệm nhờ em xem lại mật khẩu máy tính của lớp.",
+      "loi": "Sau vụ thư lạ, cô muốn đổi mật khẩu máy tính của lớp. Em vào Lớp học, xem tờ giấy cô ghi mấy mật khẩu và chọn giúp cô nhé.",
+      "vat": ["Tờ giấy mật khẩu", 1.2, -6.4, 1.1],
+      "xong": "Cô đổi mật khẩu rồi. Cô cảm ơn em, cô tặng em 5 xu.",
+      "xu": 5,
+      "cau": [
+        { "hoi": "Mật khẩu nào khó đoán nhất?", "chon": ["12345678", "lop6a", "Cay-Phuong.Do7"], "dung": 2, "giai": "Mật khẩu dài, có chữ hoa, chữ thường, số và ký hiệu thì khó đoán. Dãy số liền nhau hay tên lớp ai cũng đoán được." },
+        { "hoi": "Em nên làm gì với tờ giấy ghi mật khẩu sau khi cô đã nhớ?", "chon": ["Dán lên màn hình cho tiện", "Cất kỹ hoặc huỷ đi", "Chụp ảnh gửi nhóm lớp"], "dung": 1, "giai": "Mật khẩu để lộ ra ngoài thì ai đi ngang cũng đọc được." }
+      ]
+    },
+    "mangcham": {
+      "ai": "thay",
+      "phong": "mang",
+      "ten": "Mạng phòng máy chậm",
+      "nho": "Thầy Tin học nhờ em xem tủ mạng ở Phòng Mạng máy tính.",
+      "loi": "Từ sáng mạng phòng máy chạy rất chậm. Em vào Phòng Mạng máy tính ở khu sau, xem tủ mạng trên tường và trả lời ba câu là ra nguyên nhân.",
+      "vat": ["Tủ mạng treo tường", 1.85, -13.0, 1.6],
+      "xong": "Mạng nhanh lại rồi. Thầy cảm ơn em, thầy tặng em 5 xu.",
+      "xu": 5,
+      "cau": [
+        { "hoi": "Thiết bị nào nối mạng trong trường với Internet?", "chon": ["Máy in", "Bộ định tuyến (router)", "Loa"], "dung": 1, "giai": "Bộ định tuyến chuyển dữ liệu qua lại giữa mạng trong trường và Internet." },
+        { "hoi": "Có một máy lạ cắm vào mạng, tải phim suốt cả ngày. Mạng của trường sẽ thế nào?", "chon": ["Chậm đi vì băng thông bị chia bớt", "Nhanh hơn", "Không thay đổi"], "dung": 0, "giai": "Băng thông là lượng dữ liệu đi qua mạng mỗi giây. Một máy dùng quá nhiều thì các máy khác chậm lại." },
+        { "hoi": "Mật khẩu Wi-Fi của phòng máy nên thế nào?", "chon": ["12345678 cho dễ nhớ", "Dán ở cửa phòng", "Dài, có chữ, số và ký hiệu, chỉ thầy cô giữ"], "dung": 2, "giai": "Mật khẩu yếu hoặc dán công khai thì người lạ vào mạng được. Máy lạ vừa rồi vào được là vì thế." }
+      ]
+    },
+    "thula": {
+      "ai": "tpt",
+      "phong": "dt",
+      "ten": "Bức thư lạ",
+      "nho": "Cô Tổng phụ trách nhờ em xem bức thư lạ ở Phòng Điều tra.",
+      "loi": "Sáng nay cô nhận một bức thư tự xưng là nhà trường, bảo bấm vào đường link để giữ tài khoản. Cô in thư ra để trên tủ dưới bảng manh mối ở Phòng Điều tra. Em xem giúp cô thư thật hay thư lừa nhé.",
+      "vat": ["Bức thư in ra", 1.0, -14.7, 0.8],
+      "xong": "Đúng là thư lừa đảo. Cô sẽ báo cả trường không bấm vào. Cô cảm ơn em, cô tặng em 5 xu.",
+      "xu": 5,
+      "cau": [
+        { "hoi": "Thư ghi là của nhà trường nhưng gửi từ một địa chỉ thư miễn phí lạ. Đó là dấu hiệu gì?", "chon": ["Nhà trường đổi địa chỉ thư", "Thư có thể là giả danh", "Không có gì lạ"], "dung": 1, "giai": "Kẻ lừa đảo hay mượn tên người quen. Xem kỹ địa chỉ người gửi trước khi tin." },
+        { "hoi": "Thư giục bấm vào link trong 24 giờ, không thì mất tài khoản. Em làm gì?", "chon": ["Không bấm, báo thầy cô", "Bấm ngay cho kịp", "Gửi tiếp cho bạn bè"], "dung": 0, "giai": "Thư lừa hay doạ và giục gấp để người đọc không kịp nghĩ." },
+        { "hoi": "Trang mở ra từ link đòi nhập mật khẩu. Ai được biết mật khẩu của em?", "chon": ["Bất kỳ trang nào hỏi", "Bạn cùng bàn", "Chỉ em, và bố mẹ khi cần"], "dung": 2, "giai": "Nhà trường không bao giờ xin mật khẩu qua thư. Mật khẩu chỉ mình em giữ." }
+      ]
+    }
+  }
+}

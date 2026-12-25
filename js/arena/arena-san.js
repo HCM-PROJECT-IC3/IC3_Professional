@@ -15,8 +15,10 @@
   const A = global.EduArena && global.EduArena.api;
   const B = global.EduArenaBan, BC = global.EduArenaBanCore, ART = global.EduArenaSanArt, C = global.EduArenaCore;
   /* G5: chuỗi nhiệm vụ kể chuyện, việc phụ, lịch thầy cô theo buổi (data/nhiem-vu, js/arena/arena-nv-core.js). Tệp tĩnh, tải một lần, 0 Firebase. */
-  const NV = global.EduArenaNvCore; let NVD = null;
-  if (NV && global.fetch) global.fetch('data/nhiem-vu/chuong-1.json').then((r) => (r.ok ? r.json() : null)).then((d) => { NVD = d && !NV.kiem(d).length ? d : null; }).catch(() => {});
+  /* G5 + chương 2: các chương nhiệm vụ trong data/nhiem-vu/ (tệp tĩnh, tải một lần, 0 Firebase). nvd() ghép các chương đang mở theo hồ sơ (EduArenaNvCore.gop). */
+  const NV = global.EduArenaNvCore, CHUONG = ['chuong-1', 'chuong-2']; let NVDS = [];
+  const nvd = () => (NVDS[0] ? NV.gop(NVDS, A.profile()) : null);
+  if (NV && global.fetch) Promise.all(CHUONG.map((c) => global.fetch('data/nhiem-vu/' + c + '.json').then((r) => (r.ok ? r.json() : null)).catch(() => null))).then((ds) => { const ok = []; for (const d of ds) { if (!d || NV.kiem(d).length) break; ok.push(d); } NVDS = ok; }); /* chương lỗi thì dừng ở chương trước nó */
   if (!A || !B || !BC || !ART) return;
   const $ = (id) => document.getElementById(id);
   const esc = A.esc;
@@ -556,7 +558,7 @@
     const cu = giu && S && S.khu === id && Number.isFinite(S.x) && Number.isFinite(S.y);
     const x0 = cu ? ghim(S.x, 24, W - 24) : k.vao[0], y0 = cu ? ghim(S.y, Y0, Y1) : k.vao[1];
     const cn = canhNay();
-    if (id === 'san' && NV) { const L = NV.lich(NVD, cn && cn.buoi); k.ai.forEach((a) => { if (a.x0 === undefined) { a.x0 = a.x; a.y0 = a.y; } const v = L[a.id]; a.x = v ? v[0] : a.x0; a.y = v ? v[1] : a.y0; }); } /* G5: thầy cô đổi chỗ theo buổi */
+    if (id === 'san' && NV) { const L = NV.lich(nvd(), cn && cn.buoi); k.ai.forEach((a) => { if (a.x0 === undefined) { a.x0 = a.x; a.y0 = a.y; } const v = L[a.id]; a.x = v ? v[0] : a.x0; a.y = v ? v[1] : a.y0; }); } /* G5: thầy cô đổi chỗ theo buổi */
     S = { khu: id, x: x0, y: y0, vx: 0, vy: 0, ph: 0, huong: 1, nghieng: 0, dich: null, raf: 0, nv, toi: dich, mo, canh: cn, daDi: cu, ban: banMo };
     S.cho = choCua(id);
     const choHtml = S.cho.map((c) => {
@@ -877,20 +879,29 @@
   }
   /** G5: vật của việc phụ em đã nhận. 3D: đặt trong phòng (hiện khi máy quay vào phòng); tranh vẽ: đặt trước cửa phòng. */
   function choPhu() {
-    if (!NV || !NVD) return [];
+    const D = NV && nvd(); if (!D) return [];
     const p = A.profile(), M = ba() && global.EduMatBang;
-    return Object.keys(NVD.phu).filter((id) => NV.dangLam(p, id) && BC.daMo(p, NVD.phu[id].phong)).map((id) => {
-      const v = NVD.phu[id], ph = v.phong, o = { id: 'phu_' + id, nhan: v.vat[0], chu: v.vat[0], di: () => lamPhu(id) };
-      if (M) { const n = M.NUT['trong_' + ph], g = M.veNg(n[0], n[1]), b = M.veNg(M.PHONG[ph].tam + v.vat[1], v.vat[2]); return Object.assign(o, { trong: ph, x: g[0], y: g[1], bx: b[0], vy: b[1], vcao: v.vat[3] }); }
+    return Object.keys(D.phu).filter((id) => NV.dangLam(p, id) && phuMo(p, D.phu[id].phong)).map((id) => {
+      const v = D.phu[id], ph = v.phong, o = { id: 'phu_' + id, nhan: v.vat[0], chu: v.vat[0], di: () => lamPhu(id) };
+      if (M) { /* chỗ đứng riêng: bước từ lối đi về phía vật (chỗ đi được gần vật nhất), để nhãn và phím Enter không trùng vật chính của phòng */
+        const n = M.NUT['trong_' + ph], vx = M.PHONG[ph].tam + v.vat[1], vz = v.vat[2], mo = Object.assign({}, S && S.mo, { [ph]: true });
+        const t = [.7, .55, .4].find((k) => M.diDuoc(n[0] + (vx - n[0]) * k, n[1] + (vz - n[1]) * k, mo)), d = t ? [n[0] + (vx - n[0]) * t, n[1] + (vz - n[1]) * t] : n;
+        const g = M.veNg(d[0], d[1]), b = M.veNg(vx, vz); return Object.assign(o, { trong: ph, x: g[0], y: g[1], bx: b[0], vy: b[1], vcao: v.vat[3] }); }
       const c = KHU.san.cho.find((x) => x.id === ph); return Object.assign(o, { x: c.x + 34, y: c.y + 8 });
     });
   }
+  /** Phòng của việc phụ đã mở chưa: dãy phòng theo số trận (BC), phòng khu sau theo nhánh kỹ năng và chỉ có ở cảnh 3D (tranh vẽ không có khu sau). */
+  function phuMo(p, ph) {
+    if (!SAU_PH[ph]) return BC.daMo(p, ph);
+    const R = global.EduArenaRpgCore, cs = R && R.chiSo(p).phong;
+    return !!(ba() && global.EduMatBang && cs && cs[ph] && cs[ph].mo);
+  }
   /** Làm việc phụ: không có câu hỏi thì xong ngay; có câu hỏi thì trả lời đúng hết (sai thì đọc lời giải rồi thử lại). */
   function lamPhu(id) {
-    const v = NVD && NVD.phu[id], p = A.profile();
+    const D = nvd(), v = D && D.phu[id], p = A.profile();
     if (!v || !NV.dangLam(p, id)) return;
     const xongPhu = (dung) => {
-      const xu = NV.xong(p, id, NVD); if (dung && global.EduArenaRpgCore) global.EduArenaRpgCore.cong(p, dung);
+      const xu = NV.xong(p, id, D); if (dung && global.EduArenaRpgCore) global.EduArenaRpgCore.cong(p, dung);
       A.save(); A.refreshWallet(); A.sfx('win'); A.toast(xu ? v.xong : v.xong.replace(/,[^,]*xu\.?$/, '.'));
       const el = box.querySelector(`[data-cho="phu_${id}"]`); if (el) el.remove(); S.cho = S.cho.filter((c) => c.id !== 'phu_' + id);
       if (global.EduArenaRpg) global.EduArenaRpg.bao(true);
@@ -918,15 +929,15 @@
   }
   /** G5: thầy cô kể chuyện cho việc chính (nếu việc đó do người này kể), không thì giao việc phụ. Trả true nếu đã nói. */
   function keChuyen(a, chu0) {
-    if (!NV || !NVD) return false;
-    const p = A.profile(), nv = S.nv, k = NV.ke(NVD, nv, p), them = a.id === 'tt1' ? thuThu('') : a.id === 'thay' ? boVuaRoi() : ''; /* lời kể nối thêm tin có ích sẵn có, không thay */
+    const D = NV && nvd(); if (!D) return false;
+    const p = A.profile(), nv = S.nv, k = NV.ke(D, nv, p), them = a.id === 'tt1' ? thuThu('') : a.id === 'thay' ? boVuaRoi() : ''; /* lời kể nối thêm tin có ích sẵn có, không thay */
     const diNgay = () => { dong(); if (nv.phong) diToi(nv.phong); };
     if (k && k.ai === a.id && nv.phong) {
       const nut = (ds) => ds.map(([t, l]) => [t, l === 'di' ? diNgay : l === 'dong' ? dong : l === 'them' ? () => noi(a.id, k.them, [[`Vào ${P[nv.phong].ten}`, diNgay], ['Để sau', dong]])
         : () => { const kk = NV.ghi(p, l); A.save(); noi(a.id, k.dap[kk] || k.chu, [[`Vào ${P[nv.phong].ten}`, diNgay], ['Để sau', dong]]); }]);
       noi(a.id, k.chu + (them ? ' ' + them.trim() : ''), nut(k.chon)); return true;
     }
-    const v = NV.phuCua(NVD, p, a.id, (ph) => BC.daMo(p, ph));
+    const v = NV.phuCua(D, p, a.id, (ph) => phuMo(p, ph));
     if (v && !NV.dangLam(p, v.id)) {
       noi(a.id, (chu0 ? chu0 + ' ' : '') + v.loi, [['Em giúp ạ', () => { NV.nhan(p, v.id); A.save(); dong(); A.toast(v.nho); if (choPhu().some((c) => !S.cho.some((x) => x.id === c.id))) ve(S.khu, true); /* vẽ lại để hiện vật cần tìm */ }], ['Để sau', dong]]);
       return true;
@@ -942,8 +953,8 @@
   const DL_O = [6000, 9500], DL_NHA = [15000, 28000], ngauMs = (r) => r[0] + Math.random() * (r[1] - r[0]);
   function diLaiBat() {
     const me = S; me.dl = null;
-    if (!NV || !NVD || reduced()) return;
-    const ds = NV.diLai(NVD); me.dl = {};
+    const D = NV && nvd(); if (!D || reduced()) return;
+    const ds = NV.diLai(D); me.dl = {};
     KHU.san.ai.forEach((a) => { if (ds[a.id]) { me.dl[a.id] = { a, dich: ds[a.id], i: 0, tt: 'nha', nha: [a.x, a.y], hen: 0, di: null }; dlHen(me, a.id, ngauMs([6000, 20000])); } });
   }
   function dlHen(me, id, ms) { const w = me.dl && me.dl[id]; if (!w) return; clearTimeout(w.hen); w.hen = setTimeout(() => dlBuoc(me, id), ms); }
