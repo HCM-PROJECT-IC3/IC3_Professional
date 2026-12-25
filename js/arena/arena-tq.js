@@ -9,7 +9,8 @@
    Máy có WebGL thật: phòng dựng bằng 3D (js/arena/san3d/s3-phong.js, nạp khi cần), nhãn và thẻ chữ vẫn là của file này.
    Máy yếu, tắt 3D, hoặc trong lúc tải: khối CSS 3D (mặt phẳng một màu, viền mảnh: không gradient mượt, không phát sáng).
    Mỗi chặng là một đoạn cao đúng một màn; vị trí cuộn quyết định camera (EduArenaTqCore.camAt), chữ cuộn theo.
-   Giảm chuyển động: camera nhảy thẳng tới chỗ, không trôi. 0 mạng, 0 Firebase (chỉ ghi "đã xem" vào hồ sơ trên máy).
+   Giảm chuyển động: camera nhảy thẳng tới chỗ, không trôi. 0 Firebase: chỉ đọc tệp tĩnh data/may-quay-blender.json (đường
+   máy quay Blender), ghi "đã xem" vào hồ sơ trên máy.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -176,17 +177,27 @@
         ${i === 0 ? '<p class="tq-goi">Cuộn xuống hoặc bấm Tiếp để đi qua từng góc phòng.</p>' : ''}
         <div class="tq-nut">${i < n - 1 ? '<button type="button" class="ar-btn ar-btn-play" data-tiep>Tiếp</button>' : nutCuoi(kieu, id)}</div>
       </div></section>`).join('');
-    const cham = ds.map((c, i) => `<li><button type="button" data-den="${i}" aria-label="Chặng ${i + 1}: ${esc(c.ten)}"></button></li>`).join('');
+    const cham = ds.map((c, i) => `<li><button type="button" data-den="${i}" aria-label="Chặng ${i + 1}: ${esc(c.ten)}"><b>${i + 1}</b><span>${esc(c.nhan || c.ten)}</span></button></li>`).join('');
     const bo = kieu === 'vao' ? `<button type="button" class="ar-btn ar-btn-ghost tq-bo" data-kq="vao">Bỏ qua, vào phòng</button>` : '<button type="button" class="ar-btn ar-btn-ghost tq-bo" data-kq="ve">Đóng</button>';
     return {
       ds, html: `<div class="tq-cuon" tabindex="-1">
         <div class="tq-dinh"><div class="tq-canh" aria-hidden="true"><div class="tq-tg">${CANH[id](ctx)}</div></div>
-          <div class="tq-dau"><b id="arTqTen"><i style="background:${ph.mau}"></i>Tham quan ${esc(ph.ten)}</b><ol class="tq-cham" aria-label="Các chặng">${cham}</ol>${bo}</div>
           <div class="tq-thanh" aria-hidden="true"><i></i></div></div>
-        ${the}</div>`,
+        ${the}</div>
+        <div class="tq-dau"><b id="arTqTen"><i style="background:${ph.mau}"></i>Tham quan ${esc(ph.ten)}</b><ol class="tq-cham" aria-label="Các chặng">${cham}</ol>${bo}</div>`, /* thanh đầu nằm ngoài vùng cuộn: thẻ chữ cuộn lên không đè lên tên phòng */
     };
   }
 
+  /** Đường máy quay giữa các chặng, dựng trong Blender (scripts/blender/may-quay.py, phần "phong" của data/may-quay-blender.json).
+   *  Chỉ gắn khi hai đầu mỗi đoạn trùng góc máy của chặng (bảng chặng đổi mà chưa xuất lại thì vẫn đi thẳng như cũ). */
+  let duongP = null;
+  function ganDuong(id, ds) {
+    (duongP = duongP || fetch('data/may-quay-blender.json').then((r) => (r.ok ? r.json() : null)).then((d) => (d && d.phong) || {}, () => ({}))).then((P) => {
+      const doan = P[id], gan = (a, b) => a && b && a.length === b.length && a.every((v, k) => Math.abs(v - b[k]) < 1);
+      if (!doan || doan.length !== ds.length - 1 || !doan.every((m, i) => gan(m[0], ds[i].cam) && gan(m[m.length - 1], ds[i + 1].cam))) return;
+      doan.forEach((m, i) => { ds[i].duong = m; });
+    });
+  }
   function co(id) { return !!(TQ.PHONG[id] && CANH[id]); }
   function mo(id, o) {
     if (!co(id)) return false;
@@ -221,6 +232,7 @@
       onKhung: (f) => { thanh.style.transform = `scaleX(${n > 1 ? Math.min(1, f / (n - 1)) : 1})`; },
     });
     cuon.focus({ preventScroll: true });
+    ganDuong(id, b.ds);
     dung3(id, kieu);
     return true;
   }
@@ -259,5 +271,5 @@
     if (xong) xong(kq === 'vao' ? 'vao' : 've');
   }
 
-  global.EduArenaTq = { mo, co, dong, state: () => (T ? { id: T.id, kieu: T.kieu, ds: T.ds, k: T.m.k(), f: T.m.f(), cam: T.m.cam(), muc: T.m.muc(), ba: !!T.p3 } : null) };
+  global.EduArenaTq = { mo, co, dong, ctx: ctxOf, state: () => (T ? { id: T.id, kieu: T.kieu, ds: T.ds, k: T.m.k(), f: T.m.f(), cam: T.m.cam(), muc: T.m.muc(), ba: !!T.p3 } : null) };
 })(window);

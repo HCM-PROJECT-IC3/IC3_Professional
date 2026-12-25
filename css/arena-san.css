@@ -212,7 +212,9 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .tu-o .bn { width: 4.2rem; height: 6.9rem; } .tu-o .bn-dau { width: 5.4rem; height: 5.4rem; }
 /* 12/2026: sân xoay nhân vật, thử nhiều món một lúc, 3 bộ đồ đã lưu, đếm bộ sưu tập */
 .tu-san { position: relative; }
-.tu-dk { position: absolute; left: 0; right: 0; bottom: .5rem; display: flex; justify-content: center; gap: .35rem; pointer-events: none; }
+/* nút điều khiển người mẫu: hai mũi tên ở hai mép, "Vẫy tay" ở góc dưới phải, không che chân nhân vật (24/12/2026) */
+.tu-dk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 .45rem; pointer-events: none; }
+.tu-dk [data-vay] { position: absolute; right: .45rem; bottom: .45rem; }
 .tu-dk button { pointer-events: auto; min-width: 2.6rem; min-height: 2.3rem; padding: 0 .7rem; border: 1.5px solid #2b1f12; border-radius: 6px; background: #fffaf0; color: #2b1f12; font: 600 .95rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
 .tu-dk button[data-xoay] { font-size: 1.5rem; line-height: .9; }
 .tu-dk button:hover { background: #f3cb55; } .tu-dk button:focus-visible { outline: 3px solid var(--purple); outline-offset: 1px; }
@@ -272,8 +274,8 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .tu { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
   .sn-di { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -.8rem; padding: .5rem .8rem 0; } .sn-di::-webkit-scrollbar { display: none; } .sn-di-o { flex: none; }
   .tu-em { position: static; display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .2rem 1rem; align-items: center; text-align: left; } .tu-hinh { grid-row: 1 / span 4; height: 11rem; } .tu-hinh svg { width: 6rem; height: 9.8rem; } .tu-mua { justify-content: flex-start; margin: 0; }
-  .tu-ngan { flex-wrap: nowrap; overflow-x: auto; } .tu-ngan button { flex: none; }
-  .tu .tu-em { display: block; min-width: 0; } .tu-em .tu-hinh { height: 13rem; } .tu-em .tu-hinh canvas { height: 13rem; } .tu-dk { bottom: .3rem; } .tu-mua { margin-top: .5rem; }
+  .tu-ngan { gap: 0 .9rem; } .tu-ngan button { flex: none; } /* màn hẹp: các ngăn xuống hàng, thấy đủ cả 6 ngăn, không giấu ngăn ở mép phải */
+  .tu .tu-em { display: block; min-width: 0; } .tu-em .tu-hinh { height: 13rem; } .tu-em .tu-hinh canvas { height: 13rem; } .tu-mua { margin-top: .5rem; }
   .tu-o { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .sn *, .sn-phong *, .sn-khung { animation: none !important; transition: none !important; } }
@@ -397,3 +399,136 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .tu-san { background: linear-gradient(#efe3cc 0 59.6%, #a8754a 59.6% 62.1%, #c99a68 62.1% 85.3%, #8f6440 85.3% 86.8%, #b98a5c 86.8%); }
   .tu-phong { left: 50%; width: auto; aspect-ratio: 264 / 272; transform: translateX(-50%); }
 }
+/* Nhân vật giấy (24/12/2026): người 3D có viền trắng cắt giấy và bóng in lệch, như hình dán học sinh, hợp kiểu Y2K cắt giấy.
+   Chỉ đặt trên ảnh/khung nền trong suốt (người mẫu Phòng thay đồ, ô món đồ, hình em ở sân); cảnh sân 3D giữ nguyên. */
+:root { --giay: drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(1px 2.5px 0 rgba(70, 45, 20, .2)); }
+.tu-hinh canvas, .tu-o .la-anh3 img, .tu-bo-x .la-anh3 img, .sn-cho-em .la-anh3 img { filter: var(--giay); }
+@media (forced-colors: active) { .tu-hinh canvas, .tu-o .la-anh3 img, .tu-bo-x .la-anh3 img, .sn-cho-em .la-anh3 img { filter: none; } }
+
+/* ── Tham quan trường (máy quay dựng bằng Blender): thẻ giấy dán ở góc, hàng chặng ở đáy, Bỏ qua góc trên phải ── */
+.sn.is-bay .sn-dat, .sn.is-bay .sn-loi, .sn.is-bay .sn-mua, .sn.is-bay .sn-di, .sn.is-bay .sn-duoi .sn-nut { visibility: hidden; }
+.sn-tq { position: absolute; inset: 0; z-index: 950; pointer-events: none; font-family: Inter, system-ui, sans-serif; }
+.sn-tq > * { pointer-events: auto; }
+.sn-tq > .sn-tq-anh { position: absolute; inset: 0; pointer-events: none; background: #dfe8ee; } /* trình chiếu ảnh tranh giấy (Tranh vẽ, máy yếu) */
+.sn-tq-anh img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sn-tq-dan { position: absolute; right: 8%; bottom: 3.9rem; height: 48%; aspect-ratio: 64 / 132; }
+.sn-tq-dan > * { display: block; width: 100%; height: 100%; }
+.sn-tq-dan:empty { display: none; }
+.sn-tq-the { position: absolute; left: .9rem; top: .9rem; box-sizing: border-box; max-width: min(24rem, calc(100% - 8.5rem)); padding: .65rem .9rem .75rem; border: 2px solid #3a2a1e; border-radius: 4px; background: #fffdf6; color: #2b1f12; box-shadow: 3px 3px 0 #3a2a1e; transform: rotate(-1.2deg); font-size: 1rem; line-height: 1.45; }
+.sn-tq-the b { display: block; margin-bottom: 2px; color: #a53a2b; font-size: 1.15rem; }
+.sn-tq-the b:empty + span:empty { display: none; }
+.sn-tq-bo { position: absolute; right: .9rem; bottom: .9rem; min-height: 40px; padding: 0 .85rem; border: 2px solid #3a2a1e; border-radius: 6px; background: #fffdf6; color: #2b1f12; font: 600 .95rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.sn-tq-bo kbd { margin-left: .3rem; padding: 1px 4px; border: 1px solid #b9a88f; border-radius: 3px; font: 500 .75rem/1.2 Inter, system-ui, sans-serif; color: #5a4a3a; }
+.sn-tq-chang { position: absolute; left: .9rem; bottom: .9rem; display: flex; gap: .4rem; max-width: calc(100% - 10rem); overflow-x: auto; scrollbar-width: none; } /* Bỏ qua ở góc dưới phải: góc trên phải hay có thông báo Cài ứng dụng */
+.sn-tq-chang button { flex: none; min-height: 40px; padding: 0 .8rem; border: 2px solid #3a2a1e; border-radius: 999px; background: #fffdf6; color: #2b1f12; font: 600 .92rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.sn-tq-chang button[aria-current="true"] { background: #f4c84a; }
+.sn-tq button:hover { background: #f1e8d6; } .sn-tq-chang button[aria-current="true"]:hover { background: #f4c84a; }
+.sn-tq button:focus-visible { outline: 3px solid #2b5f8e; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .sn-tq-the { left: .5rem; right: .5rem; top: auto; bottom: 3.6rem; max-width: none; font-size: .95rem; }
+  .sn-tq-bo { right: .5rem; top: .5rem; bottom: auto; } .sn-tq-bo kbd { display: none; }
+  .sn-tq-chang { left: .5rem; right: .5rem; bottom: .5rem; max-width: none; }
+  .sn-tq-dan { right: 4%; top: 3.4rem; bottom: auto; height: 36%; }
+}
+/* màn thấp (điện thoại xoay ngang): khung sân cao hơn màn hình, đáy khung khuất và hay có thông báo Cài ứng dụng: dồn hết lên đầu khung */
+@media (max-height: 520px) and (orientation: landscape) {
+  .sn-tq-chang { top: .5rem; bottom: auto; left: .5rem; max-width: calc(100% - 7rem); }
+  .sn-tq-bo { top: .5rem; bottom: auto; right: .5rem; } .sn-tq-bo kbd { display: none; }
+  .sn-tq-the { top: 3.6rem; left: .5rem; max-width: min(22rem, 60%); font-size: .95rem; }
+  .sn-tq-the b { font-size: 1.05rem; }
+}
+
+/* ── Bản đồ kiểu nhà búp bê (3D, khung rộng): thẻ giấy dán trên từng phòng đã nhấc mái; nhãn cửa phòng tạm ẩn cho khỏi trùng ── */
+.sn-bb { display: none; position: absolute; inset: 0; z-index: 940; pointer-events: none; }
+.sn.is-nha .sn-bb { display: block; }
+.sn.is-nha .sn-cho[data-cho="lop"], .sn.is-nha .sn-cho[data-cho="tin"], .sn.is-nha .sn-cho[data-cho="tv"], .sn.is-nha .sn-cho[data-cho="tt"] { visibility: hidden; }
+.sn-bb button { position: absolute; display: grid; grid-template-columns: 1fr; justify-items: start; gap: .15rem; box-sizing: border-box; width: max-content; max-width: 11.5rem; padding: .45rem .6rem .5rem; border: 2px solid #3a2a1e; border-radius: 4px; background: #fffdf6; color: #2b1f12; box-shadow: 3px 3px 0 #3a2a1e; transform: translate(-50%, -100%) rotate(-1.2deg); font: 400 .875rem/1.3 Inter, system-ui, sans-serif; text-align: left; cursor: pointer; pointer-events: auto; }
+.sn-bb button:nth-child(even) { transform: translate(-50%, -100%) rotate(1deg); }
+.sn-bb b { grid-column: 1; color: #a53a2b; font-size: 1rem; }
+.sn-bb span { grid-column: 1; }
+.sn-bb i { margin-top: .25rem; padding: .35rem .8rem; border-radius: 999px; background: #2b5f8e; color: #fff; font: 600 .9rem/1 Inter, system-ui, sans-serif; font-style: normal; }
+.sn-bb button.is-dich { background: #fff4c9; }
+.sn-bb button:hover { background: #f6efdf; } .sn-bb button.is-dich:hover { background: #fdeeb4; }
+.sn-bb button:focus-visible { outline: 3px solid #2b5f8e; outline-offset: 2px; }
+.sn.is-xuong .sn-dat, .sn.is-xuong .sn-loi { visibility: hidden; } /* đang bay xuống cửa phòng */
+
+/* ══ 12/2026: màn rộng: Sân trường dùng hết bề ngang, không để hai dải trống hai bên (khung cao vẫn do co() trong arena-san.js tính theo màn) ══ */
+@media (min-width: 1500px) {
+  .ar-main:has(> #arHome[data-role="san"]:not([hidden])) { max-width: none; padding-inline: clamp(16px, 1.6vw, 32px); }
+  body:has(#arHome[data-role="san"]:not([hidden])) .ar-top { padding-inline: clamp(16px, 1.6vw, 32px); } /* thanh đầu thẳng mép với khung sân */
+}
+/* Bản đồ tranh vẽ: nhãn chỗ chơi nổi trên người đứng trước (vùng bấm trong suốt nên không che hình); vòng "Xây" vẫn nằm sát đất */
+.sn.is-ban:not(.is-3d) .sn-cho:not(.is-xay) { z-index: 470; }
+.sn:not(.is-3d) .sn-nhan { top: var(--nhan-y, -6px); } /* tranh vẽ: vài nhãn hạ thấp để không che câu khẩu hiệu */
+.sn.is-3d .sn-do { translate: 0 var(--do-y, 0px); }
+/* G3 (docs/PROMPT-NANG-CAP-3D-RPG.md): đang ở trong phòng (cảnh 3D) — thẻ tên phòng góc dưới trái, hàng nút các phòng cùng dãy ở dưới giữa.
+   Cùng kiểu thẻ giấy dán của Tham quan trường; chữ từ 14px. */
+.sn-dangphong { position: absolute; inset: auto .9rem .9rem .9rem; z-index: 940; display: flex; align-items: flex-end; justify-content: space-between; gap: .8rem; pointer-events: none; font-family: Inter, system-ui, sans-serif; }
+.sn-dangphong[hidden] { display: none; }
+.sn-dangphong-the, .sn-dangphong-day { pointer-events: auto; }
+.sn-dangphong-the { box-sizing: border-box; max-width: min(22rem, 46%); padding: .6rem .85rem .7rem; border: 2px solid #3a2a1e; border-radius: 4px; background: #fffdf6; color: #2b1f12; box-shadow: 3px 3px 0 #3a2a1e; font-size: .95rem; line-height: 1.4; }
+.sn-dangphong-the b { display: block; color: #a53a2b; font: 700 1.2rem/1.25 Georgia, 'Times New Roman', serif; } /* tên phòng chữ có chân, như tên căn phòng trong video mẫu */
+.sn-dangphong-nut { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.sn-dangphong-nut .ar-btn { min-height: 40px; font-size: .95rem; }
+.sn-dangphong-day { display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: none; margin: 0 auto; }
+.sn-dangphong-day button { flex: none; min-height: 40px; padding: 0 .75rem; border: 2px solid #3a2a1e; border-radius: 999px; background: #fffdf6; color: #2b1f12; font: 600 .9rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.sn-dangphong-day button[aria-current="true"] { background: #f4c84a; }
+.sn-dangphong-day button[aria-disabled="true"] { color: #7b6a58; border-style: dashed; }
+.sn-dangphong-day button:hover { background: #f1e8d6; } .sn-dangphong-day button[aria-current="true"]:hover { background: #f4c84a; }
+.sn-dangphong button:focus-visible { outline: 3px solid #2b5f8e; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .sn-dangphong { flex-direction: column; align-items: stretch; inset: auto .5rem .5rem .5rem; }
+  .sn-dangphong-the { max-width: none; }
+  .sn-dangphong-day { margin: 0; }
+}
+
+/* ── G4: bảng Nhân vật (js/arena/arena-rpg.js) — giấy dán, chữ ≥ 14px, không phát sáng ── */
+.ar-rpg { width: min(46rem, calc(100vw - 1.5rem)); }
+.ar-rpg .vn-pick-head { background: #2f5d7c; border-bottom-color: #f2c46d; }
+.ar-rpg .vn-pick-head button { background: #23475f; border-color: #cfe2ee; }
+.ar-rpg .vn-pick-head button:hover { background: #18374b; }
+#arRpgBody { display: grid; gap: .8rem; padding: 1rem 1.1rem 1.2rem; font: 500 max(14px, .95rem)/1.45 Inter, system-ui, sans-serif; }
+#arRpgBody section { padding: .85rem 1rem; border: 2px solid var(--the-vien); border-radius: 8px; background: var(--the); }
+#arRpgBody h3 { margin: 0 0 .45rem; font: 800 1.05rem/1.3 'Baloo 2', Inter, system-ui, sans-serif; }
+.rp-ten { display: flex; align-items: center; gap: .9rem; }
+.rp-ten h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif !important; font-size: 1.3rem !important; }
+.rp-ten p { margin: 0; color: var(--phu); }
+.rp-cap { flex: none; display: grid; place-items: center; width: 4.4rem; height: 4.4rem; border: 3px solid #2f5d7c; border-radius: 50%; background: #e8f2f8; color: #1d3f55; font: 800 1rem/1.1 'Baloo 2', Inter, sans-serif; text-align: center; }
+.rp-xp { margin-top: .7rem; }
+.rp-xp p { margin: .3rem 0 0; }
+.rp-thanh { height: 14px; border: 2px solid #2f5d7c; border-radius: 7px; background: #fff; overflow: hidden; }
+.rp-thanh i { display: block; height: 100%; background: #5fa8d3; }
+.rp-ghi { margin: .5rem 0 0; color: var(--phu); font-size: max(14px, .9rem); }
+.rp-tui ul, .rp-moi ul { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 .6rem; padding: 0; list-style: none; }
+.rp-tui li { min-width: 6.5rem; padding: .45rem .7rem; border: 2px dashed var(--the-vien); border-radius: 6px; }
+.rp-tui li b { display: block; font-size: 1.2rem; }
+.rp-cay ol { display: grid; gap: .4rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+.rp-nhanh { display: grid; grid-template-columns: minmax(10rem, 1fr) auto; gap: .1rem .8rem; padding: .4rem 0; border-top: 1px solid var(--the-vien); }
+.rp-nhanh-phu { grid-column: 1 / -1; color: var(--phu); font-size: max(14px, .9rem); }
+.rp-bac { display: inline-flex; gap: 4px; align-items: center; }
+.rp-bac i { width: 16px; height: 16px; border: 2px solid #2f5d7c; border-radius: 3px; background: #fff; }
+.rp-bac i.is-co { background: #f2c46d; }
+.rp-phong { flex: 1 1 16rem; display: grid; gap: .3rem; padding: .6rem .8rem; border: 2px solid var(--the-vien); border-radius: 6px; color: var(--phu); }
+.rp-phong b { color: var(--chu); }
+.rp-phong.is-mo { border-color: #2f5d7c; background: #eef6fb; }
+.rp-phong .ar-btn { justify-self: start; }
+@media (max-width: 760px) { .rp-nhanh { grid-template-columns: 1fr; } }
+
+/* ── G5: la bàn nhỏ ở góc (3D): kim chỉ hướng đi tới việc chính, tên chỗ và quãng đường; không phát sáng, không mũi tên to ── */
+.sn-laban { position: absolute; top: 10px; left: 10px; z-index: 5; display: flex; align-items: center; gap: .5rem; padding: 4px 12px 4px 4px; border: 2px solid #33404d; border-radius: 999px; background: rgba(255, 252, 245, .92); color: #2b2118; font: 600 max(14px, .9rem)/1.2 Inter, system-ui, sans-serif; pointer-events: none; }
+.sn-laban[hidden] { display: none; }
+.sn-laban i { position: relative; width: 30px; height: 30px; border: 2px solid #33404d; border-radius: 50%; background: #fff; transition: transform .25s ease-out; }
+.sn-laban i::before { content: ''; position: absolute; left: 50%; top: 3px; width: 0; height: 0; margin-left: -5px; border: 5px solid transparent; border-bottom: 10px solid #c0392b; border-top: 0; }
+.sn-laban i::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 0; height: 0; margin-left: -4px; border: 4px solid transparent; border-top: 9px solid #8a96a3; border-bottom: 0; }
+.sn.is-ban .sn-laban, .sn.is-trong .sn-laban { display: none; }
+@media (prefers-reduced-motion: reduce) { .sn-laban i { transition: none; } }
+
+/* ── G6: dải "Khu sau trường" ở mép trên Bản đồ nhà búp bê (chỉ khi khung rộng đủ cho nhà búp bê) ── */
+.sn-khubang { display: none; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 6; width: max-content; max-width: calc(100% - 24px); padding: .35rem .5rem .35rem .8rem; border: 2px solid #33404d; border-radius: 8px; background: rgba(255, 252, 245, .95); color: #2b2118; font: 600 max(14px, .9rem)/1.3 Inter, system-ui, sans-serif; pointer-events: none; }
+.sn.is-nha .sn-khubang { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+.sn-khubang > b { font: 700 1rem/1.3 Georgia, 'Times New Roman', serif; }
+.sn-khubang span { display: inline-flex; gap: .35rem; align-items: baseline; padding: .2rem .55rem; border: 1.5px dashed #b7a98a; border-radius: 6px; background: #fff; }
+.sn-khubang em { font-style: normal; font-weight: 500; color: #6b5a44; }
+.sn-khubang .is-khoa { opacity: .72; }
+.sn-khubang .is-mo { border-style: solid; border-color: #2f5d7c; background: #eef6fb; }
+.sn-khubang .is-mo em { color: #2f5d7c; }

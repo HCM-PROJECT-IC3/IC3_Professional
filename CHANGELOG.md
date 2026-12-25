@@ -23,6 +23,169 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 25/12/2026 — Trường 3D liền một cảnh, lớp nhập vai, nhiệm vụ kể chuyện (G1–G6 của docs/PROMPT-NANG-CAP-3D-RPG.md)
+
+**Firebase / Apps Script: 0 thay đổi.** Không thêm lượt đọc, ghi nào. Mọi dữ liệu mới (cấp, lựa chọn, việc phụ) nằm trong hồ sơ
+biệt danh ở localStorage như xu và đồ. Chương nhiệm vụ là tệp tĩnh `data/nhiem-vu/chuong-1.json`, tải một lần.
+
+- **G1, mặt bằng trường:** `js/arena/san3d/s3-mat-bang.js` ghi khu, phòng, cửa, đồ thị đường đi và lý do đặt từng phòng.
+  Dữ liệu thuần, không cần three.js. Bản vẽ ở `docs/architecture/mat-bang-truong.svg` (`node scripts/mat-bang-svg.mjs`).
+  Khối xám Blender: `scripts/blender/mat-bang-xam.py`.
+- **G2, đi liền mạch (3D):** bấm cửa phòng thì em tự đi lên hiên, qua cửa vào trong rồi mới mở việc của phòng, không mờ màn hình.
+  Ra cổng cũng là đi bộ qua khung cổng. Em không đi xuyên tường: đi dọc theo tường.
+- **G3, phòng ngay trong cảnh:** trong phòng có trần, đèn, tường sơn trắng. Lần đầu vào thì máy quay nhìn quanh phòng ngay trong cảnh.
+  Đứng trong phòng có thẻ tên phòng (nút Vào, Nhìn quanh) và hàng nút sang phòng bên cạnh. Có nhãn vật để bấm (Ngồi vào máy…).
+- **G4, nhân vật:** phím C (hoặc nút Nhân vật) mở bảng cấp, kinh nghiệm, danh hiệu và 7 nhánh kỹ năng (7 vùng IC3).
+  Bảng còn có túi đồ (xu, vé, linh vật). Kinh nghiệm = câu đúng + 10 cho mỗi sao Hành trình, nên em cũ không bắt đầu từ 0.
+  Đủ bậc nhánh An toàn và bảo mật thì mở Phòng Điều tra (sang Thám tử mạng); nhánh Quản lý thông tin mở Phòng Mạng (Phòng thủ dữ liệu).
+  Lên cấp, mở phòng có một dòng báo. Không cộng điểm bài kiểm tra.
+- **G5, nhiệm vụ kể chuyện:** thầy cô kể chuyện cho việc chính và cho em chọn câu trả lời. Ví dụ cô thủ thư hỏi em thích ôn
+  "ít mà chắc" hay "nhiều cho nhanh", rồi lần sau nhắc theo lựa chọn đó. Thầy cô vẫn nói tin có ích như cũ (số câu đến hạn ôn, bộ vừa luyện).
+  Việc phụ: tìm sách thất lạc ở Thư viện; sửa máy hỏng ở Phòng Tin học bằng 3 câu phần cứng (sai thì đọc lời giải rồi thử lại).
+  Mỗi việc phụ thưởng 5 xu, chỉ một lần. 3D: vệt chân mờ trên sân theo đường đi thật, la bàn nhỏ ở góc ghi tên chỗ và số mét.
+  Thầy cô đứng chỗ khác theo buổi chiều, tối. Giới hạn 5 câu đố có xu mỗi ngày giữ nguyên.
+- **G6, bản đồ và sân trước:** Bản đồ nhà búp bê, bấm thẻ phòng đã mở thì máy quay sà xuống và em đứng luôn trong phòng, cùng một cảnh.
+  Trên cùng có dải Khu sau trường. Trước cổng có điểm đưa đón kiểu trường mới: mái sảnh phẳng trắng, trần gỗ nan, đèn âm trần sáng buổi tối,
+  vòng quay đầu sơn vàng, biển "Điểm đón trả học sinh". Điện thoại dọc dùng hàng Đi nhanh như cũ. Tranh vẽ 2D và `?3d=0/1` giữ nguyên.
+- Số lượt vẽ mỗi khung (máy thử): sân 122–132, trong phòng ~104, trước cổng 91 (ban ngày) và 130 (buổi tối). Chưa cần chia vùng tải.
+- Kiểm thử: `node js/arena/__tests__/{s3-mat-bang,arena-rpg-core,arena-nv-core}.test.js`. `cd tests/e2e && node run.mjs arena-san`: 130 kiểm tra.
+  Vài kiểm tra phím đi lại ở tranh vẽ 2D thỉnh thoảng trượt trên máy chậm. Chạy lại thì đạt; phần đó không đổi trong đợt này.
+
+## 24/12/2026 — Sân trường lấp đầy màn rộng, nhãn rõ hơn, dựng lại cảnh bằng một lệnh
+
+- Màn rộng (từ 1500px): Sân trường dùng hết bề ngang, không còn hai dải trống hai bên. Thanh đầu trang thẳng mép với khung sân.
+- Bản đồ tranh vẽ: nhãn chỗ chơi (Nhảy dây, Chạy vượt rào, Ném bóng rổ…) nổi trên người đứng trước, không bị che chữ.
+  Biển "Xây …" nhích lên, không đè nhãn Nhảy dây. Nhãn Phòng thay đồ hạ thấp, không che câu Hậu học văn.
+- Bản đồ 3D: nhãn chỗ chơi sát mép khung được kéo vào trong, không bị cắt chữ.
+- Người làm: `node scripts/blender/dung-lai.mjs` chạy cả quy trình Blender (xuất sân, nhập, máy quay, ảnh tranh giấy,
+  ảnh trang chủ, kiểm tra) theo đúng thứ tự, tự tìm Blender bản mới nhất. `--nhanh` bỏ bước chụp ảnh trang chủ.
+- Kiểm tra tự động mới (arena-san): ở màn 1910 sân rộng ≥ 95% màn; nhãn Bản đồ không bị che, không chồng nhau, không che khẩu hiệu.
+- Firebase / Apps Script: 0 thay đổi. Chỉ CSS và vị trí nhãn, không thêm ảnh hay lượt tải.
+
+## 24/12/2026 — Nhà thi đấu và sân tranh vẽ cùng kiểu trường hiện đại
+
+- Sân thể thao 3D: tường rào trắng có mũ và chân xám đậm, trụ cổng trắng ốp gỗ, mái che cổng phẳng.
+  Dãy lớp phía sau có cửa kính khung nhôm, lam gỗ và mái bằng.
+- Nhà thi đấu (Đấu cầu): tường dưới ốp gỗ, tường trên trắng, dải kính khung đậm, vì kèo thép xám.
+  Cảnh đình làng và bãi biển giữ kiểu truyền thống vì đó là cảnh ngoài trường.
+- Sân tranh vẽ (chế độ máy yếu):
+  - Dãy phòng: cửa kính lớn, lam gỗ, mái bằng, chân tường xám.
+  - Cổng trường: tường rào trắng, trụ ốp gỗ, cánh cổng xám đậm, mái che phẳng.
+  - Căn-tin, Bảng tin, Phòng thay đồ: bỏ mái ngói, dùng mái phẳng.
+  - Bỏ rêu và vết ố trên tường.
+- Firebase / Apps Script: 0 thay đổi. Chỉ đổi file vẽ có sẵn, không thêm ảnh hay lượt tải.
+
+## 24/12/2026 — Trường học kiểu hiện đại (sân 3D, cổng, bên trong 4 phòng)
+
+- Dãy phòng: tường trắng, chân tường xám đậm, cửa sổ và cửa kính khung nhôm cao gần sát trần, lam gỗ giữa các phòng,
+  mái bằng mỏng có trần hiên ốp gỗ và đèn âm trần, cột thép mảnh. Cổng giữa thành khung chữ nhật, vẫn giữ Tiên học lễ, Hậu học văn.
+  Bảng tin, Phòng thay đồ, cổng trường và căn-tin bỏ mái ngói, dùng mái phẳng. Tường rào trắng, cánh cổng xám đậm.
+- Bên trong 4 phòng: cửa sổ kính lớn thay song sắt và cánh chớp xanh, đèn panel âm trần thay quạt trần và đèn tuýp,
+  chân tường gỗ thấp, cửa gỗ có ô kính, tường sáng màu.
+- Chạy lại Blender (xuat-san, nhap-san, may-quay, anh-giay): đường máy quay và 5 ảnh trình chiếu theo kiểu mới.
+  Ảnh trang chủ `img/san-truong/` chụp lại từ cảnh 3D mới.
+- Firebase / Apps Script: 0 thay đổi. Số lưới vẽ gần như cũ (mái phẳng ít khối hơn mái ngói, thêm lam gỗ và khung kính).
+
+## 24/12/2026 — Tham quan trường cho máy yếu: trình chiếu ảnh tranh giấy Blender chụp sẵn
+
+- Chế độ Tranh vẽ (máy yếu, tắt 3D): lần đầu vào sân cũng có Tham quan trường, dạng trình chiếu 5 ảnh.
+  - Cùng thẻ chữ, hàng nút chặng và nút Bỏ qua như bản 3D. Thêm → Tham quan trường xem lại được.
+  - Người dẫn là tranh giấy của thầy cô trong sân.
+  - Mỗi ảnh 6,5 giây. Máy bật giảm chuyển động thì không tự chuyển ảnh, em bấm nút chặng.
+- Ảnh do Blender chụp đúng góc máy chuyến bay 3D, nét mực vẽ bằng Line Art (`scripts/blender/anh-giay.py`).
+  `img/tham-quan/*.webp`: 5 ảnh, tổng ~140 KB, chỉ tải khi trình chiếu.
+- Firebase / Apps Script: 0 thay đổi. Ảnh tĩnh trên Hosting.
+
+## 24/12/2026 — Tham quan phòng: nút chặng có tên, máy quay đi đường cong Blender, thẻ giấy
+
+- Tham quan 4 phòng (Lớp học, Phòng Tin học, Thư viện, Phòng Truyền thống):
+  - Hàng nút chặng ghi tên ngắn, ví dụ Cả phòng, Bộ máy tính, Màn hình, Nội quy. Màn vừa chỉ hiện số.
+  - Giữa hai chặng, máy quay lùi ra rồi nhấc lên theo đường cong dựng trong Blender, không lao thẳng qua bàn ghế.
+  - Thẻ chữ thành thẻ giấy dán. Thẻ cuộn lên không còn đè lên tên phòng ở thanh trên.
+- `scripts/blender/may-quay.py` đọc góc máy từ `js/arena/arena-tq-core.js` và xuất thêm phần `phong` (~7 KB) vào
+  `data/may-quay-blender.json`. Đổi góc máy chặng thì chạy lại script; test `arena-tq-core.test.js` sẽ nhắc.
+- Firebase / Apps Script: 0 thay đổi. Chỉ đọc thêm tệp tĩnh trên Hosting, một lần mỗi lượt mở trang.
+
+## 24/12/2026 — Bản đồ kiểu nhà búp bê: nhấc mái, thẻ từng phòng, bay xuống cửa
+
+- Sân 3D, khung rộng: bấm Bản đồ (M) thì nhìn chéo từ trên cao. Mái dãy phòng nhấc lên, thấy bên trong từng phòng.
+- Mỗi phòng có một thẻ giấy ghi tên phòng và một dòng: mục đích của phòng, việc em đang làm, hoặc số trận còn thiếu để mở.
+  Bấm "Vào" thì máy quay bay xuống cửa phòng rồi mở phòng. Máy bật giảm chuyển động thì vào thẳng.
+- Điện thoại dọc giữ bản đồ cũ và hàng Đi nhanh, không có thẻ.
+- Góc nhìn và đường bay dựng trong Blender (`scripts/blender/may-quay.py`), lưu chung `data/may-quay-blender.json`.
+  Mái tách nhóm nhưng dùng lại chất liệu cũ, nên không thêm lượt vẽ.
+- Firebase / Apps Script: 0 thay đổi. Số liệu trên thẻ lấy từ dữ liệu sẵn có trên máy.
+
+## 24/12/2026 — Thêm 4 động tác Blender: thầy cô giới thiệu phòng, bạn giơ tay phát biểu, gật đầu; người mẫu kiểu phim giấy
+
+- Tham quan trường: cô Tổng phụ trách cúi chào. Cô chủ nhiệm, thầy Tin học và cô thủ thư đưa tay về phía cửa phòng mình.
+  Hai bạn ngó vào Lớp học lần lượt giơ tay phát biểu. Máy bật giảm chuyển động thì không có các động tác này.
+- Phòng thay đồ: nút người mẫu đổi lần lượt Vẫy tay, Chào, Gật đầu, Giơ tay, Nhảy mừng, Vỗ tay. Người mẫu chuyển động kiểu phim
+  cắt giấy: mỗi tư thế giữ 1/12 giây rồi nhảy nấc.
+- `scripts/blender/dong-tac.py`: thêm `phatbieu`, `gioithieu`, `gatdau`, và bản soi gương `gioithieuP` (script tự tạo).
+  `data/dong-tac-blender.json` có 7 động tác mà chỉ còn 38 KB, vì góc được làm tròn 0.001 rad và số 0 ghi gọn.
+- Firebase / Apps Script: 0 thay đổi.
+
+## 24/12/2026 — Tham quan trường: máy quay bay qua 5 chặng, đường bay dựng bằng Blender
+
+- Lần đầu vào sân 3D, máy quay đưa em đi qua Sân trường, Lớp học, Phòng Tin học, Phòng thay đồ và Thư viện, khoảng 26 giây.
+  Mỗi chặng có một thẻ giấy dán nói phòng đó để làm gì; phòng còn khoá thì nói mở sau mấy trận. Thầy cô ở chặng đó cúi chào.
+- Hàng nút chặng để nhảy tới chỗ muốn xem. Nút "Bỏ qua" (phím Esc) luôn có. Trong lúc bay, phím đi lại và kéo xoay tạm nghỉ.
+  Xong thì máy quay trôi về sau lưng em. Xem lại ở Thêm > Tham quan trường. Máy bật giảm chuyển động thì cắt cảnh, không bay.
+- Điện thoại dọc: thẻ chữ ở dưới, Bỏ qua ở góc trên. Điện thoại xoay ngang: mọi nút dồn lên đầu khung, không bị thông báo
+  Cài ứng dụng che.
+- Đường bay dựng trong Blender (`scripts/blender/may-quay.py`), xuất `data/may-quay-blender.json` (26 KB). Tệp chỉ tải khi
+  chuyến tham quan bắt đầu. Đã xem hay chưa được nhớ trong localStorage `arena_tham_quan_v1`.
+- Firebase / Apps Script: 0 thay đổi. Không đọc hay ghi thêm gì, chỉ thêm 1 tệp tĩnh.
+
+## 24/12/2026 — Blender giai đoạn 0: đưa sân trường 3D từ web sang Blender
+
+- Kế hoạch theo mẫu "Blender + Claude" (dựng cảnh và máy quay trong Blender, web đọc lại): `scripts/blender/KE-HOACH.md`.
+- Công cụ chỉ dùng lúc làm, không đổi gì trên web:
+  - `scripts/blender/xuat-san.mjs`: dựng sân trong và khu cổng bằng chính code `js/arena/san3d` trong Chrome không giao diện,
+    rồi xuất ra `.glb` bằng GLTFExporter (three 0.187, cài riêng trong `scripts/blender`). Thêm `--anh` để giữ tranh dán.
+  - `scripts/blender/nhap-san.py`: mở trong Blender 5.3 thành hai cảnh `SanTrong` và `CongTruong`, tô đất sét xám, đặt
+    máy quay mẫu và mốc cửa 5 phòng.
+- Đã kiểm: ảnh web và ảnh Blender chụp cùng góc máy chồng lên nhau trùng khít.
+- Tệp sinh ra nằm trong `scripts/blender/ra/` và không đưa lên git (`.gitignore`). `*.blend1` cũng bị bỏ qua.
+  Firebase Hosting đã bỏ qua `scripts/**`.
+- Firebase / Apps Script: 0 thay đổi.
+
+## 24/12/2026 — Nhân vật 3D kiểu "người giấy": viền mực màu, má hồng hơn
+
+- Theo trend người giấy (nhân vật vẽ tay, có nét viền, cắt ra như hình dán), mọi người trong sân, trận đấu, Phòng thay đồ và
+  ảnh chân dung nay có một đường viền quanh người. Viền có màu chỗ đó pha nâu sẫm, như nét bút chì màu: áo trắng thì viền nâu,
+  váy xanh thì viền xanh đậm. Nét dày gần như đều dù đứng gần hay xa.
+- Cách làm: lớp vỏ lộn ngược (s3-dau.js `vlVien`). Thân và lớp da mặt được vẽ thêm một lần, phồng nhẹ theo pháp tuyến, chỉ hiện
+  mặt sau. Lớp này dùng chung lưới và khung xương với người, nên không tốn thêm bộ nhớ lưới, mỗi người chỉ thêm hai lần vẽ.
+  Tóc được thu vào trong, không viền từng lọn, nên tóc không bị đen thành mảng.
+- Má hồng của học sinh đậm hơn một chút (người lớn giữ như cũ). Trang phục giữ nguyên các bộ đồng phục, đồ kín đáo sẵn có: không thêm hình nào
+  ngoài chuẩn mực học sinh.
+- Firebase / Apps Script: 0 thay đổi. Không thêm lượt đọc/ghi, không thêm tệp tải về.
+
+## 24/12/2026 — Đa màn hình: rà từng phần tử; nhân vật giấy kiểu hình dán; động tác dựng bằng Blender
+
+- Bộ kiểm thử mới `khung-hinh` (tests/e2e/suites/khung-hinh.mjs) đo TỪNG phần tử trên mọi trang ở 4 màn: điện thoại dọc 360×640,
+  điện thoại ngang 740×360, máy phòng tin 1366×768, màn rộng 1920×1080. Nó tìm chữ bị cắt cụt, ảnh hoặc nhân vật bị ép méo,
+  chữ nhỏ hơn 11px và phần tử lòi ra ngoài màn. Lần chạy đầu, mọi trang đạt ở trạng thái vừa mở. Bộ chạy lâu (khoảng 9 phút mỗi màn),
+  nên có thể chọn màn bằng `KH_VP=740` hoặc chọn trang bằng `KH_ONLY=arena`.
+- Phòng thay đồ: các nút "‹ Vẫy tay ›" từng che chân người mẫu. Nay hai mũi tên nằm ở hai mép, "Vẫy tay" ở góc dưới phải.
+  Trên điện thoại, 6 ngăn đồ xuống hàng nên thấy đủ, không còn ngăn nào khuất ở mép phải.
+- Nhân vật giấy: người mẫu Phòng thay đồ, ảnh trong ô món đồ và hình em ở thẻ Sân trường (trang chủ) có viền trắng cắt giấy
+  và bóng in lệch nhẹ, như hình dán. Cảnh sân 3D giữ nguyên. Bộ lọc này không tắt theo "giảm trong suốt" của Windows
+  (nhiều máy phòng tin bật sẵn), chỉ tắt ở chế độ tương phản cao.
+- Kệ sách (quiz-shelf) trên điện thoại xoay ngang: tiêu đề sách cũ cỡ khoảng 66px, đè lên bìa sách và số "01 / 07".
+  Nay cỡ chữ tính theo chiều cao màn và dòng mô tả phụ được ẩn.
+- Động tác dựng bằng Blender: `scripts/blender/dong-tac.py` dựng trong Blender một bộ xương khớp từng xương với nhân vật 3D,
+  đặt khung khoá cho 3 động tác (Nhảy mừng, Chào, Vỗ tay), nội suy bằng đường cong Bézier và kiểu dịu "Back", rồi ghi ra
+  `data/dong-tac-blender.json` (26 KB). Trong Phòng thay đồ, nút dưới người mẫu lần lượt làm Vẫy tay, Chào, Nhảy mừng, Vỗ tay.
+  Khi một bạn trong sân reo mừng, bạn ấy nhảy mừng theo động tác Blender.
+  Lễ phép: lần đầu trong buổi em nói chuyện với một thầy cô hay cô bác trong sân, nhân vật của em khoanh tay cúi chào (động tác "Chào").
+  Sửa dáng bằng tay: mở `scripts/blender/dong-tac.blend`, chỉnh khung khoá, rồi chạy
+  `blender -b scripts/blender/dong-tac.blend -P scripts/blender/dong-tac.py -- --giu`. Dựng lại từ đầu: `blender -b -P scripts/blender/dong-tac.py`
+  (đã thử với Blender 5.3).
+- Firebase và Apps Script: không đổi. Thêm 1 tệp tĩnh tải một lần khi mở cảnh 3D. Còn lại chỉ gồm CSS, JS và kiểm thử.
+
 ## 24/12/2026 — Phòng thay đồ: góc phòng vẽ sau người mẫu
 
 - Khung xem người mẫu trong hộp Phòng thay đồ không còn là ô màu be trơn: sau lưng là một góc phòng thay đồ vẽ phẳng
