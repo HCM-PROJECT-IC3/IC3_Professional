@@ -53,7 +53,7 @@
     const moi = moNay.filter((id) => !(truoc.mo || []).includes(id)), len = c.cap > truoc.cap;
     if (!len && !moi.length) return;
     p.rpg.bao = { cap: Math.max(c.cap, truoc.cap), mo: moNay }; a.save();
-    const loi = moi.length ? `Em vừa mở ${TEN_PHONG[moi[0]]} ở khu sau trường` : `Em lên cấp ${c.cap}: ${c.danhHieu}`;
+    const loi = moi.length ? `Em vừa mở ${TEN_PHONG[moi[0]]} ở khu sau trường. Đi qua lối thông giữa dãy phòng là tới.` : `Em lên cấp ${c.cap}: ${c.danhHieu}`;
     setTimeout(() => { a.toast(loi); a.sfx && a.sfx('win'); }, cho ? 2700 : 0); /* chờ dòng báo nhiệm vụ ngày tắt trước */
   }
   function moDau() {
