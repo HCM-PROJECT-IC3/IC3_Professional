@@ -7,7 +7,7 @@
      EduCanh3D.mat(x, y, z, w, h, mau, o)        mặt phẳng tâm (x, y, z); o: ry, rx, g, cls, bg, html, k, id
      EduCanh3D.hop(x, y, z, w, h, d, mau, o)     khối hộp, tâm đáy (x, z), đáy ở độ cao y; o: gon, sau, ry, g, cls, id
      EduCanh3D.nhan(x, y, z, chu, g, ry, s)      nhãn tên (s: cỡ, mặc định .1), chân nhãn ở (x, y, z), chỉ hiện ở chặng có nhóm g
-     EduCanh3D.camAt(ds, f) / chuongAt(n, f)     camera ở vị trí cuộn f, chặng đang đọc
+     EduCanh3D.camAt(ds, f) / chuongAt(n, f)     camera ở vị trí cuộn f, chặng đang đọc (chặng có duong: [[x, y, z, quay, cúi]…] thì đi theo đường đó)
      EduCanh3D.chay({ cuon, canh, tg, ds, ... }) bộ máy: nghe cuộn, tính phối cảnh, camera trôi êm, sáng nhóm đồ vật theo chặng
    ============================================================ */
 (function (global) {
@@ -45,7 +45,8 @@
     if (!ds || !ds.length) return [0, 0, 0, 0, 0];
     const n = ds.length, x = keo(Number(f) || 0, 0, n - 1);
     if (n === 1) return ds[0].cam.slice();
-    const i = Math.min(n - 2, Math.floor(x)), u = em(x - i), a = ds[i].cam, b = ds[i + 1].cam;
+    const i = Math.min(n - 2, Math.floor(x)), u = em(x - i), a = ds[i].cam, b = ds[i + 1].cam, m = ds[i].duong;
+    if (m && m.length > 1) { const t = u * (m.length - 1), j = Math.min(m.length - 2, Math.floor(t)), w = t - j; return m[j].map((v, k) => v + (m[j + 1][k] - v) * w); } // đường cong dựng sẵn (Blender) từ chặng i tới i + 1
     return a.map((v, k) => v + (b[k] - v) * u);
   }
   const chuongAt = (n, f) => keo(Math.round(Number(f) || 0), 0, Math.max(0, n - 1));

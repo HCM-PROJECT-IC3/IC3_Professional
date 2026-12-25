@@ -18,3 +18,7 @@ backups/
 *.tsbuildinfo
 __pycache__/
 .DS_Store
+
+# Blender (scripts/blender): cảnh xuất từ web, .blend dựng lại được, bản sao lưu tự động của Blender
+scripts/blender/ra/
+*.blend1

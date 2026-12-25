@@ -1658,3 +1658,11 @@
         margin-left: 0;
       }
     }
+
+    /* Điện thoại xoay ngang / cửa sổ thấp (24/12/2026): tiêu đề 9vw (~66px ở 740×360) đè lên bìa sách và số "01 / 07".
+       Tính cỡ chữ theo CHIỀU CAO màn, ẩn dòng mô tả phụ để hàng sách không bị che. */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .selection__title { font-size: clamp(1.5rem, 8.5vh, 2.4rem); }
+      .selection__note { display: none; }
+      .detail-title { font-size: clamp(1.6rem, 10vh, 2.8rem); }
+    }

@@ -58,20 +58,22 @@
   /** Dải đồi, xóm cây xa mờ trong sương, che đường chân trời phẳng. */
   function dai(nhom, L, z, cao, m, ro, pa) { const W = -z * 1.5, N = 120, p = [], c = [], ix = [], a = new T.Color(m).lerp(new T.Color(L.suong), 1 - ro); for (let i = 0; i <= N; i++) { const x = -W + i * 2 * W / N, h = cao * (.55 + .26 * Math.sin(x / cao * .5 + pa) + .14 * Math.sin(x / cao * 1.7 + pa * 2) + .06 * Math.sin(x / cao * 5.3)); p.push(x, -1, z, x, h, z); c.push(a.r, a.g, a.b, a.r * .9, a.g * .9, a.b * .9); if (i < N) { const k = i * 2; ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); const x = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide })); nhom.add(x); return x; }
 
-  // ── Tường trường: tường vàng, có thể có cổng (cổng = 0 thì liền một dải), mái ngói phía trong. Quay mặt về +z, gốc ở mép tường ──
+  // ── Tường trường (12/2026 kiểu hiện đại, như s3-canh.js): tường trắng chân xám, có thể có cổng (cổng = 0 thì liền một dải), mái phẳng. Quay mặt về +z, gốc ở mép tường ──
   function tuongTruong(nhom, lo, x0, x1, cong, cayHat, mua) {
-    const V = '#e6bd6c', doan = (a, b) => { if (b - a < .3) return; lo.hop('tuong', (a + b) / 2, 0, 0, b - a, 1.75, .22, V); lo.hop('tuong', (a + b) / 2, 1.75, 0, b - a + .06, .10, .36, '#b98a68'); lo.hop('tuong', (a + b) / 2, 0, .06, b - a, .42, .22, '#a56a4c'); const n = Math.max(1, Math.round((b - a) / 3.4)); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; lo.hop('tuong', x, 0, .02, .36, 1.95, .38, '#efd9a4'); lo.hop('tuong', x, 1.95, .02, .46, .09, .48, '#b98a68'); } };
+    const V = '#f5f3ee', doan = (a, b) => { if (b - a < .3) return; lo.hop('tuong', (a + b) / 2, 0, 0, b - a, 1.75, .22, V); lo.hop('sat', (a + b) / 2, 1.75, 0, b - a + .06, .06, .30, '#3d4247'); lo.hop('tuong', (a + b) / 2, 0, .06, b - a, .42, .22, '#4b5056'); const n = Math.max(1, Math.round((b - a) / 3.4)); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; lo.hop('tuong', x, 0, .02, .32, 1.85, .34, '#e0dcd3'); } };
     if (!cong) doan(x0, x1); else {
-      doan(x0, cong - 2.2); doan(cong + 2.2, x1); [-1, 1].forEach((s) => { lo.hop('tuong', cong + s * 2.05, 0, 0, .62, 3.0, .62, '#efd9a4'); lo.hop('tuong', cong + s * 2.05, 0, 0, .72, .5, .72, '#a56a4c'); lo.hop('mai', cong + s * 2.05, 3.0, 0, .9, .16, .9, '#ffffff'); lo.g = lo.g0.clone().multiply(S3.mt(cong + s * 1.72, 0, -.05, 0, s * .9 + (s > 0 ? PI : 0), 0)); for (let i = 0; i < 9; i++) lo.hop('sat', .08 + i * .17, .08, 0, .026, 1.75, .026, '#4d7b86'); [.12, 1.0, 1.72].forEach((y) => lo.hop('sat', .78, y, 0, 1.5, .05, .04, '#4d7b86')); lo.g = lo.g0.clone(); });
-      lo.hop('tuong', cong, 3.0, 0, 4.9, .62, .30, '#efd9a4'); S3.mai(lo, cong - 2.8, cong + 2.8, 3.62, .72, 4.2, 0, -.72, { buoc: .24 });
+      doan(x0, cong - 2.2); doan(cong + 2.2, x1); [-1, 1].forEach((s) => { lo.hop('tuong', cong + s * 2.05, 0, 0, .62, 3.0, .62, '#f5f3ee'); lo.hop('tuong', cong + s * 2.05, 0, 0, .66, .42, .66, '#4b5056'); lo.hop('go', cong + s * 2.05, .7, .315, .3, 1.9, .02, '#b98552'); lo.g = lo.g0.clone().multiply(S3.mt(cong + s * 1.72, 0, -.05, 0, s * .9 + (s > 0 ? PI : 0), 0)); for (let i = 0; i < 9; i++) lo.hop('sat', .08 + i * .17, .08, 0, .026, 1.75, .026, '#3d4247'); [.12, 1.0, 1.72].forEach((y) => lo.hop('sat', .78, y, 0, 1.5, .05, .04, '#3d4247')); lo.g = lo.g0.clone(); });
+      lo.hop('tuong', cong, 3.0, 0, 4.9, .62, .30, '#f5f3ee'); lo.hop('sat', cong, 3.62, 0, 5.8, .1, 1.5, '#3d4247'); lo.hop('son', cong, 3.615, 0, 5.6, .01, 1.3, '#b98552');
     }
-    // dãy lớp phía trong nhô mái ngói
+    // dãy lớp phía trong, mái phẳng
     const g = lo.g0; lo.g = g.clone().multiply(S3.mt(0, 0, -9)); dayLop(lo, x0, x1); lo.g = g.clone();
     void cayHat; void mua; void nhom;
   }
-  /** Dãy lớp một tầng mái ngói chạy dọc trục x của lo.g, mặt có cửa xanh quay về +z (mép trước ở z = -0.2). */
+  /** Dãy lớp một tầng kiểu hiện đại chạy dọc trục x của lo.g: tường trắng, cửa kính lớn khung nhôm, lam gỗ, mái phẳng; mặt quay về +z (mép trước ở z = -0.2). */
   function dayLop(lo, a, b) {
-    lo.hop('tuong', (a + b) / 2, 0, -2, b - a, 3.3, 3.6, '#e6bd6c'); for (let i = 0; i < (b - a) / 3 - .5; i++) lo.hop('son', a + 1.8 + i * 3, 1.0, -.18, 1.3, 1.5, .06, '#3f7363'); S3.mai(lo, a - .4, b + .4, 3.2, .6, 5.3, -2, -4.6, { buoc: .30 });
+    const cx = (a + b) / 2, w = b - a; lo.hop('tuong', cx, 0, -2, w, 3.3, 3.6, '#f5f3ee'); lo.hop('tuong', cx, 0, -.19, w, .4, .04, '#4b5056');
+    for (let i = 0; i < w / 3 - .5; i++) { const x = a + 1.8 + i * 3; lo.hop('son', x, .5, -.18, 1.9, 2.4, .05, '#2f3b44'); lo.hop('sat', x, .5, -.16, 1.98, .05, .06, '#3d4247'); lo.hop('sat', x, 2.88, -.16, 1.98, .05, .06, '#3d4247'); [-.97, 0, .97].forEach((d) => lo.hop('sat', x + d, .5, -.16, .04, 2.4, .06, '#3d4247')); for (let k = 0; k < 5; k++) lo.hop('go', x + 1.2 + k * .15, .42, -.16, .06, 2.8, .06, '#b98552'); }
+    lo.hop('maiT', cx, 3.3, -1.8, w + .8, .26, 4.2, '#f5f3ee'); lo.hop('maiN', cx, 3.3, .3, w + .8, .3, .08, '#3d4247'); lo.hop('maiS', cx, 3.29, -.1, w + .7, .01, .6, '#b98552');
   }
 
   const CANH = {
@@ -109,9 +111,9 @@
       for (let i = 0; i < 6; i++) lo.hop('son', 0, .010, -i * 10 - 10, W * 2, .006, .05, '#e8cdb8'); lo.hop('son', 0, .011, -.25, W * 2 + .1, .008, .16, '#ffffff'); [-1, 1].forEach((s) => lo.hop('son', s * 2.95, .006, -D / 2, .05, .006, D, '#d9d5c8'));
       // trái: lối lát gạch, tường rào trường, cây phượng cây bàng; phải: sân lát gạch, cây bàng, dãy lớp quay mặt ra đường chạy
       lo.tam('san', [-9.2, .13, 0], [3.8, 0, 0], [0, 0, -D], '#ffffff', 2, 20); lo.g0 = S3.mt(-9.2, 0, -D / 2, 0, PI / 2, 0); lo.g = lo.g0.clone(); tuongTruong(kh, lo, -D / 2, D / 2, 0); lo.g0 = new T.Matrix4(); lo.g = new T.Matrix4();
-      [[-6.6, -9, 'phuong', 12], [-6.7, -25, 'bang', 4], [-6.6, -44, 'phuong', 14]].forEach(([x, z, k, h]) => { lo.hop('tuong', x, .1, z, 1.3, .22, 1.3, '#b98a68'); S3.cayTo(kh, lo, x, z, { kieu: k, mua: c.mua, cao: 6.4, rong: 2.9, hat: h, than: .2 }); });
+      [[-6.6, -9, 'phuong', 12], [-6.7, -25, 'bang', 4], [-6.6, -44, 'phuong', 14]].forEach(([x, z, k, h]) => { lo.hop('tuong', x, .1, z, 1.3, .22, 1.3, '#c9c6bf'); S3.cayTo(kh, lo, x, z, { kieu: k, mua: c.mua, cao: 6.4, rong: 2.9, hat: h, than: .2 }); });
       lo.tam('san', [5.4, .02, 0], [4.4, 0, 0], [0, 0, -D], '#ffffff', 3, 24); lo.g = S3.mt(9.4, 0, 0, 0, -PI / 2, 0); dayLop(lo, -D, 0); lo.g = new T.Matrix4();
-      [[7.6, -12, 'bang', 5], [7.6, -36, 'phuong', 13], [7.6, -54, 'bang', 6]].forEach(([x, z, k, h]) => { lo.hop('tuong', x, .02, z, 1.3, .22, 1.3, '#b98a68'); S3.cayTo(kh, lo, x, z, { kieu: k, mua: c.mua, cao: 6.0, rong: 2.6, hat: h, than: .2 }); });
+      [[7.6, -12, 'bang', 5], [7.6, -36, 'phuong', 13], [7.6, -54, 'bang', 6]].forEach(([x, z, k, h]) => { lo.hop('tuong', x, .02, z, 1.3, .22, 1.3, '#c9c6bf'); S3.cayTo(kh, lo, x, z, { kieu: k, mua: c.mua, cao: 6.0, rong: 2.6, hat: h, than: .2 }); });
       [-13, -38].forEach((z) => { lo.tru('son', 5.75, 0, z, .055, .045, 4.4, '#5d7480', 10); lo.thanh('son', [5.75, 4.35, z], [4.7, 4.6, z], .035, '#5d7480', 8); lo.hop(L.dem ? 'sang' : 'son', 4.6, 4.54, z, .5, .07, .2, L.dem ? '#fff0c8' : '#e9e6da'); });
       lo.xong(kh); S3.xongLa(kh, c.mua); F.khuc = [1, 0, -1, -2].map((i) => { const g = i === 1 ? kh : kh.clone(true); g.position.z = i * D; nhom.add(g); return g; });
       F.xa = [dai(nhom, L, -240, 24, '#5d7f7a', .34, 1), dai(nhom, L, -150, 8, '#4f7746', .42, 4)];

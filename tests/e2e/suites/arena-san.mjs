@@ -121,6 +121,11 @@ export default async function (ctx) {
     });
     check('tham quan: 6 chặng; cuộn 1 màn → camera bay tới máy của em, hiện tên Màn hình, Bàn phím, Chuột, Thân máy', tq.n === 6 && tq.cham === 6 && tq.k === 1 && tq.bay && tq.mo3d === 'preserve-3d' && ['Màn hình', 'Bàn phím', 'Chuột', 'Thân máy'].every((x) => tq.nhan.includes(x)) && tq.ro === '1', tq);
     check('tham quan: không emoji, không dấu chấm than; ghi "đã xem" trên máy để lần sau vào thẳng', !EMOJI.test(tq.chu) && !/!/.test(tq.chu) && tq.xem && tq.xem.tin === 1, tq.xem);
+    // Giai đoạn 3 (scripts/blender/KE-HOACH.md): nút chặng có tên ngắn; giữa hai chặng máy quay đi theo đường cong dựng trong Blender
+    const dg = await p.evaluate(async () => { await new Promise((r) => { const t0 = Date.now(), x = () => (EduArenaTq.state().ds.every((c, i, a) => i === a.length - 1 || c.duong) || Date.now() - t0 > 8000 ? r() : setTimeout(x, 100)); x(); });
+      const ds = EduArenaTq.state().ds, giua = EduCanh3D.camAt(ds, 0.5), thang = ds[0].cam.map((v, k) => (v + ds[1].cam[k]) / 2);
+      return { co: ds.slice(0, -1).every((c) => c.duong && c.duong.length > 2), dau: EduCanh3D.camAt(ds, 1).every((v, k) => Math.abs(v - ds[1].cam[k]) < 1), cong: giua.some((v, k) => Math.abs(v - thang[k]) > 5), ten: [...document.querySelectorAll('.tq-cham [data-den] span')].map((e) => e.textContent).join() }; });
+    check('tham quan: nút chặng có tên (Cả phòng … Chỗ của em); giữa hai chặng máy đi theo đường cong Blender, tới chặng thì đúng góc máy', dg.co && dg.dau && dg.cong && dg.ten === 'Cả phòng,Bộ máy tính,Màn hình,Bảng,Nội quy,Chỗ của em', dg);
     await shot(p, 'san-tham-quan.png');
     await p.evaluate(() => document.querySelector('.tq-c:last-of-type [data-kq="vao"]').click());
     check('chặng cuối bấm "Vào phòng máy" → vào đúng Phòng Tin học', await toi(p, () => EduArena.api.role() === 'solo' && !document.getElementById('arTq').open));
@@ -393,9 +398,29 @@ export default async function (ctx) {
     const p = await page({ width: 1000, height: 640 });
     await mo(p, 60, { games: 4 });
     check('chọn Tranh vẽ: không tải bộ 3D', await p.evaluate(() => !document.querySelector('.sn-3d') && !!document.querySelector('.sn-em svg') && !window.THREE));
+    // Giai đoạn 5: Tranh vẽ (máy yếu) lần đầu cũng có Tham quan trường, dạng trình chiếu ảnh tranh giấy Blender chụp sẵn (img/tham-quan/*.webp)
+    await p.evaluate(() => localStorage.setItem('arena_tham_quan_v1', '0'));
+    await p.reload({ waitUntil: 'networkidle0' });
+    const ch = await p.waitForFunction(() => { const el = document.querySelector('.sn-tq.is-chieu'), im = el && el.querySelector('.sn-tq-anh img'); return im && im.complete && im.naturalWidth ? { chang: [...el.querySelectorAll('[data-tq-i]')].map((x) => x.textContent).join(), anh: im.src.split('/').pop(), dan: !!el.querySelector('.sn-tq-dan svg'), the: el.querySelector('.sn-tq-the b').textContent, ba: !!window.THREE } : null; }, { timeout: 15000, polling: 200 }).then((h) => h.jsonValue(), () => null);
+    check('Tranh vẽ: lần đầu vào sân tự trình chiếu Tham quan trường bằng ảnh, đủ 5 chặng, có người dẫn tranh giấy, không tải 3D', ch && ch.chang === 'Sân trường,Lớp học,Phòng Tin học,Phòng thay đồ,Thư viện' && ch.anh === 'san.webp' && ch.dan && ch.the === 'Sân trường' && !ch.ba, ch);
+    const ch2 = await p.evaluate(async () => { document.querySelector('[data-tq-i="2"]').click(); await new Promise((r) => setTimeout(r, 300)); return { anh: document.querySelector('.sn-tq-anh img').src.split('/').pop(), the: document.querySelector('.sn-tq-the b').textContent, hien: document.querySelector('[data-tq-i="2"]').getAttribute('aria-current') }; });
+    await p.keyboard.press('Escape'); await sleep(300);
+    const ch3 = await p.evaluate(() => ({ con: !!document.querySelector('.sn-tq'), bay: document.getElementById('arSan').classList.contains('is-bay'), nho: localStorage.getItem('arena_tham_quan_v1'), lai: !!document.querySelector('.sn-them [data-tq]') }));
+    check('Tranh vẽ: bấm chặng Phòng Tin học thì đổi ảnh; Esc bỏ qua, nhớ đã xem, Thêm có nút xem lại', ch2.anh === 'tin.webp' && ch2.the === 'Phòng Tin học' && ch2.hien === 'true' && !ch3.con && !ch3.bay && ch3.nho === '1' && ch3.lai, { ch2, ch3 });
+    await p.evaluate(() => localStorage.setItem('arena_tham_quan_v1', '0')); // chưa xem Tham quan trường: lần này tự chạy
     await p.goto(base + 'arena.html?3d=1&canh=he,sang,nang,khong', { waitUntil: 'domcontentloaded' });
     const san = await p.waitForFunction(() => { const b = document.getElementById('arSan'); return b && b.classList.contains('is-3d') && !b.classList.contains('is-cho3d') && document.querySelector('.sn-3d'); }, { timeout: 90000, polling: 200 }).then(() => true, () => false);
     check('3D: dựng xong sân trường', san);
+    // Tham quan trường: đường máy quay dựng trong Blender (data/may-quay-blender.json, scripts/blender/may-quay.py)
+    const tq = await p.waitForFunction(() => { const el = document.querySelector('.sn-tq'); return el && el.querySelector('.sn-tq-the b').textContent ? { the: el.querySelector('.sn-tq-the b').textContent, chang: [...el.querySelectorAll('[data-tq-i]')].map((x) => x.textContent).join(','), bay: document.getElementById('arSan').classList.contains('is-bay'), an: getComputedStyle(document.querySelector('.sn-dat')).visibility } : null; }, { timeout: 20000, polling: 200 }).then((h) => h.jsonValue(), () => null);
+    check('3D: lần đầu vào sân thì tự Tham quan trường qua 5 chặng, có thẻ chữ, nhãn trong cảnh tạm ẩn', tq && tq.bay && tq.the === 'Sân trường' && tq.chang === 'Sân trường,Lớp học,Phòng Tin học,Phòng thay đồ,Thư viện' && tq.an === 'hidden', tq);
+    const cam0 = await p.evaluate(() => { const b = document.querySelector('[data-tq-i="4"]'); b.click(); return 1; }).then(() => new Promise((r) => setTimeout(r, 600))).then(() => p.evaluate(() => ({ the: document.querySelector('.sn-tq-the b').textContent, hien: document.querySelector('[data-tq-i="4"]').getAttribute('aria-current') })));
+    check('3D: bấm chặng Thư viện thì máy bay tới Thư viện, nút chặng được đánh dấu', cam0.the === 'Thư viện' && cam0.hien === 'true', cam0);
+    await p.keyboard.press('ArrowLeft'); await new Promise((r) => setTimeout(r, 200));
+    const vanBay = await p.evaluate(() => !!document.querySelector('.sn-tq') && document.getElementById('arSan').classList.contains('is-bay'));
+    await p.keyboard.press('Escape'); await new Promise((r) => setTimeout(r, 1500)); /* máy trôi mềm về sau lưng em */
+    const het = await p.evaluate(() => ({ con: !!document.querySelector('.sn-tq'), bay: document.getElementById('arSan').classList.contains('is-bay'), nho: localStorage.getItem('arena_tham_quan_v1'), lai: !!document.querySelector('.sn-them [data-tq]') }));
+    check('3D: phím đi lại không làm dừng chuyến bay; Esc thì bỏ qua, nhớ đã xem, Thêm có nút xem lại', vanBay && !het.con && !het.bay && het.nho === '1' && het.lai, { vanBay, het });
     await p.keyboard.press('Escape');
     const vt = await p.evaluate(() => { const k = document.querySelector('.sn-khung').getBoundingClientRect(), o = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: (r.left + r.width / 2 - k.left) / k.width, y: (r.top + r.height / 2 - k.top) / k.height, h: r.height }; }; return { em: o('.sn-em .sn-than'), bt: o('[data-cho="bt"]'), tpt: o('[data-ai="tpt"]') }; });
     check('3D: em giữa khung, bảng tin bên trái, cô Tổng phụ trách bên phải, đúng chỗ trên cảnh', Math.abs(vt.em.x - .5) < .12 && vt.em.h > 60 && vt.bt.x < .48 && vt.tpt.x > .52 && vt.tpt.x < 1 && vt.tpt.h > vt.em.h * .8, vt);
@@ -406,12 +431,25 @@ export default async function (ctx) {
     const cho = (f, t) => p.waitForFunction(f, { timeout: t || 60000, polling: 200 }).then(() => true, () => false);
     await p.evaluate(() => { document.querySelector('.sn-loi-dong')?.click(); EduArenaBan.openTu(); });
     check('3D: Tủ đồ có người mẫu 3D xoay được, mọi món là ảnh chụp 3D', await cho(() => document.querySelector('.tu-hinh canvas') && document.querySelectorAll('.tu-o [data-anh3]').length >= 8 && [...document.querySelectorAll('.tu-o [data-anh3]')].every((x) => x.querySelector('img') && !x.querySelector('svg'))));
+    // Động tác dựng bằng Blender (data/dong-tac-blender.json, scripts/blender/dong-tac.py): nút người mẫu lần lượt Vẫy tay → Chào → Gật đầu → Giơ tay → Nhảy mừng → Vỗ tay
+    const dong = await p.evaluate(async () => { const b = document.querySelector('.tu-dk [data-vay]'), nhan = []; for (let i = 0; i < 6; i++) { nhan.push(b.textContent); b.click(); await new Promise((r) => setTimeout(r, 120)); } return { ds: EduSan3D.dongBlender().sort().join(), nhan: nhan.join(',') + ',' + b.textContent }; });
+    check('3D: có 7 động tác dựng bằng Blender; nút người mẫu đổi lần lượt Vẫy tay, Chào, Gật đầu, Giơ tay, Nhảy mừng, Vỗ tay (Giới thiệu để cho thầy cô)', dong.ds === 'chao,gatdau,gioithieu,gioithieuP,nhay,phatbieu,votay' && dong.nhan === 'Vẫy tay,Chào,Gật đầu,Giơ tay,Nhảy mừng,Vỗ tay,Vẫy tay', dong);
     await p.evaluate(() => document.getElementById('arTuDo').close());
     await p.evaluate(() => EduArenaSan.thamQuan('tin', 'xem'));
     const ph = await cho(() => document.querySelector('.tq-canh.is-3d .tq-3d'), 90000);
     const nh = await p.evaluate(async () => { const c = document.querySelector('.tq-cuon'); c.scrollTop = c.clientHeight; await new Promise((r) => setTimeout(r, 1200)); return { nhan: [...document.querySelectorAll('.c3-nhan.is-sang')].filter((e) => e.offsetParent).map((e) => e.textContent), khoi: getComputedStyle(document.querySelector('.tq-tg > .c3-o')).display }; });
     check('3D: Tham quan Phòng Tin học dựng bằng 3D, giữ nhãn 4 bộ phận máy tính', ph && nh.nhan.length === 4 && nh.khoi === 'none', { ph, nh });
     await shot(p, 'san-3d-phong-tin.png');
+    await p.evaluate(() => document.querySelector('.tq-bo').click());
+    // Bản đồ kiểu nhà búp bê: nhấc mái, thẻ từng phòng; bấm thẻ thì máy bay xuống cửa rồi vào phòng (đường bay dựng trong Blender)
+    await p.evaluate(() => document.querySelector('[data-bd]').click());
+    const nha = await cho(() => document.getElementById('arSan').classList.contains('is-nha') && document.querySelectorAll('.sn-bb [data-bb]').length === 4, 30000);
+    const bb = await p.evaluate(() => { const r = [...document.querySelectorAll('.sn-bb [data-bb]')].map((e) => e.getBoundingClientRect()), k = document.querySelector('.sn-khung').getBoundingClientRect(); return { chong: r.some((a, i) => r.some((c, j) => j > i && a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom)), trong: r.every((a) => a.top >= k.top - 1 && a.bottom <= k.bottom + 1), co: Math.min(...[...document.querySelectorAll('.sn-bb span')].map((e) => parseFloat(getComputedStyle(e).fontSize))), cua: getComputedStyle(document.querySelector('[data-cho="tin"]')).visibility, ten: [...document.querySelectorAll('.sn-bb b')].map((e) => e.textContent).join() }; });
+    check('3D: Bản đồ nhấc mái thành nhà búp bê, 4 thẻ phòng không chồng nhau, chữ từ 14px, nhãn cửa tạm ẩn', nha && !bb.chong && bb.trong && bb.co >= 14 && bb.cua === 'hidden' && bb.ten === 'Lớp học,Phòng Tin học,Thư viện,Phòng Truyền thống', { nha, bb });
+    await p.evaluate(() => document.querySelector('[data-bb="tin"]').click());
+    const xuong = await p.evaluate(() => document.getElementById('arSan').classList.contains('is-xuong'));
+    const vao = await cho(() => document.getElementById('arTq')?.open && /Tin học/.test(document.getElementById('arTqTen').innerText), 30000);
+    check('3D: bấm thẻ Phòng Tin học thì máy bay xuống cửa rồi mở Tham quan phòng', xuong && vao, { xuong, vao });
     await p.evaluate(() => document.querySelector('.tq-bo').click());
     await p.evaluate(() => { const d = document.createElement('div'); d.id = 'thuSan'; d.style.cssText = 'position:fixed;inset:0;z-index:99'; d.innerHTML = EduArenaSan.roomYard(['Minh An', 'Gia Bảo', 'Ngọc Diệp', 'Khánh Linh'].map((n, i) => ({ id: 'h' + i, name: n }))); document.body.appendChild(d); });
     check('3D: sân trên màn chiếu có nền chụp từ cảnh 3D, các bạn là ảnh chụp 3D, vẫn bấm được từng bạn', await cho(() => document.querySelector('#thuSan .sn-nen3') && document.querySelectorAll('#thuSan button.sn-hs img').length === 4, 90000));
@@ -450,6 +488,28 @@ export default async function (ctx) {
     const bo = await p.evaluate(() => { EduArenaScene.clear(); return new Promise((r) => requestAnimationFrame(() => r(!document.querySelector('.ar-sc-3d')))); });
     check(`trận 3D ${mode}: rời trận thì dọn khung vẽ, không lỗi JS`, bo && !p.errors.length, p.errors);
     await shot(p, `tran-3d-${mode}.png`);
+    await p.closeAll();
+  }
+
+  // ── Màn rộng 1910: sân dùng hết bề ngang; Bản đồ tranh vẽ: nhãn nào cũng đọc được, không chồng nhau, không che khẩu hiệu ──
+  {
+    const p = await page({ width: 1910, height: 877 });
+    await mo(p, 200, { games: 4 });
+    await p.keyboard.press('Escape'); await p.keyboard.press('m'); await sleep(1200);
+    const rg = await p.evaluate(() => {
+      const san = document.getElementById('arSan').getBoundingClientRect();
+      const nhan = [...document.querySelectorAll('.sn-khung .sn-nhan, .sn-khung .sn-bien')].filter((e) => getComputedStyle(e).visibility === 'visible' && e.offsetWidth);
+      const hop = nhan.map((e) => ({ t: e.textContent.trim(), r: e.getBoundingClientRect() }));
+      const che = hop.filter(({ r }) => { const x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !x || !nhan.some((e) => e === x || e.contains(x)); }).map((h) => h.t);
+      const chong = [];
+      hop.forEach((a, i) => hop.slice(i + 1).forEach((b) => { const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top); if (w > 4 && h > 4) chong.push(a.t + ' / ' + b.t); }));
+      const kh = [...document.querySelectorAll('.sn-nen text')].find((t) => /HẬU HỌC VĂN/.test(t.textContent)), rk = kh && kh.getBoundingClientRect();
+      const kc = rk ? hop.filter(({ r }) => Math.min(r.right, rk.right) - Math.max(r.left, rk.left) > 4 && Math.min(r.bottom, rk.bottom) - Math.max(r.top, rk.top) > 4).map((h) => h.t) : ['không thấy khẩu hiệu'];
+      return { rong: Math.round(san.width / innerWidth * 100), n: hop.length, che, chong, kc };
+    });
+    check('màn rộng 1910: sân trường rộng ≥ 95% màn (không còn hai dải trống hai bên)', rg.rong >= 95, rg);
+    check('Bản đồ tranh vẽ màn rộng: nhãn chỗ chơi không bị người che, không chồng nhau, không che câu Hậu học văn', rg.n >= 8 && !rg.che.length && !rg.chong.length && !rg.kc.length, rg);
+    await shot(p, 'san-rong-1910.png');
     await p.closeAll();
   }
 

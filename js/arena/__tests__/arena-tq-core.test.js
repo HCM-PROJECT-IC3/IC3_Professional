@@ -17,6 +17,7 @@ assertEq('4 phòng chức năng có tham quan', Object.keys(T.PHONG).sort(), ['l
 Object.keys(T.PHONG).forEach(function (id) {
   var ds = T.chuong(id, {});
   assertEq(id + ': 4 đến 6 chặng', ds.length >= 4 && ds.length <= 6, true);
+  assertEq(id + ': chặng nào cũng có tên ngắn trên nút (tối đa 12 ký tự), không trùng nhau', ds.every(function (c) { return c.nhan && c.nhan.length <= 12; }) && new Set(ds.map(function (c) { return c.nhan; })).size === ds.length, true);
   assertEq(id + ': chặng nào cũng có tên, lời kể, camera 5 số', ds.every(function (c) { return c.ten && c.chu && c.cam.length === 5 && c.cam.every(Number.isFinite); }), true);
   assertEq(id + ': lời kể không emoji, không dấu chấm than, không gạch dài', ds.every(function (c) { return !EMOJI.test(c.ten + c.chu) && !/[!—]/.test(c.ten + c.chu); }), true);
   assertEq(id + ': chặng cuối có nhóm "cho" (chỗ của em sáng lên)', ds[ds.length - 1].g, 'cho');
@@ -50,6 +51,19 @@ assertEq('lần đầu vào Phòng Tin học: tự mở tham quan', T.tuDong('ti
 assertEq('đã xem rồi: vào thẳng', T.tuDong('tin', { tqXem: { tin: 1 } }), false);
 assertEq('Lớp học không tự mở (vào theo mã của thầy cô)', T.tuDong('lop', {}), false);
 assertEq('Bảng tin không có tham quan', T.tuDong('bt', {}), false);
+
+// Đường máy quay Blender (data/may-quay-blender.json, scripts/blender/may-quay.py): đã xuất lại sau khi đổi góc máy chặng thì hai đầu mỗi đoạn mới khớp
+var MQ = require(path.join(__dirname, '..', '..', '..', 'data', 'may-quay-blender.json'));
+Object.keys(T.PHONG).forEach(function (id) {
+  var ds = T.chuong(id, {}), dd = (MQ.phong || {})[id] || [], gan = function (a, b) { return a.every(function (v, k) { return Math.abs(v - b[k]) < 1; }); };
+  assertEq(id + ': đường Blender đủ đoạn, hai đầu trùng góc máy chặng (lệch thì chạy lại may-quay.py)', dd.length === ds.length - 1 && dd.every(function (m, i) { return gan(m[0], ds[i].cam) && gan(m[m.length - 1], ds[i + 1].cam); }), true);
+});
+
+// Trình chiếu ảnh Tham quan trường (giai đoạn 5): chặng trong arena-san.js khớp chặng máy quay Blender, đủ ảnh scripts/blender/anh-giay.py chụp
+var fs = require('fs'), GOC = path.join(__dirname, '..', '..', '..');
+var CA = (/CHANG_ANH = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(GOC, 'js', 'arena', 'arena-san.js'), 'utf8')) || [, ''])[1].replace(/'/g, '').split(',').map(function (x) { return x.trim(); });
+assertEq('trình chiếu ảnh: chặng trùng chuyến bay 3D', CA.join(), MQ.chuong.map(function (c) { return c.id; }).join());
+assertEq('trình chiếu ảnh: đủ ảnh, mỗi ảnh dưới 40 KB (chạy lại anh-giay.py nếu thiếu)', CA.every(function (id) { var f = path.join(GOC, 'img', 'tham-quan', id + '.webp'); return fs.existsSync(f) && fs.statSync(f).size < 40960; }), true);
 
 console.log(failures ? '\n' + failures + ' FAIL' : '\nTất cả PASS');
 process.exit(failures ? 1 : 0);
