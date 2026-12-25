@@ -93,6 +93,7 @@
     else if (ten === 'ban') m = phu(new T.MeshStandardMaterial({ roughness: .46, vertexColors: true }), 'van'); // gỗ đánh véc ni: bàn, kệ, ghế trong phòng
     else if (ten === 'gach') m = phu(new T.MeshStandardMaterial({ roughness: .62, vertexColors: true }), 'gach'); // gạch men 40 × 40
     else if (ten === 'nhua2') m = new T.MeshStandardMaterial({ roughness: .48, vertexColors: true }); // vỏ máy tính, nhựa cứng
+    else if (ten === 'sonT') m = new T.MeshStandardMaterial({ roughness: .92, vertexColors: true, emissive: '#f2e9da', emissiveIntensity: .32 }); // G6: tường, trần trong phòng sơn nước trơn (trường mới), không vân ảnh
     else if (ten === 'tron') m = phu(new T.MeshStandardMaterial({ roughness: .8, vertexColors: true, side: T.DoubleSide }), 'son');
     else if (ten === 'dat') m = phu(new T.MeshStandardMaterial({ roughness: .97, vertexColors: true }), 'cat'); // đất nện, bãi cát
     else if (ten === 'sat') m = new T.MeshStandardMaterial({ roughness: .38, metalness: .75, vertexColors: true });

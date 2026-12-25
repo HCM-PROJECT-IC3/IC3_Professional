@@ -271,5 +271,5 @@
     if (xong) xong(kq === 'vao' ? 'vao' : 've');
   }
 
-  global.EduArenaTq = { mo, co, dong, state: () => (T ? { id: T.id, kieu: T.kieu, ds: T.ds, k: T.m.k(), f: T.m.f(), cam: T.m.cam(), muc: T.m.muc(), ba: !!T.p3 } : null) };
+  global.EduArenaTq = { mo, co, dong, ctx: ctxOf, state: () => (T ? { id: T.id, kieu: T.kieu, ds: T.ds, k: T.m.k(), f: T.m.f(), cam: T.m.cam(), muc: T.m.muc(), ba: !!T.p3 } : null) };
 })(window);

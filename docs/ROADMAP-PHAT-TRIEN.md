@@ -99,6 +99,11 @@ Góc học tập, Sổ tay câu sai, mục tiêu tuần đang nằm trong `local
 8. ✅ **Nhiệm vụ theo mùa thi** (03/11/2026) — dưới đếm ngược: "Nhiệm vụ hôm nay" theo số ngày còn lại + Lộ trình của
    chính em (học lộ trình, nhịp bài/tuần chừa 14 ngày nước rút → Tổng hợp chế độ Kiểm tra → 3 ngày cuối ôn Sổ tay).
    Nút "Làm ngay" chọn sẵn bài. 0 Firebase, 0 Apps Script (chỉ localStorage + meta.json đã tải).
+9. ✅ **Trường 3D nhập vai** (25/12/2026, G1–G6 trong `docs/PROMPT-NANG-CAP-3D-RPG.md`). Mặt bằng có đồ thị đường đi (`s3-mat-bang.js`).
+   Em đi bộ liền mạch vào phòng, phòng dựng ngay trong cảnh. Có cấp và 7 nhánh kỹ năng theo vùng IC3 (phím C).
+   Thầy cô kể chuyện cho việc chính, có việc phụ, vệt chân, la bàn. Bản đồ sà thẳng vào phòng. 0 Firebase.
+   Tiếp theo có thể làm: dựng thật hai phòng khu sau (Phòng Mạng, Phòng Điều tra) để đi vào được; thêm chương 2 trong `data/nhiem-vu/`.
+   Có thể cho thầy cô đi lại giữa các chỗ trên đồ thị đường đi (hiện chỉ đổi chỗ theo buổi), và nướng ánh sáng nội thất trong Blender.
 
 ## 5. Thứ tự đề xuất
 
