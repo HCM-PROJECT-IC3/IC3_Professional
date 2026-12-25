@@ -34,6 +34,8 @@
       const C = M.kho[c.khu] = { khoa, scene, troi, D, L, mt, nv: {}, khu: c.khu, canh: c.canh };
       (c.nguoi || []).forEach((a, i) => { const n = S3.nguoi(a.look, { lon: a.lon, hat: i + 1, net: .72, cap: a.cap, cao: a.lon ? 1 : .95 + ((i * 37) % 11) / 100 }); const tu = a.dang === 'xom' ? 'xom' : a.dang === 'ngoi' || a.lon === 'ongba' ? 'ngoi' : 'dung'; n.tu = tu; n.doc = !!a.doc; n.ngoi = a.lon === 'ongba' ? .28 : a.doc ? .18 : .34; n.a = a; n.id = a.id || 'phu' + i; C.nv[n.id] = n; scene.add(n.goc); });
       if (L.dem) { C.denEm = new T.PointLight('#ffdcae', 5, 9, 1.6); scene.add(C.denEm); }
+      /* nhà búp bê (Bản đồ): các phần mái (s3-canh.js mai) để nhấc lên, vật liệu tán lá (thuộc tính lay) để làm mờ */
+      C.mai = []; C.la = new Set(); D.nhom.traverse((m) => { if (!m.isMesh) return; if (/^mai[STN]?$/.test(m.name)) C.mai.push(m); else if (m.geometry.attributes.lay) C.la.add(m.material); });
       C.hat = hat(C); C.bui = bui(scene); C.duong = duong(scene); C.cau = c.khu === 'san' ? cau(scene) : null; C.se = c.khu === 'san' ? chim(scene) : null;
       return C;
     }
@@ -123,17 +125,53 @@
     /** Camera góc nhìn thứ ba: thấp ngang vai người lớn, theo sau em; Bản đồ thì bay lên cao; vào phòng thì tiến tới. */
     function mayQuay(dt, ex, ez, vx) {
       const S = M.S, k = datNgay ? 1 : 1 - Math.exp(-dt * 5.2), hep = M.w / M.h < 1.35, k2 = datNgay ? 1 : 1 - Math.exp(-dt * 4);
-      M.b += ((S.ban ? 1 : 0) - M.b) * (M.yen ? 1 : k2); M.tien += (M.tienDich - M.tien) * (datNgay ? 1 : 1 - Math.exp(-dt * 9)); if (Math.abs(vx) > .6 && !M.keo) M.gocDich *= Math.exp(-dt * .7); M.goc += (M.gocDich - M.goc) * (datNgay ? 1 : 1 - Math.exp(-dt * 8));
+      M.b += ((S.ban ? 1 : 0) - M.b) * (M.yen ? 1 : k2); nha();
+      if (M.bay && bayMay(dt)) return; M.tien += (M.tienDich - M.tien) * (datNgay ? 1 : 1 - Math.exp(-dt * 9)); if (Math.abs(vx) > .6 && !M.keo) M.gocDich *= Math.exp(-dt * .7); M.goc += (M.gocDich - M.goc) * (datNgay ? 1 : 1 - Math.exp(-dt * 8));
       const D = (hep ? 7.4 : 6.7) * (1 - .62 * M.tien), lim = 13.4, tx = kep(ex + kep(vx * .24, -1.1, 1.1), -lim, lim), g = M.goc - tx * .012, H = 2.05 - .35 * M.tien, b = em(kep(M.b, 0, 1));
-      const ax = tx + Math.sin(g) * D, az = ez + Math.cos(g) * D, bk = Math.max(1, 1.95 / (M.w / M.h)), sx = 0, sy = 14.5 * bk, sz = 21 * bk + 1.5;
-      _p.set(ax + (sx - ax) * b, H + (sy - H) * b, az + (sz - az) * b); _q.set((tx - Math.sin(g) * 2) * (1 - b), (1.52 + .1 * M.tien) * (1 - b) + .8 * b, (ez - Math.cos(g) * 2.4) * (1 - b) + 1.2 * b);
-      vt.lerp(_p, b > .02 && b < .98 ? 1 : k); tam.lerp(_q, b > .02 && b < .98 ? 1 : k); datNgay = false; cam.position.copy(vt); cam.lookAt(tam); cam.fov = hep ? 44 : 38; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      const ax = tx + Math.sin(g) * D, az = ez + Math.cos(g) * D, bk = Math.max(1, 1.95 / (M.w / M.h)), bm = banMay(), sx = bm ? bm.vi[0] : 0, sy = bm ? bm.vi[1] : 14.5 * bk, sz = bm ? bm.vi[2] : 21 * bk + 1.5;
+      _p.set(ax + (sx - ax) * b, H + (sy - H) * b, az + (sz - az) * b); _q.set((tx - Math.sin(g) * 2) * (1 - b) + (bm ? bm.nhin[0] : 0) * b, (1.52 + .1 * M.tien) * (1 - b) + (bm ? bm.nhin[1] : .8) * b, (ez - Math.cos(g) * 2.4) * (1 - b) + (bm ? bm.nhin[2] : 1.2) * b);
+      vt.lerp(_p, b > .02 && b < .98 ? 1 : k); tam.lerp(_q, b > .02 && b < .98 ? 1 : k); datNgay = false; cam.position.copy(vt); cam.lookAt(tam); cam.fov = (hep ? 44 : 38) + (bm ? (bm.goc - 38) * b : 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     }
     // Khung ngoài màn hình, trang ẩn, có hộp thoại mở: ngừng vẽ
     let io = null; M.thay = true;
     M.bat = () => { if (io) io.disconnect(); if (global.IntersectionObserver) { io = new IntersectionObserver((e) => { M.thay = e[e.length - 1].isIntersecting; }); io.observe(M.khung); } else M.thay = true; if (M.chay) return; M.chay = true; t0 = performance.now(); raf = requestAnimationFrame(khung); };
     M.dung = () => { M.chay = false; if (raf) cancelAnimationFrame(raf); raf = 0; };
     M.bien = (f) => { M.lanDau = f; };
+    /* ── Bản đồ kiểu nhà búp bê (giai đoạn 2, scripts/blender/may-quay.py) ──
+       M.banDo = { vi, nhin, goc }: góc máy Bản đồ dựng trong Blender, chỉ dùng cho khung rộng ≥ 1.6:1 (khung hẹp giữ góc cũ, lùi xa hơn).
+       Mở Bản đồ thì mái nhấc lên rồi ẩn, tán lá mờ đi để thấy vào trong phòng; đóng thì mái hạ xuống lại. */
+    M.coNha = () => M.w / M.h >= 1.6;
+    const banMay = () => (M.banDo && M.coNha() ? M.banDo : null);
+    function nha() {
+      const C = M.C; if (!C || !C.mai) return;
+      const b = em(kep(M.b, 0, 1)); if (b === C.bb) return; C.bb = b;
+      const len = 7 * b * b, hien = b < .93;
+      C.mai.forEach((m) => { m.position.y = len; m.visible = hien; m.updateMatrix(); });
+      if (b > 0 && !C.laT) { C.laT = true; C.la.forEach((v) => { v.transparent = true; v.needsUpdate = true; }); } /* một lần: lá chuyển sang lượt vẽ trong suốt */
+      C.la.forEach((v) => { v.opacity = 1 - .72 * b; v.depthWrite = b < .05; });
+      M.sach = true; /* bóng mái, bóng lá đổi theo */
+    }
+    /* ── Chuyến tham quan dựng bằng Blender (data/may-quay-blender.json, scripts/blender/may-quay.py) ──
+       M.choiBay(d, o)  o: { chang(i, id): sang chặng mới, xong(): hết hoặc bỏ qua, yen: giảm chuyển động thì cắt cảnh, mỗi chặng đứng 5 giây }
+       M.denChang(i)    nhảy tới chặng i;  M.thoiBay() dừng giữa chừng. Xong thì máy tự trôi mềm về sau lưng em. */
+    M.choiBay = (d, o) => { M.bay = { d, o: o || {}, t: 0, i: -1 }; if (M.bay.o.yen) M.denChang(0); };
+    M.denChang = (i) => { const B = M.bay; if (!B) return; const c = B.d.chuong[Math.max(0, Math.min(B.d.chuong.length - 1, i))]; B.t = (B.o.yen ? c.den : c.tu) / B.d.fps; B.dung = 0; };
+    M.thoiBay = () => { const B = M.bay; if (!B) return; M.bay = null; if (B.o.yen) datNgay = true; if (B.o.xong) B.o.xong(); }; /* giảm chuyển động: về chỗ em ngay, không trôi */
+    const _a = new T.Vector3(), _b = new T.Vector3();
+    function bayMay(dt) {
+      const B = M.bay, d = B.d, n = d.vi.length - 1, C = d.chuong;
+      if (B.o.yen) { B.dung = (B.dung || 0) + dt; if (B.dung > 5) { const j = C.findIndex((c) => c.den / d.fps >= B.t - 1e-6); if (j < 0 || j >= C.length - 1) { M.thoiBay(); return false; } M.denChang(j + 1); } }
+      else B.t += Math.min(dt, .1);
+      const f = Math.min(n, B.t * d.fps), f0 = Math.floor(f), f1 = Math.min(n, f0 + 1), u = f - f0;
+      let i = 0; C.forEach((c, k) => { if (c.tu <= f + 1e-6) i = k; });
+      if (i !== B.i) { B.i = i; if (B.o.chang) B.o.chang(i, C[i].id); }
+      if (!B.o.yen && f >= n) { M.thoiBay(); return false; }
+      vt.copy(_a.fromArray(d.vi[f0]).lerp(_b.fromArray(d.vi[f1]), u)); tam.copy(_a.fromArray(d.nhin[f0]).lerp(_b.fromArray(d.nhin[f1]), u));
+      /* đường bay dựng cho khung 16:9: khung hẹp hơn (điện thoại dọc) thì mở rộng góc nhìn dọc để vẫn thấy đủ bề ngang, tối đa 72° */
+      const g = d.goc[f0] + (d.goc[f1] - d.goc[f0]) * u, a = M.w / M.h, rong = Math.max(1, (16 / 9) / a);
+      cam.position.copy(vt); cam.lookAt(tam); cam.fov = Math.min(72, 2 * Math.atan(Math.tan(g * PI / 360) * rong) * 180 / PI); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); datNgay = false;
+      return true;
+    }
     M.san = () => Promise.all(S3.cho).then(() => (S3.dichSan(ren, M.C.scene, cam)));
     M.thongTin = () => ({ tam: ren.info.render.triangles, goi: ren.info.render.calls, muc: M.muc, b: M.b });
     return M;

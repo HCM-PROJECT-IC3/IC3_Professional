@@ -277,3 +277,5 @@
 /* Mục "Khám phá máy tính" ở thanh trái: số chặng đã xem nằm cuối dòng (js/kham-pha/kp-lobby.js) */
 #lobbyKhamPha { text-decoration: none; }
 #lobbyKhamPha .lobby-nav-tien { margin-left: auto; padding: 0 .4rem; border: 1px solid currentColor; border-radius: 4px; font-size: .8rem; font-weight: 700; line-height: 1.4; }
+/* Hình em ở sân trường: viền trắng cắt giấy như hình dán (24/12/2026), cùng kiểu với Phòng thay đồ */
+.ls-canh .ls-em img { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(1px 2.5px 0 rgba(70, 45, 20, .22)); }

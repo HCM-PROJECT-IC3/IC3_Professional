@@ -62,7 +62,7 @@
   /** Người mẫu đứng thật (thở, nhìn quanh); kéo ngang hoặc phím mũi tên để xoay. */
   S3.mauSong = function (cv, look, yen) {
     const g = cv.getContext('2d'), tl = Math.min(2, global.devicePixelRatio || 1); let n = null, raf = 0, t0 = performance.now(), xoay = .32, dich = .32, keo = null, dem = 0;
-    const doi = (l) => { if (n) n.bo(); n = S3.nguoi(l, { hat: 5 }); n.quay(xoay, true); for (let i = 0; i < 30; i++) n.khung(.05); dem = 0; if (!raf) raf = requestAnimationFrame(ve); };
+    const doi = (l) => { if (n) n.bo(); n = S3.nguoi(l, { hat: 5 }); n.giay = 12; /* động tác Blender kiểu phim cắt giấy */ n.quay(xoay, true); for (let i = 0; i < 30; i++) n.khung(.05); dem = 0; if (!raf) raf = requestAnimationFrame(ve); };
     function ve(t) {
       raf = 0; if (!cv.isConnected || !n) { dung(); return; }
       const dt = Math.min(.05, (t - t0) / 1000); t0 = t; dem++;

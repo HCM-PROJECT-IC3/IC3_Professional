@@ -1,0 +1,9 @@
+{
+  "name": "eduquiz-blender-tools",
+  "private": true,
+  "description": "Chỉ dùng lúc làm: GLTFExporter để xuất sân trường 3D sang Blender. Không đưa lên web.",
+  "type": "module",
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

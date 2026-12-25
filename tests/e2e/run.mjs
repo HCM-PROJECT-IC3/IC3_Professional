@@ -20,7 +20,7 @@ import { startServer } from './server.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // E2E_ROOT=../../dist-hosting: chạy cả bộ trên bản rút gọn cho Firebase Hosting (scripts/build-hosting.mjs).
 const ROOT = process.env.E2E_ROOT ? path.resolve(process.env.E2E_ROOT) : path.resolve(HERE, '..', '..');
-const SUITES = ['foundation', 'kpi', 'offline', 'student', 'learning', 'deeplink', 'plain-text', 'play', 'minigames', 'firebase-reads', 'lich-giang-day', 'arena-room', 'arena-solo', 'arena-home', 'arena-viet', 'arena-kinds', 'arena-san', 'arena-cau', 'arena-the-thao', 'kham-pha', 'so-dau-bai-diem-danh', 'tai-lieu', 'soan-de', 'select-picker', 'giao-vien-truong', 'ma-truong', 'su-kien', 'trang-chu', 'lam-bai', 'pages', 'teacher', 'coordinator', 'admin', 'quan-ly', 'techrealm', 'responsive'];
+const SUITES = ['foundation', 'kpi', 'offline', 'student', 'learning', 'deeplink', 'plain-text', 'play', 'minigames', 'firebase-reads', 'lich-giang-day', 'arena-room', 'arena-solo', 'arena-home', 'arena-viet', 'arena-kinds', 'arena-san', 'arena-cau', 'arena-the-thao', 'kham-pha', 'so-dau-bai-diem-danh', 'tai-lieu', 'soan-de', 'select-picker', 'giao-vien-truong', 'ma-truong', 'su-kien', 'trang-chu', 'lam-bai', 'pages', 'teacher', 'coordinator', 'admin', 'quan-ly', 'techrealm', 'responsive', 'khung-hinh'];
 
 function findChrome() {
   const c = [
@@ -89,6 +89,8 @@ for (const name of run) {
       await p.setViewport({ width, height });
       // Múi giờ trình duyệt = múi giờ của Node (TZ) → giờ trang và giờ dữ liệu giả luôn khớp, ở máy VN cũng như CI (UTC).
       if (process.env.TZ) await p.emulateTimezone(process.env.TZ);
+      // Tham quan trường (arena-san.js) tự chạy ~20 giây ở lần đầu vào sân 3D: coi như đã xem, trừ khi bài kiểm tra đặt '0'
+      await p.evaluateOnNewDocument(() => { try { if (localStorage.getItem('arena_tham_quan_v1') === null) localStorage.setItem('arena_tham_quan_v1', '1'); } catch (e) { /* trang không có localStorage */ } });
       p.errors = [];
       p.external = new Set();
       p.dialogs = [];
