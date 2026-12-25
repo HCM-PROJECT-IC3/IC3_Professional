@@ -561,6 +561,59 @@ export default async function (ctx) {
     check('3D G7: không lỗi JS, không gọi Firebase', !p.errors.length && ![...p.external].some((h) => FIREBASE.test(h)), p.errors);
     await p.closeAll();
   }
+  // ── Chương 2 (data/nhiem-vu/chuong-2.json): mở sau Bảng tin; thầy Tin kể vụ thư lạ, lời đổi theo lựa chọn; việc phụ ở Lớp học và hai phòng khu sau ──
+  {
+    const p = await page({ width: 1280, height: 720 });
+    await mo(p, 60, { games: 3, sanDi: { tv: 1, tt: 1, bt: 1 }, tqXem: { lop: 1, tin: 1, tv: 1, tt: 1 } });
+    await p.evaluate(() => document.querySelector('.sn-loi-dong')?.click());
+    const loiAi = async (id, re) => { await p.evaluate(() => document.querySelector('.sn-loi [data-loi="x"]')?.click()); await p.evaluate((id) => document.querySelector(`[data-ai="${id}"]`).click(), id); return p.waitForFunction((re) => { const e = document.querySelector('.sn-loi:not([hidden])'); return e && new RegExp(re).test(e.innerText) && { chu: e.innerText, nut: [...e.querySelectorAll('[data-loi]:not([data-loi="x"])')].map((b) => b.textContent) }; }, { timeout: 15000, polling: 100 }, re).then((h) => h.jsonValue(), () => p.evaluate(() => document.querySelector('.sn-loi:not([hidden])')?.innerText || '')); };
+    const k1 = await loiAi('thay', 'thư tự xưng');
+    check('Chương 2: việc trong ngày, thầy Tin học kể vụ thư lạ, có nút nhận lời và kể thêm', k1 && k1.nut && k1.nut.join() === 'Em nhận lời giúp thầy,Thầy kể thêm', k1);
+    await p.evaluate(() => document.querySelector('.sn-loi [data-loi="0"]').click());
+    const d1 = await p.evaluate(() => ({ chu: document.querySelector('.sn-loi').innerText, chon: EduArena.api.profile().nv.chon.thu }));
+    check('Chương 2: nhận lời được ghi lại, thầy đáp và có nút vào Phòng Tin học', d1.chon === 'nhan' && /Việc đầu tiên vẫn là học/.test(d1.chu) && /Vào Phòng Tin học/.test(d1.chu), d1);
+    const k2 = await loiAi('thay', 'soát hộp thư');
+    check('Chương 2: hỏi lại thì thầy nói lời khác, không hỏi nhận lời lần nữa', k2 && k2.nut && k2.nut.join() === 'Em vào luyện,Thầy kể thêm', k2);
+    const c1 = await loiAi('cn', 'mật khẩu máy tính của lớp');
+    check('Chương 2: cô chủ nhiệm nhờ việc phụ Mật khẩu của lớp', c1 && c1.nut && c1.nut[0] === 'Em giúp ạ', c1);
+    await p.evaluate(() => document.querySelector('.sn-loi [data-loi="0"]').click());
+    const vat = await p.waitForFunction(() => document.querySelector('[data-cho="phu_matkhau"]'), { timeout: 5000, polling: 100 }).then(() => true, () => false);
+    await p.evaluate(() => document.querySelector('[data-cho="phu_matkhau"]')?.click());
+    await p.waitForFunction(() => document.getElementById('arPhu')?.open, { timeout: 20000, polling: 100 }).catch(() => {});
+    const xu0 = await p.evaluate(() => EduArena.api.profile().coins);
+    for (const k of [2, 1]) { await p.evaluate((k) => document.querySelectorAll('#arPhu [data-k]')[k].click(), k); await p.evaluate(() => document.querySelector('#arPhu [data-tiep]').click()); }
+    const x1 = await p.evaluate((x0) => { const pr = EduArena.api.profile(); return { them: pr.coins - x0, phu: pr.nv.phu.matkhau, mo: document.getElementById('arPhu').open }; }, xu0);
+    check('Chương 2: tìm tờ giấy, đúng 2 câu mật khẩu → xong, thưởng 5 xu', vat && x1.them === 5 && x1.phu === 2 && !x1.mo, { vat, x1 });
+    const t1 = await loiAi('tpt', '.');
+    check('Chương 2: tranh vẽ không có khu sau nên cô Tổng phụ trách không giao Bức thư lạ', typeof (t1.chu || t1) === 'string' && !/bức thư tự xưng/.test(t1.chu || t1), t1);
+    check('Chương 2: không lỗi JS, không gọi Firebase', !p.errors.length && ![...p.external].some((h) => FIREBASE.test(h)), p.errors);
+    await p.closeAll();
+  }
+  {
+    const p = await page({ width: 1366, height: 700 });
+    await mo(p, 60, { games: 3, sanDi: { tv: 1, tt: 1, bt: 1 }, tqXem: { lop: 1, tin: 1, tv: 1, tt: 1 }, nv: { chon: {}, phu: { may: 2, mangcham: 1, thula: 1 } } });
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('eduquiz_arena_v1')), pr = d.players.bin, Q = window.EduArenaQuestCore; pr.quest = Q.norm({});
+      const m = Q.mapOf(pr.quest, 'IC3 LV1'); ['r3', 'r7'].forEach((r) => { m.s[Q.nodesOf(r).find((n) => n.kind !== 'mini').id] = 3; });
+      localStorage.setItem('eduquiz_arena_v1', JSON.stringify(d)); localStorage.setItem('arena_tham_quan_v1', '1');
+    });
+    await p.goto(base + 'arena.html?3d=1&canh=he,sang,nang,khong', { waitUntil: 'domcontentloaded' });
+    await p.waitForFunction(() => { const b = document.getElementById('arSan'); return b && b.classList.contains('is-3d') && !b.classList.contains('is-cho3d') && EduArenaSan.state().cho.some((c) => c.id === 'phu_thula'); }, { timeout: 90000, polling: 200 }).catch(() => {});
+    await p.evaluate(() => { document.querySelector('.sn-loi-dong')?.click(); document.querySelector('.sn-loi-x')?.click(); });
+    const cho = await p.evaluate(() => { const S = EduArenaSan.state(), f = (id) => S.cho.find((c) => c.id === id); return ['mangcham', 'thula'].map((id) => { const c = f('phu_' + id), v = c && f('vat_' + c.trong); return c && v ? c.trong + ':' + (Math.hypot(c.x - v.x, c.y - v.y) > 12) : null; }); });
+    check('3D chương 2: việc phụ đã nhận nằm trong Phòng Mạng và Phòng Điều tra, mỗi vật có chỗ đứng riêng (không trùng vật chính của phòng)', cho.join() === 'mang:true,dt:true', cho);
+    const ra = [];
+    for (const id of ['mangcham', 'thula']) {
+      await p.evaluate((id) => { const S = EduArenaSan.state(), c = S.cho.find((x) => x.id === 'phu_' + id); S.x = c.x; S.y = c.y; }, id);
+      await sleep(1200); await p.keyboard.down('ArrowLeft'); await sleep(40); await p.keyboard.up('ArrowLeft'); await sleep(700);
+      await p.keyboard.press('Enter');
+      ra.push(await p.waitForFunction(() => document.getElementById('arPhu')?.open && document.querySelector('#arPhu .sn-cau')?.textContent, { timeout: 8000, polling: 100 }).then((h) => h.jsonValue(), () => null));
+      await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())); await sleep(400);
+    }
+    check('3D chương 2: đứng cạnh tủ mạng, cạnh bức thư, bấm Enter là mở câu hỏi của việc đó', /Internet/.test(ra[0] || '') && /địa chỉ thư/.test(ra[1] || ''), ra);
+    check('3D chương 2: không lỗi JS, không gọi Firebase', !p.errors.length && ![...p.external].some((h) => FIREBASE.test(h)), p.errors);
+    await p.closeAll();
+  }
   // ── G5: chuỗi nhiệm vụ kể chuyện (data/nhiem-vu/chuong-1.json): lời kể có lựa chọn, việc phụ có câu hỏi phần cứng, thưởng một lần ──
   {
     const p = await page({ width: 1280, height: 720 });
