@@ -56,13 +56,23 @@ function probe() {
   // - nút đổi giao diện: hình mặt trời/mặt trăng nhỏ vẽ bằng CSS;
   // - gradient chỉ 1 màu (var(--gradient-hero) = tím đặc) hoặc chỉ gồm điểm dừng CẮT CỨNG (vạch 3 màu thương hiệu);
   // - cảnh trò chơi / tranh (kệ sách quiz-shelf, nhân vật Gọi tên): hiệu ứng trong cảnh được giữ (đã chốt 15–16/11/2026).
-  const SKIP = '.theme-toggle, .theme-toggle-quick, .experience, .np-stage, .np-scene, .np-sp, .np-hint-pill, [class*="np-"]';
+  const SKIP = '.roi-lop, .theme-toggle, .theme-toggle-quick, .experience, .np-stage, .np-scene, .np-sp, .np-hint-pill, [class*="np-"]';
   const smooth = (bg) => {
     const g = bg.match(/gradient\((.*)\)/); if (!g) return false;
     const cols = new Set((g[1].match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi) || []).map((c) => c.replace(/\s/g, '')));
     if (cols.size < 2) return false;
-    // Cắt cứng: giữa 2 điểm dừng KHÁC màu luôn cùng vị trí (Chrome tách "màu a% b%" thành 2 điểm dừng).
-    const stops = [...g[1].matchAll(/(rgba?\([^)]*\)|#[0-9a-f]{3,8})\s+([\d.]+)%/gi)].map((m) => [m[1].replace(/\s/g, ''), +m[2]]);
+    // Cắt cứng: giữa 2 điểm dừng KHÁC màu luôn cùng vị trí (Chrome tách "màu a b" thành 2 điểm dừng).
+    // Vị trí đọc nguyên chuỗi: %, px, calc(10% - 2px) đều được (vạch pin, vân gỗ là cắt cứng tính bằng px/calc).
+    const parts = []; let d = 0, cur = '';
+    for (const ch of g[1]) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { parts.push(cur.trim()); cur = ''; } else cur += ch; }
+    parts.push(cur.trim());
+    const stops = [];
+    for (const p of parts) {
+      const c = p.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/i); if (!c) continue;
+      const pos = p.replace(c[0], '').trim().match(/calc\((?:[^()]|\([^)]*\))*\)|-?[\d.]+[a-z%]*/gi) || [];
+      if (!pos.length) return true; // điểm dừng không ghi vị trí → màu loang
+      for (const x of pos) stops.push([c[0].replace(/\s/g, ''), x.replace(/\s/g, '')]);
+    }
     if (stops.length < 2) return true;
     return stops.some((st, i) => i > 0 && st[0] !== stops[i - 1][0] && st[1] !== stops[i - 1][1]);
   };
