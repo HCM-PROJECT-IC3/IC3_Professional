@@ -63,5 +63,17 @@ assertEq('thống kê đếm riêng buổi nghỉ phép (kể cả loại cũ) v
   assertEq('ít tuần thì hiện hết', M.weekWindow(weeks.slice(0, 5), []).length, 5);
 })();
 
+// Lỗi 26/12/2026: tuần "28.12 - 2.1.2027" nhập từ Excel thành "2027-12-28" → Phiếu công tác ghi
+// "ngày 28 tháng 12 năm 2027" và không gộp được với tuần 21.12 (2 tuần cuối tháng phải ra 2 file).
+assertEq('tuần thường', M.weekKeyFromLabel('21.12 - 26.12.2026'), '2026-12-21');
+assertEq('tuần vắt qua năm mới: Thứ 2 thuộc năm trước', M.weekKeyFromLabel('28.12 - 2.1.2027'), '2026-12-28');
+assertEq('tuần vắt qua tháng (cùng năm) giữ năm', M.weekKeyFromLabel('30.11 - 5.12.2026'), '2026-11-30');
+assertEq('nhãn có chữ "Tuần" phía trước', M.weekKeyFromLabel('Tuần 28.12 - 2.1.2027'), '2026-12-28');
+assertEq('không có năm → null', M.weekKeyFromLabel('28.12 - 2.1'), null);
+assertEq('id lưu sai năm → Thứ 2 thật theo nhãn', M.mondayOfWeek('2027-12-28', '28.12 - 2.1.2027'), '2026-12-28');
+assertEq('id đúng giữ nguyên', M.mondayOfWeek('2026-12-21', '21.12 - 26.12.2026'), '2026-12-21');
+assertEq('nhãn khác ngày (đặt tay) → giữ id', M.mondayOfWeek('2026-12-21', 'Tuần ôn thi'), '2026-12-21');
+assertEq('id dạng sheet-… giữ nguyên', M.mondayOfWeek('sheet-t52', '28.12 - 2.1.2027'), 'sheet-t52');
+
 console.log(failures ? '\n' + failures + ' FAIL' : '\nTất cả PASS');
 process.exit(failures ? 1 : 0);
