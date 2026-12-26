@@ -74,7 +74,8 @@ const launch = (name) => puppeteer.launch({
   executablePath: chrome,
   headless: true,
   // Máy CI không có card hình: Chrome mới chỉ cho WebGL chạy bằng phần mềm (SwiftShader) khi bật cờ này → Đấu trường 3D mới dựng được.
-  args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader',
+  // E2E_CHROME_ARGS="--disable-gpu": giả máy CI ngay trên máy có card hình (chạy cùng E2E_GPU=0).
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader', ...(process.env.E2E_CHROME_ARGS || '').split(' ').filter(Boolean),
     ...(netlog ? [`--log-net-log=${path.join(netlog, name + '.json')}`, '--net-log-capture-mode=Default'] : [])],
 });
 // Trên GitHub Actions: mỗi kiểm tra lỗi thành 1 annotation (::error) — đọc được qua API công khai, không cần tải log.
@@ -95,8 +96,16 @@ for (const name of run) {
     console.log(`  ${ok ? '✓' : '✗'} ${label}${detail ? '\n      → ' + detail : ''}`);
     if (!ok && gha) console.log(`::error title=E2E ${name}::${ghaEscape(label + (detail ? ' → ' + detail : ''))}`);
   };
+  // Máy CI không có card hình: WebGL chạy bằng CPU, Đấu trường thấy vẽ chậm thì tự về Tranh vẽ (đúng ý cho máy yếu thật),
+  // nên các kiểm tra cần đi lại / quay máy trong cảnh 3D chỉ chạy ở máy có card hình. E2E_GPU=1 ép chạy, E2E_GPU=0 ép bỏ.
+  const gpu = process.env.E2E_GPU ? process.env.E2E_GPU === '1' : !process.env.GITHUB_ACTIONS;
+  const boQua = (label) => console.log(`  – ${label} (bỏ qua: máy không có card hình)`);
   const ctx = {
-    base, root: ROOT, browser, check,
+    base, root: ROOT, browser, check, gpu,
+    /** Kiểm tra cần 3D chạy bằng card hình thật. */
+    check3d: (label, ok, info) => (gpu ? check(label, ok, info) : boQua(label)),
+    /** Mở đầu một khối kiểm tra cần 3D thật: `if (ctx.co3d('G2 đi bộ')) { ... }`. */
+    co3d: (label) => gpu || (boQua(label), false),
     /** Trang mới trong 1 hồ sơ sạch (localStorage/IndexedDB riêng); gom lỗi JS + request ra ngoài. */
     async page({ width = 1366, height = 900 } = {}) {
       // Đóng 1 hồ sơ còn service worker (app 2.0 + sảnh cũ đều đăng ký sw.js) đôi khi làm lệnh tạo hồ sơ kế tiếp
@@ -112,11 +121,6 @@ for (const name of run) {
       await p.setViewport({ width, height });
       // Múi giờ trình duyệt = múi giờ của Node (TZ) → giờ trang và giờ dữ liệu giả luôn khớp, ở máy VN cũng như CI (UTC).
       if (process.env.TZ) await p.emulateTimezone(process.env.TZ);
-      // Máy CI vẽ WebGL bằng CPU (SwiftShader) → Đấu trường tự chọn Tranh vẽ như ở máy yếu thật. Kiểm thử cần đi qua cả 3D:
-      // trên CI báo tên một card hình (chỉ đổi chuỗi tên, WebGL vẫn chạy thật). E2E_GPU=0 để thử đúng đường máy yếu.
-      if (process.env.GITHUB_ACTIONS && process.env.E2E_GPU !== '0') await p.evaluateOnNewDocument(() => {
-        for (const C of [self.WebGLRenderingContext, self.WebGL2RenderingContext]) if (C) { const g = C.prototype.getParameter; C.prototype.getParameter = function (k) { return k === 0x9246 ? 'ANGLE (CI, card hình giả cho kiểm thử)' : g.call(this, k); }; }
-      });
       // Tham quan trường (arena-san.js) tự chạy ~20 giây ở lần đầu vào sân 3D: coi như đã xem, trừ khi bài kiểm tra đặt '0'
       await p.evaluateOnNewDocument(() => { try { if (localStorage.getItem('arena_tham_quan_v1') === null) localStorage.setItem('arena_tham_quan_v1', '1'); } catch (e) { /* trang không có localStorage */ } });
       p.errors = [];
