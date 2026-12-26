@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ============================================================
-   scripts/check-all.mjs — chạy ĐÚNG các bước của job "check" trong workflows/ci.yml ngay trên máy,
+   scripts/check-all.mjs — chạy ĐÚNG các bước của job "check" trong .github/workflows/ci.yml ngay trên máy,
    thêm vài kiểm tra vệ sinh repo (repo public). Không gọi Firebase/Apps Script, không cần mạng.
    Các bước đọc thẳng từ ci.yml, nên thêm bước vào CI là lệnh này tự chạy theo.
    Chạy:  node scripts/check-all.mjs           (≈ 1 phút)
@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CI = ['workflows/ci.yml', '.github/workflows/ci.yml'].map((f) => path.join(ROOT, f)).find(existsSync);
+const CI = ['.github/workflows/ci.yml', 'workflows/ci.yml'].map((f) => path.join(ROOT, f)).find(existsSync);
 const withE2e = process.argv.includes('--e2e');
 
 /** Các bước có `run:` của một job trong ci.yml (đủ cho cách viết của file này, không phải trình đọc YAML đầy đủ). */

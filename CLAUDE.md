@@ -12,7 +12,7 @@ Web ôn luyện IC3 / MOS cho trường học: trang tĩnh (GitHub Pages, Cloudf
 - `/check` hoặc `node scripts/check-all.mjs`: chạy đúng các bước CI. Chạy trước khi báo xong việc.
 - `node scripts/check-all.mjs --e2e`: thêm kiểm thử Chrome thật + `ui-audit` (giao diện phẳng).
 - `cd web && npm run typecheck` khi sửa `web/`. `cd tests/firestore-rules && npm test` khi sửa `firestore.rules`.
-- CI nằm ở `workflows/` (đã chuyển ra khỏi `.github/workflows/`, nên GitHub không tự chạy). Đừng chuyển lại khi chưa hỏi.
+- CI: `.github/workflows/ci.yml`, GitHub tự chạy mỗi lần đẩy lên `main` và mỗi PR. Đẩy file trong `.github/workflows/` cần token có quyền `workflow`.
 
 ## Luật
 
