@@ -338,11 +338,15 @@
       compactCode(kind, code, data);
       welcome(data);
       try { localStorage.setItem(kind.store, JSON.stringify({ code, data })); } catch (e) { /* chế độ riêng tư */ }
+      restoreMe();
+      // Cổng ná bắn (js/lobby-slingshot.js) nghe để hiện hộp "Xác minh thành công" và cho chọn Lớp, Tên ngay
+      emit('edu:code-ok', { kind: kind === CODE_KINDS.truong ? 'truong' : 'lop', code, data, students: allStudents.slice() });
     } catch (err) {
       const msg = err.code === 'not-found' ? kind.notFound
         : err.code === 'invalid-argument' ? err.message
         : 'Không kết nối được máy chủ — kiểm tra mạng rồi nhập lại mã.';
       setCodeStatus(msg, true);
+      emit('edu:code-bad', { msg, notFound: err.code === 'not-found' });
     }
   }
 
@@ -364,6 +368,7 @@
       kind.apply(saved.data);
       setCodeStatus(kind.again(saved.data));
       compactCode(kind, saved.code, saved.data);
+      restoreMe();
     } else {
       applyStudentsToForm(kind.first);
     }
@@ -445,6 +450,7 @@
       loading = false;
     }
     restoreSelection(keep);
+    if (!keep[2]) restoreMe();
   }
   /** Sau khi tải lại (Thử lại): giữ trường/lớp/tên em đã chọn nếu vẫn còn trong danh sách. */
   function restoreSelection([school, cls, name]) {
@@ -457,9 +463,79 @@
     n.value = name; n.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  const emit = (name, detail) => { try { document.dispatchEvent(new CustomEvent(name, { detail })); } catch (e) { /* trình duyệt cũ */ } };
+
+  // ── Nhớ "em là ai" trên máy (25/12/2026): xác minh trường xong, lần sau mở trang tự chọn sẵn Lớp + Tên ──
+  // Lớp nhớ 30 ngày; Tên chỉ nhớ 6 giờ (máy phòng tin dùng chung nhiều lớp trong ngày), kèm dòng "Chào em ... · Không phải em?".
+  // Chỉ localStorage, 0 mạng.
+  const ME_STORE = 'eduquiz_me_v1';
+  const ME_CLASS_MS = 30 * 864e5, ME_NAME_MS = 6 * 3600e3;
+  function readMe() {
+    try {
+      const m = JSON.parse(localStorage.getItem(ME_STORE) || 'null');
+      if (!m || !m.s || !m.c || Date.now() - (m.at || 0) > ME_CLASS_MS) return null;
+      return { s: m.s, c: m.c, n: m.n && Date.now() - (m.nAt || 0) <= ME_NAME_MS ? m.n : '' };
+    } catch (e) { return null; }
+  }
+  function saveMe() {
+    const v = (id) => document.getElementById(id)?.value || '';
+    const s = v('studentSchool'), c = v('studentClass'), n = v('studentName');
+    if (!s || !c) return;
+    const old = readMe() || {};
+    const me = { s, c, at: Date.now(), n: n || (old.s === s && old.c === c ? old.n : '') };
+    me.nAt = n ? Date.now() : (me.n ? Date.now() : 0);
+    try { localStorage.setItem(ME_STORE, JSON.stringify(me)); } catch (e) { /* đầy / riêng tư */ }
+    helloMe();
+  }
+  function forgetMe() {
+    try { localStorage.removeItem(ME_STORE); } catch (e) { /* bỏ qua */ }
+    const c = document.getElementById('studentClass'), n = document.getElementById('studentName');
+    if (n && n.options.length) { n.value = ''; n.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (c && c.options.length) { c.value = ''; c.dispatchEvent(new Event('change', { bubbles: true })); }
+    helloMe();
+  }
+  /** Dòng chào dưới tên trường: "Chào em Nguyễn An · 4A6  [Không phải em?]" — chỉ khi tên được chọn sẵn từ lần trước. */
+  let helloOn = false;
+  function helloMe() {
+    const group = document.getElementById('classCodeGroup') || document.getElementById('studentSchool')?.closest('.form-group');
+    if (!group || !document.createElement) return;
+    let el = document.getElementById('meHello');
+    const n = document.getElementById('studentName')?.value, c = document.getElementById('studentClass')?.value;
+    if (!helloOn || !n) { if (el) el.hidden = true; return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'meHello';
+      el.className = 'me-hello';
+      el.setAttribute('role', 'status');
+      el.innerHTML = '<span class="me-hello-text"></span><button type="button" class="code-change">Không phải em</button>';
+      group.appendChild(el);
+      el.querySelector('button').addEventListener('click', () => { helloOn = false; forgetMe(); document.getElementById('studentClass')?.focus(); });
+    }
+    el.querySelector('.me-hello-text').innerHTML = `Chào <b>${escHtml(n)}</b> · ${escHtml(c)}`;
+    el.hidden = false;
+  }
+  /** Chọn sẵn Trường/Lớp/Tên đã nhớ (nếu còn trong danh sách vừa tải). */
+  function restoreMe() {
+    const me = readMe();
+    if (!me) return false;
+    restoreSelection([me.s, me.c, me.n]);
+    helloOn = !!me.n && document.getElementById('studentName')?.value === me.n;
+    helloMe();
+    return helloOn;
+  }
+  /** Cho cổng ná bắn: chọn Lớp + Tên em vừa bấm trong hộp "Xác minh thành công", rồi nhớ lại. */
+  function pick(school, cls, name) {
+    restoreSelection([school, cls, name]);
+    const ok = document.getElementById('studentName')?.value === name;
+    if (ok) { helloOn = true; saveMe(); }
+    return ok;
+  }
+  window.EduLobbyRoster = { pick, forgetMe, readMe };
+
   async function init() {
     if (!document.getElementById('studentSchool')) return; // trang khác không có form này
     initCascadeListeners();
+    ['studentClass', 'studentName'].forEach((id) => document.getElementById(id)?.addEventListener('change', (e) => { if (e.isTrusted) { if (id === 'studentName') helloOn = false; saveMe(); } }));
     if (schoolCodeOn()) { initCodeMode(CODE_KINDS.truong); return; }
     if (rosterMode() === 'class-code') { initCodeMode(CODE_KINDS.lop); return; }
     await loadStatic();

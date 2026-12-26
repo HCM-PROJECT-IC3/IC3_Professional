@@ -1387,6 +1387,8 @@ function initLobby() {
 
   // Khởi tạo lần đầu
   refreshLevels();
+  // Lớp đã được lobby-roster.js chọn sẵn (máy nhớ em) TRƯỚC khi file này gắn sự kiện → áp mặc định theo lớp ngay (lớp 4 → Spark LV2)
+  if (studentClassSel?.value) applyClassGradeDefaults();
 
   // "Góc học tập" → nút "Ôn ngay": chọn sẵn đúng Chương trình/Cấp độ/Minitest
   // trên sảnh (cùng logic 2 bước chế độ lọc + select như học sinh bấm tay).
