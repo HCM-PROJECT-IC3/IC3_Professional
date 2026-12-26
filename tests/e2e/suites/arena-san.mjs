@@ -1,5 +1,6 @@
 // Sân trường, Tủ đồ, câu bạn đố (js/arena/arena-san.js) và sảnh phòng cả lớp có các bạn đứng trong sân.
 import { openRoom, waitSel } from './_arena-room-kit.mjs';
+import { TEST_SCHOOL } from './_helpers.mjs';
 
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2705}\u{274C}\u{2716}]/u;
 const FIREBASE = /firestore|firebaseio|identitytoolkit|script\.google/;
@@ -350,43 +351,35 @@ export default async function (ctx) {
     await p.closeAll();
   }
 
-  // ── Trang chủ (index.html): dải Sân trường cùng nhân vật, cùng việc với Đấu trường ──
+  // ── Trang chủ (index.html), 25/12/2026 bản 4: không còn dải Sân trường — Đấu trường là mục riêng trong nhóm Luyện thêm
+  //    (thanh trái màn rộng), mở tab riêng, tên nút vẫn nói việc của em; bộ câu đang chọn được chọn sẵn, vào thẳng Sân trường ──
   {
     const p = await page({ width: 1366, height: 768 });
     await mo(p, 0, { games: 1, ban: 'bim.a.codo.non.khong.co' });
-    const ar = await p.evaluate(() => ({ nv: document.querySelector('.sn-nv').title, dau: EduArenaBan.svg(EduArenaBan.em(), { that: true }) }));
+    const ar = await p.evaluate(() => ({ nv: document.querySelector('.sn-nv').title }));
+    // máy đã nhớ em (Luyện thêm chỉ hiện khi đã biết em là ai)
+    await p.evaluate((sc) => { localStorage.setItem('eduquiz_school_code_v1', JSON.stringify(sc)); localStorage.setItem('eduquiz_me_v1', JSON.stringify({ s: 'TH Thử Nghiệm', c: '4A1', at: Date.now(), n: 'Lê Hà', nAt: Date.now() })); }, TEST_SCHOOL);
     await p.goto(base + 'index.html', { waitUntil: 'networkidle0' });
-    await p.waitForSelector('#lobbySan', { timeout: 8000 }).catch(() => {});
-    const ix = await p.evaluate((ad) => { const a = document.getElementById('lobbySan'), t = document.createElement('div'); t.innerHTML = ad; return a && { nv: a.title, chu: a.querySelector('.ls-chu').textContent.trim(), dau: a.querySelector('.ls-em').innerHTML, dung: a.querySelector('.ls-em').innerHTML === t.innerHTML, href: a.getAttribute('href'),
-      bien: ['arenaBtn', 'learningHubBtn', 'dailyChallengeBtn'].map((id) => { const b = document.getElementById(id); return b && getComputedStyle(b, '::before').backgroundColor; }) }; }, ar.dau);
-    // Khung tranh nhỏ: việc đang là Thư viện → em đứng ngay bên phải cửa Thư viện (x 143+17 trên khung 200), có mũi tên vàng
-    const tranh = await p.evaluate(() => { const c = document.querySelector('#lobbySan .ls-canh'), em = c && c.querySelector('.ls-em'), r = c && c.getBoundingClientRect(), e = em && em.getBoundingClientRect();
-      return c && { x: +(((e.left + e.width / 2 - r.left) / r.width) * 200).toFixed(0), trong: e.bottom <= r.bottom + 1 && e.top >= r.top, muiTen: !!c.querySelector('svg path[fill="#ffd23f"]') }; });
-    check('trang chủ: khung tranh sân có em đứng cạnh phòng cần đến, mũi tên vàng', tranh && Math.abs(tranh.x - 160) <= 3 && tranh.trong && tranh.muiTen, tranh);
-    check('trang chủ: dải Sân trường cùng nhân vật; việc của em nằm ở tên nút (trên trang chỉ còn chữ "Sân trường")', ix && ix.dung && (ix.nv === 'Vào Sân trường · Việc của em: ' + ar.nv || ix.nv.startsWith('Vào Sân trường · Việc của em: ' + ar.nv + ' · ')) && ix.chu === 'Sân trường' && ix.href === 'arena.html', { ix: ix && { nv: ix.nv, chu: ix.chu, href: ix.href, dung: ix.dung }, ar: ar.nv });
-    check('trang chủ: nút đi tiếp mang màu biển phòng (Tin học xanh dương, Thư viện xanh lá)', ix && ix.bien[0] === 'rgb(47, 127, 196)' && ix.bien[1] === 'rgb(63, 154, 98)' && ix.bien[2] && ix.bien[2] !== 'rgba(0, 0, 0, 0)', ix && ix.bien);
+    await p.waitForSelector('#arenaBtn', { timeout: 8000 }).catch(() => {});
+    const ix = await p.evaluate(() => { const a = document.getElementById('arenaBtn'); a.dispatchEvent(new Event('mouseenter'));
+      return { san: !!document.getElementById('lobbySan'), nv: a.title, tab: a.target, href: a.getAttribute('href'), ben: !!a.closest('.lobby-side #lobbySideHoc'), chu: a.querySelector('.ls-t b').textContent,
+        bien: ['arenaBtn', 'learningHubBtn', 'dailyChallengeBtn'].map((id) => getComputedStyle(document.getElementById(id), '::before').backgroundColor) }; });
+    check('trang chủ: bỏ dải Sân trường; mục "Đấu trường" ở nhóm Luyện thêm thanh trái, mở tab riêng, tên nút nói việc của em, link chọn sẵn bộ câu + vào Sân trường',
+      !ix.san && ix.ben && ix.chu === 'Đấu trường' && ix.tab === 'eduquiz-dau-truong' && ix.nv.includes('Việc của em: ' + ar.nv) && /^arena\.html\?cat=.*vai=san/.test(ix.href), ix);
+    check('trang chủ: mục Luyện thêm mang màu biển phòng (Đấu trường xanh dương, Góc học tập xanh lá)', ix.bien[0] === 'rgb(47, 127, 196)' && ix.bien[1] === 'rgb(63, 154, 98)' && ix.bien[2] !== 'rgba(0, 0, 0, 0)', ix.bien);
     const buoc = await p.evaluate(() => ({ mau: [1, 2, 3].map((n) => getComputedStyle(document.getElementById('lobbyStep' + n), '::before').backgroundColor),
       sang: [1, 2, 3].filter((n) => document.querySelector('#lobby .lobby-col-' + n).classList.contains('is-buoc')),
       the: getComputedStyle(document.getElementById('lobbyStep1'), '::after').content }));
     check('trang chủ: ba khung mang màu biển phòng (Lớp học đỏ, Thư viện xanh lá, Tin học xanh dương)', buoc.mau.join() === 'rgb(200, 64, 47),rgb(63, 154, 98),rgb(47, 127, 196)', buoc.mau);
-    check('trang chủ: khung cần làm tiếp vẫn được đánh dấu (is-buoc) nhưng không tô vàng, không nhãn "Làm bước này"', buoc.sang.join() === '1' && buoc.the === 'none', buoc);
-    const mon = await p.evaluate(() => { document.getElementById('lobbyMoreBtn').click(); const x = document.getElementById('lobbyExtras'), cs = (e) => getComputedStyle(e);
-      const o = ['#dailyChallengeBtn', '#learningHubBtn', '#arenaBtn', '#lobbyMoreBtn'].map((s) => document.querySelector(s));
-      const lefts = new Set(o.map((e) => Math.round(e.getBoundingClientRect().left)));
-      const tops = new Set(o.map((e) => Math.round(e.getBoundingClientRect().top)));
-      return { duoi: !!x.closest('.lobby-col-more') && !x.closest('.lobby-side'), ngang: tops.size === 1 && lefts.size === 4,
-        ao: ['#arenaBtn', '#learningHubBtn', '#dailyChallengeBtn'].map((s) => cs(document.querySelector(s)).backgroundColor),
-        san: cs(document.getElementById('lobbySan')).backgroundColor === cs(document.querySelector('.lobby-col-2')).backgroundColor, nen: cs(document.querySelector('.lobby-col-2')).backgroundColor,
-        but: !!document.querySelector('#examCountdown .xc-edit i')?.offsetWidth, bai: document.querySelector('#arenaBtn small').textContent }; });
-    check('trang chủ màn rộng: Sân trường là thẻ cùng nền khung bước; 4 lối đi tiếp thành 1 hàng ô (không ở thanh trái), nền đặc phẳng cùng màu khung (12/2026: trong suốt thì hoa tuyết nền trang lọt lên chữ), dòng nhỏ nói bài đang chọn', mon.duoi && mon.ngang && mon.san && mon.ao.every((c) => c === mon.nen) && /^Luyện (Bài|Đề|Chủ đề|Ôn tập)|^Luyện bài đang chọn$/.test(mon.bai), mon);
-    check('trang chủ: ngăn Thêm mở ra có nút sửa ngày thi hiện hình', mon.but, mon);
-    const mua = await p.evaluate(() => ({ co: !document.getElementById('lobbyMua') && !!document.querySelector('#lobbySan .ls-anh')?.naturalWidth, hero: getComputedStyle(document.querySelector('.lobby-hero')).display, huy: !document.getElementById('lobbyBadges'), theme: !!document.querySelector('.lobby-side-brand #themeToggle') }));
-    check('trang chủ màn rộng: cảnh theo mùa ở tranh Sân trường; bỏ thanh tiêu đề + huy hiệu; nút sáng/tối ở hàng tên trang', mua.co && mua.hero === 'none' && mua.huy && mua.theme, mua);
+    check('trang chủ: em đã chọn lớp + tên (máy nhớ) → nhiều nhất một khung đánh dấu is-buoc, không tô vàng, không nhãn "Làm bước này"', buoc.sang.length <= 1 && !/Làm bước/.test(buoc.the), buoc);
+    const mon = await p.evaluate(() => { document.getElementById('lobbyMoreBtn').click(); return { but: !!document.querySelector('#examCountdown .xc-edit i')?.offsetWidth,
+      hero: getComputedStyle(document.querySelector('.lobby-hero')).display, huy: !document.getElementById('lobbyBadges'), theme: !!document.querySelector('.lobby-side-brand #themeToggle') }; });
+    check('trang chủ: ngăn Thêm (thanh trái) mở ra có nút sửa ngày thi hiện hình; bỏ thanh tiêu đề + huy hiệu; nút sáng/tối ở hàng tên trang', mon.but && mon.hero === 'none' && mon.huy && mon.theme, mon);
     await p.evaluate(() => document.getElementById('lobbyMoreBtn').click());
     await shot(p, 'san-index.png');
-    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.evaluate(() => document.getElementById('lobbySan').click())]);
+    await p.goto(base + ix.href, { waitUntil: 'networkidle0' });
     await sleep(400);
-    check('bấm dải Sân trường → vào sân', await p.evaluate(() => EduArena.api.role() === 'san' && !!EduArenaSan.state()));
+    check('mở link mục Đấu trường → vào Sân trường (không nhảy thẳng Tự chơi)', await p.evaluate(() => EduArena.api.role() === 'san' && !!EduArenaSan.state()));
     await p.setViewport({ width: 390, height: 780 });
     await p.goto(base + 'index.html', { waitUntil: 'networkidle0' });
     check('trang chủ điện thoại: không tràn ngang, không lỗi JS', await wide(p) <= 0 && !p.errors.length, p.errors);

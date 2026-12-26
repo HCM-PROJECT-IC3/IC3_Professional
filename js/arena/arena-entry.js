@@ -25,27 +25,7 @@
   function mount() {
     const more = document.getElementById('lobbyMoreBtn');
     if (!more || document.getElementById('arenaBtn')) return;
-    const a = document.createElement('a');
-    a.id = 'arenaBtn';
-    a.className = 'btn-secondary arena-open';
-    a.href = 'arena.html';
-    a.innerHTML = '<span class="ls-t"><b>Đấu trường</b><small>Luyện bài đang chọn</small></span>';
-    a.title = 'Chơi bài đang chọn theo kiểu game: Tốc độ, Săn vàng, Đua về đích, sưu tập Linh vật';
-    // Cập nhật href ngay lúc bấm/trỏ chuột → luôn đúng bài đang chọn (mở tab mới bằng chuột giữa cũng đúng).
-    const sync = () => { a.href = arenaUrl(); };
-    ['pointerdown', 'focus', 'mouseenter'].forEach((ev) => a.addEventListener(ev, sync));
-    a.addEventListener('click', sync);
-    more.before(a);
-    // Dòng nhỏ: tên ngắn của bài đang chọn ("Luyện Bài 18") để em biết sẽ chơi bài nào
-    const ten = () => {
-      const s = document.getElementById('minitestSelect'), o = s && s.selectedOptions && s.selectedOptions[0];
-      const m = o && !MIX.test(s.value) && /^\s*((?:Bài|Đề|Chủ đề|Ôn tập)\s*[\w-]{1,6})\b/u.exec(o.textContent || '');
-      a.querySelector('small').textContent = m ? 'Luyện ' + m[1] : 'Luyện bài đang chọn';
-    };
-    ['categorySelect', 'levelSelect', 'minitestSelect'].forEach((id) => document.getElementById(id)?.addEventListener('change', () => setTimeout(ten, 0)));
-    const mt = document.getElementById('minitestSelect');
-    if (mt) new MutationObserver(() => setTimeout(ten, 0)).observe(mt, { childList: true }); // đổi thẻ Bài học / Ôn tập… → danh sách đổ lại
-    ten();
+    // ô "Đấu trường" do san() bên dưới dựng (cần mùa / sự kiện từ season-core.js)
     // season-core.js nạp defer SAU file này: chờ DOMContentLoaded (mọi file defer đã chạy) để vẽ đúng mùa, buổi
     // (thêm 'load' làm lưới an toàn: san() chỉ vẽ một lần, trang nào không nạp season-core vẫn có dải, cảnh mặc định)
     if (!global.EduSeason && document.readyState !== 'complete') { document.addEventListener('DOMContentLoaded', san, { once: true }); global.addEventListener('load', san, { once: true }); }
@@ -143,12 +123,12 @@
     const s = L && (L.nay || L.toi);
     if (!s) return '';
     const con = s.con;
-    const nhan = con === 0 ? 'Hôm nay' : con > 0 ? (L.nay ? 'Sắp tới' : 'Sự kiện tiếp theo') : 'Đang diễn ra';
+    const nhan = con === 0 ? '' : con > 0 ? (L.nay ? 'Sắp tới' : 'Sự kiện tiếp theo') : 'Đang diễn ra';
     const dem = con === 0 ? '<span class="ls-sk-dem is-nay"><b>Hôm nay</b></span>'
       : con > 0 ? `<span class="ls-sk-dem"><small>còn</small> <b>${con}</b> <small>ngày</small></span>` : '';
     const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     return `<span class="ls-sk" data-sk="${esc(s.id)}"><span class="ls-sk-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${iconSk(s.id)}</svg></span>`
-      + `<span class="ls-sk-chu"><small>${nhan}</small> <b>${esc(s.ten)}</b></span> ${dem}</span>`; // lời nhắc chỉ còn ở tên nút (đọc màn hình / rê chuột)
+      + `<span class="ls-sk-chu">${nhan ? `<small>${nhan}</small> ` : ''}<b>${esc(s.ten)}</b></span> ${dem}</span>`; // lời nhắc chỉ còn ở tên nút (đọc màn hình / rê chuột)
   }
 
   // ── Hạt rơi (16/12/2026): tuyết Giáng sinh, cánh đào Tết, lá thu, cánh phượng hè, giấy màu ngày vui, mưa trong tranh.
@@ -286,7 +266,7 @@
   }
   function san() {
     const BC = global.EduArenaBanCore, B = global.EduArenaBan, col = document.querySelector('.lobby-col-more');
-    if (!BC || !B || !col || document.getElementById('lobbySan')) return;
+    if (!BC || !B || !col || document.getElementById('arenaBtn')) return;
     const { ten, p } = hoSo(), d = p.daily && p.daily.day === homNay() ? p.daily.correct || 0 : 0;
     // Cùng chuỗi việc với sân trường: câu Sổ tay đến hạn ôn và nhiệm vụ Hành trình đã xong (đọc máy này, 0 Firebase)
     let on = 0;
@@ -301,26 +281,27 @@
     const nam = (L && L.nay && L.nay.ngay ? L.nay.ngay : ngay || new Date()).getFullYear();
     const lobby = document.getElementById('lobby');
     if (lobby) { if (NEN[sk]) lobby.dataset.skNen = NEN[sk]; else delete lobby.dataset.skNen; }
-    const dich = nv.phong && PH[nv.phong] ? nv.phong : null;
+    // 25/12/2026 bản 4: Đấu trường thành mục riêng (tab riêng của trình duyệt), không còn dải tranh Sân trường to trên trang chủ —
+    // học sinh vào trang là thấy bài cần học trước. Mục nằm cùng nhóm "Luyện thêm" (thanh trái màn rộng, cuối trang ở điện thoại).
+    const more = document.getElementById('lobbyMoreBtn');
+    if (!more || document.getElementById('arenaBtn')) return;
     const a = document.createElement('a');
-    a.id = 'lobbySan';
-    a.className = 'ls-san';
-    a.href = 'arena.html';
-    // Em đứng trước cửa phòng cần đến (hết việc thì đứng giữa sân); vị trí theo % chiều ngang khung tranh
-    const xEm = dich ? PA[dich] + (PA[dich] > 160 ? -17 : 17) : 92; // đứng cạnh cửa, không che biển phòng và mũi tên
-    const cs = c || { mua: 'he', buoi: 'sang', troi: 'nang' }, look = BC.lookOf(p, ten || 'Em');
-    a.innerHTML = `<span class="ls-canh" aria-hidden="true" style="--troi:${troiNoi(c || { buoi: 'sang', troi: 'nang' })}"><img class="ls-anh" src="${anhSan(cs, sk)}" width="1040" height="520" alt="" decoding="async"><span class="ls-canh-in">${chiPhong(dich)}<span class="ls-em" style="left:${(xEm / 2).toFixed(1)}%">${hinhEm(look, BC, B)}</span></span></span>`
-      + `<span class="ls-chu"><b>Sân trường</b></span><span class="ls-ben">${theSuKien(L)}<span class="ls-di">Vào sân</span></span>`; // ls-ben: khối bên phải (thẻ sự kiện + nút) trên nền đặc, css/lobby-polish.css
-    // Việc cần làm chỉ còn ở tên nút (đọc màn hình / rê chuột) — trên trang chỉ có tranh: em đứng trước phòng cần đến
+    a.id = 'arenaBtn';
+    a.className = 'btn-secondary arena-open';
+    a.target = 'eduquiz-dau-truong'; // bấm nhiều lần vẫn mở lại đúng 1 tab Đấu trường
+    // vai=san: vào Sân trường (có ?cat= mà thiếu vai thì arena.js mở thẳng Tự chơi); bộ câu đang chọn trên sảnh được chọn sẵn
+    const sanUrl = () => { const u = arenaUrl(); return u + (u.includes('?') ? '&' : '?') + 'vai=san'; };
+    a.href = sanUrl();
+    const sync = () => { a.href = sanUrl(); };
+    ['pointerdown', 'focus', 'mouseenter', 'click'].forEach((ev) => a.addEventListener(ev, sync));
     const skS = L && (L.nay || L.toi);
+    const phu = skS ? `${skS.ten}${skS.con === 0 ? ' · hôm nay' : skS.con > 0 ? ` · còn ${skS.con} ngày` : ''}` : 'Chơi game ôn bài';
+    a.innerHTML = '<span class="ls-t"><b>Đấu trường</b><small></small></span>';
+    a.querySelector('small').textContent = phu;
     const skTxt = skS ? ` · ${skS.ten}${skS.con > 0 ? ` (còn ${skS.con} ngày)` : skS.con === 0 ? ' (hôm nay)' : ''}: ${skS.loi}` : '';
-    a.title = (nv.phong ? `Vào Sân trường · Việc của em: ${nv.viec}` : 'Vào Sân trường: Lớp học, Phòng Tin học, Thư viện, Phòng Truyền thống') + skTxt;
+    a.title = (nv.phong ? `Mở Đấu trường (tab riêng) · Việc của em: ${nv.viec}` : 'Mở Đấu trường (tab riêng): Sân trường, Lớp học, Phòng Tin học, Thư viện') + skTxt;
     a.setAttribute('aria-label', a.title);
-    const anh = a.querySelector('.ls-anh'), emA = a.querySelector('.ls-em img');
-    anh.onerror = () => { const k = a.querySelector('.ls-canh-in'); anh.remove(); const chi = k.querySelector('.ls-chi'); if (chi) chi.remove(); k.insertAdjacentHTML('afterbegin', canhNho(c, dich, sk, nam)); k.querySelector('.ls-em').style.left = (dich ? PH[dich][0] + 17 : 92) / 2 + '%'; };
-    if (emA) emA.onerror = () => { emA.parentNode.innerHTML = B.svg(look, { that: true }); };
-    col.prepend(a);
-    if (global.EduY2K) global.EduY2K.nen(a, 'bang'); // nền ô cờ lượn sóng sau tấm ảnh sân, tông xanh cùng màu trang (css/y2k.css)
+    more.before(a);
     batRoi(sk, c);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

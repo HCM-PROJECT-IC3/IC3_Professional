@@ -58,9 +58,9 @@
     };
   }
   /** Mắt to long lanh + miệng (cười / há hoảng) + nước mắt — dùng chung 2 dáng. */
-  // FLAT: mắt là 1 chấm tối (bỏ đốm sáng "long lanh" kiểu tranh AI/anime)
-  const eye = (x, y) => FLAT ? `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.3" fill="#2a1a12"/>` : `<ellipse cx="${x}" cy="${y}" rx="3.1" ry="3.9" fill="#2a1a12"/><ellipse cx="${x}" cy="${y + 1.4}" rx="2" ry="1.6" fill="#6b3a1f"/><circle cx="${x + 1}" cy="${y - 1.4}" r="1.3" fill="#fff"/><circle cx="${x - 1}" cy="${y + 1.6}" r=".6" fill="#fff"/>`;
-  const mouths = (x, y) => `<path class="np-mouth np-mouth-smile" d="M${x - 4} ${y}q4 4 8 0" fill="#c2453a" stroke="${INK}" stroke-width="1.4"/>
+  // 26/12/2026 (lần 2): mắt như người thật mà dễ thương, khớp người 3D: hạnh nhân, tròng tròn nâu đen, nét mi mảnh; vẫn chỉ là mảng màu
+  const eye = (x, y) => FLAT ? `<path d="M${x - 3.6} ${y}q3.6-5 7.2 0q-3.6 3.4-7.2 0z" fill="#f6f1ea"/><ellipse cx="${x}" cy="${y - .1}" rx="2.2" ry="2.05" fill="#4a2a18"/><ellipse cx="${x}" cy="${y + 1.1}" rx="1.4" ry=".7" fill="#7a4a2a"/><circle cx="${x}" cy="${y - .1}" r="1.05" fill="#160c07"/><circle cx="${x + .8}" cy="${y - 1}" r=".7" fill="#fff"/><circle cx="${x - .8}" cy="${y + .9}" r=".32" fill="#fff"/><path d="M${x - 3.9} ${y + .3}q3.9-5.4 7.8-.3" fill="none" stroke="#1f140f" stroke-width="1.4" stroke-linecap="round"/>` : `<ellipse cx="${x}" cy="${y}" rx="3.1" ry="3.9" fill="#2a1a12"/><ellipse cx="${x}" cy="${y + 1.4}" rx="2" ry="1.6" fill="#6b3a1f"/><circle cx="${x + 1}" cy="${y - 1.4}" r="1.3" fill="#fff"/><circle cx="${x - 1}" cy="${y + 1.6}" r=".6" fill="#fff"/>`;
+  const mouths = (x, y) => `<path class="np-mouth np-mouth-smile" d="M${x - 3.6} ${y}q3.6 3.2 7.2 0q-3.6 1.2-7.2 0z" fill="#e07a7e" stroke="#8a3a32" stroke-width="1"/>
       <path class="np-mouth np-mouth-o" d="M${x - 3.5} ${y - 1}q3.5-3 7 0q.5 6-3.5 6t-3.5-6z" fill="#9b2d24" stroke="${INK}" stroke-width="1.4"/>
       <g class="np-tears" stroke="none"><path d="M${x - 11} ${y - 4}q-2 5 0 6 2-1 0-6z" fill="#6ec3ff"/><path d="M${x + 11} ${y - 4}q-2 5 0 6 2-1 0-6z" fill="#6ec3ff"/></g>`;
 
