@@ -64,7 +64,7 @@ export function CharacterPage() {
             <p className="text-xl font-semibold">{ME.name}</p>
             <p className="text-sm text-gold">{title}</p>
             <p className="text-sm text-muted-foreground">{ME.sect} · {ME.className}</p>
-            <Button variant="outline" size="sm" className="mt-3" onClick={() => setEditing(true)}><Pencil /> Đổi chân dung, danh hiệu</Button>
+            <Button variant="outline" size="sm" className="mt-3 h-auto min-h-8 whitespace-normal py-1.5 text-left" onClick={() => setEditing(true)}><Pencil /> Đổi chân dung, danh hiệu</Button>
           </div>
         </div>
         <div className="min-w-0 space-y-4">

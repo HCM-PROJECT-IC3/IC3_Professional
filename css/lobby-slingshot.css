@@ -153,7 +153,7 @@ body.ss-full #codeGate.ss-on {
 .ss-giay i:nth-child(3n) { width: 10px; height: 6px; }
 .ss-giay i:nth-child(4n) { border-radius: 50%; width: 8px; height: 8px; }
 @keyframes ssGiay { 0% { opacity: 1; transform: translate(0, 0) rotate(var(--r)) scale(var(--s)); } 100% { opacity: 0; transform: translate(calc(var(--s) * 30px - 26px), 11rem) rotate(calc(var(--r) + 260deg)) scale(var(--s)); } }
-.ss-b-xong .ss-ok-go { padding: .8rem 1.8rem; font-size: 16px; background: #f2c94c; color: #14202c; box-shadow: 3px 3px 0 #a8801b; animation: ssMoi 1.6s .6s ease-in-out infinite; }
+.ss-b-xong .ss-ok-go { padding: .8rem 1.8rem; font-size: 16px; background: #f2c94c; color: #14202c; box-shadow: 3px 3px 0 #a8801b; animation: ssMoi 1.6s .6s ease-in-out 6; }
 .ss-b-xong .ss-ok-go:hover { background: #f5d46b; }
 @keyframes ssMoi { 50% { transform: translateY(-2px); box-shadow: 3px 5px 0 #a8801b; } }
 
@@ -230,7 +230,7 @@ body.ss-full #codeGate.ss-on {
 [data-theme="dark"] .ss-cach li { background: #243142; color: #e6edf4; }
 
 /* Phím đạn nhún nhẹ mời kéo; nhãn gợi ý bên phải chuột */
-#codeGate.ss-on:not(.ss-da-ban) .ss-ball:not(.is-pull):not(.is-empty) { animation: ssNhun 2.2s ease-in-out 1s infinite; }
+#codeGate.ss-on:not(.ss-da-ban) .ss-ball:not(.is-pull):not(.is-empty) { animation: ssNhun 2.2s ease-in-out 1s 10; }
 @keyframes ssNhun { 0%, 55%, 100% { transform: translateY(0); } 70% { transform: translateY(12px); } 82% { transform: translateY(-4px); } }
 .ss-goiy { position: absolute; left: 100%; top: 2%; margin-left: .6rem; padding: .35rem .6rem; border-radius: 10px; background: #f2c94c; color: #4d3500;
   font-size: 14px; font-weight: 800; line-height: 1.2; white-space: nowrap; text-align: left; box-shadow: 3px 3px 0 rgba(77, 53, 0, .22); transform: rotate(-4deg); transition: opacity .2s; }
@@ -247,7 +247,7 @@ body.ss-full #codeGate.ss-on {
   .ss-canh svg { position: absolute; filter: drop-shadow(4px 5px 0 var(--p-bong)); }
   .ss-ben { bottom: 0; width: clamp(150px, calc((100vw - 54rem * var(--z, 1)) / 2), 440px); height: auto; } /* --z: hệ số phóng khối (vua()) */
   .ss-trai { left: 0; } .ss-phai { right: 0; }
-  .ss-may { width: clamp(90px, 9vw, 150px); fill: var(--p-may); animation: ssMay 9s ease-in-out infinite alternate; }
+  .ss-may { width: clamp(90px, 9vw, 150px); fill: var(--p-may); animation: ssMay 9s ease-in-out 4 alternate; }
   .ss-may-1 { left: 4vw; top: 12vh; }
   .ss-may-2 { right: 6vw; top: 20vh; width: clamp(70px, 7vw, 120px); animation-duration: 12s; animation-direction: alternate-reverse; }
   @keyframes ssMay { to { transform: translateX(28px); } }
@@ -255,7 +255,7 @@ body.ss-full #codeGate.ss-on {
   .c-cua { fill: var(--p-cua); } .c-bang { fill: var(--p-bang); } .c-la { fill: var(--p-la); } .c-la2 { fill: var(--p-la2); } .c-than, .c-cot { fill: var(--p-than); }
   .c-go { stroke: var(--p-than); } .c-co { fill: #d8382c; } .c-sao { fill: #f2c94c; } .c-bia1 { fill: var(--p-bia1); } .c-bia2 { fill: var(--p-bia2); }
   .c-hoa { fill: var(--p-hoa); } .c-hoa2 { fill: var(--p-hoa2); }
-  .ss-co { transform-box: fill-box; transform-origin: left center; animation: ssCo 3s ease-in-out infinite; }
+  .ss-co { transform-box: fill-box; transform-origin: left center; animation: ssCo 3s ease-in-out 10; }
   @keyframes ssCo { 50% { transform: skewY(-3deg); } }
   .ss-dinh circle { fill: #f2c94c; stroke: #b07d12; stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.2); transition: opacity .15s, transform .25s cubic-bezier(.3, 1.8, .5, 1); }
   .ss-dinh circle.is-on { opacity: 1; transform: scale(1); }
@@ -297,9 +297,9 @@ body.ss-full #codeGate.ss-on {
 #codeGate.ss-on .gate-slots.ss-tam span {
   --r1: #2f7fc4; --r2: #fff; --bull: #f2c94c;
   position: relative; isolation: isolate; min-height: 0; aspect-ratio: 1; border-radius: 50%; color: #14202c; font-size: 1.4rem; font-weight: 900;
-  background: radial-gradient(circle, var(--bull) 0 17%, var(--r2) 18% 36%, var(--r1) 37% 55%, var(--r2) 56% 74%, var(--r1) 75% 100%);
+  background: radial-gradient(circle, var(--bull) 0 18%, var(--r2) 18% 37%, var(--r1) 37% 56%, var(--r2) 56% 75%, var(--r1) 75% 100%);
   box-shadow: 3px 4px 0 rgba(30, 60, 90, .2); transition: scale .2s cubic-bezier(.3, 1.6, .5, 1);
-  animation: ssTam var(--td, 2.8s) ease-in-out var(--tl, 0s) infinite alternate;
+  animation: ssTam var(--td, 2.8s) ease-in-out var(--tl, 0s) 12 alternate;
 }
 #codeGate.ss-on .gate-slots.ss-tam span:nth-child(1) { --td: 2.6s; --tl: -.4s; }
 #codeGate.ss-on .gate-slots.ss-tam span:nth-child(2) { --td: 3.1s; --tl: -1.6s; }
@@ -325,9 +325,9 @@ body.ss-full #codeGate.ss-on {
 #codeGate.ss-on .gate-slots.ss-tam span:nth-child(3n)::before { --kr: -3deg; }
 #codeGate.ss-on .gate-slots.ss-tam span.is-hit { animation: ssTrungTam .42s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes ssTrungTam { 0% { transform: scale(1.25) rotate(-10deg); } 45% { transform: scale(.92) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
-#codeGate.ss-on .gate-code.is-bad .gate-slots.ss-tam span { --r1: #d9534a; --bull: #fff; background: radial-gradient(circle, var(--bull) 0 17%, var(--r2) 18% 36%, var(--r1) 37% 55%, var(--r2) 56% 74%, var(--r1) 75% 100%); color: #8c1d17; }
+#codeGate.ss-on .gate-code.is-bad .gate-slots.ss-tam span { --r1: #d9534a; --bull: #fff; background: radial-gradient(circle, var(--bull) 0 18%, var(--r2) 18% 37%, var(--r1) 37% 56%, var(--r2) 56% 75%, var(--r1) 75% 100%); color: #8c1d17; }
 [data-theme="dark"] #codeGate.ss-on .gate-slots.ss-tam span { --r1: #4b93d6; --r2: #dfe7ef; box-shadow: 3px 4px 0 rgba(0, 0, 0, .4);
-  background: radial-gradient(circle, var(--bull) 0 17%, var(--r2) 18% 36%, var(--r1) 37% 55%, var(--r2) 56% 74%, var(--r1) 75% 100%); }
+  background: radial-gradient(circle, var(--bull) 0 18%, var(--r2) 18% 37%, var(--r1) 37% 56%, var(--r2) 56% 75%, var(--r1) 75% 100%); }
 [data-theme="dark"] #codeGate.ss-on .gate-slots.ss-tam span.is-filled { --r1: #4fae74; color: #14202c; box-shadow: 3px 4px 0 rgba(0, 0, 0, .4); }
 
 #codeGate.ss-on .gate-box { max-width: 52rem; } /* bàn phím 16 phím/hàng, mỗi phím ≥ 36px */

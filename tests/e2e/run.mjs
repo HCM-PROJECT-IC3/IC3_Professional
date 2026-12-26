@@ -112,6 +112,11 @@ for (const name of run) {
       await p.setViewport({ width, height });
       // Múi giờ trình duyệt = múi giờ của Node (TZ) → giờ trang và giờ dữ liệu giả luôn khớp, ở máy VN cũng như CI (UTC).
       if (process.env.TZ) await p.emulateTimezone(process.env.TZ);
+      // Máy CI vẽ WebGL bằng CPU (SwiftShader) → Đấu trường tự chọn Tranh vẽ như ở máy yếu thật. Kiểm thử cần đi qua cả 3D:
+      // trên CI báo tên một card hình (chỉ đổi chuỗi tên, WebGL vẫn chạy thật). E2E_GPU=0 để thử đúng đường máy yếu.
+      if (process.env.GITHUB_ACTIONS && process.env.E2E_GPU !== '0') await p.evaluateOnNewDocument(() => {
+        for (const C of [self.WebGLRenderingContext, self.WebGL2RenderingContext]) if (C) { const g = C.prototype.getParameter; C.prototype.getParameter = function (k) { return k === 0x9246 ? 'ANGLE (CI, card hình giả cho kiểm thử)' : g.call(this, k); }; }
+      });
       // Tham quan trường (arena-san.js) tự chạy ~20 giây ở lần đầu vào sân 3D: coi như đã xem, trừ khi bài kiểm tra đặt '0'
       await p.evaluateOnNewDocument(() => { try { if (localStorage.getItem('arena_tham_quan_v1') === null) localStorage.setItem('arena_tham_quan_v1', '1'); } catch (e) { /* trang không có localStorage */ } });
       p.errors = [];
