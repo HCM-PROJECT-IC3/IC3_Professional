@@ -7,8 +7,10 @@ dashboard theo dõi tiến độ cho điều phối đào tạo/giáo viên.
 
 > Đổi log các bản nâng cấp theo thời gian: xem [CHANGELOG.md](CHANGELOG.md).
 > Lộ trình khi dự án lớn lên: [docs/ROADMAP-PHAT-TRIEN.md](docs/ROADMAP-PHAT-TRIEN.md).
-> Trước khi đẩy code/dữ liệu: `node scripts/validate-data.js && node scripts/check-js.js`
-> (CI GitHub Actions chạy tự động — `.github/workflows/ci.yml`).
+> Trước khi đẩy code/dữ liệu: `node scripts/check-all.mjs` (chạy đúng các bước CI ngay trên máy;
+> thêm `--e2e` để kiểm thử trong Chrome). File CI đang để ở `workflows/ci.yml`, ngoài `.github/workflows/`,
+> nên GitHub chưa tự chạy.
+> Đóng góp: xem [CLAUDE.md](CLAUDE.md) (luật của repo) và mẫu PR trong `.github/`.
 
 ## Mục lục
 
