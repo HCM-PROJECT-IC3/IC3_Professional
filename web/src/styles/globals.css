@@ -101,6 +101,8 @@
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+  /* fieldset mặc định min-width: min-content → chữ dài đẩy cả trang tràn ngang ở điện thoại (font rộng như Linux/Android) */
+  fieldset { min-width: 0; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }

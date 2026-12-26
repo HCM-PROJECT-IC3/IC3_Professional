@@ -23,6 +23,17 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 26/12/2026 — CI chạy lại trên GitHub, sửa lỗi giao diện nó tìm ra
+
+- Kiểm tra tự động (`.github/workflows/ci.yml`) chạy lại mỗi lần đẩy code; kiểm thử trình duyệt chia 11 máy chạy song song.
+  Chạy cùng các bước ngay trên máy: `node scripts/check-all.mjs` (thêm `--e2e` để chạy cả Chrome).
+- Trang chủ: hai icon mới của cổng xác minh và nút Luyện thêm (danh sách, phím Xoá) đã hiện (trước thiếu trong bộ icon rút gọn).
+- Cổng xác minh trường: hồng tâm, mây, cờ, viên đạn nhún chạy vài chục giây đầu rồi đứng yên, máy phòng tin không phải vẽ mãi.
+  Trận đấu (battle-quiz): nhân vật "thở" vài nhịp rồi đứng yên.
+- Sân trường trên điện thoại 360px: ngăn "Thêm" không còn lòi ra mép phải.
+- TechRealm trên điện thoại (font rộng như Android/Linux): trang Hồ sơ nhân vật và Quản lý công pháp không còn tràn ngang.
+- 0 Firebase, 0 Apps Script.
+
 ## 26/12/2026 — Nhân vật trông như người thật mà dễ thương, hết vẻ đáng sợ
 
 - Học sinh và thầy cô 3D: ánh sáng chuyển mềm thay cho tô hai mảng; mắt hạnh nhân, tròng tròn nâu đen,
