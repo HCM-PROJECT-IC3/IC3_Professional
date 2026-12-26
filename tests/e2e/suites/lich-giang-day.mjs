@@ -17,11 +17,25 @@ const DAYS = {
   7: { morning: sess('WFH', '', []), afternoon: empty() },
 };
 const cell = (maLop, truong) => ({ maLop, truong });
+// Tuần 28.12 - 2.1.2027 như đang lưu thật (nhập Excel trước bản sửa 26/12/2026): id SAI NĂM "2027-12-28".
+// Trước bản sửa: Phiếu công tác tuần 21.12 không gộp được 28–31/12 (phải xuất 2 file), phiếu riêng thì ghi "năm 2027".
+const WK2 = '2027-12-28', WK2_LABEL = '28.12 - 2.1.2027';
+const DAYS2 = {
+  2: { morning: sess('Soạn bài', '', []), afternoon: sess('Dạy chính', PP2, ['4.3', '4.3', '5.4']) },
+  3: { morning: sess('Dạy chính', PP2, ['4.4', '4.4', '', '3.5']), afternoon: sess('Dạy chính', PP2, ['3.6', '', '3.4']) },
+  4: { morning: sess('Dạy chính', PP2, ['5.3', '5.3', '5.4']), afternoon: sess('Dạy chính', MKH, ['', '6A4', '6A1']) },
+  5: { morning: sess('Dạy chính', PP2, ['5.6', '5.6']), afternoon: sess('Dạy chính', PP2, ['3.4', '', '3.6']) },
+  6: { morning: sess('Nghỉ lễ', '', []), afternoon: sess('Nghỉ lễ', '', []) },
+  7: { morning: sess('Nghỉ lễ', '', []), afternoon: empty() },
+};
 const DATA = {
-  teaching_teachers: { HCM0328: { code: 'HCM0328', name: 'Nguyễn Hoài Bảo', active: true } },
-  teaching_weeks: { '2026-12-21': { label: '21.12 - 26.12.2026' } },
-  teaching_schedule: { 'HCM0328__2026-12-21': { teacherCode: 'HCM0328', teacherName: 'Nguyễn Hoài Bảo', weekKey: '2026-12-21', weekLabel: '21.12 - 26.12.2026', days: DAYS } },
-  teaching_timetable: { 'HCM0328__2026-12-21': { teacherCode: 'HCM0328', weekKey: '2026-12-21', days: {
+  teaching_teachers: { GV0001: { code: 'GV0001', name: 'Trần Thị Thử', active: true } },
+  teaching_weeks: { '2026-12-21': { label: '21.12 - 26.12.2026' }, [WK2]: { label: WK2_LABEL } },
+  teaching_schedule: {
+    'GV0001__2026-12-21': { teacherCode: 'GV0001', teacherName: 'Trần Thị Thử', weekKey: '2026-12-21', weekLabel: '21.12 - 26.12.2026', days: DAYS },
+    [`GV0001__${WK2}`]: { teacherCode: 'GV0001', teacherName: 'Trần Thị Thử', weekKey: WK2, weekLabel: WK2_LABEL, days: DAYS2 },
+  },
+  teaching_timetable: { 'GV0001__2026-12-21': { teacherCode: 'GV0001', weekKey: '2026-12-21', days: {
     4: { morning: [], afternoon: [cell('', ''), cell('6A4', MKH), cell('6A1', MKH)] },
     5: { morning: [], afternoon: [cell('6A2', MKH), cell('6A3', MKH)] },
   } } },
@@ -33,7 +47,7 @@ const FAKE_SDK = `(function(){
   const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
   const merge = (a, b) => { const o = Object.assign({}, a); Object.keys(b || {}).forEach((k) => { o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a && typeof a[k] === 'object' ? merge(a[k], b[k]) : b[k]; }); return o; };
   function docSnap(col, id) { const d = (DATA[col] || {})[id]; return { id, exists: !!d, data: () => clone(d), metadata: { fromCache: false } }; }
-  function qSnap(col) { const docs = Object.keys(DATA[col] || {}).map((id) => docSnap(col, id)); return { empty: !docs.length, docs, size: docs.length, forEach: (f) => docs.forEach(f), metadata: { fromCache: false }, docChanges: () => [] }; }
+  function qSnap(col, f) { const docs = Object.keys(DATA[col] || {}).filter((id) => (f || []).every(([k, v]) => DATA[col][id][k] === v)).map((id) => docSnap(col, id)); return { empty: !docs.length, docs, size: docs.length, forEach: (f) => docs.forEach(f), metadata: { fromCache: false }, docChanges: () => [] }; }
   function docRef(col, id) {
     return { id,
       get: () => { window.__reads.push(col + '/' + id); return Promise.resolve(docSnap(col, id)); },
@@ -44,9 +58,10 @@ const FAKE_SDK = `(function(){
       collection: (c) => coll(col + '/' + id + '/' + c) };
   }
   function coll(col) {
-    const q = { where: () => q, orderBy: () => q, limit: () => q, startAfter: () => q, endBefore: () => q,
-      get: () => { window.__reads.push(col); return Promise.resolve(qSnap(col)); },
-      onSnapshot: (n) => { setTimeout(() => n(qSnap(col)), 0); return () => {}; },
+    const f = []; // where('field', '==', v): lọc thật (có 2 tuần thì listByWeek chỉ trả đúng tuần)
+    const q = { where: (k, op, v) => { if (op === '==') f.push([k, v]); return q; }, orderBy: () => q, limit: () => q, startAfter: () => q, endBefore: () => q,
+      get: () => { window.__reads.push(col); return Promise.resolve(qSnap(col, f)); },
+      onSnapshot: (n) => { setTimeout(() => n(qSnap(col, f)), 0); return () => {}; },
       doc: (id) => docRef(col, id || 'auto' + Math.random().toString(36).slice(2)) };
     return q;
   }
@@ -59,7 +74,7 @@ const FAKE_SDK = `(function(){
   window.firebase = { apps: [1], initializeApp() {}, firestore: fs, auth: () => ({ onAuthStateChanged() {}, currentUser: null, signOut: () => Promise.resolve() }) };
 })();`;
 const AUTH = `window.EduAuth = { ROLE_LABEL: { admin: 'Quản trị viên' }, logoutUser: async () => {},
-  onAuthReady(cb) { setTimeout(() => cb({ uid: 'u1', email: 'gv@example.test' }, { uid: 'u1', role: 'admin', approved: true, name: 'Nguyễn Hoài Bảo', teacherCode: 'HCM0328' }), 50); } };`;
+  onAuthReady(cb) { setTimeout(() => cb({ uid: 'u1', email: 'gv@example.test' }, { uid: 'u1', role: 'admin', approved: true, name: 'Trần Thị Thử', teacherCode: 'GV0001' }), 50); } };`;
 
 export default async function ({ base, page, check, sleep, shot }) {
   const p = await page({ width: 1600, height: 900 });
@@ -116,7 +131,7 @@ export default async function ({ base, page, check, sleep, shot }) {
     JSON.stringify(bar.menus) === '["Nhập lịch","Xuất PDF"]' && bar.loose.join() === 'Tuần mới' && bar.items.length === 2 && bar.closed && bar.labels.every((x) => x === 'absolute'), bar);
   // 2. Hộp sửa: ô tiết của buổi Soạn bài bị khoá, ghi rõ cả buổi; Nghỉ phép / Nghỉ lễ tách riêng
   await shot(p, 'lich-tong-quan.png');
-  await p.evaluate(() => document.querySelector('#dashMatrixBody [data-edit-sched="HCM0328"]').click());
+  await p.evaluate(() => document.querySelector('#dashMatrixBody [data-edit-sched="GV0001"]').click());
   await sleep(300);
   const ed = await p.evaluate(() => {
     const ins = [...document.querySelectorAll('#schedGrid input.sched-period[data-day="4"][data-session="afternoon"]')];
@@ -176,7 +191,7 @@ export default async function ({ base, page, check, sleep, shot }) {
     btn.click();
     await new Promise((r) => setTimeout(r, 900));
     const tSel = document.getElementById('ttTeacherSelect') || document.querySelector('[id*="tt"][id*="eacher"] , select[id*="ttTeacher"]');
-    if (tSel && tSel.value !== 'HCM0328') { tSel.value = 'HCM0328'; tSel.dispatchEvent(new Event('change')); await new Promise((r) => setTimeout(r, 900)); }
+    if (tSel && tSel.value !== 'GV0001') { tSel.value = 'GV0001'; tSel.dispatchEvent(new Event('change')); await new Promise((r) => setTimeout(r, 900)); }
     const wSel = document.getElementById('ttWeekSelect');
     if (wSel && wSel.value !== '2026-12-21') { wSel.value = '2026-12-21'; wSel.dispatchEvent(new Event('change')); await new Promise((r) => setTimeout(r, 900)); }
     const off = [...document.querySelectorAll('.tt-cell-off')].map((x) => x.innerText.replace(/\s+/g, ' '));
@@ -187,6 +202,50 @@ export default async function ({ base, page, check, sleep, shot }) {
   check('TKB lớp: buổi Soạn bài ghi rõ cả buổi, không còn ô lớp 6A1–6A4', !tkb.skip && (tkb.off.some((t) => /Soạn bài/.test(t)) && !tkb.lops.some((v) => /6A[1-4]/.test(v))), tkb);
 
   await shot(p, 'lich-tkb-lop.png');
+
+  // 7. Hai tuần cuối tháng gộp 1 Phiếu công tác + 1 file Lịch giảng dạy (trang phụ minh chứng), dù tuần 28.12 lưu sai năm.
+  // Chạy hàm xuất PDF thật, chỉ chặn lưu file và ghi lại chữ vẽ lên trang.
+  const gop = await p.evaluate(async () => {
+    await window.EduLazyLoad.loadScripts(window.EduPdfVendorScripts || []);
+    // Bọc hàm tạo jsPDF: ghi lại chữ của mỗi doc.text(), doc.save() chỉ ghi tên file (không tải về)
+    const Goc = window.jspdf.jsPDF, files = [];
+    window.jspdf.jsPDF = function (...a) {
+      const d = new Goc(...a), ve = d.text, chu = [];
+      d.text = function (txt, ...r) { chu.push([].concat(txt).join(' ')); return ve.call(this, txt, ...r); };
+      d.save = (name) => { files.push({ name, text: chu }); return d; };
+      return d;
+    };
+    const cho = (f) => new Promise((r) => { const t0 = Date.now(); (function lap() { if (f() || Date.now() - t0 > 8000) r(); else setTimeout(lap, 100); })(); });
+    const range2 = () => ({ s: document.getElementById('congTacRange2Start').value, e: document.getElementById('congTacRange2End').value, an: document.getElementById('congTacRange2Wrap').classList.contains('force-hide') });
+    // Phiếu công tác
+    document.querySelector('[data-congtac-sched="GV0001"]').click();
+    await cho(() => document.getElementById('congTacRangeModalOverlay').classList.contains('show'));
+    const r2 = range2();
+    document.getElementById('congTacRangeConfirmBtn').click();
+    await cho(() => files.length >= 1);
+    // Lịch giảng dạy (nút PDF của giáo viên)
+    document.querySelector('[data-pdf-sched="GV0001"]').click();
+    await cho(() => files.length >= 2);
+    window.jspdf.jsPDF = Goc;
+    return { r2, files, weeks: [...document.getElementById('weekSelect').options].map((o) => o.value) };
+  });
+  const phieu = gop.files[0] ? gop.files[0].text.join('\n') : '', lich = gop.files[1] ? gop.files[1].text.join('\n') : '';
+  const ngay = (phieu.match(/ngày \d+ tháng 12 năm \d{4}/g) || []).filter((x, i, a) => a.indexOf(x) === i);
+  check('Phiếu công tác tuần 21.12: hộp ngày gợi ý gộp thêm 28–31/12/2026', !gop.r2.an && gop.r2.s === '2026-12-28' && gop.r2.e === '2026-12-31', gop.r2);
+  check('Phiếu công tác: 1 file gộp cả 2 tuần, các ngày 28–31 tháng 12 ghi năm 2026 (không còn 2027)',
+    gop.files.length >= 1 && ['28', '29', '30', '31'].every((d) => phieu.includes(`ngày ${d} tháng 12 năm 2026`)) && phieu.includes('ngày 21 tháng 12 năm 2026') && !/năm 2027/.test(phieu), ngay);
+  check('Phiếu công tác: liệt kê đủ 2 trường của 2 tuần', phieu.includes(PP2) && phieu.includes(MKH), phieu.slice(0, 400));
+  check('Lịch giảng dạy: 1 file có thêm trang minh chứng tuần 28.12 - 31.12.2026', gop.files.length >= 2 && /28\.12 - 31\.12\.2026/.test(lich), lich.slice(0, 300));
+  check('Ô chọn tuần: tuần lưu sai năm đứng ngay sau tuần 21.12 (không nhảy xuống cuối)', gop.weeks.indexOf(WK2) === gop.weeks.indexOf('2026-12-21') + 1, gop.weeks);
+
+  // Công tác phí theo tháng: tuần lưu sai năm thuộc Tháng 12/2026, không sinh "Tháng 12/2027" giả
+  const thang = await p.evaluate(async () => {
+    document.querySelector('.tab-btn[data-tab="travel"]').click();
+    await new Promise((r) => setTimeout(r, 900));
+    return [...document.querySelectorAll('#travelMonthSelect option')].map((o) => o.textContent);
+  });
+  check('Công tác phí: chọn tháng có Tháng 12/2026, không có Tháng 12/2027 (tuần 28.12 lưu sai năm)', thang.includes('Tháng 12/2026') && !thang.some((t) => /2027/.test(t)), thang);
+
   check('Lịch giảng dạy: không lỗi JS', !p.errors.length, p.errors);
   await p.closeAll();
 
