@@ -14,7 +14,8 @@ const NOISE = /Failed to load resource|ERR_|net::/;
 
 export default async function ({ base, root, page, check }) {
   const html = fs.readdirSync(root).filter((f) => f.endsWith('.html')).sort();
-  for (const [w, h, label] of VIEWPORTS) {
+  const vp = (process.env.RS_VP || '').split(',').filter(Boolean); // RS_VP=768,1920: chỉ vài màn (CI chia mỗi màn 1 máy)
+  for (const [w, h, label] of VIEWPORTS.filter(([w]) => !vp.length || vp.includes(String(w)))) {
     const p = await page({ width: w, height: h });
     const cerr = [];
     // chỉ tính lỗi phát từ mã cùng nguồn (khung nhúng của bên thứ ba như Office Online tự ghi cảnh báo CSP của nó)

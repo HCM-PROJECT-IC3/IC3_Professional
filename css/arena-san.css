@@ -383,7 +383,7 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 [data-theme="dark"] .ntc-o .ntc-hinh { background: #2a3440; }
 .ntc-noi { font-size: .78rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
 @media (max-width: 700px) {
-  .sn-nv { flex: 1 1 100%; white-space: normal; } .sn-duoi > .sn-tien { flex: 1 1 8rem; } .sn-nut { margin-left: 0; flex: 1 1 100%; } .sn-them-o { right: auto; left: 0; }
+  .sn-nv { flex: 1 1 100%; white-space: normal; } .sn-duoi > .sn-tien { flex: 1 1 8rem; } .sn-nut { margin-left: 0; flex: 1 1 100%; position: relative; } .sn-them { position: static; } .sn-them-o { right: 0; left: 0; min-width: 0; } /* ngăn Thêm bám cả hàng nút: điện thoại 360px không lòi ra mép phải */
   .sn-di-nhom { flex-wrap: nowrap; } .ntc-o { grid-template-columns: 1fr 1fr; }
 }
 .sn-di-nhom + .sn-di-nhom { padding-left: 1.2rem; border-left: 1px solid var(--border, rgba(127, 140, 160, .35)); }
