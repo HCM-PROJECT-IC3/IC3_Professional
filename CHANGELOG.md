@@ -23,6 +23,151 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 26/12/2026 — Nhân vật trông như người thật mà dễ thương, hết vẻ đáng sợ
+
+- Học sinh và thầy cô 3D: ánh sáng chuyển mềm thay cho tô hai mảng; mắt hạnh nhân, tròng tròn nâu đen,
+  mi trên che nhẹ đỉnh tròng (mắt hiền, không trợn); mũi nhỏ có khối, môi hồng mỉm cười, má bầu, cằm tròn;
+  mái tóc không còn che mắt; viền mực mảnh hơn.
+- Nhân vật vẽ 2D (sân trường, Tủ đồ, Quay tên) đổi mắt và miệng cho khớp.
+- Ảnh sân và ảnh nhân vật trang chủ (`img/san-truong/`) đã chụp lại bằng `node scripts/chup-tranh-san.mjs`.
+- Thanh "Việc của em" dưới sân trường: câu thưởng hiện đủ (trước bị cụt "hộp Lin…"), rê chuột thấy cả câu.
+- 0 mạng, 0 Firebase, không thêm file tải về.
+
+## 25/12/2026 — Trang chủ học sinh gọn hơn, ít chỗ dễ nhầm
+
+- **Màn chính chỉ còn bài cần học**: bỏ dải tranh Sân trường to giữa trang; các khung học nằm giữa màn.
+  **Đấu trường** thành mục riêng, mở ở tab riêng của trình duyệt (bấm nhiều lần vẫn về 1 tab), dòng nhỏ ghi dịp
+  đang tới ("Giáng sinh · hôm nay"), link chọn sẵn bộ câu đang học và vào thẳng Sân trường.
+- **Nhóm "Luyện thêm"** (Thử thách hôm nay, Góc học tập, Đấu trường, Thêm) chuyển vào thanh trái ở màn rộng;
+  điện thoại vẫn ở cuối trang.
+- **Thanh trái gọn**: chỉ còn Luyện thêm (tên ngắn, không dòng phụ) và "Kết quả của em" thành 1 hàng 3 số;
+  Lịch sử bài làm, Khám phá máy tính vào ngăn "Thêm". Không phải cuộn, chữ không bị cắt.
+- **Hộp chọn Khối › Lớp › Tên to hơn, rõ bước**: đầu hộp gọn 1 hàng, thanh bước đánh số 1-2-3 kèm "Bước 2/3",
+  không còn viền làm "Khối 3" trông như đã chọn sẵn. Tên trong lớp xếp theo tên gọi (như sổ điểm danh);
+  lớp trên 12 em có ô "Gõ tên em để tìm nhanh" (gõ không dấu được, còn 1 tên thì Enter là chọn).
+- **Cổng "Xác minh trường" sinh động, ít chữ**: bỏ dòng "Mã trường gồm 6 ký tự" và câu hướng dẫn dài, thay bằng
+  3 bước có hình "Kéo đạn › Nhắm chữ › Thả tay"; viên đạn nhún nhẹ kèm nhãn "Kéo xuống rồi thả!" tới phát bắn đầu.
+  Màn rộng: hai bên là cảnh giấy cắt (trường có cờ, cây, mây trôi, bia trên giá gỗ) — mỗi chữ có trong ô thì một
+  viên đạn vàng cắm lên bia. Ô mã và chữ to hơn; điện thoại 360px vẫn gọn 1 dòng, không có cảnh hai bên.
+- **Cổng bản 4: hồng tâm, chuột voxel, bàn phím**: cả khối nằm giữa màn (không còn dính mép trên), khoảng cách
+  giữa thẻ, chuột và bàn phím co theo chiều cao màn. 6 ô mã thành 6 hồng tâm giấy cắt đung đưa lệch nhịp
+  (ô đang chờ to hơn, vòng vàng); bắn trúng thì phím xoay một vòng rồi cắm nghiêng giữa tâm, vòng đổi xanh lá, đỏ chỉ khi
+  mã sai. "Cái ná" là chuột máy tính kiểu voxel + giấy cắt dựng bằng Blender (`scripts/blender/chuot-vox.py` →
+  `img/lobby/chuot-vox.webp`, 9 KB), dây ná móc vào hai chốt ở đầu chuột, đạn là một phím vàng. 32 chữ nằm trong bàn phím
+  hiện đại; phím Xoá và Enter (Xác nhận) ở cột phải, lối "Thầy cô đăng nhập" trên viền bàn phím.
+  **Firebase / Apps Script: 0 lượt thêm** (chỉ giao diện; thêm 1 ảnh 9 KB tải từ host tĩnh).
+- **Cổng bản 5: 3D**. Con chuột là cảnh three.js thật (`js/lobby-chuot3d.js`, cùng lưới voxel với script Blender):
+  đung đưa nhẹ; em kéo phím đạn thì chuột ngả theo và quay về hướng nhắm, dây cao su 3D căng tới phím, thả tay thì giật lại.
+  Hồng tâm xoay quanh trục đứng trong phối cảnh, thấy mép đĩa dày; trúng thì lật một vòng. Bàn phím nghiêng như đặt trên bàn.
+  Phím đạn lộn vòng 3D trên đường bay. Chỉ bật khi máy có card hình thật và không bật giảm chuyển động (`?3d=0` tắt,
+  `?3d=1` ép bật); còn lại giữ ảnh chuột phẳng như bản 4. Chỉ vẽ khi cổng đang hiện và tab đang mở.
+  Băng thông: máy bật 3D tải thêm three.js của Đấu trường (khoảng 151 KB nén, dùng chung bộ nhớ đệm với Đấu trường) + 5 KB,
+  một lần mỗi máy, chỉ khi máy chưa xác minh mã. 2000 máy ≈ 0,3 GB một lần, còn xa hạn 10 GB/tháng. **Firebase: 0 lượt thêm.**
+- **Học sinh 3D ở Sân trường: tô kiểu hoạt hình (cel shading)** theo video mẫu người dùng gửi (26/12/2026,
+  `js/arena/san3d/s3-dau.js`, `s3-nguoi.js`): ánh nắng chia hai mảng sáng / tối, ranh gọn; mảng tối có màu riêng (da ngả hồng cam,
+  vải ngả lam, tóc ngả lam) thay vì xám đục; mặt sáng sạch, chỉ phía khuất mới tối. Nét mực quanh người mảnh còn khoảng một nửa.
+  Viền sáng mềm quanh dáng người (dịu theo trời, đêm không chói). Tóc có dải bóng gọn. Kính cận hết thành "vòng thôi miên"
+  (không phủ viền mực lên gọng). Đầu học sinh to thêm chút (1,34 → 1,42). Nếp vải giả nhẹ lại để không loang khi tô cel.
+  Không thêm lưới, đèn hay ảnh: chỉ sửa shader dùng chung, máy yếu không nặng thêm. **Firebase: 0.**
+- **Học sinh 3D: mặt và dáng kiểu thiếu niên anime** theo cùng video mẫu (26/12/2026, người dùng chọn bỏ dáng chibi):
+  đầu nhỏ lại (1,42 → 1,17), chân dài ra (84% → 96%), thân và tay chân thon 90%, cổ dài thêm; chiều cao gần như cũ nên
+  nhãn tên, cửa, ghế không phải dời (khi ngồi hông hạ thêm cho đúng mặt ghế). Mặt thon cằm nhọn, mũi và miệng nhỏ, mắt to
+  cao hơn bề ngang, tròng bầu dục màu hổ phách có đốm sáng lớn. Người lớn (thầy cô, bác bảo vệ) giữ nguyên.
+  Chỉ đổi số đo lúc dựng người, thêm một tranh mắt 256 px: máy yếu không nặng thêm. **Firebase: 0.**
+  Chụp lại 111 ảnh trang chủ `img/san-truong/` (`node scripts/chup-tranh-san.mjs`, tổng khoảng 3,9 MB, như cũ) để trang chủ cũng có kiểu mới; vị trí cửa phòng không đổi.
+- **Phòng thay đồ: 16 món mới cho lễ hội và kiểu phim hoạt hình anime** (26/12/2026; tự vẽ, không theo nhân vật có bản quyền):
+  - Quần áo: Đồng phục thủy thủ, Đồng phục vest (nữ váy kẻ ô), Áo yukata lễ hội, Đồ múa lân Trung thu, Đồ Giáng sinh, Đồ ninja,
+    Áo choàng phép thuật.
+  - Đội đầu: Mũ Noel, Tai mèo, Vương miện, Mũ phù thủy.
+  - Cầm tay: Quạt giấy, Đèn ông sao, Bao lì xì, Hộp quà, Đũa phép.
+  - Mỗi món có cả hình 3D lẫn tranh 2D; bộ sưu tập từ 45 lên 61 món, giá 15–70 xu.
+  - Món hợp dịp lễ đang tới có nhãn "Hợp dịp" (ví dụ Giáng sinh: đồ, mũ Noel, hộp quà; Trung thu: đồ múa lân, đèn ông sao).
+    Bảng món theo dịp: `EduArenaBanCore.DIP`.
+  - Sửa đồ cầm tay giơ lên (đèn ông sao, đũa phép, quạt giấy): ngả sẵn theo cẳng tay để mặt đồ quay ra ngoài, không nằm bẹt.
+- **Nét anime cho cả trường:** tranh 2D học sinh (bản đồ tranh vẽ, danh sách, thẻ) đổi sang dáng thiếu niên như người 3D
+  (đầu .8 → .68, chân 1,14 → 1,30), cằm thon, mắt anime phẳng (tròng nâu hai lớp, hai đốm sáng, mi trên đậm, không gradient).
+  Học sinh trang Gọi tên cũng mắt anime phẳng. Thầy cô 3D dùng chung mắt anime với học sinh. Chụp lại ảnh trang chủ cho khớp.
+  **Firebase: 0** (đồ lưu trong hồ sơ máy này như cũ, luật Firestore không đổi).
+- **Gương mặt 3D bớt "kinh dị", ra chất anime** (26/12/2026, `s3-dau.js`): tròng mắt to hơn, mi trên che mép tròng nên lòng trắng
+  chỉ còn hai bên (hết kiểu mắt trừng). Viền mi trên dày như nét mực, đuôi mi hất nhẹ. Mặt gần như luôn sáng (bóng chỉ tối nhẹ),
+  hết mảng tối chéo qua má. Bỏ quầng tối quanh mắt, lỗ mũi, bóng khoé miệng. Mũi chỉ còn thoáng khối, môi phẳng: miệng là một nét
+  cười nhỏ, cả thầy cô. Thầy cô mắt to hơn cho cùng một nét vẽ. Chụp lại ảnh trang chủ. **Firebase: 0.**
+  Soi ở độ phân giải cao còn thấy mí trên nằm sau da mặt (lộ cả vòng tròng, mi lơ lửng phía trên): hốc mắt học sinh sâu hơn,
+  mí trên hạ (40° → 27°) chạm và che mép tròng thành một nét mi liền; mí dưới cùng màu da, hết vòng bọng mắt.
+  Lông mày học sinh thành một nét mảnh cong đều kiểu anime (trước là nhiều sợi nhạt như người thật). Tóc học sinh bớt lấm tấm.
+  Thẻ ngăn Tóc trong Phòng thay đồ: khung chụp đầu sát hơn, ảnh cao 5,4 → 6,6rem, mặt to rõ (`s3-anh.js`, `css/arena-san.css`).
+- **Làm lại toàn bộ khuôn mặt 3D: mắt vẽ phẳng kiểu anime** (26/12/2026, `s3-dau.js`, theo yêu cầu "sửa hết lại khuôn mặt"):
+  bỏ nhãn cầu lồi và mí 3D (gốc của cảm giác trợn, lồi như búp bê). Mắt giờ là tranh vẽ dán sát da mặt như mô hình game anime:
+  mi trên là bản mực dày thon về khoé trong, đuôi mi hất (nữ), nếp mí đôi, tròng bầu dục nâu có bóng mí đổ xuống, vầng sáng
+  đáy tròng, hai đốm sáng; mí dưới chỉ một nét mảnh nửa ngoài. Bốn kiểu: học sinh nữ, nam, cô, thầy (thầy cô mắt nhỏ, hẹp hơn).
+  Chớp mắt bằng đổi tranh mở / khép hờ / nhắm (nét cong xuống). Hốc mắt trên đầu làm phẳng, mắt đặt giãn ra một chút,
+  lông mày hạ gần mắt hơn, thêm một nét mũi nhỏ cho học sinh, lỗ mũi thầy cô nhạt hẳn. Tranh mắt dùng chung (tối đa 12 tranh
+  512px cho cả trường), không tốn thêm theo số người. Chụp lại ảnh trang chủ. **Firebase: 0, Apps Script: 0.**
+- **Cổng bản 6: vừa khít màn, hồng tâm mượt**. Cả khối cổng dựng ở cỡ chuẩn rồi tự phóng/thu cho vừa chiều cao màn
+  (màn lớn to ra tới ×1,45; màn thấp hoặc khi hiện thêm dòng "Mã chưa đúng" + nút "Quay lại trường đang dùng" thì thu lại,
+  máy tính không nhỏ hơn ×0,8): hàng phím cuối không còn rơi khỏi màn. Đã thử 1280×600, 1366×650, 1520×700, 1920×960,
+  2560×1300, 390×844: không cuộn. Điện thoại không thu (chữ ≥ 14px). Cảnh trường/bia hai bên co theo bề rộng khối.
+  Hồng tâm lắc bằng sóng sin cộng dồn pha (đổi nhịp không giật, đo được ≤ 0,3°/khung), đĩa đang chờ phóng to dần,
+  trúng thì lật một vòng rồi nảy. Sửa lỗi chuột 3D có thể quay văng khi máy bận (bước thời gian âm làm lò xo phân kỳ).
+- Sửa lỗi cổng mã trường: báo mã sai xong, nếu em gõ ngay mã mới trong 0,9 giây thì mã mới bị xoá nhầm. Giờ chỉ xoá khi
+  ô vẫn còn đúng mã sai cũ.
+- **Chưa chọn tên thì chỉ thấy việc cần làm**: nhóm Luyện thêm (có Đấu trường) và "Kết quả của em" ẩn tới khi
+  em chọn xong lớp + tên. Hộp xác minh bỏ dòng "Em đã bắn đúng mã của …" và ghi chú "Máy này sẽ nhớ…".
+- Bỏ chữ thừa: dòng "Chào …! Hôm nay em học bài này nhé", mục "Trang chủ" ở thanh trái (đang ở trang chủ rồi),
+  dòng "Làm xong bài đầu tiên, kết quả sẽ hiện ở đây".
+- **Bố cục "nhanh" khi máy đã biết em**: hàng trên chỉ còn 1 khung chính "Chào Khôi! · tên bài em sắp làm
+  (chữ to) · [Bắt đầu]" và thẻ em nhỏ bên cạnh — mở trang là bấm Bắt đầu được ngay. Chọn nhóm bài, đổi chương trình,
+  Ôn luyện/Kiểm tra (ít dùng) gom vào nút **"Chọn bài khác"**, mở ra ngay dưới khung chính, "Thu gọn" để ẩn lại.
+  Đề giáo viên giao qua link (`?de=`) và em chưa chọn tên vẫn dùng bố cục 3 bước như cũ.
+- Sửa lỗi điện thoại: nút Bắt đầu nổi ở đáy màn bị rơi xuống dưới màn đầu (hiệu ứng xuất hiện của khung giữ
+  `transform` sau khi chạy xong → nút bám theo khung). Giờ nút luôn thấy ngay ở đáy màn.
+- **Thẻ "Em là ai"**: chọn xong tên (hoặc máy nhớ sẵn) thì Trường, Lớp, Họ tên gộp thành một thẻ
+  "Trần Bình · Lớp 4A6 · trường" kèm nút "Không phải em". Các ô chọn chỉ hiện lại khi bấm nút đó.
+- **Chương trình + Cấp độ** chỉ còn một dòng "Spark LV2 · Chọn sẵn theo lớp 4" với nút "Đổi".
+  Sửa lỗi: lớp được nhớ sẵn trên máy trước đây không tự chọn đúng cấp độ (lớp 4 vẫn để LV1).
+- **Cách làm bài**: Bài học chỉ có Ôn luyện nên ẩn cặp nút Ôn luyện / Kiểm tra (bỏ nút Kiểm tra mờ),
+  thay bằng "Bài em sắp làm" để em xem lại trước khi bấm Bắt đầu.
+- **Hàng dưới** còn 3 ô: bỏ ô "Đấu trường" vì trùng nút "Vào sân"; "Vào sân" giờ mở đúng bài đang chọn.
+  Thẻ sự kiện bỏ chữ "Hôm nay" lặp hai lần.
+- **"Dành cho thầy cô"** xuống cuối thanh trái, đầu thanh chỉ còn mục của học sinh.
+- **Hộp "Xác minh thành công" thành 3 bước vui hơn**: Khối (thẻ to, mỗi khối một màu) › Lớp (bia tròn,
+  bấm là "trúng bia" rồi tự sang bước sau) › Tên (thẻ có chữ cái đầu). Chọn xong hiện "Chào Bình!" kèm giấy màu,
+  nút "Vào hệ thống" vàng nổi bật. Thanh bước trên cùng bấm được để quay lại. Trường ≤ 6 lớp bỏ bước Khối.
+  Máy bật giảm chuyển động thì không rung, không giấy màu.
+- File mới: `js/lobby-gon.js`, `css/lobby-gon.css`. Chỉ ẩn/hiện trên trang, 0 Firebase, 0 Apps Script.
+
+## 25/12/2026 — Cổng "Xác minh trường" kiểu ná bắn, nhớ Lớp và Tên trên máy
+
+**Firebase / Apps Script: 0 thay đổi.** Vẫn hỏi máy chủ bằng `rosterBySchoolCode` như cũ: mỗi máy một lượt, lúc xác minh mã lần đầu.
+Thêm `js/lobby-slingshot.js` và `css/lobby-slingshot.css` (trang chủ học sinh). Sửa `js/lobby-roster.js`.
+
+- **Chưa xác minh mã trường thì cổng phủ cả trang chủ**, gồm cả Sân trường, Góc học tập và Đấu trường, chứ không chỉ khoá form làm bài như trước.
+- **Bắn từng chữ của mã bằng ná** (theo video mẫu "Xác minh OTP" người dùng gửi):
+  - kéo viên đạn để nhắm một chữ trong hàng 32 ký tự (không có I, O, 0, 1), thả tay là chữ bay vào ô;
+  - chạm thẳng vào chữ hoặc gõ phím cũng được, chạm nhanh nhiều chữ thì các phát xếp hàng, không mất chữ;
+  - có nút "Xoá chữ cuối";
+  - bắn sai mã thì báo "Mã chưa đúng, em bắn lại từ đầu nhé" và xoá 6 ô.
+  Có lối "Thầy cô đăng nhập ở đây".
+- **Hộp "Xác minh thành công":** chọn lớp, chọn tên rồi bấm "Vào hệ thống" là bước 1 đã điền sẵn.
+- **Nhớ trên máy** (khoá `eduquiz_me_v1`), lần sau mở trang không phải nhập lại:
+  - mã trường nhớ như cũ, lớp nhớ 30 ngày;
+  - tên chỉ nhớ 6 giờ, vì máy phòng tin dùng chung nhiều lớp trong ngày;
+  - bước 1 có dòng "Chào Trần Bình · 4A6" và nút "Không phải em" để chọn lại.
+- Thầy cô không phải nhập mã: tài khoản đăng nhập đã gắn trường (`mySchoolCodes`).
+
+## 25/12/2026 — Trang quản lý kiểu Soft UI
+
+**Firebase / Apps Script: 0 thay đổi.** Chỉ thêm `css/dashboard-soft.css`, nạp sau cùng ở `ic3-dashboard.html`, không đổi HTML khác và không đổi JS.
+
+- **Giao diện:** nền xám ngà; thanh bên và vùng nội dung là hai tấm bo tròn nổi nhẹ như một cửa sổ ứng dụng.
+  Thẻ trắng có viền mảnh, bóng rất mềm, và không còn nhấc lên khi rê chuột. Toàn trang dùng chữ Inter (trước là Nunito, tiêu đề dùng Baloo 2).
+- **Nút và điều khiển:** nút chính màu than đậm, nút phụ trắng viền mảnh. Bộ lọc Tất cả / Tiểu học / THCS gom thành một nhóm nút liền.
+  Công tắc kiểu macOS: rãnh đậm khi bật.
+- **Thẻ số liệu ở Kết quả:** nhãn nhỏ ở trên, số to ở dưới, biểu tượng nằm trong ô vuông nhạt ở góc phải và không còn nhún nhảy.
+- **Chế độ tối:** đi kèm cùng kiểu, nền than, thẻ xám đậm.
+- **Màu:** màu thương hiệu còn ở logo. Màu dữ liệu vẫn giữ cho biểu đồ, nhãn trạng thái và đáp án ở Soạn đề.
+- **Sửa:** hai nút "Tải file sao lưu" và "Khôi phục từ file" ở Cài đặt từng hiện thành nút thô của trình duyệt, nay đã có kiểu như các nút khác.
+
 ## 25/12/2026 — Chương nhiệm vụ 2: Thư lạ gửi đến trường
 
 **Firebase / Apps Script: 0 thay đổi.** Thêm một tệp tĩnh `data/nhiem-vu/chuong-2.json` (khoảng 7 KB), tải một lần cùng chương 1.

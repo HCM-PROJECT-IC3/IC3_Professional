@@ -18,7 +18,7 @@
   /** Ô còn thiếu đầu tiên: { text, id } — id dùng để tô viền ô đó cho học sinh thấy phải chọn ở đâu. */
   function missing() {
     const gate = $('codeGate');
-    if (gate && !gate.hidden) return { text: 'Nhập mã trường để bắt đầu', id: 'classCode' };
+    if (gate && !gate.hidden && document.body.classList.contains('needs-school-code')) return { text: 'Nhập mã trường để bắt đầu', id: 'classCode' };
     if (!$('studentSchool')?.value) return { text: 'Bước 1: chọn Trường của em', id: 'studentSchool' };
     if (!$('studentClass')?.value) return { text: 'Bước 1: chọn Lớp của em', id: 'studentClass' };
     if (!$('studentName')?.value) return { text: 'Bước 1: chọn Họ và tên của em', id: 'studentName' };
@@ -111,7 +111,7 @@
       `<span class="${tuan[i] ? 'is-co' : ''}${i === homNay ? ' is-nay' : ''}"><i></i>${t}</span>`).join('')}</div>`;
     const dl = `<dl><div class="lm-bai"><dt>Bài đã làm</dt><dd>${v(m && m.done)}</dd></div><div class="lm-chuoi"><dt>Chuỗi ngày học</dt><dd>${v(m && m.streak)}</dd></div><div class="lm-on"><dt>Câu đến hạn ôn</dt><dd>${v(m && m.due)}</dd></div></dl><h3>Tuần này</h3>${week}`;
     if (!m) return dl; // chưa chọn tên: chỉ khung số "—", không thêm dòng nhắc (đỡ rối)
-    if (!m.done) return dl + '<p>Làm xong bài đầu tiên, kết quả sẽ hiện ở đây.</p>';
+    if (!m.done) return dl; // chưa làm bài nào: số 0 đã đủ rõ, không thêm dòng nhắc
     const recent = m.recent.map((r) => `<li title="${esc(r.title)}"><span class="lm-t">${esc(shortTitle(r.title))}</span>
         <span class="lm-s ${r.score >= 70 ? 'is-ok' : 'is-low'}">${r.score}%</span><small>${r.test ? 'Kiểm tra' : 'Ôn luyện'} · ${esc(fmtAgo(r.t))}</small></li>`).join('');
     return `${dl}
@@ -132,9 +132,9 @@
     renderNext();
   }
 
-  /** Màn rộng (có thanh trái): đưa menu thầy cô lên đầu thanh trái (trên Trang chủ), mở xuống và nổi trên thanh. Màn hẹp: về lại đầu trang. */
+  /** Màn rộng (có thanh trái): menu thầy cô xuống CUỐI thanh trái (25/12/2026: đầu thanh để dành cho học sinh, đỡ bấm nhầm). Màn hẹp: về lại đầu trang. */
   function placeStaff() {
-    const staff = $('lobbyStaff'), foot = $('lobbySideTop') || $('lobbySideFoot'), domains = document.querySelector('.lobby-domains');
+    const staff = $('lobbyStaff'), foot = $('lobbySideFoot') || $('lobbySideTop'), domains = document.querySelector('.lobby-domains');
     if (!staff || !foot || !domains) return;
     const mq = window.matchMedia('(min-width: 1100px)');
     const put = () => {

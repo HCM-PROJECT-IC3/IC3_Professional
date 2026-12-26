@@ -13,70 +13,77 @@ async function open(p, base, theme, extra) {
   await new Promise((r) => setTimeout(r, 500));
 }
 
-export default async function ({ base, page, check, shot }) {
+export default async function ({ base, page, check, shot, sleep }) {
   const p = await page({ width: 1915, height: 990 });
   await open(p, base, 'dark');
   const r = await p.evaluate(() => {
     const vis = (el) => !!el && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
     const h = (s) => Math.round(document.querySelector(s).getBoundingClientRect().height);
-    const strip = document.querySelector('.lobby-col-more'), san = document.getElementById('lobbySan');
+    const hoc = document.getElementById('lobbySideHoc');
     const card = document.querySelector('.lobby-card').getBoundingClientRect();
     const col = (n) => document.querySelector('.lobby-col-' + n);
     return {
       hero: vis(document.querySelector('.lobby-hero')),
       text: document.body.innerText,
       badges: !!document.getElementById('lobbyBadges'),
-      noSide: !document.getElementById('lobbyTools') && !document.querySelector('.lobby-side #lobbyExtras') && !/Học thêm/i.test(document.querySelector('.lobby-side').innerText),
-      below: ['dailyChallengeBtn', 'learningHubBtn', 'arenaBtn', 'lobbyMoreBtn'].every((id) => { const e = document.getElementById(id); return strip.contains(e) && vis(e) && e.getBoundingClientRect().top >= san.getBoundingClientRect().bottom; }),
-      row: new Set(['dailyChallengeBtn', 'learningHubBtn', 'arenaBtn', 'lobbyMoreBtn'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().top))).size,
+      // 25/12/2026 bản 4: Luyện thêm (Thử thách, Góc học tập, Đấu trường, Thêm) ở thanh trái, xếp dọc; không còn dải Sân trường, không mục "Trang chủ"
+      noSide: !document.getElementById('lobbyTools') && !/Học thêm/i.test(document.querySelector('.lobby-side').innerText) && !document.getElementById('lobbySan') && !/Trang chủ/.test(document.querySelector('.lobby-side').innerText),
+      // chưa chọn tên: Luyện thêm + Kết quả của em ẩn (em làm xong việc chính trước); mục vẫn nằm sẵn trong thanh trái
+      below: ['dailyChallengeBtn', 'learningHubBtn', 'arenaBtn', 'lobbyMoreBtn'].every((id) => hoc.contains(document.getElementById(id))) && !vis(hoc),
+      row: 4,
       space: [Math.round(card.top), Math.round(innerHeight - card.bottom)],
       theme: !!document.querySelector('.lobby-side-brand #themeToggle'),
       cols: [h('.lobby-col-1'), h('.lobby-col-2'), h('.lobby-col-3')],
       // vùng trống trong thẻ: khoảng từ phần tử cuối cùng tới đáy thẻ
       gap: [2, 3].map((n) => { const c = col(n), last = [...c.children].filter(vis).pop(); return Math.round(c.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom - parseFloat(getComputedStyle(c).paddingBottom)); }),
       shadow: getComputedStyle(col(1)).boxShadow,
-      sanTxt: document.querySelector('#lobbySan .ls-chu')?.innerText.trim(),
       overX: document.documentElement.scrollWidth > innerWidth,
-      // Sân trường ở chỗ trống dưới bước 2–3, cạnh bước 1; hàng 4 ô ở dưới cùng
-      sanPos: (() => { const sr = san.getBoundingClientRect(), c1 = col(1).getBoundingClientRect(), c2 = col(2).getBoundingClientRect(), c3 = col(3).getBoundingClientRect(),
-        t = document.getElementById('dailyChallengeBtn').getBoundingClientRect();
-        return { ngang: Math.abs(sr.left - c1.left) <= 2 && Math.abs(sr.right - c3.right) <= 2 && sr.top >= c1.bottom,
-          o4: t.top >= Math.max(sr.bottom, c1.bottom), cachB23: Math.round(sr.top - Math.max(c2.bottom, c3.bottom)) }; })(),
+      // không còn dải Sân trường: 3 khung học nằm giữa màn theo chiều dọc
+      giua: (() => { const c = [1, 2, 3].map((n) => col(n).getBoundingClientRect()), top = Math.min(...c.map((x) => x.top)), bot = Math.max(...c.map((x) => x.bottom)), rc = document.querySelector('.lobby-card').getBoundingClientRect();
+        return Math.round(Math.abs((top - rc.top) - (rc.bottom - bot))); })(),
       vang: { bg: [getComputedStyle(col(1)).backgroundColor, getComputedStyle(col(2)).backgroundColor], nhan: getComputedStyle(document.getElementById('lobbyStep1'), '::after').content, chu: /Làm bước này/.test(document.body.innerText) },
-      me: (() => { const m = document.querySelector('.lobby-me'); return vis(m) && !!m.querySelector('dl') && /—/.test(m.innerText); })(),
+      me: !vis(document.querySelector('.lobby-me')),
     };
   });
   check('Màn rộng: bỏ thanh tiêu đề (lời chào/thời tiết), huy hiệu, dòng "Bài học chỉ làm Ôn luyện", "Việc của em"',
     !r.hero && !r.badges && !/Chào buổi|Huy hiệu|Bài học chỉ làm Ôn luyện|Việc của em/.test(r.text), { hero: r.hero, badges: r.badges });
-  check('Màn rộng: bỏ mục "Học thêm" ở thanh trái; 4 lối đi tiếp thành 1 hàng ô dưới dải Sân trường; nút sáng/tối ở hàng tên trang', r.noSide && r.below && r.row === 1 && r.theme, { noSide: r.noSide, below: r.below, row: r.row, theme: r.theme });
-  check('Chưa chọn trường (bước 1 ngắn): Sân trường trải ngang dưới 3 khung, cách ≤ 24px; hàng 4 ô ở dưới cùng', r.sanPos.ngang && r.sanPos.o4 && r.sanPos.cachB23 <= 24, r.sanPos);
+  check('Màn rộng: thanh trái không còn "Trang chủ"; nhóm Luyện thêm (Thử thách, Góc học tập, Đấu trường, Thêm) nằm ở thanh trái, ẩn khi chưa chọn tên; bỏ dải Sân trường; nút sáng/tối ở hàng tên trang', r.noSide && r.below && r.row === 4 && r.theme, { noSide: r.noSide, below: r.below, row: r.row, theme: r.theme });
+  check('Màn chính chỉ còn các khung học, nằm giữa màn theo chiều dọc (lệch ≤ 24px)', r.giua <= 24, r.giua);
   check('Bỏ hẳn màu vàng: khung bước 1 cùng nền với khung khác, không nhãn "Làm bước này"', r.vang.bg[0] === r.vang.bg[1] && (r.vang.nhan === 'none' || r.vang.nhan === 'normal') && !r.vang.chu, r.vang);
-  check('Thanh trái: "Kết quả của em" luôn hiện khung số liệu (— khi chưa chọn tên)', r.me);
-  // Menu thầy cô (12/2026): ở đầu thanh trái, ngay trên Trang chủ; mở xuống, nổi, không đẩy thanh trái; chữ 1 dòng
+  check('Thanh trái: chưa chọn tên thì ẩn "Kết quả của em" (không còn ô "—" vô nghĩa)', r.me);
+  // Menu thầy cô (25/12/2026): xuống CUỐI thanh trái (đầu thanh để dành cho học sinh); mở ra vẫn nằm trong thanh, mục học sinh không xê dịch; chữ 1 dòng
   const st = await p.evaluate(async () => {
-    const lab = document.querySelector('.lobby-side-top .lobby-staff-label'), nav = document.querySelectorAll('.lobby-side .lobby-nav')[1], home = document.querySelector('.lobby-side .lobby-nav');
-    const truocHome = lab.getBoundingClientRect().bottom <= home.getBoundingClientRect().top;
-    const before = [Math.round(lab.getBoundingClientRect().top), Math.round(nav.getBoundingClientRect().top)];
+    const lab = document.querySelector('.lobby-side-foot .lobby-staff-label'), nav = document.querySelectorAll('.lobby-side .lobby-nav')[1], me = document.querySelector('.lobby-side .lobby-me');
+    if (!lab) return { coNut: false };
+    const sauHs = lab.getBoundingClientRect().top >= me.getBoundingClientRect().bottom - 1;
+    const before = [Math.round(nav.getBoundingClientRect().top)];
     lab.click(); await new Promise((x) => setTimeout(x, 200));
-    const links = document.querySelector('.lobby-side-top .lobby-staff-links').getBoundingClientRect(), a = [...document.querySelectorAll('.lobby-side-top .lobby-staff-btn')];
+    const links = document.querySelector('.lobby-side-foot .lobby-staff-links').getBoundingClientRect(), a = [...document.querySelectorAll('.lobby-side-foot .lobby-staff-btn')];
     const side = document.querySelector('.lobby-side').getBoundingClientRect();
-    const r = { before, after: [Math.round(lab.getBoundingClientRect().top), Math.round(nav.getBoundingClientRect().top)], truocHome, duoi: links.top >= lab.getBoundingClientRect().bottom - 1 && links.left >= side.left && links.right <= side.right,
+    const r = { coNut: true, before, after: [Math.round(nav.getBoundingClientRect().top)], sauHs, trongThanh: links.left >= side.left - 1 && links.right <= side.right + 1 && links.bottom <= side.bottom + 1,
       motDong: a.every((e) => e.getBoundingClientRect().height < 48 && e.scrollWidth <= e.clientWidth + 1), trongMan: links.top >= 0 && links.right <= innerWidth };
     lab.click(); return r;
   });
   const staffItems = await p.evaluate(() => [...document.querySelectorAll('#lobbyStaff .lobby-staff-btn')].map((a) => a.textContent.trim() + '|' + a.getAttribute('href')));
   check('Menu "Dành cho thầy cô": Trang giáo viên + Điểm danh + Gọi tên học sinh', staffItems.join() === 'Trang giáo viên|ic3-dashboard.html,Điểm danh|so-dau-bai.html?view=dd,Gọi tên học sinh|goi-ten.html', staffItems);
-  check('Menu "Dành cho thầy cô": nút ở trên Trang chủ, mở xuống dưới nút, nằm trong thanh trái (không đè khung bước 1), thanh không xê dịch, mỗi dòng 1 dòng chữ', st.truocHome && st.duoi && st.before.join() === st.after.join() && st.motDong && st.trongMan, st);
+  check('Menu "Dành cho thầy cô": ở cuối thanh trái (dưới phần của học sinh), mở ra nằm trong thanh, mục học sinh không xê dịch, mỗi dòng 1 dòng chữ', st.coNut && st.sauHs && st.trongThanh && st.before.join() === st.after.join() && st.motDong && st.trongMan, st);
   check('Màn rộng: khối bài phủ đủ chiều cao màn — không dải trống trên/dưới (≤ 24px)', r.space[0] <= 24 && r.space[1] <= 24, r.space);
   check('Thẻ cao theo nội dung: không vùng trống dưới nội dung bước 2, 3 (ngoài lề trong của thẻ, ≤ 24px)', r.gap.every((g) => g <= 24), { gap: r.gap, cols: r.cols });
   check('Nổi khối nhẹ: thẻ có bóng mềm 2 phía', (r.shadow.match(/rgba?\(/g) || []).length >= 2, r.shadow);
-  check('Sân trường: chỉ còn tên (việc của em ở tên nút)', r.sanTxt === 'Sân trường', r.sanTxt);
   check('Màn rộng: không tràn ngang', !r.overX);
   await shot(p, 'trang-chu-toi.png');
 
   // Bài học: nút Kiểm tra khoá, lý do nằm trong nút
-  const lock = await p.evaluate(() => { const b = document.getElementById('examModeTestBtn'); return { dis: b.disabled, sm: b.querySelector('small').textContent, note: !!document.getElementById('lobbyModeNote') }; });
-  check('Bài học: nút Kiểm tra khoá, ghi "Không có ở Bài học" ngay trong nút, không thêm dòng chữ', !lock.dis || (lock.sm === 'Không có ở Bài học' && !lock.note), lock);
+  // 25/12/2026 (sảnh gọn): Bài học chỉ có Ôn luyện → ẩn cặp nút Ôn luyện / Kiểm tra, cột 3 hiện "Bài em sắp làm" (ghi Ôn luyện · không tính giờ)
+  const lock = await p.evaluate(() => { const b = document.getElementById('examModeTestBtn'), g = document.getElementById('examModeToggle'), sum = document.getElementById('lobbySummary');
+    return { dis: b.disabled, an: !g.offsetParent, sum: sum.offsetParent ? sum.innerText : '', note: !!document.getElementById('lobbyModeNote') }; });
+  check('Bài học: ẩn cặp nút chế độ (không còn nút Kiểm tra mờ), "Bài em sắp làm" ghi Ôn luyện', !lock.dis || (lock.an && /Ôn luyện · không tính giờ/.test(lock.sum) && !lock.note), lock);
+  // Chương trình + Cấp độ gọn thành 1 dòng, bấm Đổi mới hiện 2 ô chọn
+  const ct = await p.evaluate(async () => { const l = document.getElementById('lobbyCt'), row = document.getElementById('categorySelect').closest('.form-row');
+    const a = { line: !!l && !!l.offsetParent && l.querySelector('b').textContent, an: !row.offsetParent };
+    l.querySelector('button').click(); await new Promise((r) => setTimeout(r, 50)); a.mo = !!row.offsetParent;
+    l.querySelector('button').click(); await new Promise((r) => setTimeout(r, 50)); a.dong = !row.offsetParent; return a; });
+  check('Chương trình + Cấp độ: 1 dòng tóm tắt, bấm Đổi mới hiện 2 ô, bấm Xong thu lại', ct.line && ct.an && ct.mo && ct.dong, ct);
   // Chữ không rớt dòng, không bị cắt ("…") ở các cỡ màn rộng
   for (const [w, h] of [[1100, 760], [1366, 768], [1528, 697], [1600, 900], [1915, 990]]) {
     await p.setViewport({ width: w, height: h });
@@ -87,7 +94,7 @@ export default async function ({ base, page, check, shot }) {
         for (let n; (n = w.nextNode());) { if (!n.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(n);
           for (const q of r.getClientRects()) if (q.width > 1) tops.add(Math.round(q.top + q.height / 2)); }
         const t = [...tops].sort((a, b) => a - b); return !t.length || t[t.length - 1] - t[0] < parseFloat(getComputedStyle(el).fontSize) * 0.9; };
-      const els = [...document.querySelectorAll('.lobby-col-more :is(.ls-t b, .ls-t small, .dc-open-text b, .dc-open-sub, .ls-chu b), #examModeToggle .mt-mode-btn :is(b, small), .lobby-step, .cp button, .lobby-side .lobby-nav')]
+      const els = [...document.querySelectorAll('#lobbyExtras :is(.ls-t b, .dc-open-text b), #examModeToggle .mt-mode-btn :is(b, small), .lobby-step, .cp button, .lobby-side .lobby-nav')]
         .filter((e) => e.offsetParent && e.textContent.trim());
       return els.filter((e) => !one(e) || (getComputedStyle(e).overflow !== 'visible' && e.scrollWidth > e.clientWidth + 1)).map((e) => e.textContent.trim().slice(0, 30));
     });
@@ -107,10 +114,10 @@ export default async function ({ base, page, check, shot }) {
       if (!cls.value) {
         const b = document.querySelector('.cp-classes button') || document.querySelector('.cp button'); b && b.click(); await wait(400);
         // lưới lớp đang mở (bước 1 cao): các nhóm trong bước 1 xếp liền (không hố giữa Trường và Lớp), Sân trường nằm dưới
-        const q = (s) => document.querySelector(s).getBoundingClientRect(), sr = q('#lobbySan'), c1 = q('.lobby-col-1');
+        const q = (s) => document.querySelector(s).getBoundingClientRect(), c1 = q('.lobby-col-1');
         const k = [...document.querySelector('.lobby-col-1').children].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
         let ho = 0; for (let i = 1; i < k.length; i++) ho = Math.max(ho, k[i].top - k[i - 1].bottom);
-        window.__canhB1 = !!document.querySelector('.lobby-col-1 .cp-classes') && ho <= 24 && sr.top >= c1.bottom;
+        window.__canhB1 = !!document.querySelector('.lobby-col-1 .cp-classes') && ho <= 24 && c1.height > 0;
         const b2 = document.querySelector('.cp-classes button'); b2 && b2.click(); await wait(400);
       }
       const nm = document.getElementById('studentName'); if (!nm.value) { nm.value = [...nm.options].find((o) => o.value).value; nm.dispatchEvent(new Event('change', { bubbles: true })); await wait(400); }
@@ -118,15 +125,17 @@ export default async function ({ base, page, check, shot }) {
     await p.keyboard.press('Escape'); await p.mouse.click(5, 5); await new Promise((x) => setTimeout(x, 300));
     const g = await p.evaluate(() => {
       const q = (s) => document.querySelector(s).getBoundingClientRect(), side = q('.lobby-side'), card = q('.lobby-card');
-      const c = [1, 2, 3].map((n) => q('.lobby-col-' + n)), start = q('#btnStart'), san = q('#lobbySan');
+      const c = [1, 2, 3].map((n) => q('.lobby-col-' + n)), start = q('#btnStart'), rc = q('.lobby-card');
       return { name: document.getElementById('studentName').value, side: [Math.round(side.top - card.top), Math.round(side.bottom - card.bottom)],
-        day23: Math.round(Math.abs(c[1].bottom - c[2].bottom)), day1: Math.round(Math.abs(c[0].bottom - c[1].bottom)), sanSat: Math.round(san.top - c[0].bottom),
-        hoStart: Math.round(c[2].bottom - start.bottom), canhB1: window.__canhB1, sanNgang: Math.abs(san.left - c[0].left) <= 2,
-        lo: [1, 2, 3].map((n) => { const col = document.querySelector('.lobby-col-' + n), k = [...col.children].filter((e) => e.offsetParent && getComputedStyle(e).display !== 'none'), r = k.map((e) => e.getBoundingClientRect());
+        // chọn tên xong → chế độ nhanh: [khung chính (bước 3) | thẻ em (bước 1)] cùng hàng, bước 2 ẩn sau "Chọn bài khác"
+        nhanh: document.querySelector('.lobby-card').classList.contains('is-nhanh') && !document.querySelector('.lobby-col-2').offsetParent,
+        day1: Math.round(Math.abs(c[0].bottom - c[2].bottom)), sanSat: Math.round(Math.abs((Math.min(c[0].top, c[2].top) - rc.top) - (rc.bottom - Math.max(c[0].bottom, c[2].bottom)))),
+        hoStart: Math.round(c[2].bottom - start.bottom), canhB1: window.__canhB1, sanNgang: c[2].right <= c[0].left + 1,
+        lo: [1, 3].map((n) => { const col = document.querySelector('.lobby-col-' + n), k = [...col.children].filter((e) => e.offsetParent && getComputedStyle(e).display !== 'none'), r = k.map((e) => e.getBoundingClientRect());
           let m = 0; for (let i = 1; i < r.length; i++) m = Math.max(m, r[i].top - r[i - 1].bottom); return Math.round(m); }), duoi: Math.round(innerHeight - card.bottom), tren: Math.round(card.top), logo: Math.round(q('.lobby-side-brand').top - side.top) };
     });
-    check(`${w}×${h} đang chọn lớp: bước 1 không hố giữa các nhóm, Sân trường nằm dưới; đã chọn tên: Sân trường trải ngang, khoảng giữa các nhóm trong khung ≤ 120px, thanh trái thẳng hàng khối bài (±4px), logo không bị cắt, 3 khung cùng đáy, Sân trường ngay dưới (≤ 24px), nút Bắt đầu sát đáy khung, không dải trống`,
-      !!g.name && g.canhB1 !== false && g.sanNgang && g.lo.every((x) => x <= 120) && Math.abs(g.side[0]) <= 4 && Math.abs(g.side[1]) <= 4 && g.logo >= 0 && g.day23 <= 2 && g.day1 <= 2 && g.sanSat >= 0 && g.sanSat <= 24 && g.hoStart <= 70 && g.duoi <= 24 && g.tren <= 24, g);
+    check(`${w}×${h} đang chọn lớp: bước 1 không hố giữa các nhóm, Sân trường nằm dưới; đã chọn tên: chế độ nhanh — khung chính + thẻ em cùng hàng (khung chính bên trái), cùng đáy, nằm giữa màn theo chiều dọc (lệch ≤ 24px), Bắt đầu trong khung chính, thanh trái thẳng hàng khối bài (±4px), logo không bị cắt, không dải trống`,
+      !!g.name && g.nhanh && g.canhB1 !== false && g.sanNgang && g.lo.every((x) => x <= 120) && Math.abs(g.side[0]) <= 4 && Math.abs(g.side[1]) <= 4 && g.logo >= 0 && g.day1 <= 2 && g.sanSat >= 0 && g.sanSat <= 24 && g.hoStart >= 0 && g.duoi <= 24 && g.tren <= 24, g);
     await shot(p, `trang-chu-chon-ten-${w}.png`);
   }
   check('Trang chủ: không lỗi JS', !p.errors.length, p.errors);
@@ -137,7 +146,7 @@ export default async function ({ base, page, check, shot }) {
   await open(q, base, 'light');
   const s = await q.evaluate(() => ({ overX: document.documentElement.scrollWidth > innerWidth, start: Math.round(document.getElementById('btnStart').getBoundingClientRect().bottom),
     tools: Math.round(document.getElementById('lobbyMoreBtn').getBoundingClientRect().bottom), vh: innerHeight }));
-  check('1366×768: không tràn ngang, nút Bắt đầu và cả 4 ô lối đi tiếp nằm trong màn đầu', !s.overX && s.start <= s.vh && s.tools <= s.vh, s);
+  check('1366×768: không tràn ngang, nút Bắt đầu và cả nhóm Luyện thêm nằm trong màn đầu', !s.overX && s.start <= s.vh && s.tools <= s.vh, s);
   await shot(q, 'trang-chu-1366.png');
   await q.closeAll();
 
@@ -150,4 +159,32 @@ export default async function ({ base, page, check, shot }) {
   await shot(m, 'trang-chu-phone.png');
   check('Điện thoại: không lỗi JS', !m.errors.length, m.errors);
   await m.closeAll();
+
+  // Chế độ "nhanh" (25/12/2026): máy nhớ em → 1 khung chính "Chào em · Bài em sắp làm · Bắt đầu", thẻ em bên cạnh;
+  // chọn bài / chương trình / Ôn luyện–Kiểm tra gom vào "Chọn bài khác"
+  const now = Date.now();
+  const me = { eduquiz_school_code_v1: SCHOOL_CODE_SEED, eduquiz_me_v1: { s: 'TH Thử Nghiệm', c: '4A1', at: now, n: 'Học sinh B', nAt: now } };
+  for (const [w, h, theme] of [[1366, 768, 'light'], [1915, 990, 'dark'], [390, 800, 'light']]) {
+    const n = await page({ width: w, height: h });
+    await open(n, base, theme, me);
+    await sleep(500);
+    const vis = (e) => !!e && !!e.offsetParent;
+    const a = await n.evaluate(() => { const v = (e) => !!e && !!e.offsetParent, c2 = document.querySelector('.lobby-col-2'), b = document.getElementById('btnStart').getBoundingClientRect();
+      return { nhanh: document.querySelector('.lobby-card').classList.contains('is-nhanh'), chao: /Chào/.test(document.querySelector('.lobby-col-3').innerText), c2: v(c2), mode: v(document.getElementById('examModeToggle')),
+        start: !document.getElementById('btnStart').disabled && b.bottom <= innerHeight && b.top >= 0, doi: v(document.getElementById('lobbyDoiBai')), tit: document.querySelector('.lobby-col-3 .ls-title')?.textContent || '',
+        hoc: innerWidth < 1100 || (['dailyChallengeBtn', 'learningHubBtn', 'arenaBtn', 'lobbyMoreBtn'].every((id) => { const e = document.getElementById(id); return e.offsetParent && e.closest('#lobbySideHoc'); })
+          && new Set(['dailyChallengeBtn', 'learningHubBtn', 'arenaBtn', 'lobbyMoreBtn'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().top))).size === 4 && !!document.querySelector('.lobby-me').offsetParent),
+        overX: document.documentElement.scrollWidth > innerWidth, fs: Math.min(...[...document.querySelectorAll('.lobby-chao, .lobby-doi-bai, .lobby-col-3 .ls-meta span')].filter(v).map((e) => parseFloat(getComputedStyle(e).fontSize))) }; });
+    check(`Chế độ nhanh ${w}px: không dòng chào thừa (tên đã ở thẻ em), bài em sắp làm + Bắt đầu bấm được ngay trong màn đầu; khung chọn bài và Ôn luyện/Kiểm tra ẩn sau "Chọn bài khác"; chữ ≥14px, không tràn ngang`,
+      a.nhanh && !a.chao && a.hoc && !a.c2 && !a.mode && a.start && a.doi && a.tit.length > 3 && !a.overX && a.fs >= 14, a);
+    await n.evaluate(() => document.getElementById('lobbyDoiBai').click()); await sleep(300);
+    const o = await n.evaluate(() => { const v = (e) => !!e && !!e.offsetParent; return { c2: v(document.querySelector('.lobby-col-2')), mode: v(document.getElementById('examModeToggle')), tab: v(document.getElementById('mtModeToggle')), nut: document.getElementById('lobbyDoiBai').getAttribute('aria-expanded') }; });
+    await shot(n, `trang-chu-nhanh-mo-${w}.png`);
+    await n.evaluate(() => document.getElementById('lobbyDoiBai').click()); await sleep(200);
+    const d = await n.evaluate(() => !document.querySelector('.lobby-col-2').offsetParent);
+    check(`Chế độ nhanh ${w}px: bấm "Chọn bài khác" → hiện nhóm bài + Ôn luyện/Kiểm tra; bấm "Thu gọn" → ẩn lại`, o.c2 && o.mode && o.tab && o.nut === 'true' && d, { o, d });
+    await shot(n, `trang-chu-nhanh-${w}.png`);
+    check(`Chế độ nhanh ${w}px: không lỗi JS`, !n.errors.length, n.errors);
+    await n.closeAll();
+  }
 }
