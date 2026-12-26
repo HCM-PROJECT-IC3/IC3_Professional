@@ -153,8 +153,8 @@ export default async function (ctx) {
     await p.evaluate(() => document.getElementById('arPlay').click());
     const len = await p.waitForFunction(() => document.querySelector('#arScene .ar-sc-3d') && !document.querySelector('#arScene.is-cho3'), { timeout: 60000, polling: 100 }).then(() => true, () => false);
     await p.evaluate(() => EduArenaScene.drama('theme'));
-    const chay = /moon|boss/.test(mode) || await p.waitForFunction(() => document.querySelector('.ar-sc-3d').dataset.qua, { timeout: 15000, polling: 50 }).then(() => true, () => false);
-    const r = await p.evaluate(() => { const el = document.getElementById('arScene'), a = el.querySelector('.ar-sc-nen3'), n = a.getBoundingClientRect(), b = el.getBoundingClientRect(); return { anh: a.naturalWidth, full: n.left <= b.left + 1 && n.right >= b.right - 1 && n.top <= b.top + 1 && n.bottom >= b.bottom - 4, dip: el.querySelector('.ar-sc-3d').dataset.dip || 'lang', wide: document.documentElement.scrollWidth - innerWidth }; });
+    const chay = /moon|boss/.test(mode) || await p.waitForFunction(() => document.querySelector('.ar-sc-3d')?.dataset.qua, { timeout: 15000, polling: 50 }).then(() => true, () => false);
+    const r = await p.evaluate(() => { const el = document.getElementById('arScene'), a = el.querySelector('.ar-sc-nen3'), n = a ? a.getBoundingClientRect() : {}, b = el.getBoundingClientRect(); return { anh: a ? a.naturalWidth : 0, full: n.left <= b.left + 1 && n.right >= b.right - 1 && n.top <= b.top + 1 && n.bottom >= b.bottom - 4, dip: el.querySelector('.ar-sc-3d')?.dataset.dip || 'lang', wide: document.documentElement.scrollWidth - innerWidth }; });
     check(`3D ${mode}/${id}: nền lấp kín, băng rôn đúng chủ đề, có tốp bạn chạy ngang`, len && chay && r.anh > 0 && r.full && r.dip === id && r.wide <= 0, { len, chay, r });
     await p.evaluate(() => document.querySelector('.ar-intro') && document.querySelector('.ar-intro').click()); await sleep(500);
     await ctx.shot(p, `viet-3d-${mode}.png`, { fullPage: false });

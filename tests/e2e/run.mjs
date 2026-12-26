@@ -36,7 +36,29 @@ function findChrome() {
 }
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
-const run = only.length ? SUITES.filter((s) => only.includes(s)) : SUITES;
+const skip = (process.env.E2E_SKIP || '').split(',').filter(Boolean); // E2E_SKIP=responsive,khung-hinh: bỏ vài bộ
+let run = (only.length ? SUITES.filter((s) => only.includes(s)) : SUITES).filter((s) => !skip.includes(s));
+// E2E_SHARD=k/n (CI): chia các bộ cho n máy chạy song song, máy k lấy phần của mình. Chia theo số giây đo được
+// (SECS: đo trên máy có card hình 26/12/2026; bộ mới chưa có số coi như 30s): bộ nặng nhất đặt trước vào máy đang nhẹ nhất.
+const SECS = {
+  foundation: 5, kpi: 13, offline: 14, student: 7, learning: 8, deeplink: 37, 'plain-text': 4, play: 54, minigames: 83,
+  'firebase-reads': 5, 'lich-giang-day': 13, 'arena-room': 139, 'arena-solo': 152, 'arena-home': 67, 'arena-viet': 133,
+  'arena-kinds': 86, 'arena-san': 206, 'arena-cau': 109, 'arena-the-thao': 469, 'kham-pha': 56, 'so-dau-bai-diem-danh': 65,
+  'tai-lieu': 3, 'soan-de': 3, 'select-picker': 2, 'giao-vien-truong': 3, 'ma-truong': 61, 'su-kien': 76, 'trang-chu': 34,
+  'lam-bai': 51, pages: 127, teacher: 51, coordinator: 22, admin: 12, 'quan-ly': 14, techrealm: 39, responsive: 2053, 'khung-hinh': 2094,
+};
+if (process.env.E2E_SHARD) {
+  const [k, n] = process.env.E2E_SHARD.split('/').map(Number);
+  if (!(n >= 1 && k >= 1 && k <= n)) throw new Error('E2E_SHARD phải dạng k/n, vd 2/4');
+  const load = Array(n).fill(0), mine = new Set();
+  for (const s of [...run].sort((a, b) => (SECS[b] || 30) - (SECS[a] || 30))) {
+    const i = load.indexOf(Math.min(...load));
+    load[i] += SECS[s] || 30;
+    if (i === k - 1) mine.add(s);
+  }
+  run = run.filter((s) => mine.has(s));
+  console.log(`Phần ${k}/${n}: ${run.join(', ')} (≈ ${Math.round(load[k - 1])}s)`);
+}
 const shots = process.env.E2E_SHOTS ? path.resolve(process.env.E2E_SHOTS) : null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
@@ -51,7 +73,8 @@ const chrome = findChrome();
 const launch = (name) => puppeteer.launch({
   executablePath: chrome,
   headless: true,
-  args: ['--no-sandbox', '--disable-dev-shm-usage',
+  // Máy CI không có card hình: Chrome mới chỉ cho WebGL chạy bằng phần mềm (SwiftShader) khi bật cờ này → Đấu trường 3D mới dựng được.
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader',
     ...(netlog ? [`--log-net-log=${path.join(netlog, name + '.json')}`, '--net-log-capture-mode=Default'] : [])],
 });
 // Trên GitHub Actions: mỗi kiểm tra lỗi thành 1 annotation (::error) — đọc được qua API công khai, không cần tải log.
