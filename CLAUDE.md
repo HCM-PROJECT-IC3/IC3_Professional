@@ -20,6 +20,7 @@ Web ôn luyện IC3 / MOS cho trường học: trang tĩnh (GitHub Pages, Cloudf
 - Không đưa vào repo: tên giáo viên, nhân sự, dữ liệu học sinh thật, ID Sheet thật của trường, khoá API, `.env`, đường dẫn máy (`C:\Users\<tên>\...`). Script nhận đường dẫn qua tham số hoặc biến môi trường.
 - Giao diện: màu phẳng, không gradient mượt, không bóng phát sáng, không mờ kính, không emoji màu trên nút/tiêu đề (`check-ai-look.js`, `ui-audit.mjs`). Máy phòng tin yếu: không animation trang trí chạy mãi.
 - Điện thoại: chữ ≥ 14px; câu hỏi dài được cuộn, có gợi ý cuộn.
+- E2E: máy CI không có card hình, Đấu trường tự về Tranh vẽ. Kiểm tra cần đi lại / quay máy trong 3D thì dùng `ctx.check3d(...)` hoặc bọc khối bằng `if (ctx.co3d('tên')) { ... }`. Giả máy CI tại chỗ: `E2E_GPU=0 E2E_CHROME_ARGS="--disable-gpu" npm test -- arena-san`. Bộ mới thì thêm số giây vào `SECS` trong `tests/e2e/run.mjs`.
 - Trong các dòng JS viết dồn một dòng ở `js/arena/`: dùng `/* */`, không dùng `//`. Xem trên trình duyệt sau khi sửa.
 - Commit: `Khu vực: việc đã làm`, bằng tiếng Việt (vd `Đấu trường: ...`, `Sổ đầu bài: ...`). Mỗi nhánh một việc.
 - Chữ trong giao diện và tài liệu bằng tiếng Việt, câu ngắn, nói việc cụ thể.

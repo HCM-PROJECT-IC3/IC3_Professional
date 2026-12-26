@@ -37,11 +37,11 @@ export default async function (ctx) {
   // ── Bản 3D: vào từng môn, chơi một lượt ──
   {
     const p = await page({ width: 1366, height: 650 }), goi = [], loi = []; p.on('request', (r) => { if (/arena\.html\?vao=/.test(r.url())) goi.length = 0; goi.push(r.url()); }); p.on('pageerror', (e) => loi.push(e.message));
-    check('?vao=ro mở thẳng sân bóng rổ 3D', await mo(p, 'ro', true) && (await st(p)).ba === true, await st(p));
+    ctx.check3d('?vao=ro mở thẳng sân bóng rổ 3D', await mo(p, 'ro', true) && (await st(p)).ba === true, await st(p));
     for (const m of MON) {
       if (m !== 'ro') await p.click(`#arTT [data-chon="mon.${m}"]`);
       const co = await cho(p, (x) => { const G = EduArenaTT.state(); return G.chon.mon === x && G.V && G.V.ba; }, m, 40000), chu = await p.evaluate(() => { const h = document.querySelector('#arTT .cl-hop'); return { t: h.innerText, cuon: h.scrollHeight - h.clientHeight }; });
-      check(`${m}: đổi môn ngay trên bảng chọn, dựng được sân 3D, vừa màn 1366×650, không emoji`, co && chu.cuon <= 0 && !EMOJI.test(chu.t) && !(await gon(p)).length, [co, chu.cuon, await gon(p)]);
+      ctx.check3d(`${m}: đổi môn ngay trên bảng chọn, dựng được sân 3D, vừa màn 1366×650, không emoji`, co && chu.cuon <= 0 && !EMOJI.test(chu.t) && !(await gon(p)).length, [co, chu.cuon, await gon(p)]);
       await sleep(700); await shot(p, `arena-tt-${m}-chon.png`); await p.click('#arTT [data-lam="vao"]'); await cho(p, () => EduArenaTT.state().pha === 'hoi'); await traLoi(p, m !== 'ro');
       if (m === 'ro') { const s = await p.evaluate(() => ({ dung: document.querySelectorAll('#arTT .cl-da .is-dung').length, sai: document.querySelectorAll('#arTT .cl-da .is-sai').length, kq: document.querySelector('#arTT [data-kq]').innerText })); check('trả lời sai: hiện đáp án đúng, chờ em bấm mới chơi', s.dung === 1 && s.sai === 1 && /Đáp án là/.test(s.kq), s); await p.waitForSelector('#arTT [data-lam="tiepcau"]:not(:disabled)'); await p.click('#arTT [data-lam="tiepcau"]'); }
       const vao = await cho(p, () => EduArenaTT.state().pha === 'choi'); await sleep(1300); const h = await gon(p); check(`${m}: vào lượt chơi, bảng điểm, nút, lời nhắc không đè nhau`, vao && !h.length, h);
