@@ -1,0 +1,165 @@
+/* ============================================================
+   css/lobby-gon.css — sảnh gọn cho học sinh (25/12/2026, js/lobby-gon.js).
+   Thẻ "Em là ai" thay 3 ô Trường/Lớp/Tên · 1 dòng Chương trình · ẩn cặp nút chế độ khi chỉ có Ôn luyện.
+   Chữ trên điện thoại ≥ 14px.
+   ============================================================ */
+#lobby .gon-an { display: none !important; }
+
+/* Thẻ "Em là ai": chọn xong tên thì 3 ô chọn gộp thành 1 thẻ */
+#lobby .lobby-col-1.is-gon > :is(.form-group, .form-row) { display: none !important; }
+.me-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .35rem .75rem; margin-top: .2rem; padding: .8rem .85rem; border-radius: 14px;
+  background: color-mix(in srgb, var(--ic-blue, #1f78c8) 9%, transparent); border: 1px solid color-mix(in srgb, var(--ic-blue, #1f78c8) 22%, transparent); }
+.me-card[hidden] { display: none; }
+.me-card-av { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  background: var(--ic-blue, #1f78c8); color: #fff; font-weight: 800; font-size: 1.2rem; line-height: 1; }
+.me-card-t { min-width: 0; display: grid; gap: .1rem; }
+.me-card-t b { font-size: max(16px, 1.12rem); line-height: 1.25; color: var(--sky-ink, inherit); overflow-wrap: break-word; }
+.me-card-t small { font-size: max(14px, .86rem); color: var(--muted, #5b6b7b); overflow-wrap: break-word; }
+.me-card .code-change { grid-column: 2; justify-self: start; font-size: 14px; white-space: nowrap; }
+/* Dòng chào cũ (lobby-roster.js) trùng với thẻ → ẩn */
+#lobby .lobby-col-1.is-gon #meHello { display: none !important; }
+[data-theme="dark"] .me-card { background: rgba(120, 170, 220, .1); border-color: rgba(120, 170, 220, .22); }
+[data-theme="dark"] .me-card-t b { color: #eef3f8; }
+[data-theme="dark"] .me-card-t small { color: #aab8c6; }
+
+/* Chương trình + Cấp độ: 1 dòng tóm tắt, bấm Đổi mới hiện 2 ô chọn */
+.lobby-ct { display: flex; align-items: center; gap: .6rem; margin: .2rem 0 .7rem; padding: .6rem .75rem; border-radius: 12px;
+  border: 1px solid var(--glass-line, rgba(0, 0, 0, .1)); }
+.lobby-ct[hidden] { display: none; }
+.lobby-ct-t { flex: 1; min-width: 0; display: grid; gap: .05rem; }
+.lobby-ct-t b { font-size: max(15px, 1rem); color: var(--sky-ink, inherit); }
+.lobby-ct-t small { font-size: max(14px, .84rem); color: var(--muted, #5b6b7b); }
+.lobby-ct .code-change { font-size: 14px; }
+[data-theme="dark"] .lobby-ct-t b { color: #eef3f8; }
+[data-theme="dark"] .lobby-ct-t small { color: #aab8c6; }
+
+/* Hàng dưới còn 3 ô (bỏ ô Đấu trường trùng nút "Vào sân") */
+@media (min-width: 601px) {
+  #lobby .lobby-card .lobby-col-more > .lobby-extras:not(.lobby-more-panel) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Dòng "TH Phong Phú 2 · Đã xác minh mã trường  [Đổi mã]": chữ không đè lên nút khi cột hẹp */
+#lobby .code-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; }
+#lobby .code-summary-text { flex: 1 1 9rem; min-width: 0; }
+
+/* Chỉ có Ôn luyện (Bài học): cột 3 không còn cặp nút → hiện "Bài em sắp làm" cho em xem lại trước khi bấm Bắt đầu (tên em đã ở thẻ cột 1) */
+#lobby .lobby-card .lobby-col-3.mode-gon .lobby-summary { display: block; }
+#lobby .lobby-col-3.mode-gon .lobby-summary .ls-who { display: none; }
+
+/* ══ Chế độ "nhanh" (25/12/2026 bản 3, js/lobby-gon.js nhanh()): biết em là ai → 1 khung chính "Chào em · Bài em sắp làm · Bắt đầu",
+   thẻ em nhỏ bên cạnh; khung chọn bài (bước 2) + Ôn luyện/Kiểm tra gom vào nút "Chọn bài khác". ══ */
+#lobby .nhanh-an { display: none !important; }
+.lobby-chao[hidden], .lobby-doi-bai[hidden] { display: none !important; }
+#lobby .lobby-card.is-nhanh:not(.is-chon) > .lobby-col-2 { display: none !important; }
+#lobby .lobby-card.is-nhanh > :is(.lobby-col-1, .lobby-col-3) > .lobby-step { display: none; }
+#lobby .lobby-card.is-nhanh > .lobby-col-1 { justify-content: center; }
+#lobby .lobby-card.is-nhanh .me-card { margin: 0; }
+.lobby-chao { margin: 0 0 .2rem; font-size: max(15px, 1rem); color: var(--muted, #5b6b7b); }
+.lobby-chao b { color: var(--sky-ink, inherit); font-size: 1.15em; }
+[data-theme="dark"] .lobby-chao { color: #aab8c6; }
+[data-theme="dark"] .lobby-chao b { color: #f1f5f9; }
+
+/* "Bài em sắp làm" thành phần chính của khung: chữ to, không khung lồng khung */
+#lobby .lobby-card.is-nhanh > .lobby-col-3 > .lobby-summary { display: block !important; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+#lobby .lobby-card.is-nhanh > .lobby-col-3 > .lobby-summary .ls-head { display: none; }
+#lobby .lobby-card.is-nhanh > .lobby-col-3 > .lobby-summary .ls-who { display: none; }
+#lobby .lobby-card.is-nhanh > .lobby-col-3 > .lobby-summary .ls-title { display: block; margin: .1rem 0 .55rem; font-size: clamp(1.3rem, 1.1rem + .9vw, 1.9rem); line-height: 1.25; }
+#lobby .lobby-card.is-nhanh > .lobby-col-3 > .lobby-summary .ls-meta { display: flex; flex-wrap: wrap; gap: .4rem; }
+#lobby .lobby-card.is-nhanh > .lobby-col-3 > .lobby-summary .ls-meta span { font-size: max(14px, .88rem); }
+
+.lobby-doi-bai { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.6rem; padding: .45rem 1rem; border-radius: 12px; cursor: pointer;
+  border: 1.5px solid var(--glass-line, rgba(0, 0, 0, .14)); background: transparent; color: var(--sky-ink, inherit); font: inherit; font-size: max(15px, .95rem); font-weight: 700; }
+.lobby-doi-bai:hover { border-color: var(--ic-blue, #1f78c8); color: var(--ic-blue, #1f78c8); }
+[data-theme="dark"] .lobby-doi-bai { color: #e6edf4; border-color: rgba(255, 255, 255, .16); }
+
+/* Màn rộng: [khung chính 2/3 | thẻ em 1/3] — mở "Chọn bài khác" thì khung chọn bài trải ngang ngay dưới */
+@media (min-width: 1200px) {
+  #lobby .lobby-card.is-nhanh { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(16rem, .7fr); grid-template-areas: "c3 c3 c1" "san san san" "t t t"; }
+  #lobby .lobby-card.is-nhanh.is-chon { grid-template-areas: "c3 c3 c1" "c2 c2 c2" "san san san" "t t t"; grid-template-rows: auto auto minmax(15rem, 1fr) auto; }
+  #lobby .lobby-card.is-nhanh > .lobby-col-3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem); column-gap: 1.6rem; row-gap: .5rem; align-items: center;
+    grid-template-areas: "chao chao" "sum go" "sum doi" "sum hint"; }
+  #lobby .lobby-card.is-nhanh > .lobby-col-3 > * { grid-column: 1 / -1; }
+  #lobby .lobby-card.is-nhanh > .lobby-col-3 > .lobby-chao { grid-area: chao; }
+  #lobby .lobby-card.is-nhanh > .lobby-col-3 > .lobby-summary { grid-area: sum; align-self: start; }
+  #lobby .lobby-card.is-nhanh > .lobby-col-3 > .btn-start { grid-area: go; margin: 0; min-height: 4.2rem; }
+  #lobby .lobby-card.is-nhanh > .lobby-col-3 > .lobby-doi-bai { grid-area: doi; }
+  #lobby .lobby-card.is-nhanh > .lobby-col-3 > .start-hint { grid-area: hint; margin: 0; text-align: center; }
+  #lobby .lobby-card.is-nhanh > .lobby-col-3 > .form-group { margin-top: .4rem; max-height: none; }
+  /* khung chọn bài mở ra: Chương trình | Bài luyện tập nằm ngang */
+  #lobby .lobby-card.is-nhanh.is-chon > .lobby-col-2 { display: grid; grid-template-columns: minmax(14rem, .8fr) minmax(0, 2fr); column-gap: 1.2rem; align-items: start; }
+  #lobby .lobby-card.is-nhanh.is-chon > .lobby-col-2 > * { grid-column: 1 / -1; }
+  #lobby .lobby-card.is-nhanh.is-chon > .lobby-col-2 > :is(.lobby-ct, .form-row) { grid-column: 1; }
+  #lobby .lobby-card.is-nhanh.is-chon > .lobby-col-2 > #minitestGroup { grid-column: 2; grid-row: 2 / span 3; margin: 0; }
+}
+/* Máy tính bảng: thẻ em trên, khung chính dưới, khung chọn bài khi mở */
+@media (min-width: 760px) and (max-width: 1199px) {
+  #lobby .lobby-card.is-nhanh { grid-template-areas: "c1 c1" "c3 c3" "x x"; }
+  #lobby .lobby-card.is-nhanh.is-chon { grid-template-areas: "c1 c1" "c3 c3" "c2 c2" "x x"; }
+}
+/* thẻ em trong chế độ nhanh: khung cột đã là thẻ → bỏ nền/viền lồng bên trong */
+#lobby .lobby-card.is-nhanh .me-card { padding: 0; border: 0; background: none; }
+
+/* ══ Bản 4 (25/12/2026): Đấu trường thành mục riêng (tab riêng), bỏ dải Sân trường; Luyện thêm vào thanh trái (màn rộng) ══ */
+.lobby-side-hoc:empty { display: none; }
+.lobby-side-hoc { margin: .35rem 0 .2rem; padding-top: .55rem; border-top: 1px solid var(--glass-line, rgba(0, 0, 0, .1)); }
+.lobby-side-hoc::before { content: 'Luyện thêm'; display: block; margin: 0 .2rem .3rem; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-sub, #6b7785); }
+#lobby .lobby-side-hoc .lobby-extras { display: grid; grid-template-columns: 1fr; gap: .15rem; margin: 0; }
+#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) {
+  display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 2.9rem; margin: 0; padding: .35rem .45rem; box-sizing: border-box; text-align: left; text-decoration: none;
+  background: none !important; border: 0 !important; border-radius: 10px; box-shadow: none !important; color: var(--sky-ink); transform: none; }
+#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn):hover { background: color-mix(in srgb, var(--ic-blue, #1f78c8) 10%, transparent) !important; }
+#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::before { content: ''; flex: none; width: 28px; height: 28px; border-radius: 7px; background: var(--i) center / 17px no-repeat, var(--m); }
+#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::after { display: none; }
+#lobby .lobby-side-hoc .ls-t b, #lobby .lobby-side-hoc .dc-open-text b { font-size: max(14px, .9rem); font-weight: 700; }
+#lobby .lobby-side-hoc .ls-t small, #lobby .lobby-side-hoc .dc-open-sub { font-size: max(12px, .76rem); }
+#lobby .lobby-side-hoc .lobby-extras > :is(#examCountdown, #examMission) { margin: .2rem 0; }
+#lobby .lobby-side-hoc .lobby-more-panel { display: grid; gap: .3rem; margin: .2rem 0 .3rem; padding: .4rem 0 0; border-top: 1px solid var(--glass-line, rgba(0, 0, 0, .1)); }
+#lobby .lobby-side-hoc .lobby-more-panel[hidden] { display: none; }
+#lobby .lobby-side-hoc .lobby-more-panel > .btn-secondary { justify-content: flex-start; font-size: max(14px, .85rem); padding: .45rem .6rem; }
+#lobby .lobby-side-hoc .lobby-more-panel .lobby-narrow-only { display: none !important; }
+[data-theme="dark"] #lobby .lobby-side-hoc .lobby-extras > * { color: #e6edf4; }
+/* Thanh trái đã có Luyện thêm → bỏ vỏ trống cuối trang */
+body.hoc-o-ben #lobby .lobby-card > .lobby-col-more { display: none !important; }
+
+/* Bỏ hàng Sân trường: bố cục chỉ còn các khung học */
+@media (min-width: 1200px) {
+  #lobby .lobby-card { grid-template-areas: "c1 c2 c3" "t t t"; grid-template-rows: auto auto; align-content: start; }
+  #lobby .lobby-card.is-nhanh { grid-template-areas: "c3 c3 c1" "t t t"; grid-template-rows: auto auto; }
+  #lobby .lobby-card.is-nhanh.is-chon { grid-template-areas: "c3 c3 c1" "c2 c2 c2" "t t t"; grid-template-rows: auto auto auto; }
+}
+#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { flex-direction: row !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: center !important; text-align: left !important; }
+#lobby .lobby-side-hoc .lobby-extras > * > :is(.ls-t, .dc-open-text) { flex: 1; min-width: 0; text-align: left; }
+#lobby .lobby-side-hoc .ls-t small, #lobby .lobby-side-hoc .dc-open-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lobby .lobby-side-hoc .ls-t b, #lobby .lobby-side-hoc .dc-open-text b { white-space: nowrap; }
+/* Màn rộng: các khung học nằm giữa màn theo chiều dọc (không còn dải Sân trường lấp chỗ) — mắt nhìn thẳng vào bài */
+@media (min-width: 1100px) {
+  #lobby .lobby-right { display: flex; flex-direction: column; }
+  #lobby .lobby-right > .lobby-card { flex: 1 1 auto; align-content: center; }
+}
+#lobby .lobby-side-hoc .lobby-more-panel > .btn-secondary { display: flex !important; flex-direction: row !important; align-items: center; gap: .5rem; min-height: 2.5rem; width: 100%; box-sizing: border-box; text-align: left; white-space: normal; }
+#lobby .lobby-side-hoc .lobby-more-panel > .btn-secondary i { flex: none; font-size: 15px; }
+
+/* ══ Thanh trái gọn (25/12/2026 bản 5): chỉ còn Luyện thêm (tên ngắn, không dòng phụ) + Kết quả 1 hàng số;
+   Lịch sử bài làm / Khám phá máy tính vào ngăn "Thêm" ══ */
+@media (min-width: 1100px) {
+  #lobby .lobby-side > .lobby-nav { display: none !important; }
+  #lobby .lobby-side-hoc .lobby-more-panel .lobby-narrow-only { display: flex !important; }
+  #lobby .lobby-side-hoc .ls-t small, #lobby .lobby-side-hoc .dc-open-sub { display: none !important; }
+  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { min-height: 2.6rem; }
+  #lobby .lobby-side-hoc { margin-top: .2rem; padding-top: .5rem; }
+  #lobby .lobby-side-hoc .ls-t b, #lobby .lobby-side-hoc .dc-open-text b { overflow: hidden; text-overflow: ellipsis; }
+  /* Kết quả của em: 3 số trên 1 hàng (số to, nhãn ngắn bên dưới) */
+  #lobby .lobby-side .lobby-me dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin: 0; }
+  #lobby .lobby-side .lobby-me dl > div { display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: .1rem; min-height: 0; padding: .45rem .2rem; margin: 0; text-align: center; border-left-width: 0 !important; border-top: 3px solid var(--c, currentColor); }
+  #lobby .lobby-side .lobby-me dl > .lm-bai { --c: #2f7fc4; } #lobby .lobby-side .lobby-me dl > .lm-chuoi { --c: #e08a2c; } #lobby .lobby-side .lobby-me dl > .lm-on { --c: #3f9a62; }
+  #lobby .lobby-side .lobby-me dt { font-size: 12px; line-height: 1.2; font-weight: 600; white-space: normal; }
+  #lobby .lobby-side .lobby-me dd { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.1; }
+}
+@media (min-width: 1100px) { #lobby .lobby-side-hoc .ls-t b, #lobby .lobby-side-hoc .dc-open-text b { font-size: 14px; } }
+@media (min-width: 1100px) and (max-width: 1279px) {
+  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { gap: .45rem; padding: .3rem .3rem; }
+  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::before { width: 24px; height: 24px; background-size: 15px; }
+  #lobby .lobby-side-hoc .ls-t b, #lobby .lobby-side-hoc .dc-open-text b { font-size: 13.5px; letter-spacing: -.01em; }
+}
+/* Chưa biết em là ai: không hiện Luyện thêm (thanh trái ở màn rộng, cuối trang ở điện thoại) */
+body.chua-biet-em #lobby #lobbySideHoc, body.chua-biet-em #lobby .lobby-card > .lobby-col-more, body.chua-biet-em #lobby .lobby-side .lobby-me { display: none !important; }

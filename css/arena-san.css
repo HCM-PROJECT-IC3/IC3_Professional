@@ -235,6 +235,8 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .tu-ngan button { position: relative; display: inline-flex; align-items: baseline; gap: .3rem; } .tu-ngan small { font-size: .8rem; font-weight: 500; color: var(--muted); }
 .tu-ngan i { position: absolute; top: .45rem; right: -.45rem; width: .5rem; height: .5rem; border-radius: 50%; background: #d98a1c; }
 .tu-o .tu-gia { padding: 0 .45rem; border-radius: 4px; background: #f3e3b8; color: #4a3510; font-weight: 600; }
+.tu-o .tu-dip { display: block; margin-top: .2rem; padding: 0 .4rem; border: 1px solid #c8281e; border-radius: 4px; color: #a01f17; font-size: .875rem; font-style: normal; font-weight: 600; } /* nhãn món hợp dịp lễ, mảng phẳng */
+[data-theme="dark"] .tu-o .tu-dip { border-color: #f08a80; color: #f6b3ac; }
 .tu-o .is-thu { border-color: #d98a1c; border-style: dashed; box-shadow: none; } .tu-o .tu-dthu { padding: 0 .45rem; border: 1.5px solid #d98a1c; border-radius: 4px; color: #7a4a08; font-weight: 600; }
 .tu-bo[hidden] { display: none; }
 .tu-o .is-chua > span { opacity: .82; }
@@ -325,7 +327,7 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .tu-hinh canvas { width: 100%; height: 17rem; display: block; touch-action: pan-y; cursor: grab; border-radius: 8px; } .tu-hinh canvas:active { cursor: grabbing; }
 @media (max-width: 700px) { .tu-hinh canvas { height: 11rem; } }
 .tu-hinh canvas:focus-visible { outline: 3px solid var(--purple); outline-offset: -3px; }
-.tu-o .la-anh3 img { display: block; width: auto; height: 7.8rem; } .tu-o .la-anh3[data-kieu="dau"] img { height: 5.4rem; } .tu-o .la-anh3[data-kieu="nua"] img { height: 7.6rem; }
+.tu-o .la-anh3 img { display: block; width: auto; height: 7.8rem; } .tu-o .la-anh3[data-kieu="dau"] img { height: 6.6rem; } /* 26/12/2026: mặt anime to rõ trên thẻ */ .tu-o .la-anh3[data-kieu="nua"] img { height: 7.6rem; }
 .sn-cho-em .la-anh3 img { display: block; width: auto; height: 7.6rem; }
 .sn-hinh.la-anh3 img { display: block; height: 108%; margin: -8% 50% 0; transform: translateX(-50%); }
 .sn-phong > .sn-nen3 { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
@@ -351,7 +353,7 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 /* ══ 12/2026: thanh dưới gọn một hàng (việc của em, nút vào phòng, tên em, Bản đồ, Thêm); Đi nhanh chia 2 nhóm; Nhà thể chất ══ */
 .sn-duoi { gap: .5rem .9rem; }
 .sn-nv { flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sn-duoi > .sn-tien { flex: 0 1 13rem; min-width: 8rem; } .sn-duoi > .sn-tien .sn-tien-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-duoi > .sn-tien { flex: 0 1 auto; min-width: 8rem; max-width: 26rem; } /* 26/12/2026: đủ chỗ cho cả câu thưởng, không cụt "hộp Lin..." */ .sn-duoi > .sn-tien .sn-tien-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sn-duoi > .sn-dua { flex: none; margin: 0; padding: .45rem .95rem; }
 .sn-nut { display: flex; align-items: center; gap: .45rem; margin-left: auto; }
 .sn-emten { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }

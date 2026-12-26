@@ -93,6 +93,8 @@
     if (c && !c.sk && !/[?&]canh=/.test(location.search)) { const L = E.lich(E.ngayTuUrl(location.search) || undefined); if (L.nay) c.sk = L.nay.id; }
     return c;
   };
+  /** Dịp lễ đang tới (id, tên ngắn) cho nhãn "Hợp dịp" trong Phòng thay đồ; không có season-core.js thì không gắn. */
+  const dipNay = () => { const c = canhNay(), E = global.EduSeason; if (!c || !c.sk || !E) return null; const L = E.lich(E.ngayTuUrl(location.search) || undefined), t = (L && L.nay && L.nay.id === c.sk ? L.nay.ten : '') || ({ giangsinh: 'Giáng sinh', trungthu: 'Trung thu', tet: 'Tết' })[c.sk] || 'lễ'; return { id: c.sk, ten: t.replace(/\s+\d+\/\d+$/, '') }; };
   // Bác bảo vệ chào theo buổi và thời tiết
   const bv = KHU.cong.ai.find((a) => a.id === 'bv');
   Object.defineProperty(bv, 'noi', { get() { const c = canhNay(); return (c ? global.EduSeason.loiChao(c).replace(/\bem\b/g, 'cháu') + ' ' : 'Chào cháu. ') + 'Các phòng học ở trong sân, cháu bấm vào cổng để vào.'; } });
@@ -241,7 +243,7 @@
   const soOn = () => { try { const W = global.EduWrongbook, st = W && W.findByName(A.nickName()); if (!st) return 0; const now = Date.now(); return Object.values(W.studentBook(st.key).items || {}).filter((it) => it.due <= now).length; } catch (e) { return 0; } };
   const nvNay = () => { const p = A.profile(), h = A.today(); return BC.nhiemVu(p, ngay(), { on: soOn(), ht: BC.htXong(p, h), homNay: h }); };
   /** Thanh tiến độ của việc đang làm (chỉ việc có số đếm). */
-  const tienHtml = (nv) => (nv.tien ? `<span class="sn-tien"><span class="sn-tien-t">${nv.tien.co}/${nv.tien.can}${nv.thuong ? ` · thưởng ${esc(nv.thuong)}` : ''}</span><span class="sn-tien-v" role="progressbar" aria-label="${esc(nv.ngan)}" aria-valuemin="0" aria-valuemax="${nv.tien.can}" aria-valuenow="${Math.min(nv.tien.co, nv.tien.can)}"><i style="width:${Math.round(Math.min(1, nv.tien.co / nv.tien.can) * 100)}%"></i></span></span>` : '');
+  const tienHtml = (nv) => (nv.tien ? `<span class="sn-tien"><span class="sn-tien-t" title="${nv.tien.co}/${nv.tien.can}${nv.thuong ? ` · thưởng ${esc(nv.thuong)}` : ''}">${nv.tien.co}/${nv.tien.can}${nv.thuong ? ` · thưởng ${esc(nv.thuong)}` : ''}</span><span class="sn-tien-v" role="progressbar" aria-label="${esc(nv.ngan)}" aria-valuemin="0" aria-valuemax="${nv.tien.can}" aria-valuenow="${Math.min(nv.tien.co, nv.tien.can)}"><i style="width:${Math.round(Math.min(1, nv.tien.co / nv.tien.can) * 100)}%"></i></span></span>` : '');
   const buocHtml = (nv) => (nv.buoc && nv.buoc.n > 1 ? `<small class="sn-buoc">Việc ${nv.buoc.i}/${nv.buoc.n} hôm nay</small>` : '');
   // ── Đi nhanh: mọi chỗ trong trường ở một hàng nút dưới tranh; khác khu thì em ra/vào cổng rồi tự đi tới ──
   // 12/2026: chia 2 nhóm cho dễ tìm. Bấm là vào thẳng phòng (moThang), không bắt em đi bộ qua sân. 5 môn thể thao gom vào Nhà thể chất.
@@ -1517,9 +1519,10 @@
         ${lv ? `<div class="tu-dau"><p>Vào trận em đang dùng Linh vật <b>${esc(lv.name)}</b>.</p><button type="button" class="ar-btn ar-btn-ghost" data-bolv>Dùng nhân vật này</button></div>` : '<p class="sn-note">Nhân vật này vào trận và lên bục cùng em.</p>'}</div>
       <div class="tu-do"><div class="tu-ngan" role="tablist" aria-label="Ngăn đồ">${BC.NGAN.map((n) => { const it = BC.KHO[n].items, co = it.filter(([id]) => BC.owns(p, n, id)).length; return `<button type="button" role="tab" data-ngan="${n}" aria-selected="${n === ngan}">${BC.KHO[n].name}<small>${co === it.length ? 'đủ' : `${co}/${it.length}`}</small>${thu[n] ? '<i aria-label="đang thử"></i>' : ''}</button>`; }).join('')}</div>
         <div class="tu-o">${BC.KHO[ngan].items.map(([id, ten, gia]) => {
+          const dip = dipNay();
           const co = BC.owns(p, ngan, id), mac = !thu[ngan] && dang[ngan] === id, dt = thu[ngan] === id, l = Object.assign({}, dang, { [ngan]: id });
           if (XEM[ngan] && ngan !== 'dau') l.dau = 'khong';
-          return `<button type="button" data-mon="${id}" aria-pressed="${mac || dt}" class="${co ? '' : 'is-chua'}${dt ? ' is-thu' : ''}"><span aria-hidden="true" data-anh3="${BC.pack(l)}" data-kieu="${XEM[ngan] ? 'dau' : ngan === 'tay' ? 'nua' : 'nguoi'}">${B[XEM[ngan] || 'svg'](l)}</span><b>${ten}</b><small class="${co ? '' : dt ? 'tu-dthu' : 'tu-gia'}">${mac ? 'Đang mặc' : dt ? 'Đang thử' : co ? '' : gia + ' xu'}</small></button>`;
+          return `<button type="button" data-mon="${id}" aria-pressed="${mac || dt}" class="${co ? '' : 'is-chua'}${dt ? ' is-thu' : ''}"><span aria-hidden="true" data-anh3="${BC.pack(l)}" data-kieu="${XEM[ngan] ? 'dau' : ngan === 'tay' ? 'nua' : 'nguoi'}">${B[XEM[ngan] || 'svg'](l)}</span><b>${ten}</b><small class="${co ? '' : dt ? 'tu-dthu' : 'tu-gia'}">${mac ? 'Đang mặc' : dt ? 'Đang thử' : co ? '' : gia + ' xu'}</small>${dip && BC.hopDip(dip.id, ngan, id) ? `<i class="tu-dip" title="Hợp dịp ${esc(dip.ten)}">Hợp dịp</i>` : ''}</button>`;
         }).join('')}</div></div></div>`;
     anh3(r.querySelector('.tu-o')); anh3(r.querySelector('.tu-bo'));
     if (song3) { r.querySelector('.tu-hinh').appendChild(cv3); song3.doi(xem); } else if (ba()) tai3D(TEP_ANH).then((S3) => {
