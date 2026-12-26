@@ -300,7 +300,7 @@
         cached('weeks', () => window.EduRepositories.teachingWeek.listAll()),
       ]);
       state.teachers = teachers;
-      state.weeks = weeks;
+      state.weeks = sortWeeks(weeks); // theo Thứ 2 thật (tuần lưu sai năm không nhảy xuống cuối)
       renderTeacherTab();
       // renderWeekSelect() tự tải tuần khi vừa chọn tuần mặc định — trước đây dòng dưới
       // tải LẠI đúng tuần đó (lịch + TKB + giờ tiết bị đọc 2 lần mỗi lần mở trang).
@@ -504,11 +504,18 @@
    * ưu tiên ĐÚNG tuần hiện tại (theo ngày thực); nếu chưa có dữ liệu tuần
    * đó thì chọn tuần ĐÃ QUA gần nhất (tuần gần đây nhất còn dữ liệu); nếu
    * mọi tuần đều ở tương lai thì chọn tuần gần nhất sắp tới. */
+  /** Xếp tuần tăng dần theo Thứ 2 thật (M.mondayOfWeek), tại chỗ. */
+  function sortWeeks(weeks) {
+    const k = (w) => M.mondayOfWeek(w.id, w.label);
+    return weeks.sort((a, b) => (k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0));
+  }
   function pickDefaultWeekKey(weeks) {
     if (!weeks.length) return '';
     const todayKey = M.todayWeekKey();
-    if (weeks.some((w) => w.id === todayKey)) return todayKey;
-    const past = weeks.filter((w) => w.id <= todayKey); // đã sort tăng dần theo id (xem listAll())
+    const mon = (w) => M.mondayOfWeek(w.id, w.label); // tuần lưu sai năm vẫn khớp "tuần này"
+    const hit = weeks.find((w) => mon(w) === todayKey);
+    if (hit) return hit.id;
+    const past = weeks.filter((w) => mon(w) <= todayKey); // đã sort theo Thứ 2 thật (sortWeeks)
     if (past.length) return past[past.length - 1].id;
     return weeks[0].id;
   }
@@ -990,8 +997,8 @@
   function computeExtraWeekEvidence() {
     const { week2 } = defaultCongTacRanges();
     if (!week2) return null;
-    const weekKey = isoDate(week2.start);
-    if (!state.weeks.some((w) => w.id === weekKey)) return null;
+    const weekKey = storedIdFor(isoDate(week2.start)); // id đã lưu (có thể lưu sai năm, xem realKey())
+    if (!weekKey) return null;
     // KHÔNG thêm chú thích "(phần cuối tháng)" vào label — người dùng phản
     // hồi trang phụ minh chứng chỉ cần hiện đúng "Tuần {d}.{m} - {d}.{m}.{y}"
     // giống hệt cách trình bày của trang chính, không cần ghi chú thêm.
@@ -1128,14 +1135,26 @@
    * weekKey (Thứ 2 đầu tuần "YYYY-MM-DD") + số Thứ (2..7, khớp M.WEEKDAYS) —
    * bản LOCAL của dateObjForWeekday() trong js/export/teaching-schedule-cong-tac-pdf.js
    * (cần lại ở đây để so ngày với các mốc range do người dùng chọn). */
+  /** Thứ 2 THẬT của 1 tuần đã lưu: tuần nhập từ Excel trước bản sửa 26/12/2026 có thể lưu sai năm
+   *  (id "2027-12-28", nhãn "28.12 - 2.1.2027") → tính ngày theo nhãn. Dữ liệu vẫn đọc theo id đã lưu. */
+  function realKey(wk) {
+    const w = state.weeks.find((x) => x.id === wk);
+    return M.mondayOfWeek(wk, w && w.label);
+  }
+  /** id đã lưu của tuần có Thứ 2 thật là `iso` (ưu tiên id đúng; không có thì id lưu sai năm). */
+  function storedIdFor(iso) {
+    if (state.weeks.some((w) => w.id === iso)) return iso;
+    const w = state.weeks.find((x) => realKey(x.id) === iso);
+    return w ? w.id : null;
+  }
   function dateForWeekdayLocal(weekKey, weekdayNum) {
-    const monday = parseIsoDate(weekKey);
+    const monday = parseIsoDate(realKey(weekKey));
     const d = new Date(monday);
     d.setDate(monday.getDate() + (weekdayNum - 2));
     return d;
   }
   function lastDateOfMonthContaining(weekKey) {
-    const [y, m] = weekKey.split('-').map(Number);
+    const [y, m] = realKey(weekKey).split('-').map(Number);
     return new Date(y, m, 0); // new Date(y, m, 0) = ngày cuối cùng của tháng m (m 1-indexed)
   }
 
@@ -1154,7 +1173,7 @@
    * kế tiếp đó chính là tuần cuối cùng (đầy đủ hoặc chỉ còn vài ngày) của
    * tháng, không còn tuần trọn vẹn nào khác xen giữa. */
   function defaultCongTacRanges() {
-    const monday = parseIsoDate(state.currentWeekKey);
+    const monday = parseIsoDate(realKey(state.currentWeekKey));
     const saturday = new Date(monday);
     saturday.setDate(monday.getDate() + 5);
     const monthEnd = lastDateOfMonthContaining(state.currentWeekKey);
@@ -1182,15 +1201,19 @@
     if (!ranges.length) return [];
     const minDate = new Date(Math.min(...ranges.map((r) => r.start.getTime())));
     const maxDate = new Date(Math.max(...ranges.map((r) => r.end.getTime())));
-    return state.weeks
+    const hit = state.weeks
       .map((w) => w.id)
       .filter((wk) => {
-        const monday = parseIsoDate(wk);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(realKey(wk))) return false;
+        const monday = parseIsoDate(realKey(wk));
         const saturday = new Date(monday);
         saturday.setDate(monday.getDate() + 5);
         return saturday >= minDate && monday <= maxDate;
-      })
-      .sort();
+      });
+    // Cùng 1 tuần thật có cả id đúng lẫn id lưu sai năm (nhập lại sau bản sửa) → chỉ lấy 1, không lặp ngày trên phiếu
+    const byMonday = new Map();
+    hit.forEach((wk) => { const k = realKey(wk); if (!byMonday.has(k) || wk === k) byMonday.set(k, wk); });
+    return [...byMonday.keys()].sort().map((k) => byMonday.get(k));
   }
 
   /** Tải `days` của MỌI giáo viên cho từng weekKey trong `weekKeys`, trả
@@ -1242,7 +1265,7 @@
       const rawDays = (wk === state.currentWeekKey && draftForCurrentWeek)
         ? draftForCurrentWeek
         : (byWeek.get(wk) && byWeek.get(wk).get(teacherCode)) || M.emptyDays();
-      return { weekKey: wk, days: clippedDaysForWeek(rawDays, wk, ranges, M) };
+      return { weekKey: realKey(wk), days: clippedDaysForWeek(rawDays, wk, ranges, M) };
     });
   }
 
@@ -1828,13 +1851,9 @@
   }
 
   function computeWeekKeyFromLabel(label, fallbackSheetName) {
-    const m = String(label || '').match(/(\d{1,2})\.(\d{1,2})/);
-    const y = String(label || '').match(/(\d{4})/);
-    if (m && y) {
-      const day = m[1].padStart(2, '0');
-      const month = m[2].padStart(2, '0');
-      return `${y[1]}-${month}-${day}`;
-    }
+    // Tuần vắt qua năm ("28.12 - 2.1.2027") → Thứ 2 thuộc năm trước (xem M.weekKeyFromLabel)
+    const k = M.weekKeyFromLabel(label);
+    if (k) return k;
     // Không đọc được ngày từ nhãn → dùng chính tên sheet làm khoá tạm (vẫn
     // nhập được, chỉ là không tự sắp đúng thứ tự thời gian trong dropdown).
     return 'sheet-' + String(fallbackSheetName || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -2253,7 +2272,7 @@
         const week = await window.EduRepositories.teachingWeek.getById(wk);
         if (week && !state.weeks.some((w) => w.id === wk)) {
           state.weeks.push(week);
-          state.weeks.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+          sortWeeks(state.weeks);
           knownWeekKeys.add(wk);
         }
       }
@@ -2439,7 +2458,7 @@
         }
       }
     });
-    state.weeks.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    sortWeeks(state.weeks);
     if (teachersChanged) { state.teachers.sort(byName); renderTeacherTab(); }
     const prevWeek = state.currentWeekKey;
     renderWeekSelect();

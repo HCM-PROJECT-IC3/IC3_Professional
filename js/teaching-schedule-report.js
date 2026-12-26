@@ -110,8 +110,11 @@
     // weekKey dạng "YYYY-MM-DD" nên so sánh CHUỖI == so sánh ngày, không
     // cần parse Date — cho phép chọn ngược (Đến tuần < Từ tuần) mà vẫn ra
     // đúng khoảng, đỡ bắt người dùng phải nhớ thứ tự.
-    const [lo, hi] = fromKey <= toKey ? [fromKey, toKey] : [toKey, fromKey];
-    const weeksInRange = state.weeks.filter((w) => w.id >= lo && w.id <= hi);
+    // So theo Thứ 2 thật (M.mondayOfWeek): tuần lưu sai năm ("2027-12-28" của tuần 28.12 - 2.1.2027) vẫn nằm đúng khoảng
+    const mon = (k) => { const w = state.weeks.find((x) => x.id === k); return M.mondayOfWeek(k, w && w.label); };
+    const [lo, hi] = mon(fromKey) <= mon(toKey) ? [mon(fromKey), mon(toKey)] : [mon(toKey), mon(fromKey)];
+    const weeksInRange = state.weeks.filter((w) => mon(w.id) >= lo && mon(w.id) <= hi)
+      .sort((a, b) => (mon(a.id) < mon(b.id) ? -1 : 1));
     if (!weeksInRange.length) { toast('Không có tuần nào trong khoảng đã chọn.'); return; }
 
     const btn = document.getElementById('reportLoadBtn');
