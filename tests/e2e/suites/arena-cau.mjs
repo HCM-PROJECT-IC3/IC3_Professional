@@ -34,7 +34,7 @@ export default async function (ctx) {
   // ── Máy phòng Tin, bản 3D ──
   {
     const p = await page({ width: 1366, height: 650 }), goi = [], loi = []; p.on('request', (r) => goi.push(r.url())); p.on('pageerror', (e) => loi.push(e.message));
-    check('?vao=cau mở thẳng sân cầu lông 3D', await mo(p, true) && (await st(p)).ba === true, await st(p));
+    ctx.check3d('?vao=cau mở thẳng sân cầu lông 3D', await mo(p, true) && (await st(p)).ba === true, await st(p));
     const dau = await p.evaluate(() => ({ chon: [...document.querySelectorAll('[data-chon]')].map((b) => [b.dataset.chon, b.disabled]), chu: document.querySelector('.cl').innerText, cuon: ((h) => h.scrollHeight - h.clientHeight)(document.querySelector('.cl-hop')), nen: document.querySelector('.cl-3d').width }));
     check('em mới: 3 bạn để đấu, Nhà đa năng và Sân trường mở sẵn, Bãi biển và Sân đình khoá có ghi cách mở', dau.chon.filter((c) => /^muc/.test(c[0])).length === 3 && dau.chon.filter((c) => c[1]).map((c) => c[0]).join() === 'san.bien,san.dinh' && /Mở khi thắng 2 trận/.test(dau.chu), dau);
     check('màn chọn vừa màn 1366×650, không cuộn, không emoji', dau.cuon <= 0 && !EMOJI.test(dau.chu) && !(await gon(p)).length, [dau.cuon, await gon(p)]);

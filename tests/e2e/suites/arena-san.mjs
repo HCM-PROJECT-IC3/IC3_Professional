@@ -416,7 +416,7 @@ export default async function (ctx) {
     check('3D: phím đi lại không làm dừng chuyến bay; Esc thì bỏ qua, nhớ đã xem, Thêm có nút xem lại', vanBay && !het.con && !het.bay && het.nho === '1' && het.lai, { vanBay, het });
     await p.keyboard.press('Escape');
     const vt = await p.evaluate(() => { const k = document.querySelector('.sn-khung').getBoundingClientRect(), o = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: (r.left + r.width / 2 - k.left) / k.width, y: (r.top + r.height / 2 - k.top) / k.height, h: r.height }; }; return { em: o('.sn-em .sn-than'), bt: o('[data-cho="bt"]'), tpt: o('[data-ai="tpt"]') }; });
-    check('3D: em giữa khung, bảng tin bên trái, cô Tổng phụ trách bên phải, đúng chỗ trên cảnh', Math.abs(vt.em.x - .5) < .12 && vt.em.h > 60 && vt.bt.x < .48 && vt.tpt.x > .52 && vt.tpt.x < 1 && vt.tpt.h > vt.em.h * .8, vt);
+    ctx.check3d('3D: em giữa khung, bảng tin bên trái, cô Tổng phụ trách bên phải, đúng chỗ trên cảnh', Math.abs(vt.em.x - .5) < .12 && vt.em.h > 60 && vt.bt.x < .48 && vt.tpt.x > .52 && vt.tpt.x < 1 && vt.tpt.h > vt.em.h * .8, vt);
     await p.evaluate(() => document.querySelector('[data-ai="tpt"]').click());
     const noi = await p.waitForFunction(() => !document.querySelector('.sn-loi').hidden, { timeout: 60000, polling: 200 }).then(() => true, () => false);
     check('3D: bấm cô Tổng phụ trách thì em đi tới và cô nói chuyện', noi);
@@ -438,20 +438,20 @@ export default async function (ctx) {
     await p.evaluate(() => document.querySelector('[data-bd]').click());
     const nha = await cho(() => document.getElementById('arSan').classList.contains('is-nha') && document.querySelectorAll('.sn-bb [data-bb]').length === 4, 30000);
     const bb = await p.evaluate(() => { const r = [...document.querySelectorAll('.sn-bb [data-bb]')].map((e) => e.getBoundingClientRect()), k = document.querySelector('.sn-khung').getBoundingClientRect(); return { chong: r.some((a, i) => r.some((c, j) => j > i && a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom)), trong: r.every((a) => a.top >= k.top - 1 && a.bottom <= k.bottom + 1), co: Math.min(...[...document.querySelectorAll('.sn-bb span')].map((e) => parseFloat(getComputedStyle(e).fontSize))), cua: getComputedStyle(document.querySelector('[data-cho="tin"]')).visibility, ten: [...document.querySelectorAll('.sn-bb b')].map((e) => e.textContent).join() }; });
-    check('3D: Bản đồ nhấc mái thành nhà búp bê, 4 thẻ phòng không chồng nhau, chữ từ 14px, nhãn cửa tạm ẩn', nha && !bb.chong && bb.trong && bb.co >= 14 && bb.cua === 'hidden' && bb.ten === 'Lớp học,Phòng Tin học,Thư viện,Phòng Truyền thống', { nha, bb });
+    ctx.check3d('3D: Bản đồ nhấc mái thành nhà búp bê, 4 thẻ phòng không chồng nhau, chữ từ 14px, nhãn cửa tạm ẩn', nha && !bb.chong && bb.trong && bb.co >= 14 && bb.cua === 'hidden' && bb.ten === 'Lớp học,Phòng Tin học,Thư viện,Phòng Truyền thống', { nha, bb });
     const kb = await p.evaluate(() => { const a = document.querySelector('.sn-khubang'), r = a && a.getBoundingClientRect(); return a && { hien: getComputedStyle(a).display !== 'none', so: a.querySelectorAll('span, button').length, nut: a.querySelectorAll('[data-kb-sau]').length, chu: a.innerText.replace(/\s+/g, ' '), mot: r.height < 60 }; });
     check('3D G6: Bản đồ nhà búp bê có dải Khu sau trường (2 phòng mở theo nhánh kỹ năng) một dòng ở mép trên', kb && kb.hien && kb.so === 2 && kb.nut === 0 && /Phòng Mạng/.test(kb.chu) && /Phòng Điều tra/.test(kb.chu) && kb.mot, kb);
     await p.evaluate(() => document.querySelector('[data-bb="tin"]').click());
     const xuong = await p.evaluate(() => document.getElementById('arSan').classList.contains('is-xuong'));
     const vao = await cho(() => EduArenaSan.may3().phong === 'tin' && document.querySelector('.sn-dangphong:not([hidden]) b')?.textContent === 'Phòng Tin học' && EduArena.api.role() === 'san' && !document.getElementById('arTq')?.open, 30000);
-    check('3D G6: bấm thẻ Phòng Tin học thì máy quay sà xuống, em đứng luôn trong phòng (một cảnh liền, không mở trang riêng), thẻ phòng có nút Vào', xuong && vao && !!(await p.evaluate(() => document.querySelector('[data-vao-phong="tin"]'))), { xuong, vao });
+    ctx.check3d('3D G6: bấm thẻ Phòng Tin học thì máy quay sà xuống, em đứng luôn trong phòng (một cảnh liền, không mở trang riêng), thẻ phòng có nút Vào', xuong && vao && !!(await p.evaluate(() => document.querySelector('[data-vao-phong="tin"]'))), { xuong, vao });
     await p.evaluate(() => { const d = document.createElement('div'); d.id = 'thuSan'; d.style.cssText = 'position:fixed;inset:0;z-index:99'; d.innerHTML = EduArenaSan.roomYard(['Minh An', 'Gia Bảo', 'Ngọc Diệp', 'Khánh Linh'].map((n, i) => ({ id: 'h' + i, name: n }))); document.body.appendChild(d); });
     check('3D: sân trên màn chiếu có nền chụp từ cảnh 3D, các bạn là ảnh chụp 3D, vẫn bấm được từng bạn', await cho(() => document.querySelector('#thuSan .sn-nen3') && document.querySelectorAll('#thuSan button.sn-hs img').length === 4, 90000));
     check('3D: không lỗi JS, không gọi Firebase', !p.errors.length && ![...p.external].some((h) => FIREBASE.test(h)), p.errors);
     await p.closeAll();
   }
   // ── G2 (docs/PROMPT-NANG-CAP-3D-RPG.md): đi bộ liền mạch theo mặt bằng (js/arena/san3d/s3-mat-bang.js), không mờ màn hình ──
-  {
+  if (ctx.co3d('3D G2 đi bộ liền mạch theo mặt bằng')) {
     const p = await page({ width: 1200, height: 640 });
     await mo(p, 60, { tqXem: { lop: 1, tin: 1, tv: 1, tt: 1 } });
     await p.evaluate(() => localStorage.setItem('arena_tham_quan_v1', '1'));
@@ -476,7 +476,7 @@ export default async function (ctx) {
     await p.closeAll();
   }
   // ── G3: phòng là một phần của sân 3D: lần đầu vào thì nhìn quanh phòng ngay trong cảnh; trong phòng có thẻ tên phòng, hàng nút phòng, vật để bấm ──
-  {
+  if (ctx.co3d('3D G3 phòng trong sân 3D')) {
     const p = await page({ width: 1366, height: 700 });
     await mo(p, 60, { games: 0 });
     await p.evaluate(() => localStorage.setItem('arena_tham_quan_v1', '1'));
@@ -520,7 +520,7 @@ export default async function (ctx) {
     await p.closeAll();
   }
   // ── G7: hai phòng khu sau đi vào được (mở theo nhánh kỹ năng), thầy cô đi lại theo đường của mặt bằng ──
-  {
+  if (ctx.co3d('3D G7 hai phòng khu sau, thầy cô đi lại')) {
     const p = await page({ width: 1366, height: 700 });
     await mo(p, 60, { games: 3, tqXem: { lop: 1, tin: 1, tv: 1, tt: 1 } });
     await p.evaluate(() => {
@@ -555,7 +555,7 @@ export default async function (ctx) {
     await p.closeAll();
   }
   // ── Chương 2 (data/nhiem-vu/chuong-2.json): mở sau Bảng tin; thầy Tin kể vụ thư lạ, lời đổi theo lựa chọn; việc phụ ở Lớp học và hai phòng khu sau ──
-  {
+  if (ctx.co3d('3D Chương 2 trong sân 3D')) {
     const p = await page({ width: 1280, height: 720 });
     await mo(p, 60, { games: 3, sanDi: { tv: 1, tt: 1, bt: 1 }, tqXem: { lop: 1, tin: 1, tv: 1, tt: 1 } });
     await p.evaluate(() => document.querySelector('.sn-loi-dong')?.click());
