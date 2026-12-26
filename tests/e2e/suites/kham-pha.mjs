@@ -108,10 +108,10 @@ export default async function (ctx) {
     check('mở kham-pha-may-tinh.html#ram → vào thẳng chặng RAM', await p.waitForFunction(() => document.querySelector('.kp-c.is-on')?.dataset.k === '5', { timeout: 6000 }).then(() => true, () => false));
     await p.reload({ waitUntil: 'networkidle0' }); await sleep(900);
     check('tải lại trang đang ở #ram → vẫn ở chặng RAM', await p.evaluate(() => document.querySelector('.kp-c.is-on')?.dataset.k === '5'));
-    // Trang chủ: mục Khám phá máy tính ở thanh trái hiện tiến độ đã lưu
+    // Trang chủ (25/12/2026: màn rộng dời Khám phá máy tính vào ngăn "Thêm" của Luyện thêm): có lối vào, tiến độ đã lưu vẫn tính
     await p.goto(base + 'index.html', { waitUntil: 'networkidle0' }); await sleep(500);
-    const lb = await p.evaluate(() => { const a = document.getElementById('lobbyKhamPha'); return a && { thay: a.offsetParent !== null, href: a.getAttribute('href'), tien: a.querySelector('.lobby-nav-tien').textContent, an: a.querySelector('.lobby-nav-tien').hidden }; });
-    check('trang chủ: mục "Khám phá máy tính" ở thanh trái, đã làm xong thì ghi Xong', !!lb && lb.thay && lb.href === 'kham-pha-may-tinh.html' && lb.tien === 'Xong' && !lb.an, lb);
+    const lb = await p.evaluate(() => { const a = document.getElementById('lobbyKhamPha'); return a && { href: a.getAttribute('href'), tien: a.querySelector('.lobby-nav-tien').textContent, an: a.querySelector('.lobby-nav-tien').hidden, them: !!document.querySelector('#lobbyMorePanel a[href="kham-pha-may-tinh.html"]') }; });
+    check('trang chủ: ngăn "Thêm" có lối vào Khám phá máy tính, đã làm xong thì ghi Xong', !!lb && lb.them && lb.href === 'kham-pha-may-tinh.html' && lb.tien === 'Xong' && !lb.an, lb);
     const ext = [...p.external].filter((h) => FIREBASE.test(h));
     check('không lỗi JS, không gọi Firebase/Apps Script', !p.errors.length && !ext.length, { errors: p.errors, ext });
     await p.closeAll();
