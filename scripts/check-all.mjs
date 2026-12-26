@@ -65,7 +65,7 @@ function sh(cmd, cwd = ROOT) {
   const multi = /\n|\bfor\b|\$\(/.test(cmd);
   if (multi && !BASH) return { ok: false, log: 'Bước này cần bash (cài Git for Windows).' };
   const r = multi
-    ? spawnSync(BASH, ['-c', cmd], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 })
+    ? spawnSync(BASH, ['--noprofile', '--norc', '-eo', 'pipefail', '-c', cmd], /* như GitHub Actions: lệnh hỏng giữa vòng for cũng FAIL */{ cwd, encoding: 'utf8', maxBuffer: 64 << 20 })
     : spawnSync(cmd, { cwd, shell: true, encoding: 'utf8', maxBuffer: 64 << 20 });
   return { ok: r.status === 0, log: (r.stdout || '') + (r.stderr || '') + (r.error ? String(r.error) : '') };
 }
