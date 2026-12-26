@@ -70,7 +70,7 @@ export default async function (ctx) {
     check('phím P tạm dừng: cầu đứng lại, có hướng dẫn', n[0] === i1 && n[1] === 'nghi' && /Tạm dừng/.test(n[2]), n);
     await p.keyboard.press('Escape'); check('Esc trong lúc tạm dừng thì chơi tiếp', (await st(p)).pha === 'bay');
     await tuDanh(p);
-    check('chạy tới và bấm đúng nhịp thì đánh được cầu, đếm cú đúng nhịp', await cho(p, () => EduArenaCau.state().T.dep > 0, null, 25000), await st(p));
+    ctx.check3d('chạy tới và bấm đúng nhịp thì đánh được cầu, đếm cú đúng nhịp', await cho(p, () => EduArenaCau.state().T.dep > 0, null, 25000), await st(p));
     await shot(p, 'arena-cau-danh.png');
 
     // Chơi tới hết trận
