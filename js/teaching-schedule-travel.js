@@ -98,7 +98,7 @@
     const quarters = new Map(); // "YYYY-Q" -> label
     const years = new Map();    // "YYYY" -> label
     state.weeks.forEach((w) => {
-      const { y, m } = weekDate(w.id);
+      const { y, m } = weekDate(M.mondayOfWeek(w.id, w.label)); // tuần lưu sai năm (28.12 → 2027) vẫn về đúng tháng
       const mKey = `${y}-${String(m).padStart(2, '0')}`;
       months.set(mKey, `Tháng ${m}/${y}`);
       const q = quarterOfMonth(m);
@@ -134,7 +134,7 @@
     if (!value) return [];
     return state.weeks
       .filter((w) => {
-        const { y, m } = weekDate(w.id);
+        const { y, m } = weekDate(M.mondayOfWeek(w.id, w.label));
         if (type === 'month') return `${y}-${String(m).padStart(2, '0')}` === value;
         if (type === 'quarter') return `${y}-${quarterOfMonth(m)}` === value;
         if (type === 'year') return String(y) === value;

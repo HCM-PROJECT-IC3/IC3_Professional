@@ -266,6 +266,31 @@
     return `${fmt(d)} - ${fmt(sat)}.${sat.getFullYear()}`;
   }
 
+  const pad2 = (n) => String(n).padStart(2, '0');
+  /** Nhãn tuần "d.m - d.m.yyyy" (vd "28.12 - 2.1.2027") → weekKey Thứ 2 "YYYY-MM-DD".
+   * Năm trong nhãn là năm của NGÀY CUỐI tuần: tuần vắt qua năm mới (tháng đầu > tháng cuối)
+   * thì Thứ 2 thuộc năm trước — trước 26/12/2026 lấy thẳng năm 2027 cho 28.12 → "2027-12-28".
+   * Không đọc được → null. */
+  function weekKeyFromLabel(label) {
+    const s = String(label || '');
+    const dm = [...s.matchAll(/(\d{1,2})\.(\d{1,2})(?!\d)/g)];
+    const y = s.match(/(\d{4})/);
+    if (!dm.length || !y) return null;
+    const day = +dm[0][1], month = +dm[0][2];
+    let year = +y[1];
+    if (dm.length > 1 && month > +dm[1][2]) year -= 1;
+    if (!(month >= 1 && month <= 12 && day >= 1 && day <= 31)) return null;
+    return `${year}-${pad2(month)}-${pad2(day)}`;
+  }
+  /** Thứ 2 THẬT ("YYYY-MM-DD") của 1 tuần đã lưu: khoá đã lưu sai năm (nhập từ Excel trước bản sửa,
+   * vd id "2027-12-28" nhãn "28.12 - 2.1.2027") thì lấy theo nhãn — chỉ khi hai bên cùng ngày/tháng,
+   * khác đúng năm; còn lại giữ nguyên id. Dùng cho mọi phép tính ngày (gộp Phiếu công tác, minh chứng). */
+  function mondayOfWeek(id, label) {
+    const k = weekKeyFromLabel(label);
+    if (!k || !/^\d{4}-\d{2}-\d{2}$/.test(id || '') || k === id) return id;
+    return k.slice(5) === id.slice(5) ? k : id;
+  }
+
   /** weekKey (Thứ 2 đầu tuần, "YYYY-MM-DD") của TUẦN HIỆN TẠI theo giờ máy
    * người dùng — dùng để mỗi lần mở trang đều tự nhảy đúng vào tuần đang
    * diễn ra (thay vì luôn dừng ở tuần cuối danh sách), xem renderWeekSelect()
@@ -290,7 +315,7 @@
     const n = span == null ? 2 : span;
     if (weeks.length <= n * 2 + 2) return weeks.slice();
     const today = todayWeekKey();
-    let i = weeks.findIndex((w) => w.id >= today);
+    let i = weeks.findIndex((w) => mondayOfWeek(w.id, w.label) >= today);
     if (i < 0) i = weeks.length - 1;
     const lo = Math.max(0, Math.min(i - n, weeks.length - (n * 2 + 1)));
     const ids = new Set(weeks.slice(lo, lo + n * 2 + 1).map((w) => w.id));
@@ -300,7 +325,7 @@
   function weekOptionsHtml(weeks, keep, all) {
     const today = todayWeekKey();
     const list = all ? weeks : weekWindow(weeks, keep);
-    let html = list.map((w) => `<option value="${escW(w.id)}">${escW(w.label || w.id)}${w.id === today ? ' · tuần này' : ''}</option>`).join('');
+    let html = list.map((w) => `<option value="${escW(w.id)}">${escW(w.label || w.id)}${mondayOfWeek(w.id, w.label) === today ? ' · tuần này' : ''}</option>`).join('');
     if (list.length < weeks.length) html += `<option value="${WEEK_ALL}">Xem tất cả ${weeks.length} tuần…</option>`;
     return html;
   }
@@ -342,6 +367,8 @@
     buildTeacher,
     buildWeek,
     labelFromMonday,
+    weekKeyFromLabel,
+    mondayOfWeek,
     todayWeekKey,
     hasAnySchedule,
     WEEK_ALL,

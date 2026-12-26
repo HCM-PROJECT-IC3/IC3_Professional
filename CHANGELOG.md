@@ -23,6 +23,15 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 26/12/2026 — Phiếu công tác và Lịch giảng dạy gộp được 2 tuần cuối tháng (tuần vắt qua năm mới)
+
+- Lỗi: tuần "28.12 - 2.1.2027" nhập từ Excel bị lưu thành tuần của năm 2027. Hậu quả: xuất từ tuần 21.12 không gộp được
+  28–31/12 (phải xuất thêm 1 Phiếu công tác + 1 Lịch giảng dạy riêng), phiếu riêng thì ghi "ngày 28 tháng 12 năm 2027";
+  Công tác phí tháng 12/2026 thiếu tuần đó và có thêm mục "Tháng 12/2027" giả.
+- Nay: xuất từ tuần 21.12 → 1 Phiếu công tác gồm 21–25/12 và 28–31/12/2026; 1 file Lịch giảng dạy có trang minh chứng
+  28.12 - 31.12.2026. Nhập Excel từ nay lưu đúng năm. Tuần đã lưu sai năm tự đọc đúng theo nhãn, không cần nhập lại.
+- 0 lượt ghi Firebase thêm (không sửa dữ liệu đã lưu), lượt đọc như cũ.
+
 ## 26/12/2026 — CI chạy lại trên GitHub, sửa lỗi giao diện nó tìm ra
 
 - Kiểm tra tự động (`.github/workflows/ci.yml`) chạy lại mỗi lần đẩy code; kiểm thử trình duyệt chia 11 máy chạy song song.
