@@ -1,6 +1,7 @@
 """Sinh mos/data/index.json + data/sets/*.json + chép tệp đề vào mos/files/ từ bộ zip ôn tập.
 
-Chạy:  python mos/tools/build_catalog.py --src "C:/Users/Amin/Downloads/On_Tap_MOS"
+Chạy:  python mos/tools/build_catalog.py --src "<thư mục chứa các zip ôn tập MOS>"
+       (hoặc đặt biến môi trường MOS_SRC rồi bỏ --src)
 Cần:   pip install openpyxl
 
 Nguồn:
@@ -403,9 +404,11 @@ def build_word(path, copy):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--src', default=r'C:/Users/Amin/Downloads/On_Tap_MOS')
+    ap.add_argument('--src', default=os.environ.get('MOS_SRC'), help='thư mục chứa On_tap_Excel.zip, On_Tap_PowerPoint.zip... (mặc định: biến MOS_SRC)')
     ap.add_argument('--no-copy', action='store_true', help='chỉ sinh catalog.json, không chép tệp đề')
     args = ap.parse_args()
+    if not args.src:
+        ap.error('thiếu --src (hoặc biến môi trường MOS_SRC): thư mục chứa các zip ôn tập MOS')
     sys.stdout.reconfigure(encoding='utf-8')
     copy = not args.no_copy
 

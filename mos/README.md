@@ -36,7 +36,7 @@ Giáo viên xem kết quả: mở Google Sheet của EduQuiz → tab **NhatKyMOS
 
 ```
 pip install openpyxl
-python mos/tools/build_catalog.py --src "C:/Users/Amin/Downloads/On_Tap_MOS"
+python mos/tools/build_catalog.py --src "<thư mục chứa các zip ôn tập MOS>"
 ```
 
 Đọc `On_tap_Excel.zip`, `On_Tap_PowerPoint.zip` → sinh `data/index.json`, `data/sets/*.json` và chép tệp đề vào `files/`.
