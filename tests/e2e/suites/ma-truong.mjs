@@ -7,6 +7,7 @@ const FAKE = () => {
   window.EduAppsScript = Object.assign({}, window.EduAppsScript, { call: async (a, body) => {
     window.__calls.push([a, body && body.code]);
     if (a === 'rosterBySchoolCode' && body.code === 'K7P2QX') return { school: 'TH Phong Phú 2', classes: { '4A6': ['Nguyễn An', 'Trần Bình'], '5A1': ['Lê Chi'] } };
+    if (a === 'rosterBySchoolCode' && body.code === 'BGSC34') return { school: 'TH Ba Khối', classes: Object.fromEntries([3, 4, 5].flatMap((k) => [1, 2, 3].map((i) => [`${k}A${i}`, ['Ngô Tâm', 'Hồ Phúc']]))) };
     if (a === 'rosterBySchoolCode') throw Object.assign(new Error('Không tìm thấy trường với mã này.'), { code: 'not-found' });
     throw new Error('không có');
   } });
@@ -125,10 +126,120 @@ export default async function ({ base, page, check, shot, sleep }) {
       const r = sp.map((s) => s.getBoundingClientRect());
       const small = [...document.querySelectorAll('#codeGate .gate-title, #codeGate .gate-go')]
         .filter((x) => parseFloat(getComputedStyle(x).fontSize) < 14).map((x) => x.className);
-      return { oneRow: r.every((x) => Math.abs(x.top - r[0].top) < 1), right: Math.max(...r.map((x) => x.right)), vw: innerWidth,
+      return { oneRow: sp.every((x) => x.offsetTop === sp[0].offsetTop), /* offsetTop: hồng tâm đung đưa (transform) không tính là lệch hàng */ right: Math.max(...r.map((x) => x.right)), vw: innerWidth,
         scrollX: document.documentElement.scrollWidth > innerWidth, small };
     });
     check(`Khung xác minh ${w}px ${theme}: 6 ô trên 1 hàng, không tràn ngang, chữ ≥14px`, m.oneRow && m.right <= m.vw && !m.scrollX && !m.small.length, m);
     await shot(q, name);
+  }
+
+  // ── Cổng ná bắn (js/lobby-slingshot.js, 25/12/2026): chưa xác minh thì phủ cả trang; bắn chữ vào 6 ô; đúng mã → chọn Lớp, Tên
+  //    trong hộp "Xác minh thành công"; mở lại trang không phải nhập lại (0 lượt hỏi máy chủ) ──
+  {
+    const q = await page({ width: 1366, height: 768 });
+    await seed(q, base, { eduquiz_theme: 'light', eduquiz_school_code_v1: null });
+    await q.goto(base + 'index.html', { waitUntil: 'networkidle0' });
+    await q.evaluate(FAKE);
+    await sleep(300);
+    const g = await q.evaluate(() => { const e = document.getElementById('codeGate'), r = e.getBoundingClientRect(), mid = document.elementFromPoint(innerWidth / 2, innerHeight - 30);
+      return { fixed: getComputedStyle(e).position === 'fixed', phu: r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight, trong: e.contains(mid),
+        keys: [...document.querySelectorAll('.ss-key')].map((k) => k.textContent).join(''), ball: !!document.getElementById('ssBall'), gv: !!e.querySelector('a[href="login.html"]') }; });
+    check('Cổng ná bắn: chưa có mã thì phủ cả trang (không bấm được gì phía sau), có ná, 32 chữ không có I O 0 1, có lối thầy cô đăng nhập',
+      g.fixed && g.phu && g.trong && g.keys === 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' && g.ball && g.gv, g);
+    await shot(q, 'ma-truong-na.png');
+    // kéo viên đạn rồi thả: bắn đúng chữ đang nhắm vào ô đầu
+    const bb = await (await q.$('#ssBall')).boundingBox();
+    await q.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await q.mouse.down();
+    await q.mouse.move(bb.x + bb.width / 2 + 30, bb.y + bb.height / 2 + 40, { steps: 6 });
+    const nham = await q.evaluate(() => document.querySelector('.ss-key.is-aim').textContent);
+    await q.mouse.up();
+    const ban = await q.waitForFunction(() => document.getElementById('classCode').value, { timeout: 3000 }).then((h) => h.jsonValue(), () => '');
+    check('Kéo viên đạn để nhắm, thả tay → chữ đang nhắm bay vào ô mã đầu tiên', ban === nham && ban.length === 1, { nham, ban });
+    await q.evaluate(() => document.getElementById('ssDel').click());
+    const xoa = await q.evaluate(() => document.getElementById('classCode').value);
+    const bam = async (ma) => { for (const c of ma) await q.evaluate((c) => [...document.querySelectorAll('.ss-key')].find((k) => k.textContent === c).click(), c); }; /* chạm liên tiếp như em bấm nhanh: các phát xếp hàng */
+    await bam('ZZZZZZ');
+    const sai = await q.waitForFunction(() => /bắn lại/.test(document.getElementById('classCodeStatus').textContent), { timeout: 6000 }).then(() => q.evaluate(() => ({ code: document.getElementById('classCode').value, full: document.body.classList.contains('ss-full') })), () => null);
+    check('Nút Xoá chữ cuối; bắn sai mã → báo "bắn lại", xoá 6 ô, cổng vẫn khoá', xoa === '' && sai && sai.code === '' && sai.full, { xoa, sai });
+    await bam('K7P2QX');
+    const ok = await q.waitForFunction(() => document.querySelector('.ss-ok'), { timeout: 8000 }).then(() => q.evaluate(() => ({ t: document.querySelector('.ss-ok h2').textContent, lop: [...document.querySelectorAll('.ss-ok [data-c]')].map((b) => b.textContent).join(), full: document.body.classList.contains('ss-full'), go: !document.querySelector('.ss-ok [data-go]'), buoc: [...document.querySelectorAll('.ss-ok .ss-step')].map((b) => b.querySelector('span').childNodes[0].textContent.trim()).join('|'), khoi: !!document.querySelector('.ss-ok [data-k]') })), () => null);
+    check('Bắn đúng mã → cổng mở, hộp "Xác minh thành công": thanh bước Lớp › Tên (ít lớp thì bỏ bước Khối), bia lớp 4A6, 5A1, chưa có nút Vào hệ thống', ok && ok.t === 'Xác minh thành công' && ok.lop === '4A6,5A1' && !ok.full && ok.go && ok.buoc === 'Lớp|Tên' && !ok.khoi, ok);
+    await q.evaluate(() => document.querySelector('.ss-ok [data-c="4A6"]').click());
+    const trung = await q.evaluate(() => !!document.querySelector('.ss-ok [data-c="4A6"].is-trung'));
+    await q.waitForSelector('.ss-ok [data-n]', { timeout: 3000 }).catch(() => {});
+    const ten = await q.evaluate(() => ({ ds: [...document.querySelectorAll('.ss-ok [data-n]')].map((b) => b.dataset.n).join(), xong: [...document.querySelectorAll('.ss-ok .ss-step.is-done')].map((b) => b.textContent.trim()).join('|') }));
+    check('Bấm bia lớp 4A6 → "trúng bia" rồi sang bước Tên (thẻ tên lớp 4A6), thanh bước ghi Lớp 4A6', trung && ten.ds === 'Nguyễn An,Trần Bình' && /Lớp\s*4A6/.test(ten.xong), { trung, ten });
+    await q.evaluate(() => document.querySelector('.ss-ok [data-n="Trần Bình"]').click());
+    const chao = await q.evaluate(() => ({ t: document.querySelector('.ss-ok .ss-chao-t')?.textContent, go: !!document.querySelector('.ss-ok [data-go]'), back: !!document.querySelector('.ss-ok .ss-ok-nut [data-back="ten"]') }));
+    check('Chọn tên → "Chào Bình!" + nút Vào hệ thống + "Không phải em"', chao.t === 'Chào Bình!' && chao.go && chao.back, chao);
+    // bấm "Lớp" trên thanh bước → quay lại chọn lớp; chọn lại như cũ
+    await q.evaluate(() => document.querySelector('.ss-ok .ss-step[data-back="lop"]').click());
+    const lai1 = await q.evaluate(() => !!document.querySelector('.ss-ok [data-c="5A1"]') && !document.querySelector('.ss-ok [data-n]'));
+    check('Thanh bước bấm được: bấm Lớp → quay lại chọn lớp', lai1);
+    await q.evaluate(() => document.querySelector('.ss-ok [data-c="4A6"]').click());
+    await q.waitForSelector('.ss-ok [data-n="Trần Bình"]', { timeout: 3000 }).catch(() => {});
+    await q.evaluate(() => document.querySelector('.ss-ok [data-n="Trần Bình"]').click());
+    await shot(q, 'ma-truong-na-ok.png');
+    await q.evaluate(() => document.querySelector('.ss-ok [data-go]').click());
+    const vao = await q.evaluate(() => ({ hop: !!document.querySelector('.ss-ok'), c: document.getElementById('studentClass').value, n: document.getElementById('studentName').value, chao: document.getElementById('meCard')?.innerText || '', oChon: !!document.getElementById('studentName').closest('.form-group').offsetParent }));
+    check('Vào hệ thống → bước 1 gọn thành 1 thẻ "Trần Bình · Lớp 4A6 · trường", ẩn các ô chọn', !vao.hop && vao.c === '4A6' && vao.n === 'Trần Bình' && /Trần Bình/.test(vao.chao) && /Lớp 4A6 · TH Phong Phú 2/.test(vao.chao) && !vao.oChon, vao);
+    await q.reload({ waitUntil: 'networkidle0' });
+    await q.evaluate(FAKE);
+    await sleep(400);
+    const lai = await q.evaluate(() => ({ full: document.body.classList.contains('ss-full'), c: document.getElementById('studentClass').value, n: document.getElementById('studentName').value, chao: !document.getElementById('meCard')?.hidden, calls: window.__calls.length }));
+    check('Mở lại trang: không còn cổng, tự chọn sẵn lớp và tên, không hỏi máy chủ lần nào', !lai.full && lai.c === '4A6' && lai.n === 'Trần Bình' && lai.chao && lai.calls === 0, lai);
+    await q.evaluate(() => document.querySelector('#meCard .code-change').click());
+    const khac = await q.evaluate(() => ({ n: document.getElementById('studentName').value, me: localStorage.getItem('eduquiz_me_v1'), chao: !document.getElementById('meCard') || document.getElementById('meCard').hidden, oChon: !!document.getElementById('studentClass').closest('.form-group').offsetParent }));
+    check('Bấm "Không phải em" → bỏ tên đã nhớ, em tự chọn lại', khac.n === '' && khac.me === null && khac.chao && khac.oChon, khac);
+    check('Cổng ná bắn: không lỗi JS', !q.errors.length, q.errors);
+  }
+  // Trường nhiều lớp (3 khối × 3 lớp): bước Khối trước — thẻ to mỗi khối một màu, bấm Khối 4 thì chỉ còn bia lớp khối 4
+  {
+    const q = await page({ width: 1366, height: 768 });
+    await seed(q, base, { eduquiz_theme: 'dark', eduquiz_school_code_v1: null });
+    await q.goto(base + 'index.html', { waitUntil: 'networkidle0' });
+    await q.evaluate(FAKE);
+    await q.evaluate(() => { const i = document.getElementById('classCode'); i.value = 'BGSC34'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+    await q.waitForSelector('.ss-ok [data-k]', { timeout: 8000 }).catch(() => {});
+    const k = await q.evaluate(() => ({ k: [...document.querySelectorAll('.ss-ok [data-k]')].map((b) => b.dataset.k).join(), mau: new Set([...document.querySelectorAll('.ss-ok [data-k]')].map((b) => getComputedStyle(b).backgroundColor)).size,
+      buoc: [...document.querySelectorAll('.ss-ok .ss-step')].map((b) => b.querySelector('span').childNodes[0].textContent.trim()).join('|'), chu: Math.min(...[...document.querySelectorAll('.ss-ok [data-k] span, .ss-ok [data-k] small')].map((e) => parseFloat(getComputedStyle(e).fontSize))) }));
+    await shot(q, 'ma-truong-khoi.png');
+    await q.evaluate(() => document.querySelector('.ss-ok [data-k="4"]').click());
+    const l = await q.evaluate(() => [...document.querySelectorAll('.ss-ok [data-c]')].map((b) => b.dataset.c).join());
+    check('Trường 9 lớp: bước Khối (3 thẻ, 3 màu, chữ ≥14px) › Lớp › Tên; bấm Khối 4 → chỉ bia 4A1, 4A2, 4A3', k.k === '3,4,5' && k.mau === 3 && k.buoc === 'Khối|Lớp|Tên' && k.chu >= 14 && l === '4A1,4A2,4A3', { k, l });
+    check('Hộp 3 bước: không lỗi JS', !q.errors.length, q.errors);
+  }
+  for (const [w, h, theme] of [[360, 740, 'light'], [1528, 697, 'dark']]) {
+    const q = await page({ width: w, height: h });
+    await seed(q, base, { eduquiz_theme: theme, eduquiz_school_code_v1: null });
+    await q.goto(base + 'index.html', { waitUntil: 'networkidle0' });
+    const m = await q.evaluate(() => { const ks = [...document.querySelectorAll('.ss-key')], r = ks.map((k) => k.getBoundingClientRect());
+      return { co: Math.min(...ks.map((k) => parseFloat(getComputedStyle(k).fontSize))), right: Math.max(...r.map((x) => x.right)), vw: innerWidth, w: Math.min(...r.map((x) => x.width)),
+        tran: document.getElementById('codeGate').scrollWidth > innerWidth }; });
+    check(`Cổng ná bắn ${w}px ${theme}: chữ trên hàng bắn ≥14px, nút ≥36px, không tràn ngang`, m.co >= 14 && m.w >= 36 && m.right <= m.vw && !m.tran, m);
+    await shot(q, `ma-truong-na-${w}-${theme}.png`);
+  }
+
+  // ── Chuột 3D (js/lobby-chuot3d.js): ?3d=0 (như máy không có card hình) giữ ảnh phẳng, không nạp three.js; ?3d=1 ép bật ──
+  {
+    const q = await page({ width: 1528, height: 697 });
+    await seed(q, base, { eduquiz_theme: 'light', eduquiz_school_code_v1: null });
+    await q.goto(base + 'index.html?3d=0', { waitUntil: 'networkidle0' });
+    const phang = await q.evaluate(() => ({ cv: !!document.querySelector('.ss-3d-cv'), three: !!window.THREE }));
+    await q.goto(base + 'index.html?3d=1', { waitUntil: 'networkidle0' });
+    await q.evaluate(FAKE);
+    const co = await q.waitForSelector('.ss-aim.ss-3d', { timeout: 8000 }).then(() => true, () => false);
+    await q.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))); /* khối vừa đổi zoom: phím được đặt lại ở khung kế tiếp */
+    const vt = await q.evaluate(() => { const b = document.getElementById('ssBall').getBoundingClientRect(), a = document.querySelector('.ss-aim').getBoundingClientRect(), img = getComputedStyle(document.querySelector('.ss-sling')).visibility;
+      return { trong: b.left >= a.left - 40 && b.right <= a.right + 40 && b.top >= a.top - 40 && b.bottom <= a.top + a.height * .5, img, a: [a.left, a.top, a.width, a.height].map(Math.round), b: [b.left, b.top, b.width].map(Math.round), st: document.getElementById('ssBall').style.cssText, cv: (() => { const c = document.querySelector('.ss-3d-cv'); if (!c) return null; const r = c.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })(), z: document.querySelector('#codeGate .gate-box').style.zoom, cls: document.getElementById('ssBall').className, ok: !!document.querySelector('.ss-ok') }; });
+    const bb = await (await q.$('#ssBall')).boundingBox();
+    await q.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await q.mouse.down();
+    await q.mouse.move(bb.x + bb.width / 2 - 30, bb.y + bb.height / 2 + 50, { steps: 6 });
+    const nham = await q.evaluate(() => document.querySelector('.ss-key.is-aim').textContent);
+    await q.mouse.up();
+    const ban = await q.waitForFunction(() => document.getElementById('classCode').value, { timeout: 3000 }).then((h) => h.jsonValue(), () => '');
+    check('?3d=0 (máy không có card hình): không nạp three.js, giữ ảnh chuột phẳng; ?3d=1: chuột 3D hiện (ẩn ảnh phẳng), phím đạn nằm giữa hai chốt ở nửa trên, kéo thả vẫn bắn đúng chữ, không lỗi JS',
+      !phang.cv && !phang.three && co && vt.trong && vt.img === 'hidden' && ban === nham && !q.errors.length, { phang, co, vt, nham, ban, err: q.errors });
+    await shot(q, 'ma-truong-3d.png');
   }
 }

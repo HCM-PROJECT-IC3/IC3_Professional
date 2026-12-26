@@ -59,6 +59,17 @@
     aodaido: daiTa('#cf3329', '#f6efe2', '#8f1f18'),
   };
   AO.aodaido.th += e(28, 72, 2.4, 2.4, '#ffd23f', 0) + e(36, 80, 2.4, 2.4, '#ffd23f', 0) + e(27, 84, 1.8, 1.8, '#ffd23f', 0);
+  // 26/12/2026: đồ lễ hội và đồ kiểu phim hoạt hình anime (tự vẽ, không theo nhân vật có bản quyền)
+  const quanNgan = (x, d, c) => chan(x, d) + p(x < 32 ? 'M20 72h12v10h-11.500z' : 'M32 72h12l-.5 10H32z', c, 1.4);
+  const ong = (x, c, d, vien) => tay(x, c, d) + (vien ? p(x < 32 ? 'M12.400 60.600l5.400 2.500-1 2.400-5.400-2.400z' : 'M51.600 60.600l-5.400 2.500 1 2.400 5.400-2.400z', vien, 1) : '');
+  AO.thuythu = { th: ao('#fff') + p('M23.500 48.500q8.500-3 17 0L32 59z', '#22365c', 1.2) + l('M25.500 49.500L32 56.500l6.500-7', .9, '#fff') + p('M28 58.500l4 2 4-2v4l-4-2-4 2z', '#d63a2f', 1) + e(32, 60.500, 1.4, 1.4, '#b92c22', .8), ty: (x, d) => tayNgan(x, '#fff', d), ch: (x, d) => quanNgan(x, d, '#22365c') };
+  AO.vest = { th: ao('#283a5e') + p('M27.500 48.500L32 60l4.500-11.500q-4.500-1.500-9 0z', '#fff', 1) + p('M31 50.500h2l1 8.500-2 2.200-2-2.200z', '#b8323a', .9) + l('M27.500 48.500L30 62M36.500 48.500L34 62', 1, '#1b2944') + e(32, 65, 1, 1, '#d8c48a', 0) + e(32, 69, 1, 1, '#d8c48a', 0) + f('M37.500 54h3.500v3h-3.500z', '#d8c48a'), ty: (x, d) => tay(x, '#283a5e', d), ch: (x) => quan(x, '#4a4e58') };
+  AO.yukata = daiTa('#2d4a7a', '#27406a', '#1c3256');
+  AO.yukata.th += l('M27.500 49.500L36 64M36.500 49.500L30 58', 1.4, '#e8e4da') + p('M20.800 62h22.400l.3 5H20.500z', '#e0a33a', 1.1) + [[26, 54], [38, 57], [24, 74], [37, 80], [30, 86], [41, 70]].map(([x, y], k) => e(x, y, 1.6, 1.6, k % 3 ? '#f2efe6' : '#e9a3b8', 0)).join('');
+  AO.lan = { th: ao('#c8281e') + p('M20 60h24l.4 4H19.600z', '#f2c230', 1) + f('M19.500 70.500h25l.4 3h-25.800z', '#f2c230') + l('M21 73.500v2M24 73.500v2M27 73.500v2M30 73.500v2M33 73.500v2M36 73.500v2M39 73.500v2M42 73.500v2', 1, '#d9a21e') + SAO(32, 55, 3.4), ty: (x, d) => ong(x, '#c8281e', d, '#f2c230'), ch: (x) => quan(x, '#c8281e') + l(x < 32 ? 'M23.500 74l.8 17' : 'M40.500 74l-.8 17', 1.6, '#f2c230') };
+  AO.noel = { th: ao('#c8281e') + p('M19.400 69h25.200l.4 5q-13 2-26 0z', '#f4f1ea', 1.1) + f('M20 62h24v3H20z', '#1d1a1a') + p('M29.500 61.300h5v4.400h-5z', '#e0b23a', .9) + p('M27 48.500q5 3 10 0l-.6 2.500q-4.400 2-8.800 0z', '#f4f1ea', 1) + f('M31.200 51h1.600v10h-1.600z', '#f4f1ea'), ty: (x, d) => ong(x, '#c8281e', d, '#f4f1ea'), ch: (x) => quan(x, '#c8281e') };
+  AO.ninja = { th: ao('#2a2f3d') + l('M27 49L36 62M37 49L30 57', 1.4, '#3c4356') + p('M20 63h24l.3 4H19.700z', '#b8323a', 1) + p('M23 66l-2 9 3 .5 1.500-9z', '#b8323a', .9) + p('M25 48q7 4 14 0l.5 3q-7.500 4-15 0z', '#b8323a', 1), ty: (x, d) => ong(x, '#2a2f3d', d, '#3c4356'), ch: (x) => quan(x, '#2a2f3d') + l(x < 32 ? 'M23.500 82h8M23.500 85h8M24 88h7.500' : 'M32.500 82h8M32.500 85h8M32.500 88h7.500', 1, '#3c4356') };
+  AO.phep = { th: p('M19 49q13-5 26 0l7 40q-20 4-40 0z', '#4b3a8c') + f('M12.400 86.500q19.600 4 39.200 0l.4 2.500q-20 4-40 0z', '#f2c230') + ao('#3d3566') + e(26, 49.500, 1.5, 1.5, '#f2c230', .8) + e(38, 49.500, 1.5, 1.5, '#f2c230', .8) + SAO(32, 60, 3.6), ty: (x, d) => tay(x, '#3d3566', d), ch: (x) => quan(x, '#2a2540') };
 
   // ── Đội đầu: [phần sau, phần trước] ──
   const DAU = {
@@ -70,6 +81,10 @@
     bh: ['', p('M10.500 26Q8 1 32 1t21.500 25q-3-5-8-6-13-3-27 0-5 1-8 6z', '#e8832a') + f('M27 1.800h10l1 16.500q-6-1-12 0z', '#fff') + l('M15 25q0 15 8 20M49 25q0 15-8 20', 1.6, '#2c2725')],
     no: ['', p('M47 13l-9-6q-2 6 0 12zM47 13l9-6q2 6 0 12z', '#e9799c', 1.2) + l('M41 9l3 3.500M53 9l-3 3.500', .9, '#c95479') + e(47, 13, 2.6, 2.6, '#d95a83', 1)],
     len: ['', p('M11 25Q10 2 32 2t21 23q-21-6-42 0z', '#c94a3a') + l('M18 8q-2 8-2 15M25 4q-1 9-1 18M32 3v19M39 4q1 9 1 18M46 8q2 8 2 15', 1, '#a63a2d') + p('M10 22q22-7 44 0l-.6 6q-21.500-7-42.800 0z', '#e6dccb', 1.2) + e(32, 1, 5.5, 5, '#f4efe4', 1.2)],
+    noel: ['', p('M12 22q2-18 22-18 12 0 20 12l-3 3q-6-7-12-8 2 6 0 11z', '#c8281e') + p('M10 21q22-7 44 0l-.6 6q-21.500-7-42.800 0z', '#f4f1ea', 1.2) + e(53, 16.500, 4, 4, '#f4f1ea', 1.1)],
+    meo: ['', l('M12 24Q11 4 32 4t20 20', 2.4) + p('M14.500 15l1-13 9.500 8z', '#2b2320', 1.2) + p('M49.500 15l-1-13-9.500 8z', '#2b2320', 1.2) + f('M16.600 12l.6-6.800 5 4.200zM47.400 12l-.6-6.800-5 4.200z', '#e9a3b8')],
+    vm: ['', p('M18 13l1.500-10 5.500 6 7-8 7 8 5.500-6 1.500 10q-14-3-28 0z', '#e0b23a', 1.2) + e(32, 9.500, 1.800, 1.800, '#c8281e', .8) + e(19.500, 3, 1.2, 1.2, '#f6e6a0', 0) + e(32, 1, 1.2, 1.2, '#f6e6a0', 0) + e(44.500, 3, 1.2, 1.2, '#f6e6a0', 0)],
+    phuthuy: ['', p('M20 17L30-14q6 1 4 5l10 26z', '#3d3566') + f('M20.600 15.200q11.400-2.800 22.700-.4l.9 2.600q-12-2.600-24.400 0z', '#e0b23a') + p('M1 21q31-9 62 0-31 7-62 0z', '#2f2850', 1.3)],
     nghe: ['', l('M11 29Q8-1 32-1t21 30', 4.6) + l('M11 29Q8-1 32-1t21 30', 2.2, '#7fb4dc') + p('M8 24q-4 6 0 13l5 1V23zM56 24q4 6 0 13l-5 1V23z', '#2f7fc4', 1.4)],
   };
   const MAT = { tim: p('M24.500 36l-7-7q-3-4 0-6.500 3-2 7 1.500 4-3.500 7-1.500 3 2.500 0 6.500zM39.500 36l-7-7q-3-4 0-6.500 3-2 7 1.500 4-3.500 7-1.500 3 2.500 0 6.500z', '#e0577a', 1.3) + l('M31.500 28.500h1M17.500 27l-4-1M46.500 27l4-1', 1.4) + l('M20 25q2-1 3 .5M35 25q2-1 3 .5', 1, '#f7b6c6'), kinh: `<g fill="#ffffff55" ${o(1.5)}><circle cx="24.500" cy="30" r="5.800"/><circle cx="39.500" cy="30" r="5.800"/></g>` + l('M30.300 29.500q1.700-1 3.400 0M18.700 29l-5-1.500M45.300 29l5-1.500', 1.4), ram: p('M17.500 26.500h29v3q-1 6-6.500 6-5 0-6.500-6h-3q-1.500 6-6.500 6-5.500 0-6.500-6z', '#20262d', 1.3) + l('M21 28.500l3 4M36 28.500l3 4', 1.4, '#6d7b88') };
@@ -83,20 +98,25 @@
     banh: e(51, 70, 7.5, 7.5, '#fff', 1.4) + f('M51 66l4 3-1.500 4.500h-5L47 69zM44 67l2-3.500-2 1zM57 64l1.500 4-.5-3zM47 77l3 .5-2-1.500z', '#2c2725') + e(50.200, 64, 3.2, 2.6, 'none', 0),
     bohoa: p('M46 72l3-16h8l1 16z', '#f2e6cc', 1.3) + l('M51 57l-2-8M53 57v-9M55 57l2-8', 1.3, '#3b8156') + e(48.500, 47, 4, 4, '#e0577a', 1.1) + e(53, 45, 4, 4, '#ffd23f', 1.1) + e(57.500, 47.500, 4, 4, '#e9799c', 1.1) + e(53, 50, 3.4, 3.4, '#f4efe4', 1) + l('M47 63h10', 1.6, '#d63a2f'),
     vot: l('M50 74L54 56', 3) + l('M50 74L54 56', 1.6, '#2f6f9e') + e(56.500, 45, 6.500, 9.500, '#ffffff38', 1.6) + l('M52 41h9M51 45h11M52 49h9M54 37v16M56.500 36v18M59 37v16', .5, '#8a949a') + l('M56.500 35.500a6.500 9.500 0 1 0 .1 0', 1.4, '#d63a2f'),
+    quat: p('M50 66l-9-13q9-7 18 0z', '#d3bb84', 1.3) + l('M50 66l-5-12M50 66l0-14M50 66l5-12', .8, '#9a7a48') + l('M50 66l1 6', 2, '#9a7a48'),
+    longden: l('M50 74L54 44', 2.2) + l('M50 74L54 44', 1, '#e8c98f') + SAO(55, 38, 8).replace('fill="#ffd23f"', `fill="#d8342a" ${o(1.1)}`) + e(55, 38.500, 2, 2, '#ffd23f', 0) + l('M51 44l-1 6M59 44l1 6', 1.2, '#f2c230'),
+    lixi: p('M45 59l9.500-2.200 2.400 12.400-9.500 2.200z', '#c8281e', 1.3) + f('M49 61.500l3-.7.7 3-3 .7z', '#e0b23a'),
+    hopqua: p('M42.500 60h15v12h-15z', '#2f7fc4', 1.3) + f('M48.800 60h2.400v12h-2.400zM42.500 64.800h15v2.400h-15z', '#f2c230') + p('M50 60q-5-5-5 0zM50 60q5-5 5 0z', '#f2c230', 1),
+    dua: l('M50 72L57 50', 2.2) + l('M50 72L57 50', 1, '#2b2320') + SAO(57.500, 47.500, 5),
     may: p('M41 57l17-2 2 12-17 2z', '#8fa0b0', 1.4) + f('M43.500 59l13-1.500 1.300 7.800-13 1.500z', '#cfe6f3') + p('M43 69l17-2 3 4-18 2z', '#b8c4cf', 1.3),
   };
 
   /** Mặt quay nghiêng 3/4 về bên phải: mắt nhỏ hơn, mắt xa hẹp lại, có sống mũi. cui = đang nhìn xuống (đọc sách, chơi dưới đất). */
   const matNghieng = (cui) => {
-    const eye = (x, rx) => (cui ? l(`M${x - rx - .6} 32q${rx + .6} 2.200 ${2 * rx + 1.200} 0`, 1.6, '#2a1a12') : e(x, 30.800, rx, 2.900, '#2a1a12', 0) + e(x + .7, 29.600, .7, .9, '#fff', 0)) + l(`M${x - 2.800} 25.400q2.800-1.700 5.600-.2`, 1.3, '#4a3326');
+    const eye = (x, rx) => (cui ? l(`M${x - rx - .6} 32q${rx + .6} 2.200 ${2 * rx + 1.200} 0`, 1.4, '#2a1a12') : f(`M${x - rx - 1.300} 31.200q${rx + 1.300}-4.600 ${2 * rx + 2.600} 0q-${rx + 1.300} 3.200-${2 * rx + 2.600} 0z`, '#f6f1ea') + e(x + .2, 31.100, rx * .95, 2, '#4a2a18', 0) + e(x + .2, 31.100, rx * .46, 1, '#160c07', 0) + e(x + .8, 30.200, rx * .3, .65, '#fff', 0) + l(`M${x - rx - 1.500} 31.400q${rx + 1.500}-5 ${2 * rx + 3}-.3`, 1.300, '#1f140f')) + l(`M${x - 2.600} 25.400q2.600-1.300 5.200-.3`, 1, '#4a3326'); /* 26/12/2026: mắt hạnh nhân tròng tròn như người thật, nét mi mảnh */
     return `<g transform="translate(3.400 ${cui ? 2.4 : .6})"><g class="bn-mat">${eye(24.500, 2.2)}${eye(39.600, 1.800)}</g>${l('M34 31.500q2.600 2.600-.4 3.400', 1.1, '#a8683f')}`
-      + `<g opacity=".4">${e(19.500, 36.500, 2.8, 1.5, '#ee8f85', 0)}${e(43.500, 36.500, 2, 1.4, '#ee8f85', 0)}</g><g class="np-mouth np-mouth-smile">${l('M29.500 39.500q3.200 2 6-.2', 1.4, '#7a3a2a')}</g></g>`;
+      + `<g opacity=".4">${e(19.500, 36.500, 2.8, 1.5, '#ee8f85', 0)}${e(43.500, 36.500, 2, 1.4, '#ee8f85', 0)}</g><g class="np-mouth np-mouth-smile">${f('M29.400 39.300q3-1.200 6.200-.4q-2.600 2.800-6.200.4z', '#e07a7e') + l('M29.400 39.400q3.200 1.900 6.200-.3', .9, '#8a3a32')}</g></g>`;
   };
   const mat = (vui) => {
-    const eye = (x, s) => e(x, 30.500, 2.7, 3.5, '#2a1a12', 0) + e(x + .9, 29, .9, 1.1, '#fff', 0) + l(`M${x - 3.5 * s} ${24.800}q${3 * s}-2 ${6.5 * s}-.3`, 1.5);
+    const eye = (x, s) => f(`M${x - 3.600} 31.200q3.600-5 7.200 0q-3.600 3.400-7.200 0z`, '#f6f1ea') + e(x, 31.100, 2.200, 2.050, '#4a2a18', 0) + e(x, 32.300, 1.400, .700, '#7a4a2a', 0) + e(x, 31.100, 1.050, 1.050, '#160c07', 0) + e(x + .800, 30.200, .700, .700, '#fff', 0) + e(x - .800, 32.100, .320, .320, '#fff', 0) + l(`M${x - 3.900} 31.500q3.900-5.400 7.800-.3`, 1.400, '#1f140f') + l(`M${x - 2.200} 33.300q2.200 1 4.400 0`, .5, '#8a5a48') + l(`M${x - 3.200 * s} ${25.200}q${3 * s}-1.400 ${6 * s}-.2`, 1.100, '#3a2618'); /* 26/12/2026: mắt người thật mà dễ thương như người 3D: hạnh nhân, tròng tròn nâu đen, mi trên che nhẹ đỉnh tròng, nét mi mảnh, lông mày nâu mềm */
     return (vui ? l('M21.500 31q3-4 6 0M36.500 31q3-4 6 0', 1.8) + l('M21 24.800q3-2 6.500-.3M43 24.800q-3-2-6.500-.3', 1.5) : `<g class="bn-mat">${eye(24.5, 1)}${eye(39.5, -1)}</g>`)
       + e(18.500, 36.500, 2.8, 1.6, '#ee8f85', 0).replace('/>', ' opacity=".55"/>') + e(45.500, 36.500, 2.8, 1.6, '#ee8f85', 0).replace('/>', ' opacity=".55"/>')
-      + `<g class="np-mouth np-mouth-smile">${vui ? p('M27.500 38q4.500 1.500 9 0-.5 6-4.500 6t-4.500-6z', '#a63a30', 1.2) : l('M28.500 39.500q3.500 2.600 7 0', 1.5)}</g>`
+      + `<g class="np-mouth np-mouth-smile">${vui ? p('M27.500 38q4.500 1.500 9 0-.5 6-4.500 6t-4.500-6z', '#a63a30', 1.2) : f('M28.300 39.200q1.900-1 3.700-.3q1.800-.7 3.700.3q-1.800 2.700-3.700 2.700t-3.700-2.700z', '#e07a7e') + l('M28.300 39.300q3.700 2 7.400 0', .9, '#8a3a32')}</g>`
       + `<g class="np-mouth np-mouth-o">${p('M29 38.500q3-2 6 0 .5 5-3 5t-3-5z', '#9b2d24', 1.2)}</g><g class="np-tears">${f('M20 35q-2.500 5 0 6.500 2.500-1.500 0-6.500zM44 35q-2.500 5 0 6.500 2.500-1.500 0-6.500z', '#6ec3ff')}</g>`;
   };
   // ── Khối (tuỳ chọn, chỉ Sân trường và Tủ đồ bật): ánh sáng từ trên-trái → mặt phải của đầu, thân, tay, chân phải tối hơn,
@@ -110,17 +130,17 @@
     chanR: f('M36.500 73h5.200l-1.300 19.500h-3.900z', TOI('20')),
   };
   function dau(L, vui, khoi, th) {
-    const d = DA[L.da], t = TOC[L.toc], hop = DAU[L.dau] || ['', ''], trum = ['luoi', 'tai', 'non', 'bh', 'len'].includes(L.dau);
+    const d = DA[L.da], t = TOC[L.toc], hop = DAU[L.dau] || ['', ''], trum = ['luoi', 'tai', 'non', 'bh', 'len', 'noel', 'phuthuy'].includes(L.dau);
     // Đội mũ: cắt phần tóc chĩa lên khỏi mũ
     const mai = trum ? (['bob', 'bim', 'dai', 'duoi'].includes(L.toc) ? p('M11 34q-3-12 2-18h38q5 6 2 18l-4-9q-7 2-17-2-10 4-17 2z', t[0]) : p('M12 30q-2-8 1-13h38q3 5 1 13l-4-6q-16 3-32 0z', t[0])) : MAI[L.toc](t);
     if (th) {
       // quay nghiêng: chỉ thấy tai bên gần, má bên xa tối hơn
       return `<g class="np-head${th.lat ? ' bn-truoc' : ''}">${p('M12 27q0-18 20-18t20 18q.6 11-5 16-6 4.600-13 4.200Q12 46 12 27z', d[0])}${f('M50 32q0 13-17 14.200 19 0 18.200-18.200z', d[1])}${khoi ? KHOI.tran : ''}${matNghieng(th.cui)}${e(13.500, 32, 3.1, 4.2, d[0], 1.2)}${l('M12.600 30.500q2 1 1.200 3', .9, d[1])}${mai}${khoi ? KHOI.dau : ''}${L.mat !== 'khong' ? `<g transform="translate(3.400 .8)">${MAT[L.mat]}</g>` : ''}${hop[1]}</g>`;
     }
-    return `<g class="np-head">${e(11.500, 31, 3.2, 4.2, d[0], 1.3)}${e(52.500, 31, 3.2, 4.2, d[0], 1.3)}${khoi ? e(52.500, 31, 3.2, 4.2, TOI('22'), 0) : ''}${p('M12 27q0-18 20-18t20 18q1 20-20 20T12 27z', d[0])}${f('M50 32q0 13-17 14.200 19 0 18.200-18.200z', d[1])}${khoi ? KHOI.tran : ''}${mat(vui)}${mai}${khoi ? KHOI.dau : ''}${MAT[L.mat] || ''}${hop[1]}</g>`;
+    return `<g class="np-head">${e(11.500, 31, 3.2, 4.2, d[0], 1.3)}${e(52.500, 31, 3.2, 4.2, d[0], 1.3)}${khoi ? e(52.500, 31, 3.2, 4.2, TOI('22'), 0) : ''}${p('M12 27q0-18 20-18t20 18q0 9-6 14.500-6 5.500-14 5.500t-14-5.500Q12 36 12 27z', d[0])}${f('M50 32q0 13-17 14.200 19 0 18.200-18.200z', d[1])}${khoi ? KHOI.tran : ''}${mat(vui)}${mai}${khoi ? KHOI.dau : ''}${MAT[L.mat] || ''}${hop[1]}</g>`;
   }
   // ── Nhìn từ sau lưng: gáy phủ kín tóc, khăn quàng thành một tam giác đỏ trên lưng ──
-  const MAU_LUNG = { dongphuc: '#fff', vay: '#fff', theduc: '#2f7fc4', daban: '#fff', codo: '#d9352b', baba: '#7a4a35', hoodie: '#a9b5c1', aodai: '#fdfdfb', aodaido: '#cf3329' };
+  const MAU_LUNG = { dongphuc: '#fff', vay: '#fff', theduc: '#2f7fc4', daban: '#fff', codo: '#d9352b', baba: '#7a4a35', hoodie: '#a9b5c1', aodai: '#fdfdfb', aodaido: '#cf3329', thuythu: '#fff', vest: '#283a5e', yukata: '#2d4a7a', lan: '#c8281e', noel: '#c8281e', ninja: '#2a2f3d', phep: '#4b3a8c' };
   function dauSau(L) {
     const t = TOC[L.toc], d = DA[L.da], s = SAU[L.toc], hop = DAU[L.dau] || ['', ''];
     return `<g class="np-head bn-sau">${e(11.500, 31, 3, 4.200, d[0], 1.3)}${e(52.500, 31, 3, 4.200, d[0], 1.3)}${f('M26 40h12v8H26z', d[1])}${p('M11.500 30Q8 4 32 3.500 56 4 52.500 30q-1 11-9 13.500-5-2-11.500 0-6.500-2-11.500 0-8-2.500-9-13.500z', t[0])}${l('M22 12q-5 6-5 15M32 10v10M42 12q5 6 5 15', 1.5, t[1])}${s ? s(t) : ''}${hop[1]}</g>`;
@@ -130,13 +150,13 @@
   const QUAI = l('M25.500 49.500q-2 8-.6 16M38.500 49.500q2 8 .6 16', 2.4, '#2f6f9e'); // quai cặp trước ngực
   /** Chân khi ngồi: gối gập ra trước; h = chiều cao đầu gối (ngồi xổm gối cao ngang bụng, vẽ đè lên thân; ngồi ghế 18). */
   function chanNgoi(L, h) {
-    const d = DA[L.da][0], q = { dongphuc: '#22406f', vay: '#22406f', theduc: '#1f5a90', baba: '#2c2725', hoodie: '#3f6ea3', aodai: '#fdfdfb', aodaido: '#f6efe2' }[L.ao] || '#1d2733', y = 104 - h;
+    const d = DA[L.da][0], q = { dongphuc: '#22406f', vay: '#22406f', theduc: '#1f5a90', baba: '#2c2725', hoodie: '#3f6ea3', aodai: '#fdfdfb', aodaido: '#f6efe2', thuythu: '#22365c', vest: '#4a4e58', yukata: '#27406a', lan: '#c8281e', noel: '#c8281e', ninja: '#2a2f3d', phep: '#2a2540' }[L.ao] || '#1d2733', y = 104 - h;
     const mot = (x, k) => p(`M${x - 4} ${y}h8l-.6 ${h - 4}h-6.800z`, d, 1.2) + p(`M${x - 5} ${y - 10}q5-4 10 0l.8 10q-5.800 3.600-11.600 0z`, q, 1.3) + p(`M${x - 4.500} 99.500h${9 + k}q1.500 4.500-.5 4.500h-${9 + k}q-1-2.500.5-4.500z`, '#8a5a3a', 1.2);
     return mot(23, 0) + mot(40, 1.5);
   }
   const SACH_MO = p('M32 63q-7-4-15-2v13q8-2 15 2 7-4 15-2V61q-8-2-15 2z', '#fffdf6', 1.2) + l('M32 63v13M20 65.500q5-.6 9 1M20 69q5-.6 9 1M44 65.500q-5-.6-9 1M44 69q-5-.6-9 1', .8, '#9aa3a8') + p('M17 61l-1.600 14q9-1.600 16.600 2.600 7.600-4.200 16.600-2.600L47 61', 'none', 1.4);
   /** Tay buông dọc thân như người thật (dáng đứng): vai, ống tay ngắn hoặc dài, cẳng tay, bàn tay ngang giữa đùi. Tay phải là ảnh lật của tay trái. */
-  const TAY_DAI = { theduc: 1, hoodie: 1, aodai: 1, aodaido: 1, baba: 1 };
+  const TAY_DAI = { theduc: 1, hoodie: 1, aodai: 1, aodaido: 1, baba: 1, vest: 1, yukata: 1, lan: 1, noel: 1, ninja: 1, phep: 1 };
   function tayThat(L, phai) {
     const A = AO[L.ao], da = DA[L.da][0], m = /fill="(#[0-9a-fA-F]+)"/.exec(A.ty(20, da)), c = m ? m[1] : '#fff', dai = TAY_DAI[L.ao];
     const v = dai ? p('M21.500 49q-5.500 1-6.800 6.500l-1.200 8.500.6 10.500h5.400l-.4-10 1.600-7.800z', c) + (L.ao === 'theduc' ? l('M16.200 55l-1.300 9 .4 9.500', 1.3, '#fff') : '') + l('M14.400 73.600h5', 1.1, '#0003')
@@ -145,12 +165,12 @@
     return phai ? `<g transform="translate(64 0) scale(-1 1)">${h}</g>` : h;
   }
   // Tỉ lệ chibi của học sinh trong tranh sân trường: đầu (thu từ hình gốc), thân, chân (kéo dài từ hình gốc), cằm đặt ở y
-  const DAU_TI = .8, THAN_TI = 1.04, CHAN_TI = 1.14, CO_Y = 45.5;
+  const DAU_TI = .68, THAN_TI = 1.10, CHAN_TI = 1.30, CO_Y = 43.2; /* 26/12/2026: dáng thiếu niên anime như người 3D (trước chibi .8 / 1.04 / 1.14 / 45.5) */
   function nguoiThat(L, opt) {
     const ngoi = opt.dang === 'xom' || opt.dang === 'ngoi', xom = opt.dang === 'xom', h = xom ? 17 : 18, xuong = xom ? 21 : ngoi ? 104 - h - 74 : 0, cui = ngoi || opt.doc;
     const A = AO[L.ao], d = DA[L.da][0], g = ['aodai', 'aodaido', 'baba'].includes(L.ao) ? '#7a4a35' : L.ao === 'theduc' || L.ao === 'daban' ? '#f4f4f1' : L.ao === 'vay' ? '#2c2725' : '#8a5a3a', k = KHOI, s = SAU[L.toc];
     const chanD = (ten, x, them) => `<g transform="translate(0 72) scale(1 ${CHAN_TI}) translate(0 -72)"><g class="leg ${ten}">${A.ch(x, d)}${them}${giay(x, g)}</g></g>`;
-    const dauO = (v) => `<g transform="translate(32 ${CO_Y}) ${cui ? 'rotate(5) ' : ''}scale(${DAU_TI}) translate(-32 -47)">${v}</g>`; /* chibi (12/2026): đầu to, cao chừng ba đầu, khớp người 3D */
+    const dauO = (v) => `<g transform="translate(32 ${CO_Y}) ${cui ? 'rotate(5) ' : ''}scale(${DAU_TI}) translate(-32 -47)">${v}</g>`; /* anime (26/12/2026): đầu thon nhỏ, cổ thanh, khớp người 3D */
     const thang = !cui && !xom, cam = TAY[L.tay] || '';
     const than_ = `<g class="arm arm-l">${thang ? tayThat(L) : A.ty(20, d)}</g>${f('M28 43h8v7h-8z', DA[L.da][1])}${A.th}${k.than}${opt.cap ? `<g class="bn-truoc">${QUAI}</g>` : ''}${opt.lat ? lung(L, opt.cap) : ''}${opt.doc ? SACH_MO : ''}<g class="arm arm-r">${thang ? tayThat(L, true) + (cam ? `<g transform="translate(-3.500 13)">${cam}</g>` : '') : A.ty(40, d) + k.tayR + (opt.doc ? '' : cam)}</g>`;
     const v = (xom ? '' : ngoi ? chanNgoi(L, h) : chanD('leg-l', 20, '') + chanD('leg-r', 40, k.chanR))

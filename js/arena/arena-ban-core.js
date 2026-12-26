@@ -12,10 +12,10 @@
   const KHO = {
     toc: { name: 'Tóc', items: [['dinh', 'Đầu đinh', 0], ['ngan', 'Mái bằng', 0], ['re', 'Rẽ ngôi', 0], ['xoan', 'Tóc xoăn', 0], ['bob', 'Tóc ngắn', 0], ['bim', 'Hai bím', 0], ['duoi', 'Đuôi ngựa', 0], ['dai', 'Tóc dài', 0]] },
     da: { name: 'Màu da', items: [['a', 'Sáng', 0], ['b', 'Vừa', 0], ['c', 'Bánh mật', 0], ['d', 'Nâu', 0]] },
-    ao: { name: 'Quần áo', items: [['dongphuc', 'Đồng phục quần', 0], ['vay', 'Đồng phục váy', 0], ['theduc', 'Đồ thể dục', 0], ['daban', 'Áo đá bóng', 25], ['codo', 'Áo cờ đỏ sao vàng', 30], ['baba', 'Áo bà ba', 30], ['hoodie', 'Áo có mũ', 35], ['aodai', 'Áo dài trắng', 45], ['aodaido', 'Áo dài Tết', 60]] },
-    dau: { name: 'Đội đầu', items: [['khong', 'Không đội', 0], ['bang', 'Băng đỏ', 15], ['luoi', 'Mũ lưỡi trai', 20], ['tai', 'Mũ tai bèo', 25], ['non', 'Nón lá', 25], ['hoa', 'Hoa cài tóc', 25], ['no', 'Nơ cài tóc', 20], ['bh', 'Mũ bảo hiểm', 30], ['len', 'Mũ len', 30], ['nghe', 'Tai nghe', 40]] },
+    ao: { name: 'Quần áo', items: [['dongphuc', 'Đồng phục quần', 0], ['vay', 'Đồng phục váy', 0], ['theduc', 'Đồ thể dục', 0], ['daban', 'Áo đá bóng', 25], ['codo', 'Áo cờ đỏ sao vàng', 30], ['baba', 'Áo bà ba', 30], ['hoodie', 'Áo có mũ', 35], ['aodai', 'Áo dài trắng', 45], ['aodaido', 'Áo dài Tết', 60], ['thuythu', 'Đồng phục thủy thủ', 50], ['vest', 'Đồng phục vest', 50], ['yukata', 'Áo yukata lễ hội', 55], ['lan', 'Đồ múa lân Trung thu', 60], ['noel', 'Đồ Giáng sinh', 55], ['ninja', 'Đồ ninja', 65], ['phep', 'Áo choàng phép thuật', 70]] }, /* 26/12/2026: thêm đồ lễ hội và đồ kiểu phim hoạt hình anime (tự vẽ, không dùng nhân vật có bản quyền) */
+    dau: { name: 'Đội đầu', items: [['khong', 'Không đội', 0], ['bang', 'Băng đỏ', 15], ['luoi', 'Mũ lưỡi trai', 20], ['tai', 'Mũ tai bèo', 25], ['non', 'Nón lá', 25], ['hoa', 'Hoa cài tóc', 25], ['no', 'Nơ cài tóc', 20], ['bh', 'Mũ bảo hiểm', 30], ['len', 'Mũ len', 30], ['nghe', 'Tai nghe', 40], ['noel', 'Mũ Noel', 25], ['meo', 'Tai mèo', 30], ['vm', 'Vương miện', 35], ['phuthuy', 'Mũ phù thủy', 35]] },
     mat: { name: 'Kính', items: [['khong', 'Không đeo', 0], ['kinh', 'Kính cận', 0], ['ram', 'Kính râm', 30], ['tim', 'Kính trái tim', 35]] },
-    tay: { name: 'Cầm tay', items: [['khong', 'Không cầm', 0], ['sach', 'Quyển sách', 0], ['bmi', 'Ổ bánh mì', 15], ['bong', 'Kẹo bông', 20], ['cc', 'Chong chóng', 20], ['co', 'Cờ Tổ quốc', 20], ['bohoa', 'Bó hoa', 25], ['banh', 'Quả bóng', 30], ['vot', 'Vợt cầu lông', 30], ['may', 'Máy tính', 50]] },
+    tay: { name: 'Cầm tay', items: [['khong', 'Không cầm', 0], ['sach', 'Quyển sách', 0], ['bmi', 'Ổ bánh mì', 15], ['bong', 'Kẹo bông', 20], ['cc', 'Chong chóng', 20], ['co', 'Cờ Tổ quốc', 20], ['bohoa', 'Bó hoa', 25], ['banh', 'Quả bóng', 30], ['vot', 'Vợt cầu lông', 30], ['may', 'Máy tính', 50], ['quat', 'Quạt giấy', 20], ['longden', 'Đèn ông sao', 25], ['lixi', 'Bao lì xì', 15], ['hopqua', 'Hộp quà', 20], ['dua', 'Đũa phép', 30]] },
   };
   const NGAN = Object.keys(KHO);
   const find = (n, id) => KHO[n] && KHO[n].items.find((x) => x[0] === id);
@@ -112,7 +112,16 @@
     return 'nham';
   }
 
-  const API = { PHONG, daMo, nhiemVu, htXong, vaoPhong, KHO, NGAN, norm, pack, valid, ofName, lookOf, owns, wear, buy, find, DO_MAX, DO_XU, doLeft, doDone, doHop };
+  /** Món hợp dịp lễ (mã sự kiện của season-core.js): Phòng thay đồ gắn nhãn "Hợp dịp" để em mặc theo lễ. */
+  const DIP = {
+    tetduong: ['dau:vm', 'tay:hopqua', 'mat:tim'], tet: ['ao:aodaido', 'tay:lixi', 'dau:hoa', 'ao:baba'], phunu: ['tay:bohoa', 'ao:aodai', 'dau:hoa'], doan: ['ao:codo', 'tay:co', 'dau:bang'],
+    thongnhat: ['ao:codo', 'tay:co'], bacho: ['ao:codo', 'tay:co', 'tay:sach'], thieunhi: ['ao:phep', 'dau:phuthuy', 'tay:dua', 'dau:meo', 'ao:ninja', 'ao:yukata', 'tay:quat', 'tay:bong'],
+    quockhanh: ['ao:codo', 'tay:co', 'tay:cc'], khaigiang: ['ao:thuythu', 'ao:vest', 'tay:sach'], trungthu: ['ao:lan', 'tay:longden', 'dau:meo'], phunuvn: ['tay:bohoa', 'ao:aodai'],
+    nhagiao: ['tay:bohoa', 'ao:aodai', 'ao:vest'], giangsinh: ['ao:noel', 'dau:noel', 'tay:hopqua', 'dau:len'],
+  };
+  const hopDip = (sk, n, id) => !!sk && (DIP[sk] || []).includes(n + ':' + id);
+
+  const API = { PHONG, daMo, nhiemVu, htXong, vaoPhong, KHO, NGAN, norm, pack, valid, ofName, lookOf, owns, wear, buy, find, DO_MAX, DO_XU, doLeft, doDone, doHop, DIP, hopDip };
   global.EduArenaBanCore = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
