@@ -1,0 +1,200 @@
+/* ============================================================
+   css/dashboard-soft.css — giao diện Soft UI cho trang quản lý (ic3-dashboard.html), 12/2026.
+   Nạp SAU mọi CSS khác của trang. Chỉ đổi giao diện: không đổi bố cục HTML, không đổi JS, 0 Firebase.
+   Tinh thần: nền xám ngà, cả ứng dụng là một khung cửa sổ bo tròn nổi nhẹ; thẻ trắng viền mảnh, bóng rất mềm;
+   chữ Inter gọn; một nút chính màu than đậm; màu thương hiệu chỉ còn ở logo, màu dữ liệu giữ cho biểu đồ, nhãn trạng thái.
+   Bỏ bóng đổ màu, chữ tròn Baloo, thẻ nhấc lên khi rê chuột, biểu tượng nhún nhảy.
+   Chỉ ghi đè biến màu trên trang này (theme.css vẫn là nguồn chung của các trang khác).
+   ============================================================ */
+:root {
+  --bg: #e9e8e4;
+  --surface: #f7f6f3;
+  --card: #fdfdfc;
+  --card2: #f1f0ec;
+  --border: #e2e0da;
+  --text: #1d1f23;
+  --muted: #6b6e76;
+  --text-muted: #6b6e76;
+  --purple: #1f2328;           /* nút chính: than đậm */
+  --purple-lt: #ecebe7;        /* nền mục đang chọn, nhãn nhạt */
+  --purple-ink: #1f2328;
+  --accent-purple: #1f2328;
+  --accent-purple-light: #ecebe7;
+  --sidebar-active-bg: #fdfdfc;
+  --input-bg: #f1f0ec;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --soft-line: rgba(28, 28, 24, .07);
+  --soft-shadow: 0 0 0 1px var(--soft-line), 0 1px 2px rgba(28, 28, 24, .04), 0 8px 24px -12px rgba(28, 28, 24, .10);
+  --soft-shadow-hover: 0 0 0 1px rgba(28, 28, 24, .12), 0 1px 2px rgba(28, 28, 24, .05), 0 10px 28px -12px rgba(28, 28, 24, .16);
+  --shadow: var(--soft-shadow);
+  --shadow-card: var(--soft-shadow);
+  --shadow-card-hover: var(--soft-shadow-hover);
+  --shadow-card-inset: inset 0 0 0 1px var(--soft-line);
+  --shadow-btn: 0 0 0 1px var(--soft-line), 0 1px 2px rgba(28, 28, 24, .05);
+  --shadow-btn-active: inset 0 0 0 1px rgba(28, 28, 24, .14);
+  --shadow-neu-raised: var(--soft-shadow);
+  --shadow-neu-pressed: inset 0 0 0 1px rgba(28, 28, 24, .12);
+  --shadow-neu-flat: 0 0 0 1px var(--soft-line);
+  --soft-win: #f7f6f3;         /* nền khung cửa sổ (thanh bên + vùng nội dung) */
+  --soft-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #0f1012;
+  --surface: #17181b;
+  --card: #1e1f23;
+  --card2: #26272c;
+  --border: #2d2e34;
+  --text: #ececea;
+  --muted: #a0a2a9;
+  --text-muted: #a0a2a9;
+  --purple: #3a3c43;           /* nút chính tối: xám than nổi, chữ trắng */
+  --purple-lt: #2a2b31;
+  --purple-ink: #f1f1ef;
+  --accent-purple: #3a3c43;
+  --accent-purple-light: #2a2b31;
+  --sidebar-active-bg: #26272c;
+  --input-bg: #26272c;
+  --soft-line: rgba(255, 255, 255, .07);
+  --soft-shadow: 0 0 0 1px var(--soft-line), 0 8px 24px -12px rgba(0, 0, 0, .6);
+  --soft-shadow-hover: 0 0 0 1px rgba(255, 255, 255, .14), 0 10px 28px -12px rgba(0, 0, 0, .7);
+  --shadow-btn: 0 0 0 1px var(--soft-line);
+  --shadow-btn-active: inset 0 0 0 1px rgba(255, 255, 255, .16);
+  --soft-win: #17181b;
+}
+
+/* ── Chữ: Inter cho cả trang (trước: Nunito thân, Baloo 2 tiêu đề) ── */
+body, button, input, select, textarea { font-family: var(--soft-font); }
+body { background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+.sidebar-logo .logo-text, .topbar-title, .card-title, .reports-header h2, .report-table-header, .settings-card h3, .modal-header h3,
+.chart-card-title, .stat-card .stat-value, .progress-score, .section-title-lg, .btn-create, .search-box input, .filter-btn {
+  font-family: var(--soft-font);
+}
+
+/* ── Khung cửa sổ nổi (màn rộng): thanh bên và vùng nội dung là hai tấm bo tròn trên nền xám ngà ── */
+@media (min-width: 901px) {
+  body { padding: 12px; }
+  body::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: 12px; background: var(--bg); z-index: 95; } /* che phần nội dung cuộn lên trên thanh trên */
+  #sidebar { top: 12px; left: 12px; bottom: 12px; min-height: 0; border-radius: 16px; background: var(--soft-win); box-shadow: var(--soft-shadow); }
+  #main-wrapper { margin-left: 242px; min-height: calc(100vh - 24px); background: var(--soft-win); border-radius: 16px; box-shadow: var(--soft-shadow); }
+  #main-wrapper.sidebar-collapsed { margin-left: 88px; }
+  #topbar { top: 12px; border-radius: 16px 16px 0 0; }
+}
+
+/* ── Thanh bên ── */
+#sidebar { background: var(--soft-win); box-shadow: var(--soft-shadow); }
+[data-theme="dark"] #sidebar { box-shadow: var(--soft-shadow); }
+.sidebar-logo .logo-text { font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--text); }
+.nav-item { color: var(--muted); font-weight: 500; font-size: 14px; border-radius: 10px; padding: 9px 12px; }
+.nav-item .nav-icon { font-size: 15px; width: 18px; text-align: center; opacity: .85; }
+.nav-item:hover { background: rgba(28, 28, 24, .045); color: var(--text); box-shadow: none; }
+[data-theme="dark"] .nav-item:hover { background: rgba(255, 255, 255, .05); }
+.nav-item.active { background: var(--card); color: var(--text); font-weight: 600; box-shadow: var(--shadow-btn); }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-section-label { border-top: 0; margin: 14px 12px 4px; padding-top: 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: none; color: var(--muted); opacity: .85; }
+.user-chip { background: var(--card); box-shadow: var(--shadow-btn); border-radius: 12px; }
+.user-chip:hover { box-shadow: var(--soft-shadow-hover); }
+.user-avatar { background: var(--card2); color: var(--muted); box-shadow: inset 0 0 0 1px var(--soft-line); }
+.user-info strong { font-weight: 600; }
+
+/* ── Thanh trên: phẳng, một đường kẻ mảnh, không vạch màu ── */
+#topbar { background: var(--soft-win); box-shadow: none; border-bottom: 1px solid var(--soft-line); padding: 12px 24px; }
+[data-theme="dark"] #topbar { box-shadow: none; }
+#topbar::before { display: none; }
+.topbar-title { font-size: 17px; font-weight: 650; letter-spacing: -.01em; color: var(--text); }
+.topbar-title i { color: var(--muted); font-size: 15px; margin-right: 2px; }
+#hamburger { color: var(--muted); border-radius: 10px; }
+.pill-link { background: var(--card) !important; color: var(--text) !important; box-shadow: var(--shadow-btn); font-weight: 500; }
+.pill-link:hover { box-shadow: var(--soft-shadow-hover); }
+.theme-toggle { box-shadow: var(--shadow-btn); background: var(--card); }
+
+#content { padding-top: 22px; }
+
+/* ── Nút: một nút chính than đậm, nút phụ trắng viền mảnh ── */
+.btn-create { background: var(--purple); color: #fff; border-radius: 10px; font-weight: 600; font-size: 14px; padding: 10px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+.btn-create:hover { background: color-mix(in srgb, var(--purple) 88%, #fff); box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+.btn-create.btn-create-ghost { background: var(--card); color: var(--text); border: 0; box-shadow: var(--shadow-btn); }
+.btn-create.btn-create-ghost:hover { background: var(--card); color: var(--text); box-shadow: var(--soft-shadow-hover); }
+.reports-header .btn-create, .reports-header a { text-decoration: none; }
+
+/* ── Tìm kiếm, bộ lọc ── */
+.search-box input { background: var(--card); border-radius: 10px; font-weight: 500; box-shadow: var(--shadow-btn); }
+.search-box input:focus { box-shadow: 0 0 0 1px rgba(28, 28, 24, .18), 0 0 0 4px rgba(28, 28, 24, .06); }
+[data-theme="dark"] .search-box input:focus { box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 0 0 4px rgba(255, 255, 255, .06); }
+.filter-btn { background: transparent; box-shadow: none; border-radius: 9px; font-weight: 500; font-size: 14px; padding: 8px 14px; color: var(--muted); }
+.filter-btn:hover { color: var(--text); box-shadow: none; background: rgba(28, 28, 24, .045); }
+.filter-btn.active { background: var(--card); color: var(--text); font-weight: 600; box-shadow: var(--shadow-btn); }
+.filter-group { gap: 2px; padding: 3px; border-radius: 12px; background: var(--card2); }
+.toolbar-count { color: var(--muted); font-weight: 500; }
+
+/* ── Thẻ: trắng, viền mảnh, bóng mềm; không nhấc lên khi rê chuột ── */
+.stat-card, .chart-card, .report-filters, .report-table-wrap, .xs-panel, .settings-card, .shelf-promo-card, .ov-tile, .ov-card {
+  background: var(--card); border-radius: 14px; box-shadow: var(--soft-shadow); border: 0;
+}
+.stat-card:hover, .chart-card:hover { transform: none; box-shadow: var(--soft-shadow-hover); }
+.chart-card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.chart-card-title i { color: var(--muted); margin-right: 4px; }
+
+/* Thẻ số liệu: nhãn nhỏ trên, số to dưới, biểu tượng trong ô vuông nhạt ở góc phải (như mẫu) */
+.stat-card { position: relative; padding: 16px 18px; gap: 4px; animation: none; }
+.stat-card .stat-icon { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; display: grid; place-items: center; margin: 0;
+  border-radius: 9px; background: var(--card2); color: var(--muted); font-size: 14px; animation: none; }
+.stat-card .stat-icon i { color: inherit; }
+.stat-card .stat-label { font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); padding-right: 40px; }
+.stat-card .stat-value { font-size: 28px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+/* Đầu mục Kết quả */
+.reports-header h2 { font-size: 22px; font-weight: 650; letter-spacing: -.015em; }
+.reports-header h2 i { color: var(--muted); font-size: 18px; }
+.report-filter-item label { font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.report-filter-item select, .report-filters select { background: var(--card); border: 0; border-radius: 10px; box-shadow: var(--shadow-btn); font-weight: 500; color: var(--text); }
+.report-table-header { font-size: 15px; font-weight: 600; }
+
+/* Tổng quan của giáo viên (css/teacher-overview.css) */
+.ov-hello { font-size: 24px; font-weight: 650; letter-spacing: -.02em; }
+.ov-card h3 { font-size: 15px; font-weight: 600; }
+.ov-tile-ico { background: var(--card2); color: var(--muted); }
+[data-theme="dark"] .ov-tile-ico { color: var(--muted); }
+.ov-tile b { font-weight: 650; letter-spacing: -.02em; }
+
+/* Lối vào Kệ sách 3D, bảng Đề chung của trường */
+.shelf-promo-icon { background: var(--card2) !important; color: var(--muted) !important; }
+.shelf-promo-title { font-weight: 600; }
+.shelf-promo-cta { background: var(--card); color: var(--text); border: 0; box-shadow: var(--shadow-btn); border-radius: 10px; font-weight: 600; }
+
+/* Công tắc: bật = rãnh đậm, núm trắng (kiểu macOS); tắt = rãnh xám nhạt */
+.toggle-switch { background: var(--card2); box-shadow: inset 0 0 0 1px var(--soft-line); }
+.toggle-switch::after { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .22); }
+.toggle-switch.on { background: #1f2328; }
+.toggle-switch.on::after { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+[data-theme="dark"] .toggle-switch.on { background: #e8e8e5; }
+[data-theme="dark"] .toggle-switch.on::after { background: #1e1f23; }
+
+/* Nút trong thẻ Cài đặt (Sao lưu tất cả dữ liệu): trước chưa có kiểu, hiện nút thô của trình duyệt */
+.settings-card .btn-primary, .settings-card .btn-secondary { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border: 0; border-radius: 10px;
+  font: 600 14px/1.2 var(--soft-font); cursor: pointer; }
+.settings-card .btn-primary { background: var(--purple); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+.settings-card .btn-secondary { background: var(--card); color: var(--text); box-shadow: var(--shadow-btn); }
+.settings-card .btn-primary:hover { background: color-mix(in srgb, var(--purple) 88%, #fff); }
+.settings-card .btn-secondary:hover { box-shadow: var(--soft-shadow-hover); }
+
+/* Thao tác nhanh ở Tổng quan: ô trắng viền mảnh, chữ thường (trước: ô xám chữ đậm màu thương hiệu) */
+.ov-actions a, .ov-actions button { background: var(--card); color: var(--text); box-shadow: var(--shadow-btn); font-weight: 500; }
+[data-theme="dark"] .ov-actions a, [data-theme="dark"] .ov-actions button { color: var(--text); }
+.ov-actions a:hover, .ov-actions button:hover { box-shadow: var(--soft-shadow-hover); }
+.ov-actions i { color: var(--muted); }
+
+/* Soạn đề (css/exam-builder.css): vùng soạn giữa cùng tông xám ngà (trước: xanh nhạt), cột hai bên viền mảnh */
+.eb-root { --eb-stage-bg: #f1f0ec; }
+[data-theme="dark"] .eb-root { --eb-stage-bg: #19191c; }
+.eb-rail, .eb-inspector { border: 0; box-shadow: var(--soft-shadow); }
+
+/* Cài đặt, hộp thoại */
+.settings-card h3, .modal-header h3 { font-weight: 650; letter-spacing: -.01em; }
+.modal, .modal-box, .modal-content { border-radius: 16px; }
+
+/* Tiêu đề lớn */
+.section-title-lg { font-weight: 650; letter-spacing: -.015em; }
+.card-title { font-weight: 600; letter-spacing: -.01em; }
+
+@media (prefers-reduced-motion: reduce) { .stat-card, .chart-card { transition: none; } }
