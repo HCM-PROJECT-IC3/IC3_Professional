@@ -121,9 +121,28 @@ jobs:
   # Kiểm thử trình duyệt thật (Chrome headless có sẵn trên ubuntu-latest) cho trang cũ + app 2.0:
   # số liệu khớp bản cũ, phân quyền, link mở bài, vá chữ thuần, game, 0 request Firestore.
   # KHÔNG gọi Firebase thật (đăng nhập + dữ liệu nhân sự là bản giả ngay trong trình duyệt).
+  # 37 bộ chạy nối tiếp mất ~106 phút → chia 11 máy chạy song song (~10 phút mỗi máy trên máy có card hình):
+  # 4 phần chung chia theo số giây (tests/e2e/run.mjs, E2E_SHARD) + 2 bộ đo mọi trang tách theo cỡ màn (KH_VP, RS_VP).
+  # Repo public: phút chạy Actions miễn phí.
   e2e:
+    name: e2e (${{ matrix.ten }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ten: 'chung 1/4', shard: '1/4' }
+          - { ten: 'chung 2/4', shard: '2/4' }
+          - { ten: 'chung 3/4', shard: '3/4' }
+          - { ten: 'chung 4/4', shard: '4/4' }
+          - { ten: 'khung-hinh 360', bo: khung-hinh, kh_vp: '360', kh_them: '1' }
+          - { ten: 'khung-hinh 740', bo: khung-hinh, kh_vp: '740' }
+          - { ten: 'khung-hinh 1366', bo: khung-hinh, kh_vp: '1366' }
+          - { ten: 'khung-hinh 1920', bo: khung-hinh, kh_vp: '1920' }
+          - { ten: 'responsive 768', bo: responsive, rs_vp: '768' }
+          - { ten: 'responsive 1024', bo: responsive, rs_vp: '1024' }
+          - { ten: 'responsive 1920', bo: responsive, rs_vp: '1920' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -134,27 +153,46 @@ jobs:
       - name: Cài puppeteer-core (không tải Chrome — dùng Chrome của máy CI)
         working-directory: tests/e2e
         run: npm ci --no-audit --no-fund
-      - name: Kiểm thử trình duyệt (11 bộ, mỗi bộ 1 Chrome riêng)
+      - name: Kiểm thử trình duyệt (mỗi bộ 1 Chrome riêng)
         working-directory: tests/e2e
         env:
           CHROME_PATH: /usr/bin/google-chrome
           TZ: UTC
           E2E_SHOTS: ${{ runner.temp }}/e2e-shots
-        run: npm test
-      # 29 trang: không gradient chuyển màu, không mờ kính (backdrop-filter), không animation trang trí chạy mãi,
-      # không glow, không emoji màu trên nút/tiêu đề — giữ giao diện phẳng, nhẹ cho máy phòng tin.
+          E2E_SHARD: ${{ matrix.shard }}
+          E2E_SKIP: ${{ matrix.shard && 'responsive,khung-hinh' || '' }}
+          KH_VP: ${{ matrix.kh_vp }}
+          KH_THEM: ${{ matrix.kh_them }}
+          RS_VP: ${{ matrix.rs_vp }}
+        run: npm test -- ${{ matrix.bo }}
+      - name: Ảnh chụp màn hình khi lỗi
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-shots-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/e2e-shots
+          retention-days: 7
+
+  # 29 trang: không gradient chuyển màu, không mờ kính (backdrop-filter), không animation trang trí chạy mãi,
+  # không glow, không emoji màu trên nút/tiêu đề — giữ giao diện phẳng, nhẹ cho máy phòng tin.
+  ui-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+      - name: Cài puppeteer-core
+        working-directory: tests/e2e
+        run: npm ci --no-audit --no-fund
       - name: Giao diện phẳng + nhẹ (không "kiểu AI", không hiệu ứng gây giật)
         working-directory: tests/e2e
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: node ui-audit.mjs --strict
-      - name: Ảnh chụp màn hình khi lỗi
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-shots
-          path: ${{ runner.temp }}/e2e-shots
-          retention-days: 7
 
   # Ảnh Docker của máy chủ trường: build + chạy thử (không đẩy đi đâu).
   docker:
