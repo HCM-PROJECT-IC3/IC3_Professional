@@ -34,7 +34,7 @@
     return (xuong = { sc, bong, cam: new T.PerspectiveCamera(15, .62, .5, 30), phoi: L.phoi });
   }
   function ngam(kieu, w, h, lon) {
-    const x = phongChup(), P = S3.phuVe(), c = x.cam, dau = kieu === 'dau', nua = kieu === 'nua', cao = dau ? (lon ? .54 : .42) : nua ? .84 : 1.50, y = dau ? (lon ? 1.165 : 1.185) : nua ? .87 : .70, /* dau học sinh (26/12/2026): đầu anime nhỏ hơn nên khung chụp sát hơn, mặt to rõ trên thẻ */ D = cao / 2 / Math.tan(c.fov * Math.PI / 360); /* nua: nửa người trên, thấy rõ đồ cầm tay */
+    const x = phongChup(), P = S3.phuVe(), c = x.cam, dau = kieu === 'dau', nua = kieu === 'nua', cao = dau ? (lon ? .60 : .58) : nua ? .98 : lon ? 1.86 : 1.62, y = dau ? (lon ? 1.40 : 1.20) : nua ? .92 : lon ? .86 : .745, /* dau học sinh (26/12/2026): đầu anime nhỏ hơn nên khung chụp sát hơn, mặt to rõ trên thẻ */ D = cao / 2 / Math.tan(c.fov * Math.PI / 360); /* nua: nửa người trên, thấy rõ đồ cầm tay */
     c.aspect = w / h; c.position.set(0, y + (dau ? .03 : nua ? .10 : .22), D); c.lookAt(0, y, 0); c.updateProjectionMatrix(); x.bong.visible = !dau && !nua;
     if (P.cv.width !== w || P.cv.height !== h) { P.ren.setPixelRatio(1); P.ren.setSize(w, h, false); }
     P.ren.toneMappingExposure = x.phoi; return x;
@@ -43,7 +43,7 @@
   let dangChup = false;
   function mot(v) {
     const w = v.kieu === 'dau' ? 220 : v.kieu === 'nua' ? 240 : 250, h = v.kieu === 'dau' ? 220 : v.kieu === 'nua' ? 260 : 406, x = ngam(v.kieu, w, h, v.lon), P = S3.phuVe(), n = S3.nguoi(v.look, { lon: v.lon, hat: 5 });
-    n.quay(v.xoay, true); for (let i = 0; i < 30; i++) n.khung(.05); n.chopMi(0);
+    n.tinh = true; /* ảnh chụp: không bắt trúng lúc đang gãi đầu */ n.quay(v.xoay, true); for (let i = 0; i < 30; i++) n.khung(.05); n.chopMi(0);
     x.sc.add(n.goc); P.ren.render(x.sc, x.cam); const a = P.cv.toDataURL('image/webp', .9); n.bo(); return a;
   }
   function chay() {

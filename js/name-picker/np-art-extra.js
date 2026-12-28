@@ -68,10 +68,7 @@
   const ball = () => `<svg class="np-fball" viewBox="0 0 30 30" aria-hidden="true">${vol(`<circle cx="15" cy="15" r="13" fill="#fff" stroke="${INK}" stroke-width="2"/>`, 'npSph')}
     <path d="M15 9l5 3.6-1.9 5.9h-6.2L10 12.6z" fill="${INK}"/><path d="M15 9V3M20 12.6l5.6-2M18.1 18.5l3.4 5M11.9 18.5l-3.4 5M10 12.6l-5.6-2" stroke="${INK}" stroke-width="1.6"/></svg>`;
   /** Thủ môn = học sinh mặc áo xanh lá, găng vàng. */
-  const goalie = () => A.kid(6).replace(/fill="#fff" stroke/g, 'fill="#22b573" stroke').replace(/fill="#dfe6f3"/g, 'fill="#17925a"')
-    .replace(/fill="#e23b2e"/g, 'fill="#22b573"').replace(/fill="#d22f22"/g, 'fill="#22b573"').replace(/fill="#24408c"/g, 'fill="#1d2b3a"')
-    .replace(/<circle cx="(13\.5|50\.5)" cy="61" r="3\.6" fill="[^"]+"/g, '<circle cx="$1" cy="61" r="5.2" fill="#ffd21f"')
-    .replace('class="np-kid"', 'class="np-kid np-goalie"');
+  const goalie = () => global.EduArenaBan.kid(6, { vai: 'thumon' });
   /** Đèn giao thông có mắt — "người canh" của Đèn xanh đèn đỏ (CSS .is-red / .is-green bật đèn). */
   const light = () => `<svg class="np-tlight" viewBox="0 0 70 190" aria-hidden="true"><g ${ol(2.4)}>
     ${vol(`<rect x="31" y="96" width="8" height="90" fill="#6b7280"/>`, 'npCyl')}<rect x="18" y="182" width="34" height="7" rx="3" fill="#4b5563"/>
@@ -79,8 +76,7 @@
     <circle class="np-lamp np-lamp-r" cx="35" cy="26" r="11" fill="#5a2626"/><circle class="np-lamp np-lamp-y" cx="35" cy="53" r="11" fill="#5a4a1e"/><circle class="np-lamp np-lamp-g" cx="35" cy="80" r="11" fill="#1e4a2e"/></g>
     <g class="np-tlight-eyes"><ellipse cx="29" cy="25" rx="2.6" ry="3.4" fill="#fff"/><ellipse cx="41" cy="25" rx="2.6" ry="3.4" fill="#fff"/><circle class="np-pupil" cx="29" cy="26" r="1.5" fill="#1a1a1a"/><circle class="np-pupil" cx="41" cy="26" r="1.5" fill="#1a1a1a"/></g></svg>`;
   /** Người bịt mắt: học sinh có khăn đỏ che mắt (CSS .np-seeker giữ dáng đứng, dang tay dò đường). */
-  const seeker = () => A.kid(9).replace(/<\/svg>\s*$/, `<g class="np-blindfold"><path d="M12.5 21q19.5-5 39 0v10q-19.5-5-39 0z" fill="#e23b2e" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M13 23l-9-5 1 9zM13 28l-8 6 9 1z" fill="#c62e22" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/></g></svg>`).replace('class="np-kid"', 'class="np-kid np-seeker-kid"');
+  const seeker = () => global.EduArenaBan.kid(9, { vai: 'bitmat' });
 
   const ICON = {
     bee: () => bee(),

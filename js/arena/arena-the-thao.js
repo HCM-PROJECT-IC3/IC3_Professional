@@ -11,7 +11,7 @@
   if (!A || !C || !K || !BC) return;
   const esc = A.esc, kep = (v, a, b) => Math.max(a, Math.min(b, v)), CHU = 'ABCDEF';
   const reduced = () => { try { return global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }, chamTay = () => global.matchMedia('(pointer: coarse)').matches;
-  const BAN = { de: 'duoi.a.theduc', vua: 'dinh.c.theduc', kho: 'ngan.c.codo' };
+  const BAN = { de: 'duoi.a.congnghe.lencn', vua: 'dinh.c.theduc.bang', kho: 'ngan.c.truot' };
   // hua: ghi trên câu hỏi; dung, sai: lượt vừa được gì
   const LOI = {
     ro: { hua: 'Đúng thì em được ném 3 quả.', dung: 'Đúng. Em được ném 3 quả.', sai: 'Chưa đúng, em được ném 1 quả.', ra: 'Ra ném bóng', vao: 'Em ném bóng' },
