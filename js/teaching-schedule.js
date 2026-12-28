@@ -538,6 +538,97 @@
     set('weekNextBtn', i < 0 || i >= ids.length - 1);
     set('weekTodayBtn', !ids.length || pickDefaultWeekKey(state.weeks) === ids[i]);
   }
+  // ---- Nhắc tuần mới (thanh trên Lịch tuần) — chỉ đọc state đã tải: 0 lượt Firebase ----
+  /** Thứ 2 'YYYY-MM-DD' cộng n tuần. */
+  function addWeeks(iso, n) {
+    const d = parseIsoDate(iso);
+    d.setDate(d.getDate() + 7 * n);
+    return isoDate(d);
+  }
+  const weekByMonday = (mon) => state.weeks.find((w) => M.mondayOfWeek(w.id, w.label) === mon);
+  /** Tuần gần nhất TRƯỚC Thứ 2 `mon` (để sao chép lịch). */
+  const weekBefore = (mon) => state.weeks.filter((w) => M.mondayOfWeek(w.id, w.label) < mon).pop();
+  const ALERT_HIDE_KEY = 'ts_week_alert_hide';
+  function renderWeekAlert() {
+    const box = document.getElementById('weekAlert');
+    if (!box || !state.role) return;
+    const today = M.todayWeekKey();
+    const dow = new Date().getDay();
+    const next = addWeeks(today, 1);
+    const cur = weekByMonday(today);
+    const isAdmin = state.role === 'admin';
+    let msg = '', btns = '', key = '';
+    if (!cur) {
+      key = 'cur:' + today;
+      msg = `Tuần ${M.labelFromMonday(today)} chưa được tạo.`;
+      btns = isAdmin ? `<button type="button" class="btn btn-primary" data-wa="create" data-mon="${today}"><i class="fa-solid fa-clone" aria-hidden="true"></i> Tạo tuần này</button>` : '';
+      if (!isAdmin) msg += ' Báo Admin tạo tuần mới để nhập lịch.';
+    } else if (isAdmin && (dow === 5 || dow === 6 || dow === 0) && !weekByMonday(next)) {
+      key = 'next:' + next;
+      msg = `Tuần sau (${M.labelFromMonday(next)}) chưa được tạo.`;
+      btns = `<button type="button" class="btn btn-primary" data-wa="create" data-mon="${next}"><i class="fa-solid fa-clone" aria-hidden="true"></i> Tạo tuần sau</button>`;
+    } else if (state.currentWeekKey === cur.id && state.teachers.length) {
+      const daysOf = (code) => (state.schedulesByTeacher[code] && state.schedulesByTeacher[code].days) || null;
+      if (isTeacherRole()) {
+        const me = state.myTeacherCode;
+        if (me && !M.hasAnySchedule(daysOf(me))) {
+          key = 'me:' + today;
+          msg = 'Bạn chưa nhập lịch tuần này.';
+          btns = `<button type="button" class="btn btn-primary" data-wa="edit"><i class="fa-solid fa-pen" aria-hidden="true"></i> Nhập lịch</button>`
+            + (weekBefore(today) ? `<button type="button" class="btn btn-secondary" data-wa="copy"><i class="fa-solid fa-clone" aria-hidden="true"></i> Chép từ tuần trước</button>` : '');
+        }
+      } else {
+        const missing = state.teachers.filter((t) => !M.hasAnySchedule(daysOf(t.code)));
+        if (missing.length) {
+          key = 'miss:' + today + ':' + missing.length;
+          const names = missing.slice(0, 4).map((t) => t.name).join(', ');
+          msg = `${missing.length} giáo viên chưa có lịch tuần này: ${names}${missing.length > 4 ? '…' : ''}`;
+          btns = `<button type="button" class="btn btn-secondary" data-wa="missing"><i class="fa-solid fa-id-card" aria-hidden="true"></i> Xem GV chưa có lịch</button>`;
+        }
+      }
+    }
+    let hidden = '';
+    try { hidden = sessionStorage.getItem(ALERT_HIDE_KEY) || ''; } catch (e) { /* bỏ qua */ }
+    if (!msg || hidden === key) { box.classList.add('force-hide'); box.innerHTML = ''; return; }
+    box.dataset.key = key;
+    box.innerHTML = `<i class="fa-solid fa-calendar-day wa-ico" aria-hidden="true"></i><span class="wa-msg">${esc(msg)}</span><span class="wa-btns">${btns}</span>`
+      + '<button type="button" class="wa-close" data-wa="hide" aria-label="Ẩn nhắc này" title="Ẩn đến khi mở lại trang">✕</button>';
+    box.classList.remove('force-hide');
+  }
+  document.getElementById('weekAlert')?.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-wa]');
+    if (!b) return;
+    const act = b.dataset.wa;
+    if (act === 'hide') {
+      try { sessionStorage.setItem(ALERT_HIDE_KEY, e.currentTarget.dataset.key || ''); } catch (err) { /* bỏ qua */ }
+      renderWeekAlert();
+    } else if (act === 'create') {
+      openNewWeekModal(b.dataset.mon);
+    } else if (act === 'edit') {
+      openSchedModal(state.myTeacherCode);
+    } else if (act === 'copy') {
+      const prev = weekBefore(M.todayWeekKey());
+      if (!prev) return;
+      b.disabled = true;
+      try {
+        const days = await teacherWeekDays(state.myTeacherCode, prev.id); // ≤ 1 lượt đọc (bản đệm thì 0)
+        if (!M.hasAnySchedule(days)) { toast(`Tuần ${prev.label || prev.id} bạn cũng chưa có lịch.`); return; }
+        openSchedModal(state.myTeacherCode, days);
+        toast(`Đã chép lịch tuần ${prev.label || prev.id}. Sửa chỗ khác rồi bấm Lưu.`);
+      } catch (err) {
+        toast(friendlyError(err));
+      } finally {
+        b.disabled = false;
+      }
+    } else if (act === 'missing') {
+      const chk = document.getElementById('onlyMissingChk');
+      if (chk && !chk.checked) chk.checked = true;
+      const cardsBtn = document.querySelector('#viewToggle [data-view="cards"]');
+      if (cardsBtn && state.viewMode !== 'cards') cardsBtn.click();
+      else renderWeeklyTab();
+    }
+  });
+
   document.getElementById('weekPrevBtn')?.addEventListener('click', () => stepWeek(-1));
   document.getElementById('weekNextBtn')?.addEventListener('click', () => stepWeek(1));
   document.getElementById('weekTodayBtn')?.addEventListener('click', () => stepWeek(0));
@@ -630,14 +721,78 @@
 
   // Chuyển "Tổng quan" ⇄ "Thẻ" — điều phối đào tạo cần thấy CẢ ĐỘI
   // cùng lúc (tổng quan) hoặc đọc/sửa chi tiết TỪNG giáo viên (thẻ).
+  function setViewMode(mode) {
+    document.querySelectorAll('#viewToggle .view-toggle-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === mode));
+    state.viewMode = mode;
+    document.getElementById('weeklyDashboard')?.classList.toggle('force-hide', mode !== 'dashboard');
+    document.getElementById('weeklyCardsWrap')?.classList.toggle('force-hide', mode !== 'cards');
+    document.getElementById('weeklyDayWrap')?.classList.toggle('force-hide', mode !== 'day');
+  }
   document.getElementById('viewToggle')?.addEventListener('click', (e) => {
     const btn = e.target.closest('.view-toggle-btn');
     if (!btn || btn.classList.contains('active')) return;
-    document.querySelectorAll('.view-toggle-btn').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.viewMode = btn.dataset.view;
-    document.getElementById('weeklyDashboard')?.classList.toggle('force-hide', state.viewMode !== 'dashboard');
-    document.getElementById('weeklyCardsWrap')?.classList.toggle('force-hide', state.viewMode !== 'cards');
+    setViewMode(btn.dataset.view);
+    renderWeeklyTab();
+  });
+  // Điện thoại: bảng Tổng quan phải kéo ngang → mở sẵn "Theo ngày" (vẫn đổi lại được).
+  if (window.matchMedia && window.matchMedia('(max-width: 700px)').matches) setViewMode('day');
+
+  // ---- "Theo ngày": 1 Thứ, mỗi GV có lịch hôm đó 1 thẻ Sáng/Chiều (chữ ≥ 14px, không kéo ngang) ----
+  function daySessionHtml(code, d, s, sess) {
+    const off = !!(sess && M.isNonTeachingType(sess.type));
+    const codes = off ? [] : Array.from(new Set([...ownPeriodClassCodes(sess), ...classCodesFor(code, d, s)]));
+    const type = sess && sess.type;
+    if (!type && !codes.length) return '';
+    const suffix = type ? (typeColorSuffix(type) || 'prep') : 'main';
+    const schools = type ? M.splitLocations(sess.location) : [];
+    return `<div class="tc-chip ${suffix} dv-sess"><span class="dv-when">${M.SESSION_LABELS[s]}</span>`
+      + `<span class="dv-type">${esc(type || 'Lớp đang dạy')}</span>`
+      + (codes.length ? `<span class="dv-lop">Lớp ${esc(codes.join(', '))}</span>` : '')
+      + schools.map((x) => `<span class="dv-school">${esc(x)}</span>`).join('') + '</div>';
+  }
+  function renderDayView(teachers, daysOf) {
+    const wk = state.currentWeekKey;
+    if (!state.dayPick) {
+      const td = new Date().getDay() + 1; // Thứ 2 = 2 … Thứ 7 = 7; Chủ nhật → Thứ 2
+      state.dayPick = M.todayWeekKey() === realKey(wk) && td >= 2 && td <= 7 ? td : 2;
+    }
+    const pick = state.dayPick;
+    const busyOn = (t, d) => M.SESSIONS.some((s) => daySessionHtml(t.code, d, s, (daysOf(t)[String(d)] || M.emptyDay())[s]));
+    document.getElementById('dayTabs').innerHTML = M.WEEKDAYS.map((d) => {
+      const date = dateForWeekdayLocal(wk, d);
+      const n = teachers.filter((t) => busyOn(t, d)).length;
+      return `<button type="button" class="dv-tab${d === pick ? ' active' : ''}" role="tab" aria-selected="${d === pick}" data-day="${d}">`
+        + `<b>${M.WEEKDAY_LABELS[d]}</b><span>${date.getDate()}/${date.getMonth() + 1}</span><small>${n} GV</small></button>`;
+    }).join('');
+    const me = isTeacherRole() ? state.myTeacherCode : '';
+    const ordered = me ? teachers.filter((t) => t.code === me).concat(teachers.filter((t) => t.code !== me)) : teachers;
+    const busy = [], free = [];
+    ordered.forEach((t) => {
+      const day = daysOf(t)[String(pick)] || M.emptyDay();
+      const rows = M.SESSIONS.map((s) => daySessionHtml(t.code, pick, s, day[s])).join('');
+      (rows ? busy : free).push({ t, rows });
+    });
+    const card = ({ t, rows }) => {
+      const canEdit = canEditTeacherRow(t.code);
+      return `<div class="dv-card${t.code === me ? ' is-me' : ''}">
+        <div class="dv-head"><span class="dv-name">${esc(t.name)}${t.code === me ? ' <small>(bạn)</small>' : ''}</span>
+          ${canEdit ? `<button type="button" class="btn btn-ghost dv-edit" data-edit-sched="${esc(t.code)}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Sửa</button>` : ''}</div>
+        ${rows}</div>`;
+    };
+    const date = dateForWeekdayLocal(wk, pick);
+    let html = busy.length ? busy.map(card).join('')
+      : `<div class="empty-cell">${M.WEEKDAY_LABELS[pick]} ${date.getDate()}/${date.getMonth() + 1}: chưa ai có lịch.</div>`;
+    if (busy.length && free.length) {
+      html += `<details class="dv-free"><summary>Không có lịch hôm nay: ${free.length} giáo viên</summary><p>${esc(free.map((x) => x.t.name).join(', '))}</p></details>`;
+    }
+    const list = document.getElementById('dayList');
+    list.innerHTML = html;
+    list.querySelectorAll('[data-edit-sched]').forEach((b) => b.addEventListener('click', () => openSchedModal(b.dataset.editSched)));
+  }
+  document.getElementById('dayTabs')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-day]');
+    if (!b) return;
+    state.dayPick = Number(b.dataset.day);
     renderWeeklyTab();
   });
 
@@ -648,9 +803,12 @@
     // dụng ngay trong vòng lặp render bên dưới.
     const cardsContainer = document.getElementById('weeklyCards');
     const progressBar = document.getElementById('weekProgressBar');
+    renderWeekAlert();
     if (!state.currentWeekKey) {
       const msg = '<div class="empty-cell">Chưa có tuần nào. Bấm "Tuần mới" hoặc "Nhập lịch".</div>';
       cardsContainer.innerHTML = msg;
+      const dayList = document.getElementById('dayList');
+      if (dayList) { dayList.innerHTML = msg; document.getElementById('dayTabs').innerHTML = ''; }
       document.getElementById('dashMatrixBody').innerHTML = `<tr><td colspan="8" class="empty-cell">${msg.replace(/<[^>]+>/g, '')}</td></tr>`;
       if (progressBar) progressBar.classList.add('force-hide');
       return;
@@ -681,6 +839,10 @@
 
     if (state.viewMode === 'dashboard') {
       renderDashboardView(teachers, daysOf);
+      return;
+    }
+    if (state.viewMode === 'day') {
+      renderDayView(teachers, daysOf);
       return;
     }
 
@@ -974,7 +1136,12 @@
     if (!window.EduTeachingSchedulePdf) { toast('Chưa tải được thư viện xuất PDF, kiểm tra mạng rồi thử lại.'); return; }
     try {
       const extra = computeExtraWeekEvidence();
-      const extraWeek = extra ? { days: await fetchExtraWeekDaysFor(teacherCode, extra), weekLabel: extra.label } : null;
+      const extraRaw = extra ? await teacherWeekDays(teacherCode, extra.weekKey) : null;
+      const extraWeek = extra ? { days: clippedDaysForWeek(extraRaw, extra.weekKey, [extra.range], M), weekLabel: extra.label } : null;
+      const wks = [state.currentWeekKey].concat(extra ? [extra.weekKey] : []);
+      const issues = M.exportIssues(issueEntries([wholeWeekRange(state.currentWeekKey)].concat(extra ? [extra.range] : []), wks,
+        (wk) => (wk === state.currentWeekKey ? days : extraRaw)), leaveLinesFor(t.code || teacherCode));
+      if (!(await confirmExportIssues([{ name: t.name, issues }]))) return;
       window.EduTeachingSchedulePdf.exportOne(t, days, week ? (week.label || week.id) : state.currentWeekKey, M, extraWeek);
     } catch (err) {
       console.error('[Lịch giảng dạy] Lỗi khi xuất PDF:', err);
@@ -1033,10 +1200,6 @@
     const box = RC ? await RC.read('doc:schedule:' + id, load) : await load();
     return (box && box.v && box.v.days) || M.emptyDays();
   }
-  async function fetchExtraWeekDaysFor(teacherCode, extra) {
-    const rawDays = await teacherWeekDays(teacherCode, extra.weekKey);
-    return clippedDaysForWeek(rawDays, extra.weekKey, [extra.range], M);
-  }
 
   /** Danh sách giáo viên ĐANG HIỂN THỊ ở "Thẻ"/"Tổng quan" của tuần
    * đang chọn (đã áp đúng bộ lọc tìm kiếm + "chỉ hiện GV chưa có lịch"
@@ -1073,11 +1236,11 @@
     try {
       const extra = computeExtraWeekEvidence();
       let fullList = list;
+      const rawDaysByTeacher = new Map();
       if (extra) {
         // Tải MỘT LẦN cho cả tuần cuối tháng (dùng chung cho mọi giáo viên
         // trong danh sách), không lặp lại 1 query/GV.
         const rows = await weekRowsForExport(extra.weekKey);
-        const rawDaysByTeacher = new Map();
         rows.forEach((r) => rawDaysByTeacher.set(r.teacherCode, r.days));
         fullList = list.map(({ teacher, days }) => ({
           teacher,
@@ -1085,6 +1248,13 @@
           extraDays: clippedDaysForWeek(rawDaysByTeacher.get(teacher.code) || M.emptyDays(), extra.weekKey, [extra.range], M),
         }));
       }
+      const ranges = [wholeWeekRange(state.currentWeekKey)].concat(extra ? [extra.range] : []);
+      const wks = [state.currentWeekKey].concat(extra ? [extra.weekKey] : []);
+      const groups = list.map(({ teacher, days }) => ({
+        name: teacher.name,
+        issues: M.exportIssues(issueEntries(ranges, wks, (wk) => (wk === state.currentWeekKey ? days : rawDaysByTeacher.get(teacher.code))), leaveLinesFor(teacher.code)),
+      }));
+      if (!(await confirmExportIssues(groups))) return;
       window.EduTeachingSchedulePdf.exportMany(fullList, weekLabel, M, extra ? extra.label : undefined);
     } catch (err) {
       console.error('[Lịch giảng dạy] Lỗi khi xuất PDF tất cả:', err);
@@ -1269,6 +1439,74 @@
     });
   }
 
+  // ---- Soát lỗi trước khi xuất PDF (0 lượt Firebase: chỉ đọc lịch vừa tải để xuất) ----
+  /** Đơn nghỉ phép (lưu trên máy, tab Nghỉ phép) — chỉ áp cho lịch của CHÍNH người đang dùng máy. */
+  function leaveLinesFor(code) {
+    const L = window.EduTeachingLeave;
+    const mine = state.myTeacherCode || (L && L.code && L.code());
+    return L && code && code === mine ? L.lines() : [];
+  }
+  /** Mỗi tuần (Thứ 2 thật) giao với `ranges` → { weekKey, days, missing, dates } cho M.exportIssues.
+   *  Tuần chưa có trong hệ thống vẫn có mặt (missing) để báo "tuần này chưa được tạo". */
+  function issueEntries(ranges, weekKeys, daysOf) {
+    if (!ranges.length) return [];
+    const loaded = new Map(weekKeys.map((wk) => [realKey(wk), wk]));
+    const start = new Date(Math.min(...ranges.map((r) => r.start.getTime())));
+    const end = new Date(Math.max(...ranges.map((r) => r.end.getTime())));
+    const mon = new Date(start.getFullYear(), start.getMonth(), start.getDate() - ((start.getDay() + 6) % 7));
+    const out = [];
+    for (; mon <= end; mon.setDate(mon.getDate() + 7)) {
+      const dates = [];
+      for (let i = 0; i < 6; i++) {
+        const x = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+        if (dateInAnyRange(x, ranges)) dates.push(isoDate(x));
+      }
+      if (!dates.length) continue;
+      const wk = loaded.get(isoDate(mon));
+      out.push({ weekKey: isoDate(mon), days: wk ? daysOf(wk) : null, missing: !wk, dates });
+    }
+    return out;
+  }
+  /** Khoảng Thứ 2–Thứ 7 của 1 tuần (PDF Lịch giảng dạy in cả tuần). */
+  function wholeWeekRange(wk) {
+    return { start: dateForWeekdayLocal(wk, 2), end: dateForWeekdayLocal(wk, 7) };
+  }
+  /** groups: [{ name, issues }] → hiện hộp "Soát trước khi xuất" nếu có lỗi. Trả về true = xuất tiếp. */
+  let exportCheckResolve = null;
+  function confirmExportIssues(groups) {
+    const bad = groups.filter((g) => g.issues.length);
+    if (!bad.length) return Promise.resolve(true);
+    const overlay = document.getElementById('exportCheckModalOverlay');
+    if (!overlay) return Promise.resolve(true);
+    // Giáo viên chỉ có dòng "chưa nhập lịch" → gộp 1 dòng tên, đỡ dài khi xuất cả đội
+    const onlyEmpty = bad.filter((g) => g.issues.every((x) => x.kind === 'tuan-trong'));
+    const rest = bad.filter((g) => !onlyEmpty.includes(g));
+    const MAX = 8;
+    const block = (g) => `<div class="xc-group">${groups.length > 1 ? `<b>${esc(g.name)}</b>` : ''}<ul>${g.issues.slice(0, MAX).map((x) => `<li class="xc-${esc(x.kind)}">${esc(x.text)}</li>`).join('')}${g.issues.length > MAX ? `<li>… và ${g.issues.length - MAX} chỗ khác</li>` : ''}</ul></div>`;
+    let html = rest.map(block).join('');
+    if (onlyEmpty.length && groups.length > 1) html += `<div class="xc-group"><b>Chưa có lịch trong khoảng này (${onlyEmpty.length} giáo viên)</b><p>${esc(onlyEmpty.map((g) => g.name).join(', '))}</p></div>`;
+    else html += onlyEmpty.map(block).join('');
+    const total = bad.reduce((n, g) => n + g.issues.length, 0);
+    document.getElementById('exportCheckSummary').textContent = groups.length > 1
+      ? `${bad.length}/${groups.length} giáo viên có ${total} chỗ cần xem lại.`
+      : `Có ${total} chỗ cần xem lại trước khi xuất.`;
+    document.getElementById('exportCheckList').innerHTML = html;
+    overlay.classList.add('show');
+    return new Promise((resolve) => { exportCheckResolve = resolve; });
+  }
+  function closeExportCheck(go) {
+    document.getElementById('exportCheckModalOverlay').classList.remove('show');
+    const r = exportCheckResolve;
+    exportCheckResolve = null;
+    if (r) r(go);
+  }
+  document.getElementById('exportCheckGoBtn')?.addEventListener('click', () => closeExportCheck(true));
+  document.getElementById('exportCheckBackBtn')?.addEventListener('click', () => closeExportCheck(false));
+  document.getElementById('exportCheckCloseBtn')?.addEventListener('click', () => closeExportCheck(false));
+  document.getElementById('exportCheckModalOverlay')?.addEventListener('click', (e) => {
+    if (e.target.id === 'exportCheckModalOverlay') closeExportCheck(false);
+  });
+
   // ---- Modal chọn/sửa 2 khoảng ngày trước khi xuất -----------------
   let congTacRangePendingRun = null; // (ranges) => Promise<void>|void — set khi mở modal, chạy khi bấm "Xuất PDF"
   function openCongTacRangeModal(run) {
@@ -1327,6 +1565,8 @@
         const daysList = await Promise.all(weekKeys.map((wk) => teacherWeekDays(code, wk)));
         weekKeys.forEach((wk, i) => byWeek.set(wk, new Map([[code, daysList[i]]])));
         const weekEntries = weekEntriesFromByWeek(byWeek, weekKeys, code, ranges);
+        const issues = M.exportIssues(issueEntries(ranges, weekKeys, (wk) => byWeek.get(wk).get(code)), leaveLinesFor(code));
+        if (!(await confirmExportIssues([{ name: t.name, issues }]))) return;
         window.EduCongTacPdf.exportOne(t, weekEntries, M);
       } catch (err) {
         console.error('[Lịch giảng dạy] Lỗi khi xuất Phiếu công tác:', err);
@@ -1355,6 +1595,11 @@
           teacher,
           weekEntries: weekEntriesFromByWeek(byWeek, weekKeys, teacher.code, ranges),
         }));
+        const groups = list.map(({ teacher }) => ({
+          name: teacher.name,
+          issues: M.exportIssues(issueEntries(ranges, weekKeys, (wk) => (byWeek.get(wk) && byWeek.get(wk).get(teacher.code)) || M.emptyDays()), leaveLinesFor(teacher.code)),
+        }));
+        if (!(await confirmExportIssues(groups))) return;
         window.EduCongTacPdf.exportMany(fullList, M, weekLabel);
       } catch (err) {
         console.error('[Lịch giảng dạy] Lỗi khi xuất PDF tất cả Phiếu công tác:', err);
@@ -1366,15 +1611,17 @@
   // ------------------------------------------------------------
   // MODAL: LƯỚI LỊCH TUẦN CỦA 1 GIÁO VIÊN
   // ------------------------------------------------------------
-  function openSchedModal(teacherCode) {
+  /** preset: `days` chép từ tuần khác (thanh nhắc "Chép từ tuần trước") — hiện làm bản nháp, chỉ ghi khi bấm Lưu. */
+  function openSchedModal(teacherCode, preset) {
     const t = state.teachers.find((x) => x.id === teacherCode);
     if (!t) return;
     if (!state.currentWeekKey) { toast('Hãy chọn 1 tuần trước.'); return; }
     schedModalTeacherCode = teacherCode;
     const existing = state.schedulesByTeacher[teacherCode];
     // Deep clone để sửa trong modal KHÔNG ảnh hưởng state cho tới khi bấm Lưu.
-    schedModalDraftDays = JSON.parse(JSON.stringify((existing && existing.days) || M.emptyDays()));
-    schedModalSavedJson = JSON.stringify(schedModalDraftDays);
+    const saved = JSON.stringify((existing && existing.days) || M.emptyDays());
+    schedModalDraftDays = JSON.parse(preset ? JSON.stringify(preset) : saved);
+    schedModalSavedJson = saved;
     schedQuickUndo = null;
 
     const week = state.weeks.find((w) => w.id === state.currentWeekKey);
@@ -1735,15 +1982,18 @@
   // SAO CHÉP lịch từ 1 tuần đã có sang tuần mới (giáo viên dạy lặp lại lịch
   // theo tuần chỉ cần sửa phần thay đổi thay vì nhập lại từ đầu/qua Excel).
   // ============================================================
-  function openNewWeekModal() {
+  /** preset: Thứ 2 'YYYY-MM-DD' (từ thanh nhắc tuần mới) → điền sẵn ngày, nhãn, chép từ tuần liền trước. */
+  function openNewWeekModal(preset) {
     const dateInput = document.getElementById('f-week-date');
     const labelInput = document.getElementById('f-week-label');
     const cloneSel = document.getElementById('f-week-clone');
-    dateInput.value = '';
-    labelInput.value = '';
+    const mon = typeof preset === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(preset) ? preset : '';
+    dateInput.value = mon;
+    labelInput.value = mon ? M.labelFromMonday(mon) : '';
     // Mặc định chọn tuần đang xem — trường hợp phổ biến nhất là "nhân bản
     // tuần vừa xong sang tuần kế tiếp".
-    M.fillWeekSelect(cloneSel, state.weeks, state.currentWeekKey || '', { head: '<option value="">-- Để trống, không sao chép --</option>' });
+    const src = mon ? ((weekBefore(mon) || {}).id || '') : (state.currentWeekKey || '');
+    M.fillWeekSelect(cloneSel, state.weeks, src, { head: '<option value="">-- Để trống, không sao chép --</option>' });
     document.getElementById('newWeekModalOverlay').classList.add('show');
   }
   function closeNewWeekModal() {

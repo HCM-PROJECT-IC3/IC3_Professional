@@ -61,6 +61,7 @@
           <div class="view-toggle" id="viewToggle" role="tablist">
             <button type="button" class="view-toggle-btn active" data-view="dashboard"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Tổng quan</button>
             <button type="button" class="view-toggle-btn" data-view="cards"><i class="fa-solid fa-id-card" aria-hidden="true"></i> Thẻ</button>
+            <button type="button" class="view-toggle-btn" data-view="day"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Theo ngày</button>
           </div>
 
           <div class="sidebar-group">
@@ -103,6 +104,8 @@
         </div>
 
         <div class="week-progress-bar force-hide" id="weekProgressBar"></div>
+        <!-- Nhắc tuần mới: tuần này/tuần sau chưa tạo, GV chưa nhập lịch (renderWeekAlert, 0 lượt đọc thêm). -->
+        <div class="week-alert force-hide" id="weekAlert" role="status"></div>
       </div>
 
       <div class="weekly-main">
@@ -125,6 +128,12 @@
             </table>
           </div>
           <p class="dash-note"><span class="dash-chip main">4.4</span> Dạy chính (ghi mã lớp) · loại khác ghi tên trong ô · rê chuột xem đủ</p>
+        </div>
+
+        <!-- Theo ngày: chọn 1 Thứ, mỗi giáo viên có lịch hôm đó 1 thẻ Sáng/Chiều. Điện thoại mở sẵn chế độ này. -->
+        <div class="weekly-day force-hide" id="weeklyDayWrap">
+          <div class="dv-tabs" id="dayTabs" role="tablist" aria-label="Chọn ngày"></div>
+          <div class="dv-list" id="dayList"></div>
         </div>
 
         <!-- Thẻ: mỗi giáo viên 1 thẻ, lưới tự xuống dòng. -->
@@ -554,6 +563,25 @@
     <div class="modal-footer">
       <button type="button" class="btn btn-ghost" id="congTacRangeCancelBtn">Huỷ</button>
       <button type="button" class="btn btn-primary" id="congTacRangeConfirmBtn"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Xuất PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Soát trước khi xuất PDF: thiếu trường, thiếu lớp, tuần chưa nhập, trùng đơn nghỉ phép (xem M.exportIssues). -->
+<div class="modal-overlay" id="exportCheckModalOverlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Soát trước khi xuất</h3>
+      <button type="button" class="modal-close" id="exportCheckCloseBtn" aria-label="Đóng">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="xc-summary" id="exportCheckSummary"></p>
+      <div class="xc-list" id="exportCheckList"></div>
+      <div class="import-hint">Sửa ở nút <b>Sửa lịch</b> rồi xuất lại, hoặc bấm <b>Vẫn xuất PDF</b> nếu đúng như vậy.</div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" id="exportCheckBackBtn">Quay lại sửa</button>
+      <button type="button" class="btn btn-primary" id="exportCheckGoBtn"><i class="fa-solid fa-print" aria-hidden="true"></i> Vẫn xuất PDF</button>
     </div>
   </div>
 </div>
