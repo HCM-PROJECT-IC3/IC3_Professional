@@ -23,6 +23,11 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 29/12/2026 — Trang quản lý bớt lượt đọc Firebase
+
+- Quản lý lớp, Quản lý tài khoản (Admin): lần cập nhật đầu tiên sau khi tải toàn bộ danh sách không còn đọc lại những học sinh đã tải.
+  Nạp 87 em từng tốn khoảng 1.450 lượt đọc, nay chỉ đọc các em vừa đổi. Không thêm lượt đọc hay ghi nào.
+
 ## 29/12/2026 — File Google Sheet dữ liệu gọn, dễ theo dõi
 
 - Menu **Công cụ IC3 → Sắp xếp lại file** dựng tab **TongQuan** (số trường, lớp, học sinh, bài nộp 7 ngày, bảng theo trường và theo lớp)

@@ -143,11 +143,20 @@ function newTab() { // 1 tab = bản nạp module riêng (biến trong module ri
   var res = await t2.R.pagedRead('test-all', function () { return globalThis.EduFirebase.db.collection('students_roster'); }, 'test', { pageSize: 1000 });
   assertEq('F5 sau 2 phần → lần tải sau chỉ đọc phần còn lại', [firstTry, reads - firstTry], [2000, all - 2000]);
   assertEq('kết quả ghép đủ, không trùng', [res.docs.length, new Set(res.docs.map(function (d) { return d.id; })).size], [all, all]);
-  // Mốc delta an toàn: không lớn hơn updatedAt lớn nhất của PHẦN ĐẦU (đọc sớm nhất) — thay đổi xảy ra sau khi đọc phần
-  // đầu vẫn được lần hỏi phần thay đổi bắt lại.
-  var firstPage = COLS.students_roster.slice().sort(function (a, b) { return a.id < b.id ? -1 : 1; }).slice(0, 1000);
-  var firstMax = firstPage.reduce(function (m, d) { return Math.max(m, d.updatedAt.seconds); }, 0);
-  assertEq('mốc delta = updatedAt lớn nhất của phần đầu', res.watermark, [firstMax, 0]);
+  // Mốc delta: dữ liệu cũ thì lấy updatedAt lớn nhất của CẢ danh sách. Trước 29/12/2026 chỉ lấy phần đầu → lần hỏi kế tiếp
+  // đọc lại mọi học sinh ở các phần sau có updatedAt mới hơn (đo thật: nạp 87 em mà đọc ~1.450 lượt).
+  var allMax = COLS.students_roster.reduce(function (m, d) { return Math.max(m, d.updatedAt.seconds); }, 0);
+  assertEq('mốc delta = updatedAt lớn nhất của cả danh sách', res.watermark, [allMax, 0]);
+  var nowSec = Math.floor(Date.now() / 1000);
+  COLS.moc = [];
+  for (var k = 0; k < 2500; k++) COLS.moc.push({ id: 'm' + String(k).padStart(4, '0'), updatedAt: new Ts(k < 1000 ? 1000 : nowSec - 86400 + k, 0) });
+  var readMoc = function () { return newTab().R.pagedRead('moc', function () { return globalThis.EduFirebase.db.collection('moc'); }, 'test', { pageSize: 1000 }); };
+  var moc = await readMoc();
+  assertEq('trường ở phần sau vừa sửa hôm qua → không bị đọc lại', COLS.moc.filter(function (d) { return d.updatedAt.seconds > moc.watermark[0]; }).length, 0);
+  // Máy khác sửa học sinh phần đầu trong lúc máy này đang đọc: bản sửa ở phần sau không được kéo mốc vượt qua nó
+  COLS.moc[2400].updatedAt = new Ts(nowSec, 0);
+  moc = await readMoc();
+  assertEq('sửa xen giữa lúc đang đọc → lần hỏi sau vẫn thấy', moc.watermark[0] < nowSec - 1800, true);
   reads = 0;
   var again = await t2.R.pagedRead('test-all', function () { return globalThis.EduFirebase.db.collection('students_roster'); }, 'test', { pageSize: 1000 });
   assertEq('đọc xong thì xoá tiến độ — lần sau đọc mới từ đầu', [reads, again.docs.length], [all, all]);
