@@ -8,7 +8,7 @@
   'use strict';
   const T = global.THREE, S3 = global.EduSan3D;
   if (!T || !S3 || !S3.Dau) return;
-  const { DY, em, tronMau, huong, matDau, veMat } = S3.Dau; // đầu, tóc, chất liệu: s3-dau.js
+  const { DY, em, tronMau, docMau, huong, matDau, veMat } = S3.Dau; // đầu, tóc, chất liệu: s3-dau.js
   const DA = { a: '#e9bd9c', b: '#dcab85', c: '#c48f68', d: '#9c6a48' };
   const TOC = { dinh: '#1e1512', ngan: '#2a1a14', re: '#38211a', xoan: '#251813', bob: '#33201a', bim: '#26170f', duoi: '#3c241a', dai: '#1d1311', kim: '#d8bf8e', khoi: '#4a6480' };
   const NU = ['bob', 'bim', 'duoi', 'dai', 'kim'], TOC_MAU = { kim: 4, khoi: 5 };
@@ -40,7 +40,7 @@
     const goc = this.p.length / 3, cu = vong ? nu : nu + 1; o = o || {};
     for (let j = 0; j <= nv; j++) for (let i = 0; i < cu; i++) {
       const u = i / nu, v = j / nv, q = fn(u, v); this.p.push(q[0], q[1], q[2]);
-      _c.set(typeof mau === 'function' ? mau(u, v, q) : mau); this.c.push(_c.r, _c.g, _c.b);
+      const mm = docMau(typeof mau === 'function' ? mau(u, v, q) : mau); this.c.push(mm.r, mm.g, mm.b);
       const ww = typeof w === 'number' ? [[w, 1]] : w(q[0], q[1], q[2], u, v); let t = 0; for (const k of ww) t += k[1];
       for (let k = 0; k < 4; k++) { this.si.push(ww[k] ? ww[k][0] : 0); this.sw.push(ww[k] ? ww[k][1] / t : 0); }
       const uu = o.uv ? o.uv(q) : [0, 0]; this.u.push(uu[0], uu[1]); this.h.push(this.loai);

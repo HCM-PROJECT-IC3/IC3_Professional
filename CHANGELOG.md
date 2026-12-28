@@ -28,6 +28,7 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
 - **Trang chủ, máy yếu:** hạt rơi theo mùa không còn làm máy chạy hết công suất. Đo trên máy giả chậm 6 lần: CPU lúc để yên từ khoảng 80–100% còn 3–6%.
 - **Em đã có tên trên máy:** trang bài hiện một lần, không hiện mẫu 3 bước rồi nhảy chỗ nữa.
 - **Cổng mã trường:** để yên 30 giây thì hồng tâm và chuột đứng nghỉ, chạm hoặc gõ phím là chạy tiếp. Máy chậm tự dùng bản nhẹ.
+- **Đấu trường, lúc mở:** cảnh 3D dựng từng phần trong lúc em vẫn dùng được sân dạng tranh. Khựng dài nhất trên máy giả chậm từ 4,5 giây còn dưới 1 giây.
 - **Trang nhân sự:** chỉ chạy mã của trang và Firebase, tệp Firebase bị đổi thì trình duyệt không chạy. Thư viện đọc Excel lên bản đã vá lỗ hổng;
   thư viện Excel, SharePoint, zip, biểu đồ nằm sẵn trong web nên mạng trường chặn CDN vẫn dùng được.
 - 0 lượt Firestore, 0 lượt gọi Apps Script thêm.

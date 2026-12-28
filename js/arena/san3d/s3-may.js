@@ -24,15 +24,31 @@
 
     // ── Cảnh: dựng một lần cho mỗi khu + mùa + buổi + công trình, đổi khu thì lấy lại ──
     function boCanh(C) { C.scene.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && m.material.map.isCanvasTexture && !m.material.alphaTest) m.material.map.dispose(); }); Object.values(C.nv).forEach((n) => n.bo()); C.troi.bo(); C.mt.shadow.dispose(); }
-    function canhCua(c) {
-      const khoa = JSON.stringify([c.canh && [c.canh.mua, c.canh.buoi, c.canh.troi, c.canh.dip, c.canh.sk], c.mo, c.xay]), cu = M.kho[c.khu];
-      if (cu && cu.khoa === khoa) return cu;
-      if (cu) boCanh(cu);
-      const L = S3.sang(c.canh); S3.demNay = !!L.dem; const scene = new T.Scene(), troi = S3.troi(ren, L), D = (c.khu === 'san' ? S3.canhSan : S3.canhCong)({ canh: c.canh, mo: c.mo, xay: c.xay, L });
+    const khoaCua = (c) => JSON.stringify([c.canh && [c.canh.mua, c.canh.buoi, c.canh.troi, c.canh.dip, c.canh.sk], c.mo, c.xay]);
+    const sanCo = (c) => { const cu = M.kho[c.khu]; return cu && cu.khoa === khoaCua(c) ? cu : null; };
+    const catKho = (c, C) => { const cu = M.kho[c.khu]; if (cu && cu !== C) boCanh(cu); return (M.kho[c.khu] = C); };
+    /* dựng một mạch (đổi khu, đổi mùa); lần mở đầu dùng dungTruoc() */
+    function canhCua(c) { const co = sanCo(c); if (co) return co; const b = dungCanh(c); let r; do r = b.next(); while (!r.done); return catKho(c, r.value); }
+    /** Dựng cảnh từng phần, giữa các phần nhường cho trang (em vẫn bấm được sân dạng tranh). con(): false thì bỏ dở. Hứa trả true khi cảnh đã sẵn trong kho. */
+    M.dungTruoc = (c, con) => new Promise((ok, hong) => {
+      if (sanCo(c)) { ok(true); return; }
+      const b = dungCanh(c);
+      const buoc = () => { try {
+        if (!con()) { ok(false); return; }
+        const het = performance.now() + 12; let r; do r = b.next(); while (!r.done && performance.now() < het);
+        if (!r.done) { setTimeout(buoc, 0); return; }
+        if (sanCo(c)) boCanh(r.value); else catKho(c, r.value);
+        ok(true);
+      } catch (e) { hong(e); } };
+      buoc();
+    });
+    /* Từng bước (yield): dựng một mạch làm máy chậm đứng khoảng 4 giây */
+    function* dungCanh(c) {
+      const khoa = khoaCua(c), L = S3.sang(c.canh); S3.demNay = !!L.dem; const scene = new T.Scene(), troi = S3.troi(ren, L); yield; const D = (c.khu === 'san' ? S3.canhSan : S3.canhCong)({ canh: c.canh, mo: c.mo, xay: c.xay, L }); yield;
       scene.background = troi.nen; scene.environment = troi.env; scene.environmentIntensity = L.moi; scene.fog = new T.FogExp2(L.suong, L.mu); scene.add(D.nhom);
       const mt = new T.DirectionalLight(L.nang, L.luc); mt.castShadow = true; mt.shadow.mapSize.set(2048, 2048); Object.assign(mt.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 70 }); mt.shadow.bias = -.0004; mt.shadow.normalBias = .030; mt.shadow.radius = L.xam ? 5 : 2; scene.add(mt, mt.target); scene.add(new T.HemisphereLight(L.troi, L.dat, L.dem ? 1.7 : .95));
-      const C = M.kho[c.khu] = { khoa, scene, troi, D, L, mt, nv: {}, khu: c.khu, canh: c.canh };
-      (c.nguoi || []).forEach((a, i) => { const n = S3.nguoi(a.look, { lon: a.lon, hat: i + 1, net: .72, cap: a.cap, cao: a.lon ? 1 : .95 + ((i * 37) % 11) / 100 }); const tu = a.dang === 'xom' ? 'xom' : a.dang === 'ngoi' || a.lon === 'ongba' ? 'ngoi' : 'dung'; n.tu = tu; n.doc = !!a.doc; n.ngoi = a.lon === 'ongba' ? .28 : a.doc ? .18 : .34; n.a = a; n.id = a.id || 'phu' + i; C.nv[n.id] = n; scene.add(n.goc); });
+      const C = { khoa, scene, troi, D, L, mt, nv: {}, khu: c.khu, canh: c.canh };
+      for (const [i, a] of (c.nguoi || []).entries()) { const n = S3.nguoi(a.look, { lon: a.lon, hat: i + 1, net: .72, cap: a.cap, cao: a.lon ? 1 : .95 + ((i * 37) % 11) / 100 }); const tu = a.dang === 'xom' ? 'xom' : a.dang === 'ngoi' || a.lon === 'ongba' ? 'ngoi' : 'dung'; n.tu = tu; n.doc = !!a.doc; n.ngoi = a.lon === 'ongba' ? .28 : a.doc ? .18 : .34; n.a = a; n.id = a.id || 'phu' + i; C.nv[n.id] = n; scene.add(n.goc); yield; }
       if (L.dem) { C.denEm = new T.PointLight('#ffdcae', 5, 9, 1.6); scene.add(C.denEm); }
       /* nhà búp bê (Bản đồ): các phần mái (s3-canh.js mai) để nhấc lên, vật liệu tán lá (thuộc tính lay) để làm mờ */
       C.mai = []; C.la = new Set(); D.nhom.traverse((m) => { if (!m.isMesh) return; if (/^mai[STN]?$/.test(m.name)) C.mai.push(m); else if (m.geometry.attributes.lay) C.la.add(m.material); });
@@ -189,7 +205,17 @@
       cam.position.copy(vt); cam.lookAt(tam); cam.fov = Math.min(72, 2 * Math.atan(Math.tan(g * PI / 360) * rong) * 180 / PI); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); datNgay = false;
       return true;
     }
-    M.san = () => Promise.all(S3.cho).then(() => (S3.dichSan(ren, M.C.scene, cam)));
+    /** Làm trước, từng ít một, những việc three.js dồn vào khung hình đầu: đưa ảnh lên card hình, tính khối bao của từng người. */
+    const nongMay = (sc) => new Promise((ok) => {
+      const viec = [], anh = new Set();
+      sc.traverse((m) => {
+        if (m.isSkinnedMesh && !m.boundingSphere) viec.push(() => { if (!m.boundingSphere) m.computeBoundingSphere(); });
+        for (const v of [].concat(m.material || [])) for (const k in v) { const x = v[k]; if (x && x.isTexture && !x.isRenderTargetTexture && x.image && !anh.has(x)) { anh.add(x); viec.push(() => ren.initTexture(x)); } }
+      });
+      const buoc = () => { const het = performance.now() + 12; while (viec.length && performance.now() < het) viec.shift()(); if (viec.length) setTimeout(buoc, 0); else ok(); };
+      buoc();
+    });
+    M.san = () => Promise.all(S3.cho).then(() => S3.dichSan(ren, M.C.scene, cam)).then(() => nongMay(M.C.scene));
     M.thongTin = () => ({ tam: ren.info.render.triangles, goi: ren.info.render.calls, muc: M.muc, b: M.b });
     return M;
   }
