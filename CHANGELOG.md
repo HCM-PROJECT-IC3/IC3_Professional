@@ -23,6 +23,53 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 28/12/2026 — Chăm chút nét mặt, tóc, tai; mỗi bạn một gương mặt
+
+- Mỗi kiểu tóc có gương mặt riêng, bản 2D và 3D giống nhau: độ mở mắt, dáng mày, độ rộng và độ lệch miệng cười.
+  Có bạn răng khểnh, răng thưa, tàn nhang, nốt ruồi, lúm đồng tiền hoặc dán băng cá nhân ở má.
+- Mắt mở tròn hơn, bớt sụp mi; mày thon hai đầu; miệng cười cong rộng, cười to thấy răng trên; tai có vành.
+- Lọn tóc mượt hơn, ba kiểu mái khác nhau cho bạn nữ, mái bạn nam so le, có chỏm tóc vểnh.
+- Đứng chờ thì nhún, giơ nắm tay, nhón chân ngó, gật đầu; bước đi nảy hơn; nét mặt thường ngày đã tươi.
+- Bản 2D: đầu hơi nghiêng; ở Phòng thay đồ và thẻ phòng, mỗi bạn vẫy tay hoặc chống hông.
+- Khăn quàng hết răng cưa. Ảnh trang chủ và nền trận đấu đã chụp lại.
+- Bộ đồ, xu của em giữ nguyên. Không thêm lượt đọc Firestore hay lần gọi Apps Script.
+
+## 28/12/2026 — Nhân vật 2D và 3D theo phong cách game sưu tầm
+
+- Khuôn người chung cho cả hai bản: đầu to, mặt tròn ngắn, mắt to hơi khép có mi vuốt đuôi, thân ngắn, giày đế dày.
+  Áp dụng cho mọi học sinh; thầy cô, cô bác đầu to hơn một chút, vẫn ra người lớn.
+- Tủ đồ thêm 7 món (mua bằng xu có sẵn trong trò chơi): tóc bạch kim, tóc xanh khói (40 xu, có màu mắt riêng);
+  Đồ phố công nghệ (75), Đồ trượt ván (55), Áo khoác bóng chày (55), Đồ thám hiểm (60); Mũ len công nghệ (45).
+- Quần ống rộng gấu lật, túi hộp, vết sơn. Nét sáng trên áo là màu phẳng, không phát sáng.
+- Các bạn trong Sân trường mặc đồ riêng: Bống đồ công nghệ, Vy đồ trượt ván, Tí áo bóng chày, Nam băng đỏ, Hoa cài hoa.
+  Đối thủ cầu lông, thể thao là đúng các bạn đó. Trong lớp và ở cổng trường vẫn mặc đồng phục.
+- Bạn nam đứng chờ thì chống hông, thay cho gãi đầu.
+- Ảnh trang chủ và nền trận đấu đã chụp lại. Bộ đồ, xu của em giữ nguyên. Không thêm lượt đọc Firestore hay lần gọi Apps Script.
+
+## 28/12/2026 — Nhân vật 2D dựng mới hoàn toàn, giống bản 3D
+
+- Bỏ hết người 2D cũ, vẽ lại từ đầu: mặt quay nghiêng, mắt nâu to, tóc từng lọn có vệt sáng,
+  bóng đổ là mảng màu phẳng, viền mảnh.
+- Đủ mọi món trong Tủ đồ, 4 màu da. Cầm đồ thì tay gập lại, đội mũ vẫn thấy mái.
+- Có dáng đứng, chạy, ngồi ghế, ngồi xổm, đọc sách, nhìn từ sau lưng. 11 thầy cô, cô bác trong trường cũng vẽ mới.
+- Trang Gọi tên học sinh dùng chung bộ người này: học sinh, trọng tài, thủ môn, bạn bịt mắt.
+- Sân cầu lông bản tranh: vợt nằm trong tay, tay giơ lên khi đập cầu, đưa thấp khi đỡ cầu.
+- Bộ đồ và xu của em giữ nguyên. Không tải thêm ảnh, không thêm lượt đọc Firestore hay lần gọi Apps Script.
+
+## 28/12/2026 — Đấu trường 3D: nhân vật có hồn hơn, hết đơ
+
+- Khuôn mặt làm lại theo tỉ lệ anime gần người thật: mắt to, đặt thấp hơn, cằm gọn, mũi nhỏ, má hồng. Mắt có bóng mí,
+  đốm sáng trượt theo góc nhìn; mỗi bạn một màu nâu hơi khác. Lại gần vẫn nét.
+- Nét mặt cử động: chớp mắt mềm (đôi khi chớp hai cái liền), mắt liếc trước rồi đầu quay theo, mỉm cười lúc đứng,
+  mấp máy miệng khi nói chuyện, cười tươi khi vẫy tay, cười híp mắt khi ăn mừng.
+- Tóc: màu nâu đen sạch (không loang nâu xám), mái và tóc mai thon ngọn, có vệt sáng quanh đầu. Đội mũ vẫn thấy mái.
+- Tóc dài, tóc buộc, bím, khăn quàng, váy, tà áo dài đung đưa khi đi, chạy, xoay người, dừng lại.
+- Dáng đứng đổi chân, thở rõ hơn; bạn nam thỉnh thoảng chống hông. Người thon hơn, viền mực mảnh hơn.
+- Áp dụng cho học sinh và thầy cô ở Sân trường, Tủ đồ, Câu cá, Thể thao, nền trận đấu, ảnh trang chủ (đã chụp lại).
+- Tranh vẽ 2D: xem mục ngay trên.
+- Chi phí: 0 lượt đọc/ghi Firestore, 0 lần gọi Apps Script, không tải thêm tệp. Số lượt vẽ mỗi khung hình giảm nhẹ.
+- Cách vẽ mắt, vệt sáng tóc, tóc lò xo dựa theo dự án anime-pilot (giấy phép MIT), xem `docs/GIAY-PHEP-BEN-THU-BA.md`.
+
 ## 26/12/2026 — Lịch giảng dạy: soát lỗi trước khi xuất, nhắc tuần mới, xem theo ngày trên điện thoại
 
 - Soát trước khi xuất PDF (Phiếu công tác, Lịch giảng dạy, 1 giáo viên hoặc cả đội): báo buổi dạy chưa ghi trường,

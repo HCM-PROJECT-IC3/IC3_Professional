@@ -10,14 +10,32 @@
 (function (global) {
   'use strict';
   const KHO = {
-    toc: { name: 'Tóc', items: [['dinh', 'Đầu đinh', 0], ['ngan', 'Mái bằng', 0], ['re', 'Rẽ ngôi', 0], ['xoan', 'Tóc xoăn', 0], ['bob', 'Tóc ngắn', 0], ['bim', 'Hai bím', 0], ['duoi', 'Đuôi ngựa', 0], ['dai', 'Tóc dài', 0]] },
+    toc: { name: 'Tóc', items: [['dinh', 'Đầu đinh', 0], ['ngan', 'Mái bằng', 0], ['re', 'Rẽ ngôi', 0], ['xoan', 'Tóc xoăn', 0], ['bob', 'Tóc ngắn', 0], ['bim', 'Hai bím', 0], ['duoi', 'Đuôi ngựa', 0], ['dai', 'Tóc dài', 0], ['kim', 'Tóc bạch kim', 40], ['khoi', 'Tóc xanh khói', 40]] },
     da: { name: 'Màu da', items: [['a', 'Sáng', 0], ['b', 'Vừa', 0], ['c', 'Bánh mật', 0], ['d', 'Nâu', 0]] },
-    ao: { name: 'Quần áo', items: [['dongphuc', 'Đồng phục quần', 0], ['vay', 'Đồng phục váy', 0], ['theduc', 'Đồ thể dục', 0], ['daban', 'Áo đá bóng', 25], ['codo', 'Áo cờ đỏ sao vàng', 30], ['baba', 'Áo bà ba', 30], ['hoodie', 'Áo có mũ', 35], ['aodai', 'Áo dài trắng', 45], ['aodaido', 'Áo dài Tết', 60], ['thuythu', 'Đồng phục thủy thủ', 50], ['vest', 'Đồng phục vest', 50], ['yukata', 'Áo yukata lễ hội', 55], ['lan', 'Đồ múa lân Trung thu', 60], ['noel', 'Đồ Giáng sinh', 55], ['ninja', 'Đồ ninja', 65], ['phep', 'Áo choàng phép thuật', 70]] }, /* 26/12/2026: thêm đồ lễ hội và đồ kiểu phim hoạt hình anime (tự vẽ, không dùng nhân vật có bản quyền) */
-    dau: { name: 'Đội đầu', items: [['khong', 'Không đội', 0], ['bang', 'Băng đỏ', 15], ['luoi', 'Mũ lưỡi trai', 20], ['tai', 'Mũ tai bèo', 25], ['non', 'Nón lá', 25], ['hoa', 'Hoa cài tóc', 25], ['no', 'Nơ cài tóc', 20], ['bh', 'Mũ bảo hiểm', 30], ['len', 'Mũ len', 30], ['nghe', 'Tai nghe', 40], ['noel', 'Mũ Noel', 25], ['meo', 'Tai mèo', 30], ['vm', 'Vương miện', 35], ['phuthuy', 'Mũ phù thủy', 35]] },
+    ao: { name: 'Quần áo', items: [['dongphuc', 'Đồng phục quần', 0], ['vay', 'Đồng phục váy', 0], ['theduc', 'Đồ thể dục', 0], ['daban', 'Áo đá bóng', 25], ['codo', 'Áo cờ đỏ sao vàng', 30], ['baba', 'Áo bà ba', 30], ['hoodie', 'Áo có mũ', 35], ['aodai', 'Áo dài trắng', 45], ['aodaido', 'Áo dài Tết', 60], ['thuythu', 'Đồng phục thủy thủ', 50], ['vest', 'Đồng phục vest', 50], ['yukata', 'Áo yukata lễ hội', 55], ['lan', 'Đồ múa lân Trung thu', 60], ['noel', 'Đồ Giáng sinh', 55], ['ninja', 'Đồ ninja', 65], ['phep', 'Áo choàng phép thuật', 70], ['congnghe', 'Đồ phố công nghệ', 75], ['truot', 'Đồ trượt ván', 55], ['khoac', 'Áo khoác bóng chày', 55], ['thamhiem', 'Đồ thám hiểm', 60]] }, /* 26/12/2026: thêm đồ lễ hội và đồ kiểu phim hoạt hình anime (tự vẽ, không dùng nhân vật có bản quyền) */
+    dau: { name: 'Đội đầu', items: [['khong', 'Không đội', 0], ['bang', 'Băng đỏ', 15], ['luoi', 'Mũ lưỡi trai', 20], ['tai', 'Mũ tai bèo', 25], ['non', 'Nón lá', 25], ['hoa', 'Hoa cài tóc', 25], ['no', 'Nơ cài tóc', 20], ['bh', 'Mũ bảo hiểm', 30], ['len', 'Mũ len', 30], ['nghe', 'Tai nghe', 40], ['noel', 'Mũ Noel', 25], ['meo', 'Tai mèo', 30], ['vm', 'Vương miện', 35], ['phuthuy', 'Mũ phù thủy', 35], ['lencn', 'Mũ len công nghệ', 45]] },
     mat: { name: 'Kính', items: [['khong', 'Không đeo', 0], ['kinh', 'Kính cận', 0], ['ram', 'Kính râm', 30], ['tim', 'Kính trái tim', 35]] },
     tay: { name: 'Cầm tay', items: [['khong', 'Không cầm', 0], ['sach', 'Quyển sách', 0], ['bmi', 'Ổ bánh mì', 15], ['bong', 'Kẹo bông', 20], ['cc', 'Chong chóng', 20], ['co', 'Cờ Tổ quốc', 20], ['bohoa', 'Bó hoa', 25], ['banh', 'Quả bóng', 30], ['vot', 'Vợt cầu lông', 30], ['may', 'Máy tính', 50], ['quat', 'Quạt giấy', 20], ['longden', 'Đèn ông sao', 25], ['lixi', 'Bao lì xì', 15], ['hopqua', 'Hộp quà', 20], ['dua', 'Đũa phép', 30]] },
   };
   const NGAN = Object.keys(KHO);
+  /**
+   * Nét mặt riêng theo kiểu tóc, bản 3D và bản tranh cùng đọc bảng này nên một bạn ở đâu cũng là bạn đó.
+   *   mo: độ mở mắt · xech: đuôi mắt (dương là xếch, âm là cụp) · may: độ đậm mày · mayN: đầu mày (dương là nhướn ngoài) · mieng: độ rộng miệng
+   *   lech: cười lệch sang bên nào · ha: lúc thường miệng cười hé bao nhiêu · rang: 'khenh' răng khểnh, 'thua' răng cửa thưa
+   *   dau: 'tan' tàn nhang, 'ruoi' nốt ruồi, 'lum' lúm đồng tiền, 'bang' băng cá nhân trên má · ma: má hồng
+   */
+  const NET = {
+    dinh: { mo: 1, xech: .5, may: 1.25, mayN: 1, mieng: 1.22, lech: .55, ha: .62, rang: 'khenh', dau: 'bang', ma: .8 },
+    ngan: { mo: 1.06, xech: -.7, may: .95, mayN: -.7, mieng: 1, lech: 0, ha: 0, rang: '', dau: 'lum', ma: 1.1 },
+    re: { mo: .97, xech: .7, may: 1.12, mayN: .5, mieng: 1.12, lech: -.35, ha: 0, rang: '', dau: '', ma: .7 },
+    xoan: { mo: 1.04, xech: -.3, may: 1.2, mayN: -.3, mieng: 1.30, lech: .1, ha: .8, rang: 'thua', dau: 'tan', ma: 1 },
+    bob: { mo: 1.08, xech: .1, may: .9, mayN: 0, mieng: .92, lech: .2, ha: .45, rang: '', dau: 'ruoi', ma: 1.1 },
+    bim: { mo: 1.05, xech: -.5, may: 1.1, mayN: -.5, mieng: 1.18, lech: 0, ha: .68, rang: 'thua', dau: 'tan', ma: 1.3 },
+    duoi: { mo: 1, xech: .8, may: 1.25, mayN: .8, mieng: 1.15, lech: -.5, ha: .55, rang: 'khenh', dau: '', ma: .9 },
+    dai: { mo: 1, xech: -.2, may: .9, mayN: -.2, mieng: 1, lech: 0, ha: 0, rang: '', dau: 'lum', ma: 1.1 },
+    kim: { mo: .98, xech: 1, may: 1, mayN: .4, mieng: 1.04, lech: .5, ha: 0, rang: '', dau: 'ruoi', ma: 1 },
+    khoi: { mo: .98, xech: -.6, may: 1, mayN: -.2, mieng: 1.1, lech: -.45, ha: .45, rang: 'khenh', dau: '', ma: .9 },
+  };
   const find = (n, id) => KHO[n] && KHO[n].items.find((x) => x[0] === id);
   function norm(look) {
     const v = typeof look === 'string' ? look.slice(0, 80).split('.') : null, o = {};
@@ -121,7 +139,7 @@
   };
   const hopDip = (sk, n, id) => !!sk && (DIP[sk] || []).includes(n + ':' + id);
 
-  const API = { PHONG, daMo, nhiemVu, htXong, vaoPhong, KHO, NGAN, norm, pack, valid, ofName, lookOf, owns, wear, buy, find, DO_MAX, DO_XU, doLeft, doDone, doHop, DIP, hopDip };
+  const API = { NET, PHONG, daMo, nhiemVu, htXong, vaoPhong, KHO, NGAN, norm, pack, valid, ofName, lookOf, owns, wear, buy, find, DO_MAX, DO_XU, doLeft, doDone, doHop, DIP, hopDip };
   global.EduArenaBanCore = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

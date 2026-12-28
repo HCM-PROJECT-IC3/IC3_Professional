@@ -260,8 +260,8 @@
   }
   /** Nhân vật của em: ảnh chụp 3D lưu trên máy (Đấu trường ghi khi em đổi đồ), hoặc ảnh sẵn cho bộ đồng phục; đồ khác thì dùng hình vẽ. */
   function hinhEm(look, BC, B) {
-    const k = BC.pack(look), sach = look.dau === 'khong' && look.tay === 'khong' && look.da !== 'd' && look.mat !== 'ram' && look.ao === (['bob', 'bim', 'duoi', 'dai'].includes(look.toc) ? 'vay' : 'dongphuc');
-    try { const a = JSON.parse(localStorage.getItem('arena_em_anh3') || 'null'); if (a && a.k === k && /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(a.a)) return `<img src="${a.a}" alt="">`; } catch (e) { /* ảnh hỏng: dùng cách dưới */ }
+    const k = BC.pack(look), sach = look.dau === 'khong' && look.tay === 'khong' && look.da !== 'd' && look.mat !== 'ram' && !/^(kim|khoi)$/.test(look.toc) && look.ao === (['bob', 'bim', 'duoi', 'dai'].includes(look.toc) ? 'vay' : 'dongphuc');
+    try { const a = JSON.parse(localStorage.getItem('arena_em_anh5') || 'null'); if (a && a.k === k && /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(a.a)) return `<img src="${a.a}" alt="">`; } catch (e) { /* ảnh hỏng: dùng cách dưới */ }
     return sach ? `<img src="img/san-truong/em-${look.toc}-${look.da}-${look.mat}.webp" alt="">` : B.svg(look, { that: true });
   }
   function san() {

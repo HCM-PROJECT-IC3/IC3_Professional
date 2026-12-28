@@ -100,7 +100,7 @@
     lo.xong(g, { khongBong: 1 }); g.scale.setScalar(1.5); return g;
   }
   const TREN = { dap: 'dap', tat: 'ngang', bong: 'bong', nho: 'nho', nang: 'thap', luoi: 'thap', day: 'thap', giaocao: 'thap', giaongan: 'thap', lao: 'lao' };
-  const KHAN = ['bim.a.vay', 'xoan.c.hoodie', 'dai.d.baba', 'dinh.b.daban', 'bob.a.dongphuc', 'ngan.c.codo']; /* khán giả: khác tóc, da, áo (12/2026: trước cùng đồng phục nên nhìn xa giống nhau) */
+  const KHAN = ['bim.a.vay', 'xoan.c.hoodie', 'dai.d.truot', 'dinh.b.thamhiem', 'kim.a.congnghe', 'ngan.c.khoac']; /* khán giả: khác tóc, da, áo (12/2026: trước cùng đồng phục nên nhìn xa giống nhau) */
 
   S3.cau3 = async function (o) {
     const k = o.khung, cv = document.createElement('canvas'); cv.className = 'cl-3d'; cv.setAttribute('aria-hidden', 'true');
