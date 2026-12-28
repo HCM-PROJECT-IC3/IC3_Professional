@@ -16,7 +16,7 @@ function rngFrom(seed) { var s = seed >>> 0; return function () { s = (s * 16645
 // ── Tách tên khi dán ──
 assertEq('mỗi dòng 1 tên, bỏ dòng trống + khoảng trắng thừa', N.parseNames('  Nguyễn Văn An \n\n  Trần  Thị Bình\r\n'), ['Nguyễn Văn An', 'Trần Thị Bình']);
 assertEq('bỏ số thứ tự / gạch đầu dòng', N.parseNames('1. Lê Chi\n2) Phạm Dũng\n- Võ Em\n10 Đỗ Giang'), ['Lê Chi', 'Phạm Dũng', 'Võ Em', 'Đỗ Giang']);
-assertEq('dán từ Excel (STT ⇥ Họ tên ⇥ Lớp) → lấy cột họ tên', N.parseNames('1\tNguyễn Hoàng Long\t8A1\n2\tMai Lan\t8A1'), ['Nguyễn Hoàng Long', 'Mai Lan']);
+assertEq('dán từ Excel (STT ⇥ Họ tên ⇥ Lớp) → lấy cột họ tên', N.parseNames('1\tNguyễn Hoàng Mẫu\t8A1\n2\tMai Lan\t8A1'), ['Nguyễn Hoàng Mẫu', 'Mai Lan']);
 assertEq('1 dòng có dấu phẩy → tách', N.parseNames('An, Bình; Chi'), ['An', 'Bình', 'Chi']);
 assertEq('bỏ tên trùng (không phân biệt hoa thường)', N.parseNames('Lan\nlan\nLAN \nHoa'), ['Lan', 'Hoa']);
 assertEq('chặn ký tự HTML', N.parseNames('<b>Minh</b>'), ['b Minh /b']);

@@ -8,6 +8,10 @@ on:
     branches: [main]
   pull_request:
 
+# Chỉ đọc mã nguồn: action nào bị chiếm quyền cũng không ghi được vào repo.
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -17,6 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Không có khoá bí mật, danh sách học sinh, file rác
+        run: node scripts/check-secrets.js
 
       - name: Ngân hàng câu hỏi data/ic3 hợp lệ
         run: node scripts/validate-data.js

@@ -1,7 +1,19 @@
 # Máy chủ trường (Docker): hàng đợi bài nộp + bản làm bài MOS — dữ liệu chạy, không đưa lên git.
 server-data/
 .env
+.env.*
+!.env.example
 node_modules/
+
+# Khoá, tài khoản dịch vụ — không bao giờ lên repo (CI: scripts/check-secrets.js)
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+client_secret*.json
 
 # Ảnh chụp kiểm thử E2E (tests/e2e, E2E_SHOTS)
 .e2e-shots/
@@ -17,7 +29,11 @@ backups/
 # Tệp sinh tự động, không cần theo dõi
 *.tsbuildinfo
 __pycache__/
+*.pyc
+*.log
 .DS_Store
+Thumbs.db
+~$*
 
 # Blender (scripts/blender): cảnh xuất từ web, .blend dựng lại được, bản sao lưu tự động của Blender
 scripts/blender/ra/

@@ -1,0 +1,26 @@
+# Xuống dòng: trong git luôn là LF, máy Windows và Linux không còn báo sửa cả file.
+* text=auto eol=lf
+
+# Tệp nhị phân
+*.webp binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.xlsx binary
+*.docx binary
+*.pptx binary
+*.blend binary
+
+# Tệp tự sinh: GitHub thu gọn khi xem thay đổi, không tính vào thống kê ngôn ngữ
+app/** linguist-generated
+apps/Code.gs linguist-generated
+data/ic3/minitests/** linguist-generated
+package-lock.json linguist-generated
+
+# Thư viện của bên thứ ba
+lib/** linguist-vendored
+js/vendor/** linguist-vendored
+mos/js/jszip.min.js linguist-vendored
+
+# Apps Script là JavaScript
+*.gs linguist-language=JavaScript

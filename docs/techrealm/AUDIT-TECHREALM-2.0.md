@@ -2,10 +2,10 @@
 
 > Ngày: 16/11/2026 · Nhánh: `react-2.0` (commit `e02281c`) · Phạm vi: Bước 1–6 của Master Prompt TECHREALM 2.0.
 > **Chưa viết code.** Tài liệu này kế thừa các audit trước, không thay thế chúng:
-> [docs/architecture/AUDIT-2.0.md](docs/architecture/AUDIT-2.0.md) (02/11), [BACKEND-MAP.md](docs/architecture/BACKEND-MAP.md),
-> [CLEAN-ARCHITECTURE.md](docs/architecture/CLEAN-ARCHITECTURE.md), [SCALING-SPARK.md](docs/architecture/SCALING-SPARK.md),
-> [SERVER-GRADING.md](docs/architecture/SERVER-GRADING.md), [NGHIEM-THU-2.0.md](docs/architecture/NGHIEM-THU-2.0.md),
-> [docs/ROADMAP-PHAT-TRIEN.md](docs/ROADMAP-PHAT-TRIEN.md).
+> [docs/architecture/AUDIT-2.0.md](../architecture/AUDIT-2.0.md) (02/11), [BACKEND-MAP.md](../architecture/BACKEND-MAP.md),
+> [CLEAN-ARCHITECTURE.md](../architecture/CLEAN-ARCHITECTURE.md), [SCALING-SPARK.md](../architecture/SCALING-SPARK.md),
+> [SERVER-GRADING.md](../architecture/SERVER-GRADING.md), [NGHIEM-THU-2.0.md](../architecture/NGHIEM-THU-2.0.md),
+> [docs/ROADMAP-PHAT-TRIEN.md](../ROADMAP-PHAT-TRIEN.md).
 
 ## 0. Tóm tắt cho người quyết định
 
