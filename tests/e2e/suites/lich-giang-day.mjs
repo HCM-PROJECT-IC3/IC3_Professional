@@ -238,6 +238,56 @@ export default async function ({ base, page, check, sleep, shot }) {
   check('Lịch giảng dạy: 1 file có thêm trang minh chứng tuần 28.12 - 31.12.2026', gop.files.length >= 2 && /28\.12 - 31\.12\.2026/.test(lich), lich.slice(0, 300));
   check('Ô chọn tuần: tuần lưu sai năm đứng ngay sau tuần 21.12 (không nhảy xuống cuối)', gop.weeks.indexOf(WK2) === gop.weeks.indexOf('2026-12-21') + 1, gop.weeks);
 
+  // 8. Soát trước khi xuất: buổi Dạy chính chưa ghi trường → hộp báo; "Quay lại sửa" không xuất, "Vẫn xuất PDF" thì xuất
+  const soat = await p.evaluate(async () => {
+    const S = window.EduTeachingScheduleState, Goc = window.jspdf.jsPDF, files = [];
+    window.jspdf.jsPDF = function (...a) { const d = new Goc(...a); d.save = (name) => { files.push(name); return d; }; return d; };
+    const cho = (f) => new Promise((r) => { const t0 = Date.now(); (function lap() { if (f() || Date.now() - t0 > 8000) r(); else setTimeout(lap, 100); })(); });
+    const ov = document.getElementById('exportCheckModalOverlay');
+    const sess = S.schedulesByTeacher.GV0001.days['3'].morning, cu = sess.location;
+    sess.location = '';
+    document.querySelector('[data-pdf-sched="GV0001"]').click();
+    await cho(() => ov.classList.contains('show'));
+    const r = { hien: ov.classList.contains('show'), chu: document.getElementById('exportCheckList').innerText };
+    document.getElementById('exportCheckBackBtn').click();
+    await new Promise((x) => setTimeout(x, 500));
+    r.sauQuayLai = files.length;
+    document.querySelector('[data-pdf-sched="GV0001"]').click();
+    await cho(() => ov.classList.contains('show'));
+    document.getElementById('exportCheckGoBtn').click();
+    await cho(() => files.length >= 1);
+    r.sauVanXuat = files.length;
+    sess.location = cu;
+    window.jspdf.jsPDF = Goc;
+    return r;
+  });
+  check('Soát trước khi xuất: báo "Thứ 3 22/12, sáng: Dạy chính chưa ghi trường"', soat.hien && /Thứ 3 22\/12, sáng: Dạy chính chưa ghi trường/.test(soat.chu), soat);
+  check('Soát trước khi xuất: Quay lại sửa thì không xuất, Vẫn xuất PDF thì xuất 1 file', soat.sauQuayLai === 0 && soat.sauVanXuat === 1, soat);
+
+  // 9. Nhắc tuần mới: tuần này chưa tạo → nút Tạo tuần này điền sẵn ngày + chép từ tuần liền trước; GV chưa nhập lịch → nêu tên
+  const nhac = await p.evaluate(async () => {
+    const M = window.EduModels.TeachingSchedule, S = window.EduTeachingScheduleState;
+    const goc = M.todayWeekKey, box = document.getElementById('weekAlert');
+    const ve = () => { document.getElementById('onlyMissingChk').dispatchEvent(new Event('change')); return new Promise((r) => setTimeout(r, 300)); };
+    const r0 = window.__reads.length;
+    M.todayWeekKey = () => '2027-01-04'; await ve();
+    const r = { tuanMoi: box.classList.contains('force-hide') ? '' : box.innerText };
+    const nut = box.querySelector('[data-wa="create"]');
+    if (nut) nut.click();
+    r.ngay = document.getElementById('f-week-date').value; r.chep = document.getElementById('f-week-clone').value;
+    document.getElementById('newWeekCancelBtn').click();
+    M.todayWeekKey = () => '2026-12-21';
+    S.teachers.push({ id: 'GV0002', code: 'GV0002', name: 'Lê Văn Mẫu', active: true }); await ve();
+    r.thieu = box.classList.contains('force-hide') ? '' : box.innerText;
+    const an = box.querySelector('[data-wa="hide"]'); if (an) an.click();
+    r.anDi = box.classList.contains('force-hide');
+    S.teachers.pop(); M.todayWeekKey = goc; await ve();
+    r.docThem = window.__reads.length - r0;
+    return r;
+  });
+  check('Nhắc tuần mới: "Tuần 4.1 - 9.1.2027 chưa được tạo", Tạo tuần này điền 2027-01-04, chép từ tuần 28.12', /4\.1 - 9\.1\.2027 chưa được tạo/.test(nhac.tuanMoi) && nhac.ngay === '2027-01-04' && nhac.chep === WK2, nhac);
+  check('Nhắc tuần mới: nêu tên GV chưa nhập lịch, bấm ✕ thì ẩn, 0 lượt đọc thêm', /1 giáo viên chưa có lịch tuần này: Lê Văn Mẫu/.test(nhac.thieu) && nhac.anDi && nhac.docThem === 0, nhac);
+
   // Công tác phí theo tháng: tuần lưu sai năm thuộc Tháng 12/2026, không sinh "Tháng 12/2027" giả
   const thang = await p.evaluate(async () => {
     document.querySelector('.tab-btn[data-tab="travel"]').click();
@@ -286,4 +336,39 @@ export default async function ({ base, page, check, sleep, shot }) {
   check('Đổi tuần: bật giảm chuyển động thì không trượt', !tat.length, tat);
   check('Lịch giảng dạy (giáo viên): không lỗi JS', !t.errors.length, t.errors);
   await t.closeAll();
+
+  // 10. Điện thoại: mở sẵn "Theo ngày" — chọn Thứ 3 thấy lớp + trường, không kéo ngang, chữ ≥ 14px
+  const d = await page({ width: 390, height: 844 });
+  await d.setBypassServiceWorker(true);
+  await d.setRequestInterception(true);
+  d.on('request', (r) => {
+    if (r.isInterceptResolutionHandled()) return;
+    const u = r.url();
+    if (/gstatic\.com\/firebasejs\/.*firebase-app-compat/.test(u)) return r.respond({ status: 200, contentType: 'text/javascript', body: FAKE_SDK });
+    if (/gstatic\.com\/firebasejs\//.test(u)) return r.respond({ status: 200, contentType: 'text/javascript', body: '' });
+    if (u === base + 'js/auth.js') return r.respond({ status: 200, contentType: 'text/javascript', body: AUTH.replace("role: 'admin'", "role: 'teacher'") });
+    if (!u.startsWith(base)) return r.abort();
+    r.continue();
+  });
+  await d.goto(base + 'teaching-schedule.html', { waitUntil: 'networkidle0' });
+  await sleep(1200);
+  const dv = await d.evaluate(async () => {
+    const s = document.getElementById('weekSelect');
+    if (s.value !== '2026-12-21') { if (![...s.options].some((o) => o.value === '2026-12-21')) s.add(new Option('21.12', '2026-12-21')); s.value = '2026-12-21'; s.dispatchEvent(new Event('change')); }
+    await new Promise((r) => setTimeout(r, 900));
+    const wrap = document.getElementById('weeklyDayWrap');
+    const tab = document.querySelector('#dayTabs [data-day="3"]'); if (tab) tab.click();
+    await new Promise((r) => setTimeout(r, 300));
+    const nho = [...wrap.querySelectorAll('*')].filter((el) => el.offsetParent !== null && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+      .map((el) => [el.textContent.trim().slice(0, 20), parseFloat(getComputedStyle(el).fontSize)]).filter((x) => x[1] < 14);
+    return { mode: document.querySelector('#viewToggle .active') && document.querySelector('#viewToggle .active').dataset.view,
+      hien: !wrap.classList.contains('force-hide'), tabs: document.querySelectorAll('#dayTabs .dv-tab').length,
+      the: document.getElementById('dayList').innerText, tran: document.documentElement.scrollWidth - window.innerWidth, nho };
+  });
+  check('Điện thoại: mở sẵn "Theo ngày", đủ 6 nút Thứ 2–7', dv.mode === 'day' && dv.hien && dv.tabs === 6, dv);
+  check('Điện thoại: Thứ 3 thấy lớp 4.4 và trường TiH Phong Phú 2, có nút Sửa', /Lớp 4\.4/.test(dv.the) && dv.the.includes(PP2) && /Sửa/.test(dv.the), dv.the);
+  check('Điện thoại: không kéo ngang, chữ "Theo ngày" ≥ 14px', dv.tran <= 1 && !dv.nho.length, { tran: dv.tran, nho: dv.nho });
+  await shot(d, 'lich-theo-ngay-dien-thoai.png');
+  check('Lịch giảng dạy (điện thoại): không lỗi JS', !d.errors.length, d.errors);
+  await d.closeAll();
 }

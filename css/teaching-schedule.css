@@ -1454,3 +1454,62 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 /* Chú thích 1 dòng dưới ma trận Tổng quan */
 .dash-note { margin: .5rem .2rem 0; font-size: max(12px, .78rem); color: var(--muted); display: flex; align-items: center; gap: .4rem; flex-wrap: wrap }
 .dash-note .dash-chip { display: inline-block; width: auto; padding: 1px 10px }
+
+/* ── 26/12/2026: Nhắc tuần mới (thanh trên Lịch tuần) ── */
+.week-alert {
+  display: flex; align-items: center; gap: .6rem .8rem; flex-wrap: wrap;
+  background: var(--yellow-lt); border: 1.5px solid var(--yellow); border-radius: var(--radius-sm);
+  padding: .6rem .8rem; margin-bottom: 1rem; font-size: .92rem; font-weight: 600; color: var(--text);
+}
+.week-alert .wa-ico { color: #8a5a00 }
+.week-alert .wa-msg { flex: 1 1 16rem; min-width: 0 }
+.week-alert .wa-btns { display: flex; gap: .4rem; flex-wrap: wrap }
+.week-alert .wa-close { background: none; border: 0; color: var(--muted); font-size: 1rem; cursor: pointer; padding: .3rem .4rem; min-width: 2rem; min-height: 2rem }
+.week-alert .wa-close:hover { color: var(--text) }
+
+/* ── Soát trước khi xuất PDF ── */
+.xc-summary { margin: 0; font-weight: 700 }
+.xc-list { display: flex; flex-direction: column; gap: .6rem; max-height: 50vh; overflow-y: auto }
+.xc-group { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .55rem .75rem; background: var(--card2) }
+.xc-group ul { margin: .25rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .2rem }
+.xc-group p { margin: .25rem 0 0 }
+.xc-group li { font-size: .9rem }
+.xc-group li.xc-trung-nghi, .xc-group li.xc-tuan-trong { color: var(--red); font-weight: 700 }
+
+/* ── "Theo ngày": chọn 1 Thứ, thẻ Sáng/Chiều từng giáo viên ── */
+.dv-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .35rem; margin-bottom: .8rem }
+.dv-tab {
+  display: flex; flex-direction: column; align-items: center; gap: .05rem;
+  background: var(--card); border: 1.5px solid var(--border); border-radius: 10px;
+  padding: .45rem .2rem; font-family: inherit; color: var(--text); cursor: pointer; min-width: 0;
+}
+.dv-tab b { font-size: .9rem; font-weight: 800; white-space: nowrap }
+.dv-tab span { font-size: .9rem }
+.dv-tab small { font-size: .8rem; color: var(--muted) }
+.dv-tab.active { background: var(--purple); border-color: var(--purple); color: #fff }
+.dv-tab.active small { color: #fff }
+.dv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .7rem }
+.dv-card {
+  background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius);
+  padding: .8rem; display: flex; flex-direction: column; gap: .5rem; min-width: 0;
+}
+.dv-card.is-me { border-color: var(--purple) }
+.dv-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem }
+.dv-name { font-weight: 800; font-size: 1rem; min-width: 0; overflow-wrap: anywhere }
+.dv-name small { font-weight: 600; color: var(--muted) }
+.dv-edit { padding: .35rem .6rem }
+.tc-chip.dv-sess { font-size: .95rem; gap: .1rem }
+.dv-when { font-size: .85rem; font-weight: 800; text-transform: uppercase; opacity: .9 }
+.dv-type { font-weight: 800 }
+.dv-lop { font-size: 1rem; font-weight: 800; overflow-wrap: anywhere }
+.dv-school { font-size: .9rem; font-weight: 500; overflow-wrap: anywhere }
+.dv-free { grid-column: 1 / -1; color: var(--muted); font-size: .92rem }
+.dv-free summary { cursor: pointer; font-weight: 700; padding: .3rem 0 }
+.dv-free p { margin: .3rem 0 0 }
+@media (max-width: 700px) {
+  /* Chữ ≥ 14px trên điện thoại */
+  .dv-tab b, .dv-tab span, .dv-tab small, .dv-when, .dv-school, .dv-free, .dv-name small, .dv-edit, .xc-group li, .week-alert { font-size: 14px }
+  .dv-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .dv-list { grid-template-columns: 1fr }
+  .view-toggle-btn { font-size: 14px; padding: .45rem .7rem }
+}

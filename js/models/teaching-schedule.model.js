@@ -340,8 +340,53 @@
     });
   }
 
+  /** Soát lỗi trước khi xuất PDF (Phiếu công tác, Lịch giảng dạy). Hàm thuần, chỉ đọc `days` đã tải: 0 lượt Firebase.
+   * entries: [{ weekKey: Thứ 2 thật 'YYYY-MM-DD', days, missing: true nếu tuần chưa tạo, dates: ['YYYY-MM-DD'] ngày cần soát
+   * (bỏ trống = cả Thứ 2–7) }]. leave: [{ from, to, fromS, toS }] đơn nghỉ của chính giáo viên (tuỳ chọn).
+   * Trả về [{ kind, text }]: tuan-trong | loai-trong | thieu-truong | thieu-lop | trung-nghi. */
+  function exportIssues(entries, leave) {
+    const out = [];
+    const dateOf = (wk, d) => { const p = String(wk).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2] + (d - 2)); };
+    const isoOf = (x) => `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
+    const short = (x) => `${x.getDate()}/${x.getMonth() + 1}`;
+    const onLeave = (k, s) => (leave || []).some((l) => l && l.from && l.to && k >= l.from && k <= l.to
+      && !(k === l.from && l.fromS === 'pm' && s === 'morning') && !(k === l.to && l.toS === 'am' && s === 'afternoon'));
+    (entries || []).forEach((e) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e.weekKey || ''))) return;
+      const want = (d) => !e.dates || !e.dates.length || e.dates.includes(isoOf(dateOf(e.weekKey, d)));
+      const days = WEEKDAYS.filter(want);
+      if (!days.length) return;
+      const first = dateOf(e.weekKey, days[0]), last = dateOf(e.weekKey, days[days.length - 1]);
+      const span = days.length > 1 ? `${short(first)}–${short(last)}` : short(first);
+      if (e.missing || !hasAnySchedule(e.days)) {
+        out.push({ kind: 'tuan-trong', text: `${span}: ${e.missing ? 'tuần này chưa được tạo' : 'chưa nhập lịch'}, các ngày này sẽ không có trên phiếu.` });
+        return;
+      }
+      days.forEach((d) => {
+        const day = (e.days && e.days[String(d)]) || emptyDay();
+        const date = dateOf(e.weekKey, d);
+        SESSIONS.forEach((s) => {
+          const sess = day[s] || emptySession();
+          const type = String(sess.type || '').trim();
+          const hasClass = (sess.periods || []).some((p) => typeof p === 'string' && p.trim());
+          const where = `${WEEKDAY_LABELS[d]} ${short(date)}, ${SESSION_LABELS[s].toLowerCase()}`;
+          if (!type) {
+            if (hasClass) out.push({ kind: 'loai-trong', text: `${where}: có mã lớp nhưng chưa chọn loại hình.` });
+            return;
+          }
+          if (isNonTeachingType(type)) return;
+          if (onLeave(isoOf(date), s)) out.push({ kind: 'trung-nghi', text: `${where}: có đơn nghỉ phép nhưng lịch vẫn ghi ${type}.` });
+          if (!splitLocations(sess.location).length) out.push({ kind: 'thieu-truong', text: `${where}: ${type} chưa ghi trường, phiếu sẽ thiếu tên trường.` });
+          if (!hasClass) out.push({ kind: 'thieu-lop', text: `${where}: ${type} chưa có mã lớp ở tiết nào, ngày này không lên phiếu.` });
+        });
+      });
+    });
+    return out;
+  }
+
   global.EduModels = global.EduModels || {};
   global.EduModels.TeachingSchedule = {
+    exportIssues,
     TEACHERS_COLLECTION,
     WEEKS_COLLECTION,
     SCHEDULE_COLLECTION,

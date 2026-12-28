@@ -75,5 +75,27 @@ assertEq('id đúng giữ nguyên', M.mondayOfWeek('2026-12-21', '21.12 - 26.12.
 assertEq('nhãn khác ngày (đặt tay) → giữ id', M.mondayOfWeek('2026-12-21', 'Tuần ôn thi'), '2026-12-21');
 assertEq('id dạng sheet-… giữ nguyên', M.mondayOfWeek('sheet-t52', '28.12 - 2.1.2027'), 'sheet-t52');
 
+// Soát lỗi trước khi xuất PDF (exportIssues) — tuần 21.12.2026
+(function () {
+  var days = M.emptyDays();
+  days['2'].morning = { type: 'Dạy chính', location: 'THCS A', periods: ['6A1', '', '', '', ''] };
+  days['3'].morning = { type: 'Dạy chính', location: '', periods: ['6A1', '', '', '', ''] };
+  days['4'].afternoon = { type: 'Trợ Giảng', location: 'TH B', periods: ['', '', '', '', ''] };
+  days['5'].morning = { type: '', location: '', periods: ['', '7A', '', '', ''] };
+  days['6'].morning = { type: 'Soạn bài', location: '', periods: ['', '', '', '', ''] };
+  days['7'].morning = { type: 'Dạy chính', location: 'THCS A', periods: ['6A2', '', '', '', ''] };
+  var kinds = function (list) { return list.map(function (x) { return x.kind; }); };
+  var all = M.exportIssues([{ weekKey: '2026-12-21', days: days }]);
+  assertEq('soát: thiếu trường, thiếu lớp, thiếu loại hình; Soạn bài không báo', kinds(all), ['thieu-truong', 'thieu-lop', 'loai-trong']);
+  assertEq('soát: chữ ghi đúng Thứ + ngày + buổi', all[0].text.indexOf('Thứ 3 22/12, sáng') === 0, true);
+  assertEq('soát: chỉ ngày trong khoảng chọn', kinds(M.exportIssues([{ weekKey: '2026-12-21', days: days, dates: ['2026-12-21', '2026-12-26'] }])), []);
+  var leave = [{ from: '2026-12-26', to: '2026-12-26', fromS: 'am', toS: 'pm' }];
+  assertEq('soát: buổi dạy trùng đơn nghỉ phép', kinds(M.exportIssues([{ weekKey: '2026-12-21', days: days, dates: ['2026-12-26'] }], leave)), ['trung-nghi']);
+  assertEq('soát: nghỉ buổi chiều thì buổi sáng không báo', kinds(M.exportIssues([{ weekKey: '2026-12-21', days: days, dates: ['2026-12-26'] }], [{ from: '2026-12-26', to: '2026-12-26', fromS: 'pm', toS: 'pm' }])), []);
+  var empty = M.exportIssues([{ weekKey: '2026-12-28', days: M.emptyDays(), dates: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'] }]);
+  assertEq('soát: tuần chưa nhập → 1 dòng ghi khoảng ngày', [empty.length, empty[0].kind, empty[0].text.indexOf('28/12–31/12') === 0], [1, 'tuan-trong', true]);
+  assertEq('soát: tuần chưa tạo', /chưa được tạo/.test(M.exportIssues([{ weekKey: '2026-12-28', days: null, missing: true }])[0].text), true);
+})();
+
 console.log(failures ? '\n' + failures + ' FAIL' : '\nTất cả PASS');
 process.exit(failures ? 1 : 0);
