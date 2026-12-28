@@ -23,6 +23,13 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 28/12/2026 — Quản lý lớp: nạp Excel tự nhận giáo viên
+
+- Đọc được tên giáo viên điền ở hàng "TÊN GV" theo từng tiết, không chỉ tên ghi ngay trong ô nhãn. Có tiết dạy thay thì lấy người dạy nhiều tiết nhất.
+- File chỉ ghi tên lót và tên thì tự tìm tài khoản đủ họ tên. Hai người trùng thì không đoán, bảng xem trước báo lớp nào cần ghi đủ họ tên.
+- Lớp nạp trước đây chưa có giáo viên: nạp lại file là lớp và học sinh được gắn giáo viên, không tạo trùng. Lớp đã có giáo viên thì giữ nguyên.
+- Chi phí: 0 lượt đọc thêm; chỉ thêm 1 lượt ghi cho mỗi lớp được bù giáo viên.
+
 ## 28/12/2026 — Sân trường sống động, chuyện của Mia
 
 - Không còn ai ngồi hay đứng yên một chỗ. Các bạn đi lại, đá cầu, nhảy lò cò, đuổi bắt, rồng rắn lên mây, trò chuyện, chào thầy cô; cô lao công quét dọc sân. Có ở Tranh vẽ, 3D và cổng trường. Thêm Khang, Thư, Mia, Khoa, Thảo.
