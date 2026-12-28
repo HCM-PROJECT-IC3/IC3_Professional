@@ -59,8 +59,10 @@ export async function stubAuth(p, base, profile, patch = '') {
         status: 200,
         contentType: 'text/javascript',
         body: `window.EduAuth = { ROLE_LABEL: {}, logoutUser: async () => { window.__loggedOut = true; },
-          onAuthReady(cb) { setTimeout(() => { ${patch}
-            cb(${profile ? `{ uid: ${JSON.stringify(profile.uid || 'u1')}, email: 'test@example.test' }, ${JSON.stringify(profile)}` : 'null, null'}); }, 50); } };`,
+          onAuthReady(cb) { const chay = () => setTimeout(() => { ${patch}
+            cb(${profile ? `{ uid: ${JSON.stringify(profile.uid || 'u1')}, email: 'test@example.test' }, ${JSON.stringify(profile)}` : 'null, null'}); }, 50);
+            /* Máy chậm: các file js/ sau auth.js chưa nạp xong thì chờ, nếu không patch bị bỏ qua. */
+            if (${!!patch} && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', chay, { once: true }); else chay(); } };`,
       });
     }
     r.continue();
