@@ -18,8 +18,8 @@ for (const f of ['js/vendor/three-san.min.js', 'js/arena/arena-ban-core.js', ...
 fs.mkdirSync(RA, { recursive: true });
 const ghi = (ten, url) => { const d = Buffer.from(url.split(',')[1], 'base64'); fs.writeFileSync(path.join(RA, ten + '.webp'), d); return d.length; };
 const viec = [];
-const NGUOI = [{ lon: 'tpt', x: 2.1, z: 2.2, quay: -.6 }, { look: 'bim.a.vay', x: 1.2, z: 2.9, quay: 1.2, dien: 'vay' }, { look: 'ngan.b.dongphuc', x: -6.4, z: 3.4, quay: 1.5, tu: 'di', v: 3.6 }, { look: 'dinh.c.theduc.khong.khong.banh', x: -4.6, z: 4.6, quay: .9, tu: 'di', v: 3.2 },
-  { look: 'bob.b.dongphuc.khong.kinh', x: 6.9, z: 3.0, quay: .5 }, { look: 'duoi.a.vay', x: 7.7, z: 3.4, quay: -.9, dien: 'noi' }, { look: 're.a.dongphuc', x: -11.6, z: 2.2, quay: -2.5, tu: 'di', v: 1.3 }, { look: 'dai.c.vay.khong.khong.sach', x: 11.9, z: 2.0, quay: 2.6, tu: 'di', v: 1.2 },
+const NGUOI = [{ lon: 'tpt', x: 2.1, z: 2.2, quay: -.6 }, { look: 'bim.a.vay', x: 1.2, z: 2.9, quay: 1.2, dien: 'vay' }, { look: 'ngan.b.dongphuc', x: -6.4, z: 3.4, quay: 1.5, tu: 'di', v: 3.6 }, { look: 'dinh.c.khoac.luoi.khong.banh', x: -4.6, z: 4.6, quay: .9, tu: 'di', v: 3.2 },
+  { look: 'bob.b.dongphuc.khong.kinh', x: 6.9, z: 3.0, quay: .5 }, { look: 'duoi.a.congnghe.lencn', x: 7.7, z: 3.4, quay: -.9, dien: 'noi' }, { look: 're.a.truot', x: -11.6, z: 2.2, quay: -2.5, tu: 'di', v: 1.3 }, { look: 'dai.c.vay.khong.khong.sach', x: 11.9, z: 2.0, quay: 2.6, tu: 'di', v: 1.2 },
   { look: 'xoan.c.dongphuc', x: -8.3, z: 6.2, tu: 'xom', quay: 1.2 }, { look: 'dai.a.vay', x: -7.1, z: 6.3, tu: 'xom', quay: -1.4 }, { lon: 'laocong', x: 13.4, z: 4.6, quay: -.7 }];
 for (const buoi of ['sang', 'chieu', 'toi']) {
   for (const mua of ['xuan', 'he', 'thu', 'dong']) { viec.push([`${mua}-${buoi}`, { mua, buoi, troi: 'nang', dip: '' }]); viec.push([`${mua}-${buoi}-xam`, { mua, buoi, troi: 'may', dip: '' }]); }

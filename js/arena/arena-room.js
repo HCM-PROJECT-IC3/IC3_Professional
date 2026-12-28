@@ -1174,7 +1174,7 @@
       <h2 class="ar-plob-name">${faceOf(me) ? `<span aria-hidden="true">${esc(faceOf(me))}</span> ` : ''}<span id="arPMe">${esc(me.name)}</span></h2>
       <p>Chờ thầy cô bấm bắt đầu. <span id="arPLobbyCount">${m.count} bạn trong phòng</span></p>
       ${mode ? `<p class="ar-plob-mode"><b>${esc(MODE_LABEL[mode] || '')}</b> ${esc(RH.TAGLINE[mode] || '')}</p>` : ''}
-      ${BAN && BAN.openTu && !faceOf(me) ? `<div class="sn-cho-em"><span data-ban-em aria-hidden="true">${BAN.svg(BAN.em())}</span><p>Nhân vật của em đang đứng trên màn chiếu.</p><button type="button" class="ar-btn ar-btn-ghost" data-tu-do>Đổi đồ</button></div>` : ''}
+      ${BAN && BAN.openTu && !faceOf(me) ? `<div class="sn-cho-em"><span data-ban-em aria-hidden="true">${BAN.svg(BAN.em(), { tuoi: 1 })}</span><p>Nhân vật của em đang đứng trên màn chiếu.</p><button type="button" class="ar-btn ar-btn-ghost" data-tu-do>Đổi đồ</button></div>` : ''}
       </div><div id="arPFun"></div>`);
     if (LF) {
       const direct = P.conn && !P.conn.relay; // đường dự phòng (Firestore) → không gửi gì từ sảnh

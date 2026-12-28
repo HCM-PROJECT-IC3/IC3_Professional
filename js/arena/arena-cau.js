@@ -11,7 +11,7 @@
   if (!A || !C || !K || !BC) return;
   const esc = A.esc, kep = (v, a, b) => Math.max(a, Math.min(b, v));
   const reduced = () => { try { return global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-  const BAN = { de: 'duoi.a.theduc', vua: 'dinh.c.theduc', kho: 'ngan.c.codo' };
+  const BAN = { de: 'duoi.a.congnghe.lencn', vua: 'dinh.c.theduc.bang', kho: 'ngan.c.truot' };
   const NUT = [['bong', 'A', 'Bổng', 'Cao, sâu cuối sân'], ['nho', 'S', 'Bỏ nhỏ', 'Rơi ngay sau lưới'], ['dap', 'D', 'Đập', 'Mạnh khi cầu ở cao']];
   const CHU = 'ABCDEF';
   let d = null, G = null; // d: hộp thoại; G: phiên đang mở

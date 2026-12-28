@@ -34,8 +34,8 @@ export default async function (ctx) {
       if (m === 'chay') { const o = P.ds.filter((x) => x.z > P.s + .1 && x.z < P.s + 9); if (!o.length) return; const z = Math.min(...o.map((x) => x.z)), h = o.filter((x) => x.z === z), c = (l) => h.find((x) => x.l === l), t = c(P.l); if (!t) return; if (t.loai === 'rao') { if (z - P.s < P.v * .28 && P.em.y <= 0) bam(' '); return; } const n = [0, -1, 1].find((l) => !c(l) || c(l).loai === 'rao'); bam(n < P.l ? 'ArrowLeft' : 'ArrowRight'); }
     }, 10); });
 
-  // ── Bản 3D: vào từng môn, chơi một lượt ──
-  {
+  // ── Bản 3D: vào từng môn, chơi một lượt (máy CI vẽ bằng CPU: ép 3D làm trang mở quá 30 giây → chỉ chạy ở máy có card hình) ──
+  if (ctx.co3d('Bản 3D: vào từng môn, chơi một lượt')) {
     const p = await page({ width: 1366, height: 650 }), goi = [], loi = []; p.on('request', (r) => { if (/arena\.html\?vao=/.test(r.url())) goi.length = 0; goi.push(r.url()); }); p.on('pageerror', (e) => loi.push(e.message));
     ctx.check3d('?vao=ro mở thẳng sân bóng rổ 3D', await mo(p, 'ro', true) && (await st(p)).ba === true, await st(p));
     for (const m of MON) {

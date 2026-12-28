@@ -5,8 +5,8 @@
      scene(id)   cảnh nền 1000×600: farm · track · pond · sky · jungle · space · classroom · party · field · street
                  · castle (sân đấu phép) · island (đảo hoang) — 2 cảnh riêng cho Đấu trường
                  · pegboard (ván gỗ đục lỗ) — trò Đua bi
-     kid(i)      học sinh chibi đồng phục (áo trắng, khăn quàng đỏ, quần/váy xanh) — 2 dáng: đứng (chính diện)
-                 và chạy (nghiêng, tay vươn trước); CSS .is-run đổi dáng. Đĩa màu dưới chân: cam (nữ) · xanh (nam).
+     kid(i)      học sinh đồng phục (vẽ trong js/arena/arena-ban-art.js) — 2 dáng: đứng
+                 và chạy; CSS .is-run đổi dáng. Đĩa màu dưới chân: cam (nữ) · xanh (nam).
      hen, dino, bird, fish(c), balloon(c), rocket(c), gift(c), referee, card(c), ufo, bus, egg, cake
    Lớp CSS điều khiển cử động: .is-run · .is-scared · .is-cry · .is-happy (css/name-picker.css).
    ============================================================ */
@@ -14,9 +14,6 @@
   'use strict';
 
   const INK = '#3a2a1e';                       // màu viền chung
-  const SKIN = ['#fbd3b0', '#f6c7a0', '#f9ceaa', '#efbd94'];
-  const SKIN_D = ['#efb38c', '#e6a87e', '#eab088', '#dca274'];
-  const HAIR = ['#3b2418', '#2a1a12', '#4a2c1a', '#1f1612'];
   const FUN = ['#e5484d', '#2f7be0', '#f19a1a', '#8b4fd6', '#16a37f', '#e0559a', '#6c9a1f', '#1fa3b8'];
   // PHẲNG (15/11/2026): tranh trước vẽ kiểu "khối 3D + chất liệu" (gradient sáng/tối mọi khối, vân giấy, nét cọ, ánh sáng
   // phủ, viền tối 4 góc) → nhìn như ảnh AI tạo. FLAT = true: vol() chỉ vẽ hình gốc, bỏ lớp FINISH, trời/tán lá 1 màu,
@@ -47,81 +44,9 @@
   // ============================================================
   // HỌC SINH
   // ============================================================
-  /** Kiểu cố định theo số thứ tự: nữ (tóc 2 bím / đuôi ngựa) · nam (mũ lưỡi trai / kính). */
-  function look(i) {
-    const girl = i % 2 === 1, v = (i * 7 + 3) % 8;
-    return {
-      girl, skin: SKIN[i % 4], skinD: SKIN_D[i % 4], hair: HAIR[(i >> 1) % 4],
-      cap: !girl && v % 3 === 0 ? (['#2a5cc9', '#e23b2e', '#2a5cc9'][(i >> 2) % 3]) : '',
-      glasses: v === 2 || v === 5, tail: girl ? (v % 2 ? 'pig' : 'pony') : '',
-      shoe: girl ? '#f06292' : '#2c4fa8',
-    };
-  }
-  /** Mắt to long lanh + miệng (cười / há hoảng) + nước mắt — dùng chung 2 dáng. */
-  // 26/12/2026 (lần 2): mắt như người thật mà dễ thương, khớp người 3D: hạnh nhân, tròng tròn nâu đen, nét mi mảnh; vẫn chỉ là mảng màu
-  const eye = (x, y) => FLAT ? `<path d="M${x - 3.6} ${y}q3.6-5 7.2 0q-3.6 3.4-7.2 0z" fill="#f6f1ea"/><ellipse cx="${x}" cy="${y - .1}" rx="2.2" ry="2.05" fill="#4a2a18"/><ellipse cx="${x}" cy="${y + 1.1}" rx="1.4" ry=".7" fill="#7a4a2a"/><circle cx="${x}" cy="${y - .1}" r="1.05" fill="#160c07"/><circle cx="${x + .8}" cy="${y - 1}" r=".7" fill="#fff"/><circle cx="${x - .8}" cy="${y + .9}" r=".32" fill="#fff"/><path d="M${x - 3.9} ${y + .3}q3.9-5.4 7.8-.3" fill="none" stroke="#1f140f" stroke-width="1.4" stroke-linecap="round"/>` : `<ellipse cx="${x}" cy="${y}" rx="3.1" ry="3.9" fill="#2a1a12"/><ellipse cx="${x}" cy="${y + 1.4}" rx="2" ry="1.6" fill="#6b3a1f"/><circle cx="${x + 1}" cy="${y - 1.4}" r="1.3" fill="#fff"/><circle cx="${x - 1}" cy="${y + 1.6}" r=".6" fill="#fff"/>`;
-  const mouths = (x, y) => `<path class="np-mouth np-mouth-smile" d="M${x - 3.6} ${y}q3.6 3.2 7.2 0q-3.6 1.2-7.2 0z" fill="#e07a7e" stroke="#8a3a32" stroke-width="1"/>
-      <path class="np-mouth np-mouth-o" d="M${x - 3.5} ${y - 1}q3.5-3 7 0q.5 6-3.5 6t-3.5-6z" fill="#9b2d24" stroke="${INK}" stroke-width="1.4"/>
-      <g class="np-tears" stroke="none"><path d="M${x - 11} ${y - 4}q-2 5 0 6 2-1 0-6z" fill="#6ec3ff"/><path d="M${x + 11} ${y - 4}q-2 5 0 6 2-1 0-6z" fill="#6ec3ff"/></g>`;
-
-  function kidStand(L) {
-    return `<g class="np-pose np-pose-stand">
-    <g class="leg leg-l">${vol(`<rect x="24" y="72" width="7" height="17" rx="3" fill="${L.skin}" ${ol(1.6)}/>`, 'npCyl')}<rect x="24" y="85" width="7" height="5" fill="#fff" ${ol(1.2)}/><path d="M21.5 89.5h10v5.5H20q-1-5.5 1.5-5.5z" fill="${L.shoe}" ${ol(1.6)}/></g>
-    <g class="leg leg-r">${vol(`<rect x="33" y="72" width="7" height="17" rx="3" fill="${L.skin}" ${ol(1.6)}/>`, 'npCyl')}<rect x="33" y="85" width="7" height="5" fill="#fff" ${ol(1.2)}/><path d="M32.5 89.5h10q2.5 0 1.5 5.5h-11.5z" fill="${L.shoe}" ${ol(1.6)}/></g>
-    ${L.girl ? `${vol(`<path d="M19 62h26l5 13H14z" fill="#24408c" ${ol()}/>`, 'npCyl')}<path d="M24 63l-3 12M32 63v12M40 63l3 12" stroke="#17306e" stroke-width="1.4"/>` : `${vol(`<path d="M20 62h24l1.5 12h-10l-3.5-5-3.5 5h-10z" fill="#24408c" ${ol()}/>`, 'npCyl')}`}
-    <g class="arm arm-l">${vol(`<path d="M18 46q-6 2-7 12l5 2q1-7 4-9z" fill="#fff" ${ol(1.6)}/>`, 'npCyl')}<circle cx="13.5" cy="61" r="3.6" fill="${L.skin}" ${ol(1.4)}/></g>
-    <g class="arm arm-r">${vol(`<path d="M46 46q6 2 7 12l-5 2q-1-7-4-9z" fill="#fff" ${ol(1.6)}/>`, 'npCyl')}<circle cx="50.5" cy="61" r="3.6" fill="${L.skin}" ${ol(1.4)}/></g>
-    ${vol(`<path d="M19 47q13-6 26 0l1 17H18z" fill="#fff" ${ol()}/>`, 'npCyl')}<path d="M38 48q5 2 6 4l1 12h-6z" fill="#dfe6f3"/>
-    <path d="M25.5 44.5l6.5 6.5 6.5-6.5z" fill="#e23b2e" ${ol(1.4)}/><path d="M30 50l-3 9 5-4 5 4-3-9z" fill="#d22f22" ${ol(1.4)}/>
-    <g class="np-head">
-      ${L.tail === 'pony' ? `<path d="M46 16q14 6 9 24-3-10-10-13z" fill="${L.hair}" ${ol()}/>` : ''}
-      ${L.tail === 'pig' ? `<path d="M13 20q-9 4-6 16 4-9 9-9z" fill="${L.hair}" ${ol()}/><path d="M51 20q9 4 6 16-4-9-9-9z" fill="${L.hair}" ${ol()}/><circle cx="13" cy="20" r="2.4" fill="#e23b2e" ${ol(1)}/><circle cx="51" cy="20" r="2.4" fill="#e23b2e" ${ol(1)}/>` : ''}
-      <ellipse cx="13.5" cy="27" rx="3.4" ry="4.4" fill="${L.skin}" ${ol(1.4)}/><ellipse cx="50.5" cy="27" rx="3.4" ry="4.4" fill="${L.skin}" ${ol(1.4)}/>
-      ${vol(`<circle cx="32" cy="25" r="18.5" fill="${L.skin}" ${ol()}/>`, 'npSph')}
-      ${vol(`<path d="M14 26q-2-22 18-22t18 22q-3-10-10-12-3 5-11 6 3-3 2-6-11 3-17 12z" fill="${L.hair}" ${ol()}/>`, 'npSphSoft')}
-      <path d="M22 9q7-3 14-1" stroke="rgba(255,255,255,.35)" stroke-width="2.5" fill="none"/>
-      ${L.cap ? `<path d="M13 19q19-21 38 0z" fill="${L.cap}" ${ol()}/><path d="M13 19q19-6 38 0" fill="none" stroke="#fff" stroke-width="2"/><path d="M42 17q13-1 16 5H41z" fill="${L.cap}" ${ol(1.6)}/><circle cx="32" cy="6" r="2" fill="#fff" ${ol(1)}/>` : ''}
-      <g stroke="none">${eye(25, 27)}${eye(39, 27)}<ellipse cx="20" cy="33" rx="3" ry="1.8" fill="#f59a9a" opacity=".6"/><ellipse cx="44" cy="33" rx="3" ry="1.8" fill="#f59a9a" opacity=".6"/></g>
-      ${L.glasses ? `<g fill="rgba(255,255,255,.18)" stroke="${INK}" stroke-width="1.6"><circle cx="25" cy="27" r="5.4"/><circle cx="39" cy="27" r="5.4"/><path d="M30.4 27h3.2" fill="none"/></g>` : ''}
-      ${mouths(32, 35)}
-    </g></g>`;
-  }
-  /** Dáng chạy: nghiêng sang phải, tay vươn trước, sải chân. */
-  function kidRun(L) {
-    return `<g class="np-pose np-pose-run">
-    <g class="leg leg-r"><path d="M28 70l-9 13 3 3 10-12z" fill="${L.skin}" ${ol(1.6)}/><path d="M16 83l6-1 3 5-8 3q-4-3-1-7z" fill="${L.shoe}" ${ol(1.6)}/></g>
-    <g class="leg leg-l"><path d="M34 70l9 12-2 4-10-11z" fill="${L.skin}" ${ol(1.6)}/><rect x="38" y="80" width="6" height="5" fill="#fff" transform="rotate(40 41 82)" ${ol(1.2)}/><path d="M41 84l8 1q3 4-2 6l-9-2z" fill="${L.shoe}" ${ol(1.6)}/></g>
-    ${L.girl ? `${vol(`<path d="M21 60h22l6 14H15z" fill="#24408c" ${ol()}/>`, 'npCyl')}` : `${vol(`<path d="M22 60h20l2 12h-9l-3-4-3 4h-9z" fill="#24408c" ${ol()}/>`, 'npCyl')}`}
-    <g class="arm arm-r"><path d="M26 48q-8 4-12 12l4 3q4-6 10-9z" fill="#fff" ${ol(1.6)}/><circle cx="15" cy="62" r="3.4" fill="${L.skin}" ${ol(1.4)}/></g>
-    ${vol(`<path d="M22 46q12-7 22 0l-1 16H22z" fill="#fff" ${ol()}/>`, 'npCyl')}<path d="M38 47q4 3 5 5l-1 10h-5z" fill="#dfe6f3"/>
-    <path d="M34 45l6 5-7 2z" fill="#e23b2e" ${ol(1.4)}/><path d="M37 50l4 8-6-3z" fill="#d22f22" ${ol(1.4)}/>
-    <g class="arm arm-l"><path d="M38 48q8 0 16 3l-1 5q-8-1-15-3z" fill="#fff" ${ol(1.6)}/><circle cx="56" cy="53" r="3.6" fill="${L.skin}" ${ol(1.4)}/></g>
-    <g class="np-head">
-      ${L.tail === 'pony' ? `<path d="M20 14q-16 2-14 20 4-10 12-12z" fill="${L.hair}" ${ol()}/>` : ''}
-      ${L.tail === 'pig' ? `<path d="M18 18q-12 2-11 15 4-8 11-8z" fill="${L.hair}" ${ol()}/><circle cx="17" cy="18" r="2.4" fill="#e23b2e" ${ol(1)}/>` : ''}
-      ${vol(`<circle cx="35" cy="25" r="18" fill="${L.skin}" ${ol()}/>`, 'npSph')}
-      ${vol(`<path d="M19 38q-8-14-1-26 8-10 20-8 14 2 16 15-7-5-12-5-2 5-9 6 1-3 0-5-6 3-7 9-1 7 1 13z" fill="${L.hair}" ${ol()}/>`, 'npSphSoft')}
-      <ellipse cx="30" cy="29" rx="3" ry="3.9" fill="${L.skin}" ${ol(1.4)}/><path d="M30 27.5q1.3 1.5 0 3" stroke="${L.skinD}" stroke-width="1.2" fill="none"/>
-      <path d="M27 9q7-3 13-1" stroke="rgba(255,255,255,.35)" stroke-width="2.5" fill="none"/>
-      ${L.cap ? `<path d="M17 19q18-20 36-2z" fill="${L.cap}" ${ol()}/><path d="M46 15q11-2 15 4l-14 1z" fill="${L.cap}" ${ol(1.6)}/>` : ''}
-      <g stroke="none">${eye(42, 26)}<ellipse cx="45" cy="33" rx="3" ry="1.8" fill="#f59a9a" opacity=".6"/></g>
-      ${L.glasses ? `<circle cx="42" cy="26" r="5.4" fill="rgba(255,255,255,.18)" stroke="${INK}" stroke-width="1.6"/><path d="M36.6 26h-8" stroke="${INK}" stroke-width="1.4"/>` : ''}
-      ${mouths(46, 34)}
-    </g></g>`;
-  }
-  function kid(i) {
-    const L = look(i);
-    return `<svg class="np-kid" viewBox="0 0 64 104" aria-hidden="true">
-  <ellipse class="np-disc" cx="32" cy="98" rx="19" ry="4.6" fill="${L.girl ? '#f39a3c' : '#3d7be0'}" opacity=".85"/>
-  <g class="np-kid-body">${kidStand(L)}${kidRun(L)}</g>
-</svg>`;
-  }
-  function referee() {
-    return kid(0).replace(/fill="#fff" stroke/g, 'fill="#ffd21f" stroke').replace(/fill="#dfe6f3"/g, 'fill="#e8b800"')
-      .replace(/fill="#e23b2e"/g, 'fill="#ffd21f"').replace(/fill="#d22f22"/g, 'fill="#ffd21f"').replace(/fill="#24408c"/g, 'fill="#222"')
-      .replace('fill="#3d7be0" opacity=".85"', 'fill="#000" opacity=".15"').replace('class="np-kid"', 'class="np-kid np-ref"');
-  }
-
+  // Người 2D dùng chung với Đấu trường: js/arena/arena-ban-art.js (nạp trước file này). Số chẵn là nam, số lẻ là nữ.
+  const kid = (i) => global.EduArenaBan.kid(i);
+  const referee = () => global.EduArenaBan.kid(0, { vai: 'trongtai' });
   // ============================================================
   // NHÂN VẬT DẪN TRÒ / ĐẠO CỤ
   // ============================================================
