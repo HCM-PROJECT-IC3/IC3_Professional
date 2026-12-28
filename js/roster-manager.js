@@ -409,7 +409,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
   }
 
   /** Tự sửa 1 lần dữ liệu GV bị đọc sai từ 1 lần nhập cũ (trước khi
-   * extractTeacherNameFromSheet() được vá lỗi bỏ ngoặc dư / chữ mẫu chưa
+   * TeacherMatch.nameFromSheet() được vá lỗi bỏ ngoặc dư / chữ mẫu chưa
    * điền — xem hàm đó): lớp 3/11 và 3/12 trường "TiH Phan Chu Trinh" đang
    * lưu literal "(Nguyễn Tuyết Nhi)" / "(Tên lót + Tên)" làm teacherName,
    * trong khi đối chiếu sheet gốc ("Nhi - FORM QUẢN LÝ LỚP 3.xlsx") cả 2
@@ -1116,30 +1116,6 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
      ------------------------------------------------------------ */
   const CLASS_SHEET_SKIP_SHEETS = ['CÔNG CỤ ÔN TẬP', 'BÁO GIẢNG']; // sheet tiện ích, không phải danh sách lớp
 
-  function extractTeacherNameFromSheet(rows) {
-    for (const row of rows) {
-      for (const raw0 of row) {
-        const raw = String(raw0 || '');
-        if (!raw) continue;
-        if (normalizeHeaderKey(raw).indexOf('tengv') !== 0) continue;
-        // "GV" không có dấu nên vị trí trong chuỗi gốc không lệch do NFD —
-        // an toàn khi cắt chuỗi gốc theo vị trí tìm được trên chuỗi gốc.
-        const idx = raw.search(/gv/i);
-        if (idx === -1) continue;
-        let name = raw.slice(idx + 2).trim();
-        // Bỏ ngoặc đơn thừa quanh tên nếu GV lỡ gõ cả ngoặc (VD ô ghi
-        // "TÊN GV (Nguyễn Tuyết Nhi)" thay vì "TÊN GV Nguyễn Tuyết Nhi").
-        name = name.replace(/^\(([^()]+)\)$/, '$1').trim();
-        // Ô vẫn còn nguyên chữ mẫu hướng dẫn chưa điền (VD "(Tên lót +
-        // Tên)") — coi như chưa có tên, đọc tiếp ô "TÊN GV" khác (nếu có)
-        // thay vì trả về luôn chữ mẫu này làm tên GV.
-        if (!name || stripDiacritics(name).indexOf('ten lot') === 0) continue;
-        return name;
-      }
-    }
-    return '';
-  }
-
   function parseClassSheetWorkbook(workbook) {
     const out = [];
     for (const sheetName of workbook.SheetNames) {
@@ -1151,7 +1127,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
       const school = String((rows[0] || [])[1] || '').trim();
       const className = String((rows[1] || [])[1] || '').trim();
       if (!className) continue;
-      const teacherName = extractTeacherNameFromSheet(rows);
+      const teacherName = window.EduModels.TeacherMatch.nameFromSheet(rows);
 
       // Dò hàng tiêu đề chứa "MÃ SỐ HS" trong vài hàng đầu (không cố định
       // số hàng — file mẫu có 4 hàng banner/merge phía trên hàng tiêu đề).
@@ -1252,6 +1228,12 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
 
   /** Gắn nhãn new/update/skip cho từng dòng đã đọc, dựa trên dữ liệu hiện có trong state. */
   function classifyImportRows(rows, format) {
+    // Tên GV trong file → tài khoản, tính 1 lần cho mỗi tên (js/models/teacher-match.model.js)
+    const matches = new Map();
+    const matchTeacher = (name) => {
+      if (!matches.has(name)) matches.set(name, window.EduModels.TeacherMatch.findTeacher(name, state.teachers));
+      return matches.get(name);
+    };
     return rows.map((r) => {
       if (!r.name) return Object.assign({}, r, { action: 'skip', reason: 'Thiếu họ tên' });
 
@@ -1287,8 +1269,39 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
         willCreateClass: !!r.className && !matchedClass,
         matchedClassId: matchedClass ? matchedClass.id : null,
         matchedClassTeacher: matchedClass ? { id: matchedClass.teacherId || '', name: matchedClass.teacherName || '' } : null,
-      });
+      }, format === 'classSheet' ? teacherForRow(r, matchedClass, matchTeacher(r.teacherName || '')) : {});
     });
+  }
+
+  /** GV sẽ ghi cho 1 dòng classSheet. Lớp đã có GV thì giữ nguyên người đó; lớp chưa có thì lấy theo file
+   *  (nạp lại file là bù được GV cho cả lớp lẫn học sinh đã nạp trước đó). */
+  function teacherForRow(r, matchedClass, match) {
+    if (matchedClass && matchedClass.teacherId) {
+      return { assignTeacher: { id: matchedClass.teacherId, name: matchedClass.teacherName || '' }, teacherCandidates: [], fillClassTeacher: false };
+    }
+    const t = match.teacher;
+    return {
+      assignTeacher: t ? { id: t.id, name: t.name } : { id: '', name: r.teacherName || (matchedClass && matchedClass.teacherName) || '' },
+      teacherCandidates: match.candidates.map((c) => c.name),
+      fillClassTeacher: !!(matchedClass && t),
+    };
+  }
+
+  /** Lớp nào nạp xong vẫn chưa có tài khoản GV thì nói trước khi bấm Nạp: GV đó sẽ không thấy học sinh của lớp. */
+  function teacherWarningHtml(rows) {
+    const byMsg = new Map();
+    rows.filter((r) => r.action !== 'skip' && !r.assignTeacher.id).forEach((r) => {
+      const name = r.assignTeacher.name;
+      const msg = !name ? 'file chưa điền tên giáo viên'
+        : r.teacherCandidates.length > 1 ? `"${name}" khớp ${r.teacherCandidates.length} tài khoản (${r.teacherCandidates.join(', ')}), cần ghi đủ họ tên`
+          : `không có tài khoản giáo viên nào tên "${name}"`;
+      if (!byMsg.has(msg)) byMsg.set(msg, new Set());
+      byMsg.get(msg).add(r.className);
+    });
+    if (!byMsg.size) return '';
+    const lines = [...byMsg].map(([msg, classes]) => `Lớp <b>${[...classes].map(esc).join(', ')}</b>: ${esc(msg)}.`).join('<br>');
+    return `<div class="import-hint import-warn" role="alert"><b>Chưa gắn được giáo viên.</b><br>${lines}<br>
+      Nạp bây giờ thì giáo viên chưa thấy các lớp này. Ghi đủ họ tên vào ô "TÊN GV" của file (đúng tên tài khoản đã duyệt) rồi nạp lại, học sinh không bị trùng.</div>`;
   }
 
   function renderImportPreview() {
@@ -1307,7 +1320,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
         }).filter(Boolean))]
       : [];
     const teacherNames = isClassSheet
-      ? [...new Set(rows.filter((r) => r.teacherName).map((r) => r.teacherName))]
+      ? [...new Set(rows.filter((r) => r.assignTeacher.id).map((r) => r.assignTeacher.name))]
       : [];
 
     const tagHtml = { new: '<span class="import-tag new">Mới</span>', update: '<span class="import-tag update">Cập nhật</span>', skip: '<span class="import-tag skip">Bỏ qua</span>' };
@@ -1318,20 +1331,21 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
         <td>${esc(r.name || '—')}</td>
         <td>${esc(r.school || '—')}</td>
         <td>${esc(r.className || '—')}${r.willCreateClass ? ' <span class="import-tag update">Lớp mới</span>' : ''}</td>
-        ${isClassSheet ? `<td>${esc(r.teacherName || '—')}</td>` : ''}
+        ${isClassSheet ? `<td>${esc(r.assignTeacher.name || '—')}${r.assignTeacher.id ? '' : ' <span class="import-tag skip">Chưa gắn</span>'}</td>` : ''}
       </tr>`).join('');
 
     const formatHint = isClassSheet
       ? `Nhận diện đúng định dạng <b>"FORM QUẢN LÝ LỚP"</b> (mỗi sheet = 1 lớp) — Trường/Lớp/GV phụ trách được đọc thẳng từ file, không cần nhập tay.
          ${newClasses.length ? `Sẽ tự tạo ${newClasses.length} lớp mới: <b>${newClasses.map(esc).join(', ')}</b>.` : ''}
          ${newCourseNames.length ? ` Sẽ tự tạo khoá học: <b>${newCourseNames.map(esc).join(', ')}</b>.` : ''}
-         ${teacherNames.length ? ` Giáo viên phụ trách theo file: <b>${teacherNames.map(esc).join(', ')}</b>${teacherNames.length > 1 ? ' — kiểm tra lại nếu 1 lớp chỉ nên có 1 GV.' : ''}.` : ''}`
+         ${teacherNames.length ? ` Giáo viên phụ trách: <b>${teacherNames.map(esc).join(', ')}</b>${teacherNames.length > 1 ? ' — kiểm tra lại nếu 1 lớp chỉ nên có 1 GV' : ''}.` : ''}`
       : `File cần có cột <b>Họ và tên</b> (bắt buộc), và tuỳ chọn <b>MSSV</b>, <b>Trường</b>, <b>Lớp</b>.
          Học sinh trùng MSSV (hoặc trùng Họ tên + Lớp) sẽ được <b>cập nhật</b> thay vì tạo trùng.
          ${newClasses.length ? `Sẽ tự tạo ${newClasses.length} lớp mới: <b>${newClasses.map(esc).join(', ')}</b>.` : ''}`;
 
     document.getElementById('importModalBody').innerHTML = `
       <div class="import-hint">${formatHint}</div>
+      ${isClassSheet ? teacherWarningHtml(rows) : ''}
       <div class="import-summary">
         <div class="import-stat ok"><b>${nNew}</b><span>Học sinh mới</span></div>
         <div class="import-stat"><b>${nUpdate}</b><span>Cập nhật</span></div>
@@ -1401,6 +1415,8 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
 
       let batch = db.batch();
       let ops = 0;
+      // 1 batch Firestore tối đa 500 lệnh: gần đầy thì ghi rồi mở batch mới
+      const flushIfFull = async () => { if (ops >= 400) { await batch.commit(); batch = db.batch(); ops = 0; } };
 
       // 0) (chỉ định dạng classSheet) tự tạo Khoá học theo khối lớp (suy ra
       // từ số trong tên lớp, VD "4A1" -> "Khối 4") nếu chưa có sẵn — giúp
@@ -1427,7 +1443,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
           batch.set(ref, { name: info.name, level: info.level, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
           courseIdByName[info.name] = ref.id;
           ops++;
-          if (ops >= 400) { await batch.commit(); batch = db.batch(); ops = 0; }
+          await flushIfFull();
         }
       }
 
@@ -1439,9 +1455,8 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
       // bị gán NHẦM luôn cho học sinh "4A1" của trường B, xem chú thích
       // matchedClass ở classifyImportRows()) — với định dạng classSheet,
       // gắn luôn courseId vừa có ở bước 0 và GV phụ trách đọc được từ ô
-      // "TÊN GV ..." trong sheet (đối chiếu tên với danh sách tài khoản
-      // giáo viên đã duyệt để lấy đúng teacherId, không có mới lưu tạm
-      // teacherName để Admin gán lại thủ công sau).
+      // "TÊN GV ..." trong sheet (đã đối chiếu với tài khoản giáo viên đã
+      // duyệt ở teacherForRow(); không khớp thì chỉ lưu tạm teacherName).
       const classKeyOf = (school, name) => `${school || ''}${name || ''}`;
       const classIdByKey = {};
       const classTeacherByKey = {};
@@ -1454,18 +1469,24 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
         if (isClassSheet) {
           const info = courseInfoForGrade(courseGradeFromClassName(name));
           courseId = info ? (courseIdByName[info.name] || '') : '';
-          const sheetTeacherName = row.teacherName || '';
-          const teacherMatch = sheetTeacherName
-            ? state.teachers.find((t) => stripDiacritics(t.name || '') === stripDiacritics(sheetTeacherName))
-            : null;
-          teacherId = teacherMatch ? teacherMatch.id : '';
-          teacherName = teacherMatch ? teacherMatch.name : sheetTeacherName;
+          teacherId = row.assignTeacher.id;
+          teacherName = row.assignTeacher.name;
         }
         batch.set(ref, window.EduModels.School.withSchoolId({ name, school, courseId, teacherId, teacherName, createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
         classIdByKey[key] = ref.id;
         classTeacherByKey[key] = { id: teacherId, name: teacherName };
         ops++;
-        if (ops >= 400) { await batch.commit(); batch = db.batch(); ops = 0; }
+        await flushIfFull();
+      }
+
+      // Lớp đã có nhưng chưa có GV: điền GV theo file (mỗi lớp 1 lượt ghi)
+      const filledClassIds = new Set();
+      for (const r of rows) {
+        if (!r.fillClassTeacher || filledClassIds.has(r.matchedClassId)) continue;
+        filledClassIds.add(r.matchedClassId);
+        batch.set(classCol.doc(r.matchedClassId), { teacherId: r.assignTeacher.id, teacherName: r.assignTeacher.name }, { merge: true });
+        ops++;
+        await flushIfFull();
       }
 
       // 2) Tạo/cập nhật từng học sinh. Định dạng flat: có MSSV → dùng MSSV
@@ -1488,6 +1509,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
           teacherId = classTeacherByKey[key].id;
           teacherName = classTeacherByKey[key].name;
         }
+        if (r.fillClassTeacher) { teacherId = r.assignTeacher.id; teacherName = r.assignTeacher.name; }
         const data = {
           mssv: r.mssv, name: r.name, school: r.school, className: r.className,
           classId, teacherId, teacherName, status: 'active',
@@ -1506,7 +1528,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
           batch.set(ref, Object.assign({ createdAt: firebase.firestore.FieldValue.serverTimestamp() }, stamp(data)));
         }
         ops++;
-        if (ops >= 400) { await batch.commit(); batch = db.batch(); ops = 0; }
+        await flushIfFull();
       }
       if (ops > 0) await batch.commit();
 

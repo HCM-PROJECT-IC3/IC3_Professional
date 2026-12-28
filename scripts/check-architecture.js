@@ -40,7 +40,7 @@ const FIRESTORE_ADAPTERS = [                                          // bộ n�
 // Nợ kỹ thuật (03/11/2026): số lượt gọi Firestore trực tiếp còn lại trong file giao diện — chỉ được giảm.
 const BASELINE = {
   'js/portfolio.js': 22,
-  'js/roster-manager.js': 13,
+  'js/roster-manager.js': 11,
   'js/admin-users.js': 7,
   'js/dashboard.js': 3,
   'js/teaching-timetable-import.js': 3,

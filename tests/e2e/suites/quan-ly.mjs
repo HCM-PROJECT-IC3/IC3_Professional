@@ -90,6 +90,38 @@ export default async function ({ base, page, check, shot }) {
   check('Danh sách lớp: tên mới đã hiện, không lỗi JavaScript', /4A2 mới/.test(await p.$eval('tr[data-id="l2"]', (e) => e.innerText).catch(() => '')) && !p.errors.length, p.errors);
   await p.closeAll();
 
+  // ── Nạp Excel "FORM QUẢN LÝ LỚP": tự nhận giáo viên (tên giả; lệnh ghi đi vào batch giả) ──
+  const demNap = {
+    courses: [{ id: 'k3', name: 'Khoá học Khối 3' }],
+    classes: [{ id: 'l2', name: '3A2', school: 'TH A', courseId: 'k3', teacherId: '', teacherName: 'Minh Thử' }, { id: 'l4', name: '3A4', school: 'TH A', courseId: 'k3', teacherId: 'g-mau1', teacherName: 'Trần Thanh Mẫu' }],
+    students: [{ id: 'th-a_3a2_ic3-1', mssv: 'IC3 - 1', name: 'Em Thử 3A2', school: 'TH A', className: '3A2', classId: 'l2', teacherId: '', teacherName: 'Minh Thử', status: 'active' }],
+    teachers: [{ id: 'g-thu', name: 'Lê Minh Thử' }, { id: 'g-mau1', name: 'Trần Thanh Mẫu' }, { id: 'g-mau2', name: 'Phạm Thanh Mẫu' }], cachedAt: Date.now(), fullAt: Date.now(), watermark: 0,
+  };
+  p = await mo('roster-manager.html', { dem: [[khoa, demNap, DAY, true]] });
+  await p.waitForFunction(() => window.XLSX && /3A2/.test(document.getElementById('classRows')?.textContent || document.body.textContent), { timeout: 15000 });
+  await p.evaluate(() => {
+    let n = 0; window.__batch = [];
+    const col = (ten) => () => ({ doc: (id) => ({ id: id || ten + (++n), ten }) }), R = window.EduRepositories;
+    R.course.col = col('courses'); R.class.col = col('classes'); R.studentRoster.col = col('students');
+    Object.defineProperty(window.EduFirebase, 'db', { configurable: true, value: { batch: () => ({ set: (r, d) => window.__batch.push([r.ten, r.id, d.name || '', d.teacherId, d.teacherName]), commit: async () => {} }) } });
+    const wb = XLSX.utils.book_new(), sheet = (lop, gv) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['TRƯỜNG', 'TH A'], ['LỚP:', lop], ['SĨ SỐ:', 1], ['MÃ SỐ HS', 'HỌ & TÊN ', 'NGÀY SINH', 'GHI CHÚ', 'TIẾT', 1, 2, 3], ['', '', '', '', 'TÊN GV (Tên lót + Tên)', ...gv], ['IC3 - 1', 'Em Thử ' + lop, '', '', '', 'x', 'x', 'v']]), lop);
+    sheet('3A1', ['Thanh Mẫu', 'Minh Thử', 'Minh Thử']); sheet('3A2', ['Minh Thử']); sheet('3A3', ['Thanh Mẫu']); sheet('3A4', ['Minh Thử']);
+    const dt = new DataTransfer(); dt.items.add(new File([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], 'thu.xlsx'));
+    const o = document.getElementById('importExcelInput'); o.files = dt.files; o.dispatchEvent(new Event('change'));
+  });
+  await p.waitForSelector('#importModalOverlay.show', { timeout: 10000 });
+  const canhBao = await p.$eval('.import-warn', (e) => e.innerText).catch(() => '');
+  check('Nạp Excel: tên trùng hai tài khoản thì báo trước đúng lớp đó, không đoán', /3A3/.test(canhBao) && /2 tài khoản/.test(canhBao) && !/3A1|3A2|3A4/.test(canhBao), canhBao);
+  await shot(p, 'quan-ly-nap-excel.png', { fullPage: false });
+  await p.click('#importConfirmBtn');
+  await p.waitForFunction(() => !document.getElementById('importModalOverlay').classList.contains('show'), { timeout: 10000 }).catch(() => {});
+  const lo = await p.evaluate(() => window.__batch), gvLop = (ten) => lo.filter((x) => x[0] === 'classes' && x[2] === ten).map((x) => x[3]).join(), gvEm = (lop) => lo.filter((x) => x[0] === 'students' && x[2] === 'Em Thử ' + lop).map((x) => x[3]).join();
+  check('Nạp Excel: chỉ ghi tên lót + tên theo từng tiết vẫn gắn đúng tài khoản cho lớp và học sinh', gvLop('3A1') === 'g-thu' && gvEm('3A1') === 'g-thu', lo);
+  check('Nạp Excel: lớp cũ chưa có giáo viên thì nạp lại là bù, không tạo trùng', lo.filter((x) => x[1] === 'l2' && x[3] === 'g-thu').length === 1 && lo.filter((x) => x[1] === 'th-a_3a2_ic3-1' && x[3] === 'g-thu').length === 1, lo);
+  check('Nạp Excel: chưa khớp thì để trống; lớp đã có giáo viên thì giữ nguyên người cũ', gvEm('3A3') === '' && gvLop('3A3') === '' && gvEm('3A4') === 'g-mau1' && !lo.some((x) => x[1] === 'l4'), lo);
+  check('Nạp Excel: không lỗi JavaScript', !p.errors.length, p.errors);
+  await p.closeAll();
+
   // ── Câu hỏi và hình ảnh: lưu câu (bản nháp trong trình duyệt) ──
   p = await mo('image-manager.html');
   await p.waitForSelector('.qcard .saveBtn', { timeout: 20000 });
