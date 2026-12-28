@@ -160,12 +160,14 @@
   const PAGE_SIZE = 1000;
   const PARTIAL_TTL_MS = 10 * 60 * 1000; // bản dở cũ hơn → bỏ, đọc lại từ đầu
   const PARTIAL_PREFIX = 'roster:partial:';
+  const WATERMARK_MARGIN_MS = 60 * 60 * 1000; // dư cho đồng hồ máy chạy nhanh hơn giờ máy chủ
 
   /**
    * Đọc toàn bộ kết quả của baseQuery() theo từng phần (orderBy mã doc — không cần index ghép khi chỉ lọc ==).
-   * name: khoá lưu tiến độ (khác nhau cho mỗi loại truy vấn). Trả { docs, watermark }: watermark = updatedAt lớn nhất
-   * của PHẦN ĐẦU — mọi doc đọc sau có updatedAt ≤ lúc đọc, thay đổi xảy ra sau lúc đọc phần đầu > mốc này → lần hỏi
-   * phần thay đổi kế tiếp vẫn bắt được (dùng max của cả danh sách có thể nhảy qua thay đổi xen giữa 2 phần).
+   * name: khoá lưu tiến độ (khác nhau cho mỗi loại truy vấn). Trả { docs, watermark }: watermark = updatedAt lớn nhất của cả
+   * danh sách, nhưng không vượt quá lúc bắt đầu đọc trừ WATERMARK_MARGIN_MS → thay đổi máy khác ghi xen giữa 2 phần vẫn được
+   * lần hỏi sau bắt lại. Trước 29/12/2026 chỉ lấy max của phần đầu: trường nằm ở phần sau mà sửa gần hơn thì lần hỏi kế tiếp
+   * đọc lại gần hết trường đó.
    */
   async function pagedRead(name, baseQuery, label, { pageSize = PAGE_SIZE } = {}) {
     const C = cache();
@@ -190,7 +192,9 @@
       if (C && !part.done) await C.setAsync(key, part, PARTIAL_TTL_MS, true);
     }
     if (C) await C.setAsync(key, null, 1, true); // xong → bỏ tiến độ (lần sau đọc mới từ đầu)
-    return { docs: part.docs, watermark: part.watermark };
+    const max = watermarkOf(part.docs);
+    const cap = [Math.floor((part.startedAt - WATERMARK_MARGIN_MS) / 1000), 0];
+    return { docs: part.docs, watermark: laterStamp(part.watermark, laterStamp(max, cap) === max ? cap : max) };
   }
 
   function readAll() {
