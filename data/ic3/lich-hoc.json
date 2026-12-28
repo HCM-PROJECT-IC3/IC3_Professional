@@ -1,5 +1,12 @@
 {
   "_huongDan": "Mốc ngày → tiết PPCT. Mỗi dòng: thứ Hai của tuần và tiết học trong tuần đó. Giữa 2 mốc, tiết được chia đều. Sửa cho đúng lịch thật của trường (thêm mốc sau Tết, sau kiểm tra...).",
+  "_mocSo": "Dùng cho khối 3, 4, 5 khi chưa đọc được sổ lớp: phân phối chương trình 60 tiết của sổ điểm danh (ppct-so.json), học 2 tiết mỗi tuần, nghỉ Tết từ 01/02 đến 14/02.",
+  "mocSo": [
+    { "ngay": "2026-10-05", "tiet": 1 },
+    { "ngay": "2027-02-01", "tiet": 35 },
+    { "ngay": "2027-02-15", "tiet": 35 },
+    { "ngay": "2027-05-17", "tiet": 60 }
+  ],
   "moc": [
     { "ngay": "2026-09-07", "tiet": 1 },
     { "ngay": "2027-01-04", "tiet": 24 },
