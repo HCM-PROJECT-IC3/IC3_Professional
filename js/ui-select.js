@@ -14,7 +14,7 @@
 
   // ── Hàm thuần ──
   const plain = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
-  /** "Nguyễn Văn An" → "NA" (họ + tên — như ảnh đại diện danh bạ). Bỏ phần kèm theo: "Đào Ngọc Hiếu · 3A1" → "ĐH". */
+  /** "Nguyễn Văn An" → "NA" (họ + tên — như ảnh đại diện danh bạ). Bỏ phần kèm theo: "Đào Mẫu Hiếu · 3A1" → "ĐH". */
   function initials(name) {
     const w = String(name || '').split(/\s+[·•|–—-]\s+|\s*\(/)[0].trim().split(/\s+/).filter(Boolean);
     if (!w.length) return '?';

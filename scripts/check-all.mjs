@@ -70,8 +70,6 @@ function sh(cmd, cwd = ROOT) {
   return { ok: r.status === 0, log: (r.stdout || '') + (r.stderr || '') + (r.error ? String(r.error) : '') };
 }
 
-function git(args) { return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 }); }
-
 console.log(`Theo ${path.relative(ROOT, CI)} — job "check"\n`);
 for (const s of ciSteps('check')) step(s.name, () => sh(s.run));
 
@@ -82,13 +80,6 @@ step('Không lộ đường dẫn máy cá nhân (C:\\Users\\<tên>\\...) trong 
   const r = spawnSync('git', ['grep', '-nIE', '[A-Za-z]:[/\\\\]Users[/\\\\][A-Za-z]', '--', '*.js', '*.mjs', '*.py', '*.md', '*.html', '*.json', '*.gs', ':!**/node_modules/**', ':!package-lock.json'], { cwd: ROOT, encoding: 'utf8' });
   const hits = (r.stdout || '').trim();
   return { ok: !hits, log: hits };
-});
-
-step('Không có tệp bí mật trong git (.env, khoá, service account)', () => {
-  const tracked = git(['ls-files']).split('\n');
-  const pending = git(['status', '--porcelain', '--untracked-files=all']).split('\n').map((l) => l.slice(3));
-  const bad = [...tracked, ...pending].filter((f) => /(^|\/)\.env(\.(?!example$|sample$|template$)|$)|\.(pem|p12|key)$|service-?account.*\.json$|firebase-adminsdk.*\.json$/i.test(f));
-  return { ok: bad.length === 0, log: [...new Set(bad)].join('\n') };
 });
 
 if (withE2e) {

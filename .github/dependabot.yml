@@ -1,0 +1,19 @@
+# Dependabot: giữ các action của CI ở bản mới (gộp 1 PR mỗi tháng).
+# npm chỉ nhận PR vá lỗ hổng (limit 0 = không mở PR nâng bản thường).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ['*'] }
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+
+  - package-ecosystem: npm
+    directory: /tests/e2e
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
