@@ -23,6 +23,15 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 28/12/2026 — Sân trường sống động, chuyện của Mia
+
+- Không còn ai ngồi hay đứng yên một chỗ. Các bạn đi lại, đá cầu, nhảy lò cò, đuổi bắt, rồng rắn lên mây, trò chuyện, chào thầy cô; cô lao công quét dọc sân. Có ở Tranh vẽ, 3D và cổng trường. Thêm Khang, Thư, Mia, Khoa, Thảo.
+- Em đi tới gần thì bạn dừng lại, quay sang chờ em; bấm vào ai thì người đó đứng đợi.
+- **Chuyện của Mia**: bạn mới từ Úc sang, em dắt bạn đi quanh trường. 8 chuyện: chào theo vai, đánh trống, ô ăn quan, giúp cô lao công nhặt rác, rồng rắn lên mây, áo dài, mua bánh mì, "Tiên học lễ, hậu học văn". Mỗi ngày nhiều nhất hai chuyện để không lấn giờ học.
+- Mỗi chuyện được một **bưu thiếp** chữ Việt và chữ Anh, có hình nhân vật của em. Lưu được thành ảnh ngay trên máy để gửi bạn bè; ảnh không có tên em.
+- **Ô ăn quan** chơi thật với Lan, đúng luật dân gian, không có câu hỏi. Mỗi ngày một ván có 5 xu.
+- 0 lượt Firebase, 0 lần gọi Apps Script: tất cả lưu ở hồ sơ biệt danh trên máy. Máy đặt giảm chuyển động thì mọi người đứng yên.
+
 ## 28/12/2026 — Trang chủ mở đúng bài của lớp, có robot Ram chỉ cách làm
 
 - Trang chủ có 3 thẻ: Vừa học, Hôm nay, Chuẩn bị. Khối 3, 4, 5 theo đúng phân phối chương trình trong sổ điểm danh
