@@ -69,11 +69,11 @@
     bar.style.cssText = 'position:sticky;top:0;z-index:1000;display:flex;gap:.8rem;align-items:flex-start;'
       + 'padding:.7rem 1rem;background:#fff6e3;color:#5b4100;border-bottom:1px solid #f6a723;font-size:.88rem;line-height:1.45';
     const text = document.createElement('div');
-    text.style.flex = '1';
+    text.style.cssText = 'flex:1;min-width:0;overflow-wrap:anywhere'; // link dài phải xuống dòng được trên điện thoại
     const which = stale.map((r) => `${r.url.slice(0, 58)}… đang chạy ${r.got === '?' ? 'bản quá cũ' : r.got}`).join('; ');
     text.innerHTML = '<strong>Apps Script chưa cập nhật.</strong> Web cần bản <b></b>, nhưng ' + '<span></span>. '
       + 'Tính năng mới có thể hỏng âm thầm. Cách sửa: mở Apps Script → dán <code>apps/Code.gs</code> → Save → '
-      + 'chạy hàm <code>kiemTraSauDeploy</code> (đủ ✅) → Deploy → Manage deployments → ✏️ → <i>New version</i> (giữ URL).';
+      + 'chạy hàm <code>kiemTraSauDeploy</code> (mọi dòng đều đạt) → Deploy → Manage deployments → nút bút chì (Edit) → <i>New version</i> (giữ URL).';
     text.querySelector('b').textContent = want;
     text.querySelector('span').textContent = which;
     const close = document.createElement('button');
@@ -85,7 +85,14 @@
       bar.remove();
     });
     bar.append(text, close);
-    document.body.prepend(bar);
+    // Trang xếp ngang (ic3-dashboard: thanh bên | nội dung): chèn thẳng vào body thì khung thành 1 cột cao hết màn, đẩy
+    // nội dung ra ngoài (28/12/2026) → đặt vào đầu vùng nội dung.
+    const css = getComputedStyle(document.body);
+    const sideBySide = /grid/.test(css.display) || (/flex/.test(css.display) && /^row/.test(css.flexDirection));
+    const host = (sideBySide && document.querySelector('main')) || document.body;
+    if (host !== document.body) bar.style.cssText += ';position:static;border:1px solid #f6a723;border-radius:8px;margin-bottom:1rem';
+    bar.dataset.baoBanCu = '';
+    host.prepend(bar);
   }
 
   global.addEventListener('edu:ready', ({ detail }) => {
