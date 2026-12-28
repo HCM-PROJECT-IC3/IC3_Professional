@@ -9,10 +9,11 @@ và KHÔNG tự đẩy lên GitHub:
   2. Trong bản sao: bỏ mọi blob nằm dưới img/, mos/files/, mos/tools/fixtures-office/ hoặc
      quiz_data.json MÀ KHÔNG CÒN trong commit mới nhất (bản hiện tại giữ nguyên 100%).
      Lịch sử mã/dữ liệu (js, data/ic3...) giữ nguyên để còn xem lại được.
+     Thêm --bo ĐƯỜNG_DẪN (dùng nhiều lần được): bỏ luôn bản cũ của tệp / thư mục đó.
   3. Nén lại, in kích thước trước/sau và lệnh force-push để bạn TỰ chạy khi cả nhóm sẵn sàng.
 
 Cần: pip install git-filter-repo   (hoặc --filter-repo <đường dẫn git_filter_repo.py>)
-    python scripts/shrink-git-history.py [--out DIR] [--allow-dirty] [--filter-repo PATH]
+    python scripts/shrink-git-history.py [--out DIR] [--bo ĐƯỜNG_DẪN] [--allow-dirty] [--filter-repo PATH]
 
 Chạy SAU khi đã commit mọi thay đổi (tệp đang sửa chưa commit không có trong bản sao).
 Sau khi force-push: mọi máy phải clone lại (hoặc `git fetch && git reset --hard origin/main`),
@@ -45,6 +46,7 @@ def main():
         sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=os.path.join(os.path.dirname(ROOT), 'IC3_Professional-shrunk.git'))
+    ap.add_argument('--bo', action='append', default=[], metavar='ĐƯỜNG_DẪN', help='bỏ thêm bản cũ của tệp / thư mục này')
     ap.add_argument('--allow-dirty', action='store_true', help='cho chạy khi còn thay đổi chưa commit (chỉ để đo thử)')
     ap.add_argument('--filter-repo', default='', help='đường dẫn git_filter_repo.py nếu chưa cài lệnh git filter-repo')
     a = ap.parse_args()
@@ -54,6 +56,7 @@ def main():
     if os.path.exists(a.out):
         sys.exit('Thư mục đích đã có: ' + a.out)
 
+    extra = tuple(p.replace('\\', '/').strip('/') for p in a.bo)
     head = set(git('ls-tree', '-r', '--format=%(objectname)', 'HEAD').split())
     strip, strip_bytes = set(), 0
     objs = git('rev-list', '--objects', '--all')
@@ -63,7 +66,8 @@ def main():
     for line, info in zip(objs.splitlines(), batch):
         sha, _, path = line.partition(' ')
         typ, _, size = info.split(' ')
-        if typ == 'blob' and sha not in head and (path.startswith(PREFIXES) or path in FILES):
+        if typ == 'blob' and sha not in head and (path.startswith(PREFIXES) or path in FILES
+                                                    or any(path == p or path.startswith(p + '/') for p in extra)):
             if sha not in strip:
                 strip.add(sha)
                 strip_bytes += int(size)
@@ -89,7 +93,8 @@ def main():
         return 1
     url = git('remote', 'get-url', 'origin').strip()
     print('\nKiểm tra xong, khi cả nhóm sẵn sàng thì TỰ chạy (ghi đè lịch sử trên GitHub):')
-    print('  git -C "%s" push --force "%s" "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"' % (a.out, url))
+    print('  git -C "%s" push --force "%s" "refs/heads/main:refs/heads/main" "refs/tags/*:refs/tags/*"' % (a.out, url))
+    print('Chỉ nhánh main được đẩy. Nhánh nháp trên máy không lên GitHub.')
     print('Rồi mọi máy clone lại repo. Không đẩy thì xoá thư mục trên là xong, không ảnh hưởng gì.')
     return 0
 

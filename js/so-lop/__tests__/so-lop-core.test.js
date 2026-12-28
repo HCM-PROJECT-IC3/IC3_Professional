@@ -11,10 +11,10 @@ function assertEq(label, actual, expected) {
 
 require(path.join(__dirname, '..', 'so-lop-core.js'));
 var L = globalThis.EduSoLop;
-var ID = '1HVdviD5EHW42ervRU7pRc5lpR7gFPzeI43OAgo00wLY';
+var ID = 'SHEET_THU_NGHIEM_KHONG_CO_THAT_000000000001';
 
 // ── Link ──
-assertEq('nhiều link, bỏ trùng, bỏ link thư mục', L.parseLinks('https://docs.google.com/spreadsheets/d/' + ID + '/edit?usp=drive_web\nhttps://drive.google.com/drive/folders/1M287dBpRyRaDCtcs4V6ZEzcc1rI4lYd7\nhttps://docs.google.com/spreadsheets/d/' + ID + '/edit#gid=1'), [ID]);
+assertEq('nhiều link, bỏ trùng, bỏ link thư mục', L.parseLinks('https://docs.google.com/spreadsheets/d/' + ID + '/edit?usp=drive_web\nhttps://drive.google.com/drive/folders/THU_MUC_THU_NGHIEM_KHONG_CO_THAT2\nhttps://docs.google.com/spreadsheets/d/' + ID + '/edit#gid=1'), [ID]);
 assertEq('không có link', L.parseLinks('xin chào'), []);
 
 // ── Tab từ /htmlview ──
@@ -86,17 +86,17 @@ assertEq('bài từng tiết theo thứ tự', L.lessonsOf([{ bai: 'Giới thi�
 
 // ── Nhiều trường: dán "Trường: link" ──
 var paste = L.parsePaste([
-  'THCS Mạch Kiếm Hùng: https://drive.google.com/drive/folders/1Uc0dOqdSkcKYLQmQNY4EtMdnx6c13jIK?usp=drive_link', '',
-  'TiH Nguyễn Trung Ngạn: https://docs.google.com/spreadsheets/d/1hGjwzUXYAjtsbkhnBsyAaOSuxjQgq0Rmmv5x--Vf5Ec/edit?gid=476747990#gid=476747990', '',
-  'THCS Huỳnh Tấn Phát: ', 'https://docs.google.com/spreadsheets/d/1gBNUWH0GfDjTTYHgxUWTZoOacf1K4C59EkB-wie-VSA/edit?gid=94017467#gid=94017467',
+  'THCS Mạch Kiếm Hùng: https://drive.google.com/drive/folders/THU_MUC_THU_NGHIEM_KHONG_CO_THAT1?usp=drive_link', '',
+  'TiH Nguyễn Trung Ngạn: https://docs.google.com/spreadsheets/d/SHEET_THU_NGHIEM_KHONG_CO_THAT_000000000002/edit?gid=476747990#gid=476747990', '',
+  'THCS Huỳnh Tấn Phát: ', 'https://docs.google.com/spreadsheets/d/SHEET_THU_NGHIEM_KHONG_CO_THAT_000000000003/edit?gid=94017467#gid=94017467',
   'https://docs.google.com/spreadsheets/d/' + ID + '/edit'].join('\n'));
 assertEq('link Sheet kèm tên trường (cùng dòng / dòng trên / không nhãn)', paste.sheets.map(function (x) { return x.label; }), ['TiH Nguyễn Trung Ngạn', 'THCS Huỳnh Tấn Phát', '']);
-assertEq('link thư mục kèm tên trường', paste.folders.map(function (x) { return [x.id, x.label]; }), [['1Uc0dOqdSkcKYLQmQNY4EtMdnx6c13jIK', 'THCS Mạch Kiếm Hùng']]);
+assertEq('link thư mục kèm tên trường', paste.folders.map(function (x) { return [x.id, x.label]; }), [['THU_MUC_THU_NGHIEM_KHONG_CO_THAT1', 'THCS Mạch Kiếm Hùng']]);
 
 // ── 2 tiết/buổi, GV từng tiết, tóm tắt ──
 var two = [
   { col: 5, tiet: 1, ngay: '07.09', bai: 'Bài 1', done: true, gv: 'Nguyễn Hoài Bảo' }, { col: 6, tiet: 2, ngay: '07.09', bai: 'Bài 2', done: true, gv: 'Nguyễn Hoài Bảo' },
-  { col: 7, tiet: 3, ngay: '14.09', bai: 'Bài 3', done: true, gv: 'Trần Minh Đức' }, { col: 8, tiet: 4, ngay: '14.09', bai: 'Bài 4', done: true, gv: 'Trần Minh Đức' },
+  { col: 7, tiet: 3, ngay: '14.09', bai: 'Bài 3', done: true, gv: 'Trần Văn Mẫu' }, { col: 8, tiet: 4, ngay: '14.09', bai: 'Bài 4', done: true, gv: 'Trần Văn Mẫu' },
   { col: 9, tiet: 5, ngay: '', bai: '', done: false, gv: '' }, { col: 10, tiet: 6, ngay: '', bai: '', done: false, gv: '' }, { col: 11, tiet: 7, ngay: '', bai: '', done: false, gv: '' },
 ];
 var cls2 = { teacher: '', sessions: two, students: [] };
@@ -107,7 +107,7 @@ var sm = L.summary(cls2, null, new Date(2026, 9, 28));
 assertEq('tóm tắt: đã dạy, tiết tiếp, đoán bài, thứ học', [sm.done, sm.next.tiet, sm.nextLesson.bai, sm.guess, sm.daysText], [4, 5, [5], true, 'Thứ 2']);
 assertEq('chưa xếp bài tiếp → mẫu số là số cột tiết (không báo 100%)', [sm.planned, sm.total], [4, 7]);
 assertEq('ngày trong năm học: tháng 9 năm nay, tháng 2 năm sau', [L.dateOf('07.09', new Date(2026, 9, 28)).getFullYear(), L.dateOf('10.02', new Date(2026, 9, 28)).getFullYear(), L.dateOf('10.02', new Date(2027, 1, 1)).getFullYear()], [2026, 2027, 2027]);
-assertEq('lớp có tôi dạy (theo GV từng tiết, bỏ dấu cách thừa)', [L.isMine(cls2, 'trần minh  đức'), L.isMine(cls2, 'Hoàng Lực'), L.isMine({ teacher: 'Nguyễn Hoài Bảo', sessions: [] }, 'Nguyễn Hoài Bảo')], [true, false, true]);
+assertEq('lớp có tôi dạy (theo GV từng tiết, bỏ dấu cách thừa)', [L.isMine(cls2, 'trần văn  mẫu'), L.isMine(cls2, 'Hoàng Lực'), L.isMine({ teacher: 'Nguyễn Hoài Bảo', sessions: [] }, 'Nguyễn Hoài Bảo')], [true, false, true]);
 assertEq('dán 2 cột cùng buổi (Tab)', L.pasteText(c.students.slice(0, 2), { 10: 'x', 11: 'v' }, 2), ['x\tx', 'v\tv'].join('\n'));
 assertEq('ô ghi chữ khác (số phòng) không tính là điểm danh', [L.mark('226-230'), L.mark('#N/A')], ['?', '']);
 
@@ -115,12 +115,12 @@ assertEq('ô ghi chữ khác (số phòng) không tính là điểm danh', [L.ma
 var gvRows = rows.map(function (r) { return r.slice(); });
 gvRows[7][4] = 'TÊN GV: Nguyễn Văn Hùng';
 assertEq('ô GV "TÊN GV: tên" bỏ dấu hai chấm', L.parseClass(gvRows).teacher, 'Nguyễn Văn Hùng');
-gvRows[7][4] = 'TÊN GV (Tên lót + Tên)'; gvRows[7][5] = 'Trần Minh Đức'; gvRows[7][6] = 'Trường nghỉ'; gvRows[7][7] = 'Huỳnh Thị  Kim hằng';
+gvRows[7][4] = 'TÊN GV (Tên lót + Tên)'; gvRows[7][5] = 'Trần Văn Mẫu'; gvRows[7][6] = 'Trường nghỉ'; gvRows[7][7] = 'Huỳnh Thị  Mẫu hai';
 var rot = L.parseClass(gvRows);
-assertEq('GV từng tiết; "Trường nghỉ" không phải GV', rot.sessions.slice(0, 3).map(function (s) { return s.gv; }), ['Trần Minh Đức', '', 'Huỳnh Thị Kim hằng']);
+assertEq('GV từng tiết; "Trường nghỉ" không phải GV', rot.sessions.slice(0, 3).map(function (s) { return s.gv; }), ['Trần Văn Mẫu', '', 'Huỳnh Thị Mẫu hai']);
 var tOf = L.teachersOf(rot);
-assertEq('danh sách GV gộp hoa thường/dấu cách', Object.keys(tOf).sort(), ['huỳnh thị kim hằng', 'trần minh đức']);
-assertEq('tiết của 1 GV', L.taughtBy(rot, 'Huỳnh Thị Kim Hằng').map(function (s) { return s.tiet; }), [3]);
+assertEq('danh sách GV gộp hoa thường/dấu cách', Object.keys(tOf).sort(), ['huỳnh thị mẫu hai', 'trần văn mẫu']);
+assertEq('tiết của 1 GV', L.taughtBy(rot, 'Huỳnh Thị Mẫu Hai').map(function (s) { return s.tiet; }), [3]);
 assertEq('GV chung của lớp nhận các tiết để trống', L.taughtBy({ teacher: 'An', sessions: [{ gv: '' }, { gv: 'Bình' }] }, 'an').length, 1);
 assertEq('Thứ 2 của tuần (28/10/2026 là Thứ 4)', [L.mondayOf(new Date(2026, 9, 28)).getDate(), L.mondayOf(new Date(2026, 9, 28), 1).getDate(), L.mondayOf(new Date(2026, 10, 1)).getDate()], [26, 2, 26]);
 

@@ -195,7 +195,7 @@ tr:last-child td { border-bottom: none }
    dù đã khoá min-width riêng (180px/160px) — min-width trên <td> chỉ đặt
    SÀN tối thiểu cho cột, không chặn được chữ tự xuống dòng nếu nội dung
    thật rộng hơn sàn đó (mã "IC3 - 44" tự ngắt ở dấu cách, tên HS/trường/GV
-   dài hơn dự tính, vd "Nguyễn Phạm Thiên Chi"/"TiH Phan Chu Trinh"). Đổi
+   dài hơn dự tính, vd "Nguyễn Phạm Thiên Mẫu"/"TiH Phan Chu Trinh"). Đổi
    sang white-space: nowrap — CHẮC CHẮN không bao giờ xuống dòng nữa vì cột
    sẽ tự nới rộng đúng bằng bề rộng chữ, hẹp hơn thì bảng cuộn ngang
    (.table-scroll đã có overflow-x: auto) thay vì bóp/rớt dòng. */

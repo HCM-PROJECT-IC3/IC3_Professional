@@ -65,9 +65,9 @@ assertEq('cảnh báo PPCT giảm ở 3.4', /3\.4 \(12\/11: 8 sau 11, dòng \d+\
 assertEq('không phải bảng tuần → null', W.parseWeekSheet([['a', 'b'], ['c']]), null);
 
 // ── Nguồn nhập ──
-assertEq('link có gid', W.readSource('https://docs.google.com/spreadsheets/d/19sAa9HbXB30OxQzVl45xzdIxWAV-k5Feicc02dl6Hvg/edit?gid=1115394324#gid=1115394324'),
-  { kind: 'link', id: '19sAa9HbXB30OxQzVl45xzdIxWAV-k5Feicc02dl6Hvg', gid: '1115394324', noGid: false });
-assertEq('link thiếu gid', W.readSource('https://docs.google.com/spreadsheets/d/19sAa9HbXB30OxQzVl45xzdIxWAV-k5Feicc02dl6Hvg/edit').noGid, true);
+assertEq('link có gid', W.readSource('https://docs.google.com/spreadsheets/d/SHEET_THU_NGHIEM_KHONG_CO_THAT_000000000001/edit?gid=1115394324#gid=1115394324'),
+  { kind: 'link', id: 'SHEET_THU_NGHIEM_KHONG_CO_THAT_000000000001', gid: '1115394324', noGid: false });
+assertEq('link thiếu gid', W.readSource('https://docs.google.com/spreadsheets/d/SHEET_THU_NGHIEM_KHONG_CO_THAT_000000000001/edit').noGid, true);
 assertEq('bảng dán (có Tab)', W.readSource('a\tb\nc\td').kind, 'paste');
 assertEq('chữ linh tinh', W.readSource('xin chào'), null);
 assertEq('TSV ô nhiều dòng', W.parseTSV('"Thứ, ngày"\t"Tiết dạy\ntheo TKB"\tx\n1\t2\t3'), [['Thứ, ngày', 'Tiết dạy\ntheo TKB', 'x'], ['1', '2', '3']]);
