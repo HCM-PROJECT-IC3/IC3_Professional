@@ -23,6 +23,10 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 28/12/2026 — Sửa khung báo "Apps Script chưa cập nhật" che hết trang giáo viên
+
+- Khung nằm gọn ở đầu nội dung, không còn kéo cao hết màn hình. Trên điện thoại link dài tự xuống dòng.
+
 ## 28/12/2026 — Quản lý lớp: nạp Excel tự nhận giáo viên
 
 - Đọc được tên giáo viên điền ở hàng "TÊN GV" theo từng tiết, không chỉ tên ghi ngay trong ô nhãn. Có tiết dạy thay thì lấy người dạy nhiều tiết nhất.

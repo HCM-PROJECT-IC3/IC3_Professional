@@ -87,4 +87,20 @@ export default async function ({ base, page, check, shot, sleep }) {
   const calls = await p.evaluate(() => window.__calls);
   check('Apps Script: danh sách đề 1 lượt, sổ lớp 1 lượt, mã trường 1 lượt (không hỏi lặp)', calls.filter((a) => a === 'examSets').length === 1 && calls.filter((a) => a === 'classBooks').length === 1 && calls.filter((a) => a === 'mySchoolCodes').length === 1, calls);
   check('Trang giáo viên: không lỗi JS', !p.errors.length, p.errors);
+
+  // Khung "Apps Script chưa cập nhật" (chỉ Admin): gọn ở đầu trang, không thành cột đẩy nội dung ra ngoài
+  for (const [trang, w, h] of [['ic3-dashboard.html', 1366, 768], ['ic3-dashboard.html', 375, 740], ['teacher-dashboard.html', 1366, 768]]) {
+    const q = await page({ width: w, height: h });
+    q.on('request', (r) => { if (!r.isInterceptResolutionHandled() && /firestore\.googleapis|identitytoolkit|securetoken|firebaseinstallations|script\.google/.test(r.url())) r.abort(); });
+    await stubAuth(q, base, { uid: 'a1', role: 'admin', approved: true, name: 'Quản trị' }, "localStorage.setItem('edu_backend_version_check', JSON.stringify({ at: Date.now(), want: EduBackend.expectedBackendVersion, stale: [{ url: 'https://script.google.com/macros/s/THU_NGHIEM_KHONG_CO_THAT_0123456789/exec', got: '2026-01-01' }] }));");
+    await q.goto(base + trang, { waitUntil: 'domcontentloaded' });
+    await q.waitForSelector('[data-bao-ban-cu]', { timeout: 15000 }).catch(() => {});
+    await sleep(400);
+    const k = await q.evaluate(() => { const b = document.querySelector('[data-bao-ban-cu]'), r = b && b.getBoundingClientRect(), n = document.querySelector('main') || document.body, c = n.getBoundingClientRect(); return { co: !!b, cao: r && Math.round(r.height), trai: r && Math.round(r.left), phai: r && Math.round(r.right), noiDung: Math.round(c.width), rong: innerWidth, ngang: document.documentElement.scrollWidth - innerWidth }; });
+    check(`Báo Apps Script cũ, ${trang} ${w}px: khung gọn, nội dung giữ nguyên chỗ, không tràn ngang`, k.co && k.cao < (w < 500 ? 330 : 130) && k.trai >= 0 && k.phai <= w && k.noiDung > w * .6 && k.ngang <= 0, k);
+    await shot(q, `bao-ban-cu-${trang.split('.')[0]}-${w}.png`, { fullPage: false });
+    await q.evaluate(() => document.querySelector('[data-bao-ban-cu] button').click());
+    check(`Báo Apps Script cũ, ${trang} ${w}px: bấm Ẩn thì mất`, !(await q.$('[data-bao-ban-cu]')));
+    await (q.closeAll ? q.closeAll() : q.close());
+  }
 }
