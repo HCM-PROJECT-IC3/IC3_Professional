@@ -23,6 +23,14 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 29/12/2026 — File Google Sheet dữ liệu gọn, dễ theo dõi
+
+- Menu **Công cụ IC3 → Sắp xếp lại file** dựng tab **TongQuan** (số trường, lớp, học sinh, bài nộp 7 ngày, bảng theo trường và theo lớp)
+  và tab **HuongDan** (mỗi tab dùng làm gì, ai ghi). Bảng thống kê cũ hỏng `#REF!` khi có nhiều lớp đã được thay.
+- Tab kỹ thuật và tab trống được ẩn. Các tab còn lại cùng một kiểu, ẩn cột mã, màu chỉ dùng cho điểm và bài cần xem lại.
+- Sửa tay vào tab do web ghi thì Sheet hỏi lại. Tên tab, cột, dữ liệu không đổi. 0 lượt Firestore, 0 lượt gọi Apps Script thêm cho học sinh.
+- **Khi triển khai:** dán `apps/Code.gs` → Save → tải lại Sheet → chạy menu. Không cần Deploy bản mới.
+
 ## 28/12/2026 — Sửa khung báo "Apps Script chưa cập nhật" che hết trang giáo viên
 
 - Khung nằm gọn ở đầu nội dung, không còn kéo cao hết màn hình. Trên điện thoại link dài tự xuống dòng.

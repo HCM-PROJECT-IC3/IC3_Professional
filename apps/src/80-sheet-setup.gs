@@ -1,321 +1,263 @@
+// ====== TRÌNH BÀY FILE SHEET "IC3 - Du Lieu" ======
+// Menu "Công cụ IC3" → "Sắp xếp lại file": tab TongQuan (số liệu), tab HuongDan (mỗi tab dùng làm gì),
+// mọi tab dữ liệu cùng một kiểu, tab kỹ thuật ẩn đi. Chạy lại bao nhiêu lần cũng được.
+//
+// CHỈ đổi cách hiện. KHÔNG đổi tên tab, tiêu đề, thứ tự cột hay dữ liệu: các API đọc theo tên tab + vị trí cột.
+// Tab ẩn, cột ẩn vẫn được API đọc và ghi như thường.
+// Thêm tab mới: thêm 1 dòng vào sheetTabs_(), rồi chạy lại menu.
 
-// ====== MENU TÙY CHỈNH TRÊN GOOGLE SHEET ======
-// Tự động thêm menu "🎯 Công cụ IC3" mỗi khi mở file Sheet.
-// Chỉ cần bấm menu, không cần vào Apps Script editor.
+const SHEET_OVERVIEW = 'TongQuan';
+const SHEET_GUIDE = 'HuongDan';
+const OVERVIEW_TITLE = 'IC3 · Tổng quan';
+const GUIDE_TITLE = 'IC3 · Hướng dẫn dùng file này';
+const SHEET_STYLE = { head: '#1f4e79', headText: '#ffffff', soft: '#eef3f8', text: '#1f2937', muted: '#6b7280',
+  good: '#e3f1e5', goodText: '#1e6b34', bad: '#fbe4e2', badText: '#a12a21' };
+const SHEET_GROUPS = { xem: ['Theo dõi', '#1f4e79'], lop: ['Lớp học', '#2e7d4f'], bai: ['Bài làm', '#c77700'], he: ['Hệ thống', '#8a94a3'] };
+
+/**
+ * Danh sách tab, theo thứ tự hiện. an: 'luon' = luôn ẩn, 'trong' = ẩn khi chưa có dữ liệu.
+ * rong: bề rộng từng cột; anCot: cột ẩn (số thứ tự); giu: số cột cố định khi cuộn ngang; ngay: cột ngày giờ (chỉ cột API không đọc chữ hiển thị).
+ */
+function sheetTabs_() {
+  return [
+    { ten: SHEET_SCHOOL_CODES, nhom: 'lop', viec: 'Mã trường: học sinh nhập ở trang chủ', ghi: 'Web, trang Quản lý lớp', rong: [100, 170, 240, 80, 100, 150], anCot: [2] },
+    { ten: SHEET_ROSTER_CODES, nhom: 'lop', viec: 'Mã lớp và danh sách học sinh từng lớp', ghi: 'Web, trang Quản lý lớp', rong: [100, 240, 80, 100, 300, 150], anCot: [5], ngay: [6] },
+    { ten: SHEET_CLASS_BOOKS, nhom: 'lop', viec: 'Sổ lớp dùng chung của từng trường', ghi: 'Web, trang Điểm danh', rong: [120, 150, 240, 260, 160, 160, 150], anCot: [1, 2], an: 'trong' },
+    { ten: SHEET_LESSON_PROGRESS, nhom: 'lop', viec: 'Lớp đang học tới tiết, bài nào', ghi: 'Web, tự cập nhật', rong: [180, 80, 70, 100, 340, 150], an: 'trong' },
+    { ten: SHEET_SUBMISSION_LOG, nhom: 'bai', viec: 'Bài IC3 học sinh đã nộp', ghi: 'Web, mỗi bài một dòng', giu: 2, loc: true,
+      rong: [120, 190, 70, 210, 360, 70, 90, 100, 110, 90, 170, 150, 220, 90, 120, 120], anCot: [1, 10, 15, 16], diem: 6, trangThai: 11, nhieuTab: 9 },
+    { ten: SHEET_MOS_LOG, nhom: 'bai', viec: 'Bài MOS học sinh đã nộp', ghi: 'Web, mỗi bài một dòng', loc: true, an: 'trong', diem: 7, anCot: [1] },
+    { ten: SHEET_ARENA_LOG, nhom: 'bai', viec: 'Kết quả Phòng cả lớp ở Đấu trường', ghi: 'Web, khi giáo viên lưu phòng', loc: true, an: 'trong' },
+    { ten: SHEET_EXAM_SETS, nhom: 'bai', viec: 'Đề giáo viên tự soạn', ghi: 'Web, tab Soạn đề', rong: [110, 90, 150, 220, 320, 70, 100, 200, 120, 170, 150], anCot: [1, 3, 9], an: 'trong' },
+    { ten: SHEET_ACTIVITY_LOG, nhom: 'he', viec: 'Nhật ký: ai đăng nhập, sửa, xoá', ghi: 'Web, tự ghi', rong: [150, 130, 90, 150, 180, 360, 170], an: 'luon', loc: true, ngay: [1] },
+    { ten: 'NhatKyAI', nhom: 'he', viec: 'Nhật ký Trợ lý AI', ghi: 'Web, tự ghi', an: 'luon' },
+    { ten: SHEET_LOG_CATALOG, nhom: 'he', viec: 'Các file nhật ký cũ đã tách ra', ghi: 'Web, khi file này đầy', rong: [150, 260, 420], an: 'luon' },
+    { ten: SHEET_ROSTER, nhom: 'he', viec: 'Danh sách học sinh kiểu cũ', ghi: 'Nhập tay (bản cũ)', an: 'luon' },
+    { ten: SHEET_SCORES, nhom: 'he', viec: 'Kết quả kiểu cũ', ghi: 'Nhập tay (bản cũ)', an: 'luon' },
+    { ten: SHEET_REPORT_SUMMARY, nhom: 'he', viec: 'Báo cáo tổng hợp xuất từ web', ghi: 'Web, khi bấm xuất', an: 'luon' },
+    { ten: 'ThongKe', nhom: 'he', viec: 'Thống kê cũ, đã thay bằng TongQuan. Xoá được', ghi: 'Không còn dùng', an: 'luon', giuNguyen: true },
+  ];
+}
+
+// ── Menu ──
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('🎯 Công cụ IC3')
-    .addItem('🎨 Định dạng HocSinh', 'setupHocSinhFormatting_')
-    .addItem('🎨 Định dạng KetQua', 'setupKetQuaFormatting_')
-    .addItem('🎨 Định dạng NhatKyNopBai', 'setupNhatKyNopBaiFormatting_')
-    .addItem('🎨 Định dạng TongHop', 'setupTongHopFormatting_')
-    .addItem('📊 Cập nhật bảng Thống Kê + biểu đồ', 'setupThongKeSheet_')
+    .createMenu('Công cụ IC3')
+    .addItem('Sắp xếp lại file', 'sapXepSheet')
     .addSeparator()
-    .addItem('🚀 Chạy tất cả', 'runAllSetup_')
-    .addItem('🩺 Kiểm tra sau khi deploy', 'kiemTraSauDeploy')
+    .addItem('Hiện tab kỹ thuật', 'hienTabKyThuat')
+    .addItem('Ẩn tab kỹ thuật', 'anTabKyThuat')
+    .addSeparator()
+    .addItem('Kiểm tra sau khi deploy', 'kiemTraSauDeploy')
     .addToUi();
 }
 
-function runAllSetup_() {
-  setupHocSinhFormatting_();
-  setupKetQuaFormatting_();
-  setupNhatKyNopBaiFormatting_();
-  setupTongHopFormatting_();
-  setupThongKeSheet_();
-  SpreadsheetApp.getUi().alert('✅ Đã định dạng toàn bộ 4 sheet và cập nhật ThongKe + biểu đồ.');
+/** Việc chính. Một tab lỗi không làm hỏng các tab khác; lỗi được báo ở cuối. */
+function sapXepSheet() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID_DATA);
+  const loi = [];
+  const thu = function (ten, fn) { try { return fn(); } catch (e) { loi.push(ten + ': ' + (e && e.message || e)); return null; } };
+  const overview = thu(SHEET_OVERVIEW, function () { return buildOverview_(ss); });
+  sheetTabs_().forEach(function (t) {
+    const sheet = ss.getSheetByName(t.ten);
+    if (sheet && !t.giuNguyen) thu(t.ten, function () { styleDataTab_(sheet, t); });
+  });
+  thu('Ẩn tab', function () { hideTechTabs_(ss); });
+  thu(SHEET_GUIDE, function () { buildGuide_(ss); });
+  thu('Thứ tự tab', function () { orderTabs_(ss); });
+  if (overview) thu(SHEET_OVERVIEW, function () { ss.setActiveSheet(overview); });
+  sheetNotice_(loi.length ? 'Đã sắp xếp, còn ' + loi.length + ' chỗ lỗi:\n' + loi.join('\n') : 'Đã sắp xếp xong. Xem tab ' + SHEET_OVERVIEW + '.');
+  return loi;
 }
 
-// ====== ĐỊNH DẠNG SHEET HOC SINH ======
-// Cột: A MSHS | B HoTen | C Lop | D Truong | E Email
-function setupHocSinhFormatting_() {
-  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID_DATA).getSheetByName(SHEET_ROSTER);
-  if (!sheet) throw new Error('Không tìm thấy tab "' + SHEET_ROSTER + '"');
+function hienTabKyThuat() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID_DATA);
+  sheetTabs_().forEach(function (t) { const s = ss.getSheetByName(t.ten); if (s) s.showSheet(); });
+  buildGuide_(ss);
+}
 
-  const lastCol = 5; // A..E
-  const maxRows = 2000;
+function anTabKyThuat() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID_DATA);
+  hideTechTabs_(ss);
+  buildGuide_(ss);
+}
 
-  const headerRange = sheet.getRange(1, 1, 1, lastCol);
-  headerRange.setBackground('#1a73e8').setFontColor('#ffffff').setFontWeight('bold')
-    .setHorizontalAlignment('center').setVerticalAlignment('middle');
+function sheetNotice_(text) {
+  console.log(text);
+  try { SpreadsheetApp.getUi().alert(text); } catch (e) { /* chạy trong editor: xem Execution log */ }
+}
+
+// ── Từng phần ──
+function hideTechTabs_(ss) {
+  sheetTabs_().forEach(function (t) {
+    const s = ss.getSheetByName(t.ten);
+    if (!s) return;
+    if (t.an === 'luon' || (t.an === 'trong' && s.getLastRow() < 2)) s.hideSheet(); else s.showSheet();
+  });
+}
+
+/** Thứ tự: TongQuan, HuongDan, rồi theo sheetTabs_(). Tab lạ (thầy cô tự thêm) giữ nguyên, nằm sau. */
+function orderTabs_(ss) {
+  [SHEET_OVERVIEW, SHEET_GUIDE].concat(sheetTabs_().map(function (t) { return t.ten; }))
+    .map(function (n) { return ss.getSheetByName(n); }).filter(Boolean)
+    .forEach(function (s, i) {
+      if (s.getIndex() === i + 1) return;
+      const an = s.isSheetHidden();
+      ss.setActiveSheet(s); // tab ẩn tự hiện khi được chọn → ẩn lại bên dưới
+      ss.moveActiveSheet(i + 1);
+      if (an) s.hideSheet();
+    });
+}
+
+/** Điểm dưới 50. Dùng công thức vì luật "nhỏ hơn" của Sheet có thể tính cả ô trống là 0. */
+function lowScore_(col, row) {
+  const o = '$' + String.fromCharCode(64 + col) + row;
+  return '=AND(ISNUMBER(' + o + '),' + o + '<50)';
+}
+
+function headStyle_(range) {
+  return range.setBackground(SHEET_STYLE.head).setFontColor(SHEET_STYLE.headText).setFontWeight('bold')
+    .setHorizontalAlignment('left').setVerticalAlignment('middle');
+}
+
+function styleDataTab_(sheet, t) {
+  const cols = sheet.getLastColumn();
+  if (!cols) return;
+  const rows = sheet.getMaxRows();
+  const col = function (c) { return sheet.getRange(2, c, rows - 1, 1); };
+  headStyle_(sheet.getRange(1, 1, 1, cols));
+  sheet.setRowHeight(1, 32);
   sheet.setFrozenRows(1);
+  if (t.giu) sheet.setFrozenColumns(t.giu);
+  sheet.setTabColor(SHEET_GROUPS[t.nhom][1]);
 
-  const dataRange = sheet.getRange(2, 1, maxRows - 1, lastCol);
-  sheet.getBandings().forEach(b => b.remove());
-  dataRange.applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false);
+  sheet.getBandings().forEach(function (b) { b.remove(); });
+  if (rows > 1) {
+    sheet.getRange(2, 1, rows - 1, cols).setBorder(false, false, false, false, false, false)
+      .setFontColor(SHEET_STYLE.text).setVerticalAlignment('middle').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+    (t.ngay || []).forEach(function (c) { if (c <= cols) col(c).setNumberFormat('dd/MM/yyyy HH:mm'); });
+  }
 
-  sheet.autoResizeColumns(1, lastCol);
+  (t.rong || []).forEach(function (w, i) { if (i < cols) sheet.setColumnWidth(i + 1, w); });
+  if (!t.rong) sheet.autoResizeColumns(1, cols);
+  (t.anCot || []).forEach(function (c) { if (c <= cols) sheet.hideColumns(c); });
 
-  // Cảnh báo trùng MSHS (mã học sinh không được trùng nhau)
-  const idRange = sheet.getRange(2, 1, maxRows - 1, 1);
+  // Màu chỉ dùng cho chỗ cần chú ý: điểm thấp / cao, bài nghi vấn, chuyển tab nhiều.
   const rules = [];
-  rules.push(SpreadsheetApp.newConditionalFormatRule()
-    .whenFormulaSatisfied('=AND($A2<>"", COUNTIF($A$2:$A,$A2)>1)')
-    .setBackground('#f4cccc').setFontColor('#990000').setBold(true)
-    .setRanges([idRange]).build());
+  const rule = function (c, cond, bg, fg) {
+    rules.push(cond(SpreadsheetApp.newConditionalFormatRule()).setBackground(bg).setFontColor(fg).setRanges([col(c)]).build());
+  };
+  const S = SHEET_STYLE;
+  if (rows > 1 && t.diem) {
+    col(t.diem).setHorizontalAlignment('center');
+    rule(t.diem, function (b) { return b.whenFormulaSatisfied(lowScore_(t.diem, 2)); }, S.bad, S.badText);
+    rule(t.diem, function (b) { return b.whenNumberGreaterThanOrEqualTo(80); }, S.good, S.goodText);
+  }
+  if (rows > 1 && t.trangThai) rule(t.trangThai, function (b) { return b.whenTextContains('⚠️'); }, S.bad, S.badText);
+  if (rows > 1 && t.nhieuTab) rule(t.nhieuTab, function (b) { return b.whenNumberGreaterThan(3); }, S.bad, S.badText);
   sheet.setConditionalFormatRules(rules);
 
-  const existingFilter = sheet.getFilter();
-  if (existingFilter) existingFilter.remove();
-  sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 2), lastCol).createFilter();
+  // Giữ bộ lọc thầy cô đang dùng; chưa có thì tạo.
+  if (t.loc && !sheet.getFilter()) sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 2), cols).createFilter();
 
-  if (sheet.getLastRow() > 1) {
-    sheet.getRange(1, 1, sheet.getLastRow(), lastCol).setBorder(true, true, true, true, true, true, '#cccccc', SpreadsheetApp.BorderStyle.SOLID);
-  }
+  // Web tự ghi các tab này: sửa tay thì Sheet hỏi lại, không chặn.
+  const NOTE = 'IC3: web tự ghi tab này';
+  const had = sheet.getProtections(SpreadsheetApp.ProtectionType.SHEET).some(function (p) { return p.getDescription() === NOTE; });
+  if (!had) sheet.protect().setDescription(NOTE).setWarningOnly(true);
 }
 
-// ====== ĐỊNH DẠNG SHEET KET QUA ======
-// Cột: A Timestamp | B MSHS | C HoTen | D Lop | E BaiThi | F DiemSo |
-//      G ThoiGianLamPhut | H TrangThai | I ChiTietLoaiCauHoi(JSON)
-function setupKetQuaFormatting_() {
-  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID_DATA).getSheetByName(SHEET_SCORES);
-  if (!sheet) throw new Error('Không tìm thấy tab "' + SHEET_SCORES + '"');
-
-  const lastCol = 9; // A..I
-  const maxRows = 3000;
-
-  const headerRange = sheet.getRange(1, 1, 1, lastCol);
-  headerRange.setBackground('#1a73e8').setFontColor('#ffffff').setFontWeight('bold')
-    .setHorizontalAlignment('center').setVerticalAlignment('middle');
-  sheet.setFrozenRows(1);
-  sheet.setFrozenColumns(3); // luôn thấy Timestamp, MSHS, HoTen khi cuộn ngang
-
-  const dataRange = sheet.getRange(2, 1, maxRows - 1, lastCol);
-  sheet.getBandings().forEach(b => b.remove());
-  dataRange.applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false);
-
-  sheet.autoResizeColumns(1, lastCol);
-
-  // Timestamp (A) hiển thị ngày giờ
-  sheet.getRange(2, 1, maxRows - 1, 1).setNumberFormat('dd/mm/yyyy hh:mm:ss');
-  // DiemSo (F) căn giữa
-  sheet.getRange(2, 6, maxRows - 1, 1).setHorizontalAlignment('center');
-
-  const rules = [];
-
-  // Thang màu điểm số theo min/max thực tế trong dữ liệu (không cố định 0-10 hay 0-100)
-  const diemRange = sheet.getRange(2, 6, maxRows - 1, 1);
-  rules.push(SpreadsheetApp.newConditionalFormatRule()
-    .setGradientMaxpointWithValue('#57bb8a', SpreadsheetApp.InterpolationType.MAX, '')
-    .setGradientMidpointWithValue('#ffd666', SpreadsheetApp.InterpolationType.PERCENT, '50')
-    .setGradientMinpointWithValue('#e06666', SpreadsheetApp.InterpolationType.MIN, '')
-    .setRanges([diemRange]).build());
-
-  // TrangThai (H): Đã nộp/Hoàn thành → xanh, còn lại (Chưa nộp...) → xám nhạt
-  const statusRange = sheet.getRange(2, 8, maxRows - 1, 1);
-  rules.push(SpreadsheetApp.newConditionalFormatRule()
-    .whenTextEqualTo('Hoàn thành')
-    .setBackground('#d9ead3').setFontColor('#274e13')
-    .setRanges([statusRange]).build());
-  rules.push(SpreadsheetApp.newConditionalFormatRule()
-    .whenTextEqualTo('Đã nộp')
-    .setBackground('#d9ead3').setFontColor('#274e13')
-    .setRanges([statusRange]).build());
-  rules.push(SpreadsheetApp.newConditionalFormatRule()
-    .whenTextEqualTo('Chưa nộp')
-    .setBackground('#f3f3f3').setFontColor('#666666')
-    .setRanges([statusRange]).build());
-
-  sheet.setConditionalFormatRules(rules);
-
-  const existingFilter = sheet.getFilter();
-  if (existingFilter) existingFilter.remove();
-  sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 2), lastCol).createFilter();
-
-  if (sheet.getLastRow() > 1) {
-    sheet.getRange(1, 1, sheet.getLastRow(), lastCol).setBorder(true, true, true, true, true, true, '#cccccc', SpreadsheetApp.BorderStyle.SOLID);
+/** Tab do hàm này dựng (nhận ra nhờ ô A1). Trùng tên với tab thầy cô tự tạo → đổi tên tab đó, không xoá. */
+function ownTab_(ss, name, title) {
+  let s = ss.getSheetByName(name);
+  if (s && s.getLastRow() > 0 && String(s.getRange(1, 1).getValue()) !== title) {
+    s.setName(name + ' (cũ ' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyyMMdd-HHmmss') + ')');
+    s = null;
   }
+  if (!s) s = ss.insertSheet(name, 0);
+  s.clear();
+  s.setConditionalFormatRules([]);
+  s.setHiddenGridlines(true);
+  s.setTabColor(SHEET_GROUPS.xem[1]);
+  s.getRange(1, 1).setValue(title).setFontSize(18).setFontWeight('bold').setFontColor(SHEET_STYLE.head);
+  return s;
 }
 
-// ====== ĐỊNH DẠNG SHEET TONG HOP ======
-// Cột: A NgayXuat | B Lop | C SoHocSinh | D TyLeHoanThanh | E DiemTB
-function setupTongHopFormatting_() {
-  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID_REPORT).getSheetByName(SHEET_REPORT_SUMMARY);
-  if (!sheet) throw new Error('Không tìm thấy tab "' + SHEET_REPORT_SUMMARY + '"');
+/**
+ * TongQuan: 6 số chính, bảng theo trường (trái), lớp làm nhiều bài nhất (phải). Toàn công thức nên tự cập nhật.
+ * Bảng theo trường / lớp dài ngắn tuỳ dữ liệu → KHÔNG đặt gì bên dưới (tab ThongKe cũ hỏng #REF! vì vậy).
+ */
+function buildOverview_(ss) {
+  const s = ownTab_(ss, SHEET_OVERVIEW, OVERVIEW_TITLE);
+  const S = SHEET_STYLE;
+  const log = SHEET_SUBMISSION_LOG + '!';
+  const sch = SHEET_SCHOOL_CODES + '!';
+  const week = '">="&(TODAY()-6)';
+  s.getRange('A2').setValue('Tự cập nhật khi có bài mới. "7 ngày" tính cả hôm nay. Chỉ gồm bài IC3 đang ở file này.').setFontColor(S.muted);
 
-  const lastCol = 5; // A..E
-  const maxRows = 2000;
+  s.getRange('A4:F4').setValues([['Trường', 'Lớp', 'Học sinh', 'Bài nộp 7 ngày', 'Điểm TB 7 ngày', 'Cần xem lại 7 ngày']])
+    .setFontColor(S.muted).setBackground(S.soft).setHorizontalAlignment('left');
+  s.getRange('A5:F5').setFormulas([[
+    '=IFERROR(COUNTA(' + sch + 'A2:A),0)',
+    '=IFERROR(SUM(' + sch + 'D2:D),0)',
+    '=IFERROR(SUM(' + sch + 'E2:E),0)',
+    '=IFERROR(COUNTIF(' + log + 'L2:L,' + week + '),0)',
+    '=IFERROR(ROUND(AVERAGEIFS(' + log + 'F2:F,' + log + 'L2:L,' + week + '),1),"Chưa có")',
+    '=IFERROR(COUNTIFS(' + log + 'K2:K,"*⚠️*",' + log + 'L2:L,' + week + '),0)',
+  ]]).setFontSize(20).setFontWeight('bold').setFontColor(S.text).setBackground(S.soft).setHorizontalAlignment('left');
+  s.setRowHeight(5, 42);
 
-  const headerRange = sheet.getRange(1, 1, 1, lastCol);
-  headerRange.setBackground('#1a73e8').setFontColor('#ffffff').setFontWeight('bold')
-    .setHorizontalAlignment('center').setVerticalAlignment('middle');
-  sheet.setFrozenRows(1);
+  s.getRange('A7').setValue('Theo trường').setFontSize(12).setFontWeight('bold').setFontColor(S.head);
+  headStyle_(s.getRange('A8:F8').setValues([['Trường', 'Số lớp', 'Học sinh', 'Bài đã nộp', 'Điểm TB', 'Cần xem lại']]));
+  s.getRange('A9').setFormula('=IFERROR(QUERY(' + sch + 'C2:E,"select C, D, E where C is not null order by C",0),"Chưa có trường nào")');
+  s.getRange('D9').setFormula('=ARRAYFORMULA(IF(B9:B200="","",COUNTIF(' + log + 'D2:D,A9:A200)))');
+  s.getRange('E9').setFormula('=ARRAYFORMULA(IF(B9:B200="","",IFERROR(ROUND(SUMIF(' + log + 'D2:D,A9:A200,' + log + 'F2:F)/COUNTIF(' + log + 'D2:D,A9:A200),1),"-")))');
+  s.getRange('F9').setFormula('=ARRAYFORMULA(IF(B9:B200="","",COUNTIFS(' + log + 'D2:D,A9:A200,' + log + 'K2:K,"*⚠️*")))');
 
-  const dataRange = sheet.getRange(2, 1, maxRows - 1, lastCol);
-  sheet.getBandings().forEach(b => b.remove());
-  dataRange.applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false);
+  s.getRange('H7').setValue('30 lớp làm nhiều bài nhất').setFontSize(12).setFontWeight('bold').setFontColor(S.head);
+  headStyle_(s.getRange('H8:K8').setValues([['Trường', 'Lớp', 'Bài đã nộp', 'Điểm TB']]));
+  s.getRange('H9').setFormula('=IFERROR(QUERY(' + log + 'C2:F,"select D, C, count(F), avg(F) where C is not null group by D, C order by count(F) desc limit 30 '
+    + 'label count(F) \'\', avg(F) \'\'",0),"Chưa có bài nào")');
 
-  sheet.autoResizeColumns(1, lastCol);
-
-  // NgayXuat (A) dạng ngày, TyLeHoanThanh (D) dạng %, DiemTB (E) 1 số thập phân
-  sheet.getRange(2, 1, maxRows - 1, 1).setNumberFormat('dd/mm/yyyy');
-  sheet.getRange(2, 4, maxRows - 1, 1).setNumberFormat('0%').setHorizontalAlignment('center');
-  sheet.getRange(2, 5, maxRows - 1, 1).setNumberFormat('0.0').setHorizontalAlignment('center');
-
-  const rules = [];
-  const tyLeRange = sheet.getRange(2, 4, maxRows - 1, 1);
-  rules.push(SpreadsheetApp.newConditionalFormatRule()
-    .setGradientMaxpointWithValue('#57bb8a', SpreadsheetApp.InterpolationType.MAX, '')
-    .setGradientMidpointWithValue('#ffd666', SpreadsheetApp.InterpolationType.PERCENT, '50')
-    .setGradientMinpointWithValue('#e06666', SpreadsheetApp.InterpolationType.MIN, '')
-    .setRanges([tyLeRange]).build());
-
-  const diemTbRange = sheet.getRange(2, 5, maxRows - 1, 1);
-  rules.push(SpreadsheetApp.newConditionalFormatRule()
-    .setGradientMaxpointWithValue('#57bb8a', SpreadsheetApp.InterpolationType.MAX, '')
-    .setGradientMidpointWithValue('#ffd666', SpreadsheetApp.InterpolationType.PERCENT, '50')
-    .setGradientMinpointWithValue('#e06666', SpreadsheetApp.InterpolationType.MIN, '')
-    .setRanges([diemTbRange]).build());
-
-  sheet.setConditionalFormatRules(rules);
-
-  const existingFilter = sheet.getFilter();
-  if (existingFilter) existingFilter.remove();
-  sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 2), lastCol).createFilter();
-
-  if (sheet.getLastRow() > 1) {
-    sheet.getRange(1, 1, sheet.getLastRow(), lastCol).setBorder(true, true, true, true, true, true, '#cccccc', SpreadsheetApp.BorderStyle.SOLID);
-  }
+  const body = s.getRange('A9:K200');
+  body.setFontColor(S.text).setVerticalAlignment('middle').setHorizontalAlignment('left');
+  s.getRange('E9:E200').setNumberFormat('0.0');
+  s.getRange('K9:K200').setNumberFormat('0.0');
+  s.setConditionalFormatRules([
+    SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThan(0).setBackground(S.bad).setFontColor(S.badText)
+      .setRanges([s.getRange('F5'), s.getRange('F9:F200')]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(lowScore_(5, 9)).setBackground(S.bad).setFontColor(S.badText)
+      .setRanges([s.getRange('E9:E200')]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(lowScore_(11, 9)).setBackground(S.bad).setFontColor(S.badText)
+      .setRanges([s.getRange('K9:K200')]).build(),
+  ]);
+  [240, 90, 110, 140, 140, 160, 30, 240, 80, 110, 90].forEach(function (w, i) { s.setColumnWidth(i + 1, w); });
+  s.setFrozenRows(0);
+  return s;
 }
 
-// ====== ĐỊNH DẠNG SHEET NHẬT KÝ NỘP BÀI ======
-// Cột: A SubmissionId | B HoTen | C Lop | D Truong | E BaiThi | F Diem |
-//      G SoCauDung | H ThoiGianLam | I SoLanChuyenTab | J SoLanClick |
-//      K TrangThai | L ThoiDiemNop | M GhiChu
-function setupNhatKyNopBaiFormatting_() {
-  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID_REPORT).getSheetByName(SHEET_SUBMISSION_LOG);
-  if (!sheet) throw new Error('Không tìm thấy tab "' + SHEET_SUBMISSION_LOG + '"');
-
-  const lastCol = LOG_HEADERS.length; // A..N
-  const maxRows = 2000; // đủ dùng lâu dài, chỉnh nếu cần nhiều hơn
-
-  // --- Header: bold, nền màu, chữ trắng, freeze ---
-  const headerRange = sheet.getRange(1, 1, 1, lastCol);
-  headerRange.setBackground('#1a73e8').setFontColor('#ffffff').setFontWeight('bold')
-    .setHorizontalAlignment('center').setVerticalAlignment('middle');
-  sheet.setFrozenRows(1);
-  sheet.setFrozenColumns(2); // luôn thấy SubmissionId + HoTen khi cuộn ngang
-
-  // --- Băng màu xen kẽ cho dễ đọc ---
-  const dataRange = sheet.getRange(2, 1, maxRows - 1, lastCol);
-  const existingBandings = sheet.getBandings();
-  existingBandings.forEach(b => b.remove());
-  dataRange.applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false);
-
-  // --- Autosize cột ---
-  sheet.autoResizeColumns(1, lastCol);
-
-  // --- Format cột Điểm (F) là số nguyên căn giữa ---
-  sheet.getRange(2, 6, maxRows - 1, 1).setNumberFormat('0').setHorizontalAlignment('center');
-
-  // --- Format cột ThoiGianNop (L): giờ trước, ngày/tháng kiểu Việt Nam (khớp các dòng cũ) ---
-  sheet.getRange('L2:L').setNumberFormat('HH:mm:ss d/M/yyyy');
-  if (sheet.getRange(1, lastCol).getValue() === '') sheet.getRange(1, lastCol).setValue(LOG_HEADERS[lastCol - 1]);
-
-  // --- Xoá rule cũ, thêm Conditional Formatting mới ---
-  const rules = [];
-
-  // 1) Cột TrangThai (K): "OK" → xanh lá, còn lại (gian lận/nghi vấn) → đỏ cam
-  const statusRange = sheet.getRange(2, 11, maxRows - 1, 1);
-  rules.push(SpreadsheetApp.newConditionalFormatRule()
-    .whenTextEqualTo('OK')
-    .setBackground('#d9ead3').setFontColor('#274e13')
-    .setRanges([statusRange]).build());
-  rules.push(SpreadsheetApp.newConditionalFormatRule()
-    .whenTextContains('⚠️')
-    .setBackground('#f4cccc').setFontColor('#990000').setBold(true)
-    .setRanges([statusRange]).build());
-
-  // 2) Cột Điểm (F): thang màu đỏ→vàng→xanh theo điểm 0-100
-  const diemRange = sheet.getRange(2, 6, maxRows - 1, 1);
-  rules.push(SpreadsheetApp.newConditionalFormatRule()
-    .setGradientMaxpointWithValue('#57bb8a', SpreadsheetApp.InterpolationType.NUMBER, '100')
-    .setGradientMidpointWithValue('#ffd666', SpreadsheetApp.InterpolationType.NUMBER, '50')
-    .setGradientMinpointWithValue('#e06666', SpreadsheetApp.InterpolationType.NUMBER, '0')
-    .setRanges([diemRange]).build());
-
-  // 3) Cột SoLanChuyenTab (I): >3 lần chuyển tab → tô cam cảnh báo khả nghi
-  const tabSwitchRange = sheet.getRange(2, 9, maxRows - 1, 1);
-  rules.push(SpreadsheetApp.newConditionalFormatRule()
-    .whenNumberGreaterThan(3)
-    .setBackground('#fce5cd').setFontColor('#b45f06').setBold(true)
-    .setRanges([tabSwitchRange]).build());
-
-  sheet.setConditionalFormatRules(rules);
-
-  // --- Bật bộ lọc trên hàng tiêu đề ---
-  const existingFilter = sheet.getFilter();
-  if (existingFilter) existingFilter.remove();
-  sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 2), lastCol).createFilter();
-
-  // --- Kẻ viền nhẹ toàn bộ vùng dữ liệu đang có ---
-  if (sheet.getLastRow() > 1) {
-    sheet.getRange(1, 1, sheet.getLastRow(), lastCol).setBorder(true, true, true, true, true, true, '#cccccc', SpreadsheetApp.BorderStyle.SOLID);
-  }
-}
-
-// ====== SHEET THỐNG KÊ + BIỂU ĐỒ (tự cập nhật bằng công thức sống) ======
-function setupThongKeSheet_() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID_REPORT);
-  let sheet = ss.getSheetByName('ThongKe');
-  if (!sheet) {
-    sheet = ss.insertSheet('ThongKe');
-  } else {
-    sheet.getCharts().forEach(c => sheet.removeChart(c));
-    sheet.clear();
-  }
-
-  const src = SHEET_SUBMISSION_LOG; // 'NhatKyNopBai'
-
-  // --- Tiêu đề ---
-  sheet.getRange('A1').setValue('📊 THỐNG KÊ THEO LỚP (tự động cập nhật)')
-    .setFontWeight('bold').setFontSize(14);
-
-  // --- Bảng tổng hợp theo lớp bằng QUERY, tự cập nhật khi NhatKyNopBai có dữ liệu mới ---
-  sheet.getRange('A3').setFormula(
-    '=IFERROR(QUERY(' + src + '!C2:F,' +
-    '"select C, count(F), avg(F) where C is not null group by C label count(F) \'SoLuotNop\', avg(F) \'DiemTB\'"),' +
-    '"Chưa có dữ liệu")'
-  );
-  sheet.getRange('A3').setFontWeight('bold');
-
-  // --- Số lượt nghi vấn gian lận theo lớp (TrangThai chứa ⚠️) ---
-  sheet.getRange('F3').setValue('Lớp');
-  sheet.getRange('G3').setValue('Số lượt nghi vấn');
-  sheet.getRange('F3:G3').setFontWeight('bold').setBackground('#f4cccc');
-  sheet.getRange('F4').setFormula(
-    '=IFERROR(QUERY(' + src + '!C2:K,' +
-    '"select C, count(K) where K contains \'⚠️\' group by C label count(K) \'\'"),"")'
-  );
-
-  // --- Tổng quan toàn trường ---
-  sheet.getRange('A20').setValue('Tổng số bài đã nộp:').setFontWeight('bold');
-  sheet.getRange('B20').setFormula('=COUNTA(' + src + '!A2:A)-COUNTBLANK(' + src + '!A2:A)');
-  sheet.getRange('A21').setValue('Điểm trung bình toàn trường:').setFontWeight('bold');
-  sheet.getRange('B21').setFormula('=IFERROR(AVERAGE(' + src + '!F2:F),0)');
-  sheet.getRange('A22').setValue('Tổng số lượt nghi vấn gian lận:').setFontWeight('bold');
-  sheet.getRange('B22').setFormula('=IFERROR(COUNTIF(' + src + '!K2:K,"*⚠️*"),0)');
-
-  sheet.autoResizeColumns(1, 8);
-
-  // --- Biểu đồ cột: điểm TB theo lớp ---
-  SpreadsheetApp.flush(); // đảm bảo QUERY đã tính xong trước khi vẽ chart
-  const chart1 = sheet.newChart()
-    .setChartType(Charts.ChartType.COLUMN)
-    .addRange(sheet.getRange('A3:A100'))
-    .addRange(sheet.getRange('C3:C100'))
-    .setPosition(5, 1, 0, 0)
-    .setOption('title', 'Điểm trung bình theo lớp')
-    .setOption('legend', { position: 'none' })
-    .setOption('colors', ['#1a73e8'])
-    .build();
-  sheet.insertChart(chart1);
-
-  // --- Biểu đồ tròn: số lượt nghi vấn theo lớp ---
-  const chart2 = sheet.newChart()
-    .setChartType(Charts.ChartType.PIE)
-    .addRange(sheet.getRange('F4:G20'))
-    .setPosition(5, 10, 0, 0)
-    .setOption('title', 'Tỷ lệ nghi vấn gian lận theo lớp')
-    .build();
-  sheet.insertChart(chart2);
+function buildGuide_(ss) {
+  const s = ownTab_(ss, SHEET_GUIDE, GUIDE_TITLE);
+  const S = SHEET_STYLE;
+  s.getRange('A2').setValue('Đừng đổi tên tab, tiêu đề cột hay chèn cột: web đọc theo đúng tên và vị trí.').setFontColor(S.muted);
+  headStyle_(s.getRange('A4:E4').setValues([['Nhóm', 'Tab', 'Dùng để làm gì', 'Ai ghi', 'Tình trạng']]));
+  const rows = [[SHEET_GROUPS.xem[0], SHEET_OVERVIEW, 'Số liệu chung, theo trường, theo lớp', 'Tự tính', 'Đang hiện']];
+  sheetTabs_().forEach(function (t) {
+    const tab = ss.getSheetByName(t.ten);
+    if (tab) rows.push([SHEET_GROUPS[t.nhom][0], t.ten, t.viec, t.ghi, tab.isSheetHidden() ? 'Đang ẩn' : 'Đang hiện']);
+  });
+  s.getRange(5, 1, rows.length, 5).setValues(rows).setFontColor(S.text).setVerticalAlignment('middle');
+  const tips = [
+    ['Xem tab đang ẩn', 'Menu Công cụ IC3 → Hiện tab kỹ thuật'],
+    ['Xem cột đang ẩn', 'Bấm mũi tên giữa hai chữ cái tên cột'],
+    ['Sửa danh sách lớp', 'Sửa ở web, trang Quản lý lớp. Sửa tay ở đây sẽ bị ghi đè'],
+    ['Chia sẻ file', 'Luôn để Restricted, chỉ thêm đúng người cần. File có tên và điểm học sinh'],
+  ];
+  const at = 5 + rows.length + 1;
+  s.getRange(at, 1).setValue('Cần nhớ').setFontSize(12).setFontWeight('bold').setFontColor(S.head);
+  tips.forEach(function (t, i) {
+    s.getRange(at + 1 + i, 2).setValue(t[0]).setFontWeight('bold').setFontColor(S.text);
+    s.getRange(at + 1 + i, 3).setValue(t[1]).setFontColor(S.text);
+  });
+  [110, 170, 440, 230, 110].forEach(function (w, i) { s.setColumnWidth(i + 1, w); });
+  return s;
 }
