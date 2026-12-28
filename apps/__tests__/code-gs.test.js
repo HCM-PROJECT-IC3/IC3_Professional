@@ -60,7 +60,7 @@ const sheet = mkSheet([
   row('old1', 'Nguyễn A', '4A6', 'TH X', 'Spark (GS6) › Spark LV2 › 1. Căn bản', 54, '13/24', '5:05', 'OK', '16:59:17 5/10/2026'),
   row('old2', 'Trần B', '3/12', 'TH Y', 'Spark (GS6) › Spark LV1 › Bài 1', 25, '3/12', '0:45', 'OK', '19:19:12 6/10/2026'),
   row('old3', 'Lê C', '4/2', 'TH Y', 'Spark (GS6) › Spark LV2 › Tổng hợp', 11, '4/36', '68:08:00', '⚠️ Rời khỏi tab 5 lần', '22:22:39 6/10/2026', 'Thoát toàn màn hình'),
-  row('new1', 'Hà Mai Phương', '4A6', 'TH X', 'Spark (GS6) › Spark LV2 › Bài 9', 100, '14/14', '2:06', 'OK', new Date('2026-10-12T12:45:38Z'), '', 'test'),
+  row('new1', 'Hà Mẫu Phương', '4A6', 'TH X', 'Spark (GS6) › Spark LV2 › Bài 9', 100, '14/14', '2:06', 'OK', new Date('2026-10-12T12:45:38Z'), '', 'test'),
   row('new2', 'nguyễn a ', '4A6', 'TH X', 'Spark (GS6) › Spark LV2 › Bài 9', 70, '7/10', '1:00', 'OK', new Date('2026-10-12T13:00:00Z'), 'Hết giờ', 'practice'),
 ]);
 // Tab HocSinh / KetQua cho API cũ
@@ -243,7 +243,7 @@ const as = (uid, o) => ({ idToken: token(uid, o) });
 // ── Tiện ích ──
 eq('asText_ "7/24" thành chữ', api.asText_('7/24'), "'7/24");
 eq('asText_ công thức bị vô hiệu', api.asText_('=HYPERLINK("x")'), "'=HYPERLINK(\"x\")");
-eq('asText_ tên thường giữ nguyên', api.asText_('Hà Mai Phương'), 'Hà Mai Phương');
+eq('asText_ tên thường giữ nguyên', api.asText_('Hà Mẫu Phương'), 'Hà Mẫu Phương');
 eq('noFormula_ giữ số và ngày', [api.noFormula_(0.9), api.noFormula_('2026-08-13'), api.noFormula_('=1+1')], [0.9, '2026-08-13', "'=1+1"]);
 eq('giờ VN chuỗi cũ → UTC', new Date(api.submittedMs_('16:59:17 5/10/2026')).toISOString(), '2026-10-05T09:59:17.000Z');
 

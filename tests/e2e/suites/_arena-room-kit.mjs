@@ -47,8 +47,8 @@ const DECK = [
   ['Khi nhận được một liên kết lạ từ người không quen, em nên làm gì?', ['Bấm vào xem thử cho biết', 'Gửi tiếp cho các bạn trong lớp', 'Không bấm và báo cho thầy cô hoặc bố mẹ', 'Nhập mật khẩu của em để kiểm tra'], 2, 'Liên kết lạ có thể dẫn tới trang lừa đảo.'],
 ].map(([text, options, correctIdx, expl], i) => ({ uid: 'e2e' + i, kind: 'choice', text, options, correctIdx, expl, img: '' }));
 
-const NAMES = ['NHƯ', 'Lê Đình Thiên Phúc', 'THANH TÚ', 'khoi', 'võ anh kiệt', 'tiên', 'trường', 'Châu', 'Minh An', 'khang haha67', 'Ha My ne', 'an nguyên', 'a n h',
-  'NGUYEN HOANG LONG', 'huybakhi', 'nguyễn trương thùy tiên', 'Quybff', 'Nguyễn Gia Linh', 'nguyen tuan kiet', 'Huỳnh Ngọc Khánh Linh', 'tran ngoc gia han', 'THYbeo',
+const NAMES = ['NHƯ', 'Lê Đình Thiên Mẫu', 'THANH TÚ', 'khoi', 'võ anh kiệt', 'tiên', 'trường', 'Châu', 'Minh An', 'khang haha67', 'Ha My ne', 'an nguyên', 'a n h',
+  'NGUYEN HOANG LONG', 'huybakhi', 'nguyễn trương thùy tiên', 'Quybff', 'Nguyễn Gia Mẫu', 'nguyen tuan kiet', 'Huỳnh Ngọc Khánh Mẫu', 'tran ngoc gia han', 'THYbeo',
   'tho', 'nguyeng thi huyen my', 'bao duy', 'lam an67 67 67', 'Le Thai dieu linh', 'Nguyên pham HẢI ĐĂNG', 'Dausy'];
 
 // Tab không đứng trước vẫn phải chạy như đang hiện (hẹn giờ, requestAnimationFrame); chờ bằng nhịp 100 ms cho chắc.

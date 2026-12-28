@@ -88,7 +88,7 @@ cd web && npm run typecheck && cd ../tests/e2e && npm test
 
 ## 6. Việc cần bạn quyết định trước GĐ0
 
-1. Trả lời Q1–Q8 trong `TECHREALM_2.0_AUDIT.md` §6.1, hoặc xác nhận dùng giả định A1–A5.
+1. Trả lời Q1–Q8 trong `AUDIT-TECHREALM-2.0.md` §6.1, hoặc xác nhận dùng giả định A1–A5.
 2. Thời điểm phát mã lớp và gỡ roster công khai (nên tránh tuần thi).
 3. Năm học dùng làm `schoolYear` cho phân công (`2026-2027`?).
 4. Ai giữ vai trò Super Admin (người được tạo đề khảo hạch và đảo giao dịch).
