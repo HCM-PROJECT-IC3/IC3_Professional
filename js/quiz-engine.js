@@ -341,6 +341,8 @@ function _shuffleArr(arr) {
 // Đều trộn từ 7 chủ đề gốc nên KHÔNG phải 1 chủ đề thật — loại khỏi mọi chỗ tính "chia đều theo
 // chủ đề" (nếu không, bài "Tổng hợp" sẽ tưởng có hơn 7 chủ đề, chia sai tỉ lệ).
 // "Tiết N" = tên bộ cũ (trước 10/2026), giữ để lịch sử/link cũ vẫn được nhận ra.
+/** Tên bộ cho học sinh đọc: bỏ "(Tiết N)" — số tiết đó theo bảng 45 tiết cũ, lệch với phân phối chương trình trong sổ. Chỉ đổi chữ hiện ra, khoá giữ nguyên. */
+const _tenGon = (t) => String(t || '').replace(/\s*\(Tiết \d+\)/, '');
 const LESSON_KEY_RE = /^Tiết \d+$/;
 const REVIEW_KEY_RE = /^(Ôn tập|Luyện thi)\s/;
 const TEST_KEY_RE = /^Kiểm tra\s/;
@@ -1258,7 +1260,7 @@ function initLobby() {
           .replace(/phủ đủ câu All Key\s*\((phần [^)]+)\)/, '$1')
           .replace(/(đề tổng hợp)\s+\d+\s+câu/, '$1');
       }
-      return text.replace(/\s*\(\d+\s*câu\)\s*$/i, '');
+      return _tenGon(text).replace(/\s*\(\d+\s*câu\)\s*$/i, '');
     };
 
     const renderOptions = () => {
@@ -1632,7 +1634,7 @@ async function startExam() {
   // innerHTML (không phải textContent) để icon Font Awesome render được —
   // name/cls/mtDisplayName đều do học sinh tự gõ/chọn nên PHẢI escape qua
   // _acEscapeHtml() trước, tránh mở lỗ hổng XSS khi đổi sang innerHTML.
-  if (info) info.innerHTML = `<i class="fa-solid fa-user"></i> ${_acEscapeHtml(name)} · ${_acEscapeHtml(cls)} · ${_acEscapeHtml(mtDisplayName)}`;
+  if (info) info.innerHTML = `<i class="fa-solid fa-user"></i> ${_acEscapeHtml(name)} · ${_acEscapeHtml(cls)} · ${_acEscapeHtml(_tenGon(mtDisplayName))}`;
 
   buildSidebar();
   _restoreSidebarState();

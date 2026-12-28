@@ -157,9 +157,9 @@
     // Sân bắn: con chuột (ná) + bàn phím 32 chữ; phím Xoá và Enter (nút Xác nhận cũ) nằm ngay trên bàn phím
     stage = document.createElement('div');
     stage.className = 'ss-stage';
-    stage.innerHTML = `<div class="ss-aim" aria-hidden="true">${SLING}<button type="button" class="ss-ball" id="ssBall" aria-label="Phím đạn: kéo để nhắm, thả để bắn"><span></span></button><span class="ss-goiy">Kéo xuống<br>rồi thả!</span></div>
+    stage.innerHTML = `<div class="ss-aim" aria-hidden="true">${SLING}<button type="button" class="ss-ball" id="ssBall" aria-label="Phím đạn: kéo để nhắm, thả để nhập"><span></span></button><span class="ss-goiy">Kéo xuống<br>rồi thả!</span></div>
       <div class="ss-kb"><div class="ss-kb-top"><span class="ss-led" aria-hidden="true"><i></i><i></i><i></i></span><a class="ss-teacher" href="login.html">Thầy cô đăng nhập ở đây</a></div>
-        <div class="ss-kb-body"><div class="ss-keys" role="group" aria-label="Chạm vào phím để bắn vào ô mã">${[...ALPHA].map((c, i) => `<button type="button" class="ss-key" data-i="${i}">${c}</button>`).join('')}</div>
+        <div class="ss-kb-body"><div class="ss-keys" role="group" aria-label="Chạm vào phím để nhập mã">${[...ALPHA].map((c, i) => `<button type="button" class="ss-key" data-i="${i}">${c}</button>`).join('')}</div>
         <div class="ss-kb-fn"><button type="button" class="ss-del" id="ssDel"><i class="fa-solid fa-delete-left" aria-hidden="true"></i> Xoá</button></div></div></div>`;
     gate.querySelector('.gate-box').appendChild(stage);
     const go = $('codeGateGo'); if (go) stage.querySelector('.ss-kb-fn').appendChild(go);
@@ -294,7 +294,7 @@
           return `<button type="button" data-k="${esc(g)}" style="--m:${mauK(g)}"><b>${esc(g)}</b><span>Khối ${esc(g)}</span><small>${n} lớp</small></button>`; }).join('')}</div>`;
       } else if (buoc === 'lop') {
         const ds = classes.filter((c) => gradeOf(c) === khoi || !coKhoi);
-        body = `<p class="ss-ok-h">${dem}Bắn trúng bia lớp của em nhé${coKhoi ? ` <small>· Khối ${esc(khoi)}</small>` : ""}</p><div class="ss-bia" style="--m:${mauK(khoi)}">${ds.map((c) => `<button type="button" data-c="${esc(c)}"${c === vuaChon ? ' class="is-trung"' : ''}><span>${esc(c)}</span></button>`).join('')}</div>`;
+        body = `<p class="ss-ok-h">${dem}Bấm vào lớp của em${coKhoi ? ` <small>· Khối ${esc(khoi)}</small>` : ""}</p><div class="ss-bia" style="--m:${mauK(khoi)}">${ds.map((c) => `<button type="button" data-c="${esc(c)}"${c === vuaChon ? ' class="is-trung"' : ''}><span>${esc(c)}</span></button>`).join('')}</div>`;
       } else if (buoc === 'ten') {
         const tim = names.length > 12 ? `<label class="ss-tim"><span class="sr-only">Tìm tên</span><input type="search" data-tim placeholder="Gõ tên em để tìm nhanh" autocomplete="off" spellcheck="false"></label>` : '';
         body = `<p class="ss-ok-h">${dem}Em là ai trong lớp ${esc(cls)}?</p>${tim}<div class="ss-ten">${names.map((n) => `<button type="button" data-n="${esc(n)}" style="--m:${mauTen(n)}"><i aria-hidden="true">${esc(tenGoi(n).charAt(0).toUpperCase())}</i><span>${esc(n)}</span></button>`).join('')}</div>`;
@@ -360,7 +360,7 @@
   function bad(d) {
     if (!gate) return;
     const box = gate.querySelector('.gate-code');
-    if (d && d.notFound) { const sai = input.value; setTimeout(() => { if (input.value.length === 6 && input.value === sai) { /* em đã gõ mã khác trong lúc chờ: không xoá nhầm */ input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); $('classCodeStatus').textContent = 'Mã chưa đúng, em bắn lại từ đầu nhé.'; $('classCodeStatus').classList.add('is-error'); } }, 900); }
+    if (d && d.notFound) { const sai = input.value; setTimeout(() => { if (input.value.length === 6 && input.value === sai) { /* em đã gõ mã khác trong lúc chờ: không xoá nhầm */ input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); $('classCodeStatus').textContent = 'Mã chưa đúng, em nhập lại từ đầu nhé.'; $('classCodeStatus').classList.add('is-error'); } }, 900); }
     if (box) box.classList.add('is-bad');
   }
 

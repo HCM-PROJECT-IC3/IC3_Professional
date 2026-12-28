@@ -44,7 +44,7 @@
       const grp = opt?.parentElement?.tagName === 'OPTGROUP' && /cuối khóa/.test(opt.parentElement.label) ? opt.parentElement.label + ' — ' : '';
       const raw = grp + selText('minitestSelect');
       const m = raw.match(/^(.*?)\s*\((\d+) câu\)\s*$/);
-      title = m ? m[1] : raw;
+      title = (window.EduLobbyBai && window.EduLobbyBai.tieuDe()) || (m ? m[1] : raw);
       count = m ? m[2] : '';
     }
     const level = selText('levelSelect');
@@ -161,7 +161,7 @@
 
   /** "Làm tiếp": bài ngay sau bài em làm gần nhất (cùng chương trình/cấp đang chọn) — 1 chạm chọn luôn. Chỉ đọc máy này. */
   let lastDone = null;
-  const bare = (t) => String(t || '').replace(/\s*\(\d+\s*câu\)\s*$/i, '').trim().toLowerCase();
+  const bare = (t) => String(t || '').replace(/\s*\(Tiết \d+\)/, '').replace(/\s*\(\d+\s*câu\)\s*$/i, '').trim().toLowerCase();
   function renderNext() {
     const sel = $('minitestSelect'), grp = $('minitestGroup');
     if (!sel || !grp) return;
@@ -197,7 +197,7 @@
           const t = $(to);
           if (!t || t.disabled) return;
           const shown = t.closest('.form-group')?.querySelector('.ui-select-btn, [role="combobox"]');
-          (shown && visible(shown) ? shown : t).focus({ preventScroll: false });
+          (shown && visible(shown) ? shown : t).focus({ preventScroll: to === 'btnStart' }); // chọn tên xong: đứng ở đầu trang bài, nút Bắt đầu nổi sẵn ở đáy màn
         }, 60);
       });
     });
