@@ -47,6 +47,7 @@ function classSheetWrite_(p, who) {
   const sh = ss.getSheets().filter(function (s) { return String(s.getSheetId()) === String(p.gid); })[0];
   if (!sh) throw appError_('not-found', 'Không thấy tab lớp này trong file (điều phối đã xoá/đổi tab?).');
 
+  let out, tienDo;
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) throw appError_('unavailable', 'Đang có người ghi sổ — thử lại sau vài giây.');
   try {
@@ -121,8 +122,23 @@ function classSheetWrite_(p, who) {
       if (/permission|quyền/i.test(String(e && e.message))) throw appError_('permission-denied', NO_EDIT_MSG_);
       throw e;
     }
-    return { written: written, ngay: ngayDone, done: doneDone };
+    out = { written: written, ngay: ngayDone, done: doneDone };
+    tienDo = lessonWindow_(disp, tiet, bai, cols); // 52-lesson-progress.gs
+    tienDo.lop = lessonClassName_(disp, sh);
+    tienDo.ngay = sessionDate_(p.ngay, ngay ? disp[ngay.r][Number(cols[0].col)] : '');
   } finally {
     lock.releaseLock();
   }
+  saveLessonProgress_(p.sheetId, tienDo); // sau khi nhả khoá: học sinh thấy bài vừa học, hôm nay, chuẩn bị ở trang chủ
+  return out;
+}
+
+/** Ngày dạy của buổi: ngày web gửi, không có thì ô NGÀY trên sổ ("28.10", năm học hiện tại), không có nữa thì hôm nay. */
+function sessionDate_(sent, shown) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(sent || '')) && !String(shown || '').trim()) return String(sent);
+  const now = new Date(), pad = function (n) { return ('0' + n).slice(-2); };
+  const m = /^(\d{1,2})[.\/-](\d{1,2})/.exec(String(shown || '').trim());
+  if (!m) return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  const start = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+  return (Number(m[2]) >= 8 ? start : start + 1) + '-' + pad(m[2]) + '-' + pad(m[1]);
 }

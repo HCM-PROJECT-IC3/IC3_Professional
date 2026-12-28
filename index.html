@@ -62,6 +62,8 @@
   <link rel="stylesheet" href="css/lobby-polish.css">
   <link rel="stylesheet" href="css/lobby-slingshot.css"><!-- cổng Xác minh trường kiểu ná bắn (25/12/2026) -->
   <link rel="stylesheet" href="css/lobby-gon.css">
+  <link rel="stylesheet" href="css/lobby-bai-hoc.css"><!-- trang bài học + khung Hỏi Ram (28/12/2026) -->
+  <link rel="stylesheet" href="css/ram.css"><link rel="stylesheet" href="css/lam-mau.css"><!-- robot Ram -->
 <link rel="stylesheet" href="css/motion.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="css/motion.css"></noscript>
 <link rel="preload" as="style" href="lib/fontawesome/css/fa.min.css" onload="this.onload=null;this.rel='stylesheet'">
@@ -276,12 +278,19 @@
 
         <!-- "Bài em sắp làm" — tóm tắt lựa chọn ngay trên nút Bắt đầu (màn rộng; js/lobby-form-ux.js) -->
         <div class="lobby-summary" id="lobbySummary" aria-live="polite"></div>
+        <!-- Bài đang chọn: 3 ý cần nhớ + tranh chủ đề (js/lobby-bai-hoc.js) -->
+        <div class="lobby-nho" id="lobbyNho" hidden></div>
+        <div class="lobby-tranh" id="lobbyTranh" aria-hidden="true" hidden></div>
         <!-- fa-beat chỉ chạy khi rê chuột (#btnStart i.fa-beat trong style.css), tắt khi nút bị khoá. -->
         <button type="button" class="btn-start" id="btnStart" onclick="onStartExamClick()" disabled><i class="fa-solid fa-play fa-beat"></i> Bắt đầu</button>
         <!-- Nhắc học sinh còn thiếu bước nào khi nút Bắt đầu đang khoá (js/lobby-form-ux.js) -->
         <p class="start-hint" id="startHint" aria-live="polite"></p>
 
         </div>
+        <!-- 3 thẻ bìa: Vừa học · Hôm nay · Chuẩn bị, theo sổ lớp hoặc lịch học (js/lobby-today-lesson.js, js/lobby-bai-hoc.js) -->
+        <div class="lobby-lo-trinh" id="lobbyLoTrinh" role="group" aria-label="Bài vừa học, bài hôm nay, bài chuẩn bị" hidden></div>
+        <!-- Khung hỏi cách làm bài (js/tro-giup/tro-giup.js): trả lời soạn sẵn, không gọi mạng -->
+        <section class="lobby-hoi" id="lobbyHoi" aria-label="Hỏi Ram cách làm bài"></section>
         <!-- Phần thêm cho học sinh. Ngoài: Thử thách hôm nay, Góc học tập, Đấu trường (JS chèn trước nút Thêm) + ngày thi nếu đã có.
              Trong nút Thêm: Đặt ngày thi (khi chưa có), Lịch sử, Tải offline. Các module tìm theo ".lobby-card .lobby-extras" (khối đầu tiên = khối ngoài). -->
         <div class="lobby-col lobby-col-more">
@@ -492,10 +501,17 @@
   <script src="js/arena/arena-ban-art.js" defer></script>
   <script src="js/arena/arena-entry.js" defer></script>
   <script src="js/lobby-class-picker.js" defer></script>
+  <script src="js/bai-hoc/bai-hoc-core.js" defer></script>
+  <script src="js/bai-hoc/tranh-bai.js" defer></script>
   <script src="js/lobby-today-lesson.js" defer></script>
+  <script src="js/lobby-bai-hoc.js" defer></script>
   <script src="js/season-core.js" defer></script>
   <script src="js/lobby-form-ux.js" defer></script>
   <script src="js/lobby-gon.js" defer></script>
+  <script src="js/tro-giup/tro-giup-core.js" defer></script>
+  <script src="js/tro-giup/ram.js" defer></script>
+<script src="js/tro-giup/lam-mau.js" defer></script>
+  <script src="js/tro-giup/tro-giup.js" defer></script>
   <script src="js/kham-pha/kp-lobby.js" defer></script>
   <script src="js/sw-register.js" defer></script>
   <script src="js/modern-ui.js" defer></script>

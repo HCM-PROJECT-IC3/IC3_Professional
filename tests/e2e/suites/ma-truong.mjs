@@ -146,6 +146,16 @@ export default async function ({ base, page, check, shot, sleep }) {
         keys: [...document.querySelectorAll('.ss-key')].map((k) => k.textContent).join(''), ball: !!document.getElementById('ssBall'), gv: !!e.querySelector('a[href="login.html"]') }; });
     check('Cổng ná bắn: chưa có mã thì phủ cả trang (không bấm được gì phía sau), có ná, 32 chữ không có I O 0 1, có lối thầy cô đăng nhập',
       g.fixed && g.phu && g.trong && g.keys === 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' && g.ball && g.gv, g);
+    // 28/12/2026: robot Ram đứng trên mái trường, bảng treo 3 bước — không đè thẻ mã, bàn phím, không ra ngoài màn
+    await q.waitForSelector('.ss-ram > .ram.is-song', { timeout: 8000 }).catch(() => {});
+    const ram = await q.evaluate(() => { const h = (s) => document.querySelector(s)?.getBoundingClientRect(), de = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      const loi = h('.ss-loi'), bang = h('.ss-bang ol'), the = h('#codeGate .gate-box .gate-title')?.width ? h('.ss-full #codeGate .gate-title') : null, o = [...document.querySelectorAll('#codeGateCode .gate-slots span')].map((s) => s.getBoundingClientRect()), phim = [...document.querySelectorAll('.ss-key')].map((s) => s.getBoundingClientRect());
+      return { song: !!document.querySelector('.ss-ram > .ram.is-song'), trong: [loi, bang].every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight), de: [loi, bang].some((r) => [...o, ...phim, ...(the ? [the] : [])].some((x) => de(r, x))), tren: h('.ss-ram > .ram').top >= loi.bottom - 40,
+        fs: Math.min(...[...document.querySelectorAll('.ss-loi b, .ss-loi p, .ss-loi button, .ss-bang li, .ss-bang small')].map((e) => parseFloat(getComputedStyle(e).fontSize))), chu: document.querySelector('.ss-bang small').textContent }; });
+    check('Cổng: robot Ram đứng dưới bong bóng lời, bảng 3 bước bên phải; nằm trong màn, không đè ô mã và bàn phím, chữ ≥14px', ram.song && ram.trong && !ram.de && ram.tren && ram.fs >= 14 && /0 trên 6/.test(ram.chu), ram);
+    await q.evaluate(() => { [...document.querySelectorAll('.ss-loi button')].find((b) => /Nhập mã thế nào/.test(b.textContent)).click(); });
+    const dong = await q.evaluate(() => new Promise((ok) => { const e = document.querySelector('.ss-ram > .ram'), k = new Set(), t0 = performance.now(); const f = () => { k.add(e.style.backgroundPosition); if (performance.now() - t0 < 900) requestAnimationFrame(f); else ok({ khung: k.size, loi: document.querySelector('.ss-loi [aria-live]').innerText }); }; f(); }));
+    check('Hỏi Ram ở cổng "Nhập mã thế nào?": Ram cử động (đổi khung hình) và trả lời cách nhập, không dùng chữ "bắn"', dong.khung >= 4 && /[Bb]ấm vào từng chữ/.test(dong.loi) && !/bắn/i.test(dong.loi), dong);
     await shot(q, 'ma-truong-na.png');
     // kéo viên đạn rồi thả: bắn đúng chữ đang nhắm vào ô đầu
     const bb = await (await q.$('#ssBall')).boundingBox();
@@ -159,8 +169,11 @@ export default async function ({ base, page, check, shot, sleep }) {
     const xoa = await q.evaluate(() => document.getElementById('classCode').value);
     const bam = async (ma) => { for (const c of ma) await q.evaluate((c) => [...document.querySelectorAll('.ss-key')].find((k) => k.textContent === c).click(), c); }; /* chạm liên tiếp như em bấm nhanh: các phát xếp hàng */
     await bam('ZZZZZZ');
-    const sai = await q.waitForFunction(() => /bắn lại/.test(document.getElementById('classCodeStatus').textContent), { timeout: 6000 }).then(() => q.evaluate(() => ({ code: document.getElementById('classCode').value, full: document.body.classList.contains('ss-full') })), () => null);
-    check('Nút Xoá chữ cuối; bắn sai mã → báo "bắn lại", xoá 6 ô, cổng vẫn khoá', xoa === '' && sai && sai.code === '' && sai.full, { xoa, sai });
+    const sai = await q.waitForFunction(() => /nhập lại từ đầu/.test(document.getElementById('classCodeStatus').textContent), { timeout: 6000 }).then(() => q.evaluate(() => ({ code: document.getElementById('classCode').value, full: document.body.classList.contains('ss-full') })), () => null);
+    await sleep(150);
+    const ramSai = await q.evaluate(() => document.querySelector('.ss-loi [aria-live]').innerText);
+    check('Sai mã: Ram giữ câu báo sai sau khi cổng xoá 6 ô, không quay lại lời chào', !/Chào em/.test(ramSai) && /sai|chưa đúng|xem lại/i.test(ramSai), ramSai);
+    check('Nút Xoá chữ cuối; sai mã → báo "nhập lại từ đầu", xoá 6 ô, cổng vẫn khoá', xoa === '' && sai && sai.code === '' && sai.full, { xoa, sai });
     await bam('K7P2QX');
     const ok = await q.waitForFunction(() => document.querySelector('.ss-ok'), { timeout: 8000 }).then(() => q.evaluate(() => ({ t: document.querySelector('.ss-ok h2').textContent, lop: [...document.querySelectorAll('.ss-ok [data-c]')].map((b) => b.textContent).join(), full: document.body.classList.contains('ss-full'), go: !document.querySelector('.ss-ok [data-go]'), buoc: [...document.querySelectorAll('.ss-ok .ss-step')].map((b) => b.querySelector('span').childNodes[0].textContent.trim()).join('|'), khoi: !!document.querySelector('.ss-ok [data-k]') })), () => null);
     check('Bắn đúng mã → cổng mở, hộp "Xác minh thành công": thanh bước Lớp › Tên (ít lớp thì bỏ bước Khối), bia lớp 4A6, 5A1, chưa có nút Vào hệ thống', ok && ok.t === 'Xác minh thành công' && ok.lop === '4A6,5A1' && !ok.full && ok.go && ok.buoc === 'Lớp|Tên' && !ok.khoi, ok);
@@ -218,6 +231,18 @@ export default async function ({ base, page, check, shot, sleep }) {
         tran: document.getElementById('codeGate').scrollWidth > innerWidth }; });
     check(`Cổng ná bắn ${w}px ${theme}: chữ trên hàng bắn ≥14px, nút ≥36px, không tràn ngang`, m.co >= 14 && m.w >= 36 && m.right <= m.vw && !m.tran, m);
     await shot(q, `ma-truong-na-${w}-${theme}.png`);
+  }
+
+  // Máy bật giảm chuyển động: Ram là ảnh đứng yên, không tải tấm 60 khung. Điện thoại: ẩn Ram và bảng ở cổng, không tải ảnh lớn khi chưa cần
+  {
+    const q = await page({ width: 1366, height: 768 }), anh = [];
+    await q.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    q.on('request', (r) => { if (/ram\.webp/.test(r.url())) anh.push(r.url()); });
+    await seed(q, base, { eduquiz_theme: 'light', eduquiz_school_code_v1: null });
+    await q.goto(base + 'index.html', { waitUntil: 'networkidle0' });
+    await sleep(600);
+    const y = await q.evaluate(() => ({ co: !!document.querySelector('.ss-ram > .ram'), song: !!document.querySelector('.ram.is-song') }));
+    check('Giảm chuyển động: Ram đứng yên, không tải ảnh động', y.co && !y.song && !anh.length, { y, anh });
   }
 
   // ── Chuột 3D (js/lobby-chuot3d.js): ?3d=0 (như máy không có card hình) giữ ảnh phẳng, không nạp three.js; ?3d=1 ép bật ──
