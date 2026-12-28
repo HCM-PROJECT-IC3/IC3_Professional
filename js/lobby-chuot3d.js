@@ -7,7 +7,7 @@
    Mỗi tầng là một lớp giấy (màu xen kẽ), đế tối rộng hơn thân 1 ô làm viền → khối voxel kiểu giấy cắt.
    Chuột đung đưa nhẹ; em kéo phím đạn thì chuột ngả theo, quay về hướng nhắm, dây cao su 3D căng tới phím; thả tay thì giật lại.
    Phím đạn vẫn là nút HTML #ssBall (bấm, bàn phím, máy đọc màn hình như cũ): file này chỉ đặt nó đúng chỗ giữa hai chốt.
-   Chỉ vẽ khi cổng đang hiện và tab đang mở. 0 mạng, 0 Firebase.
+   Chỉ vẽ khi cổng đang hiện, tab đang mở và còn trong hạn thuc(ms); hết hạn thì vẽ nốt tới khi lò xo đứng yên rồi nghỉ. 0 mạng, 0 Firebase.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -129,18 +129,20 @@
     const ro = global.ResizeObserver ? new ResizeObserver(size) : null; if (ro) ro.observe(aim); size();
 
     const ngua = loXo(140, 0.86), quay = loXo(120, 0.86), nhun = loXo(160, 0.84);
-    let keo = null, t0 = performance.now(), raf = 0, chay = false, lan = 0;
+    let keo = null, t0 = performance.now(), raf = 0, chay = false, lan = 0, toi = 0, tg = 0, doLai = true, zf = 1, bx0 = -1e4, by0 = -1e4;
     const v = new T.Vector3(), w = new T.Vector3(), nd = new T.Vector2(), ray = new T.Raycaster(), mp = new T.Plane(), up = new T.Vector3(0, 1, 0);
     const toScreen = (p) => { v.copy(p).project(cam); return [(v.x + 1) / 2 * W + ox, (1 - v.y) / 2 * H + oy]; };
     const noi = (m, a, b) => { w.subVectors(b, a); const L = w.length(); m.position.copy(a).addScaledVector(w, 0.5); m.scale.set(1, Math.max(L, 0.001), 1); m.quaternion.setFromUnitVectors(up, w.normalize()); };
 
     function frame(now) {
       raf = 0; if (!chay) return;
+      const nhanh = keo || lan < 3 || dangRung();
+      if (!nhanh && now - t0 < 30) { raf = requestAnimationFrame(frame); return; } /* chỉ đung đưa: 30 khung/giây là đủ mượt */
       const dt = Math.max(0, Math.min(0.05, (now - t0) / 1000)); t0 = now; /* mốc rAF có thể sớm hơn performance.now() lúc start(): dt âm làm lò xo văng (đã gặp) */
-      /* khối cổng đổi zoom (lobby-slingshot.js vua()) thì ResizeObserver không báo: tự đo lại canvas mỗi khung */
-      { const r = cv.getBoundingClientRect(), q = aim.getBoundingClientRect();
-        if (Math.abs(r.width - W) > 0.5 || Math.abs(r.height - H) > 0.5) size(); else { ox = r.left - q.left; oy = r.top - q.top; } }
-      const t = now / 1000;
+      /* khối cổng đổi zoom (lobby-slingshot.js vua()) thì ResizeObserver không báo: tự đo lại, mỗi 15 khung hoặc khi được báo (doLai). Không đo mỗi khung: đọc bố cục xen với ghi kiểu làm máy yếu tính lại nhiều lần */
+      if (doLai || lan % 15 === 0) { doLai = false; const r = cv.getBoundingClientRect(), q = aim.getBoundingClientRect();
+        if (Math.abs(r.width - W) > 0.5 || Math.abs(r.height - H) > 0.5) size(); else { ox = r.left - q.left; oy = r.top - q.top; } zf = (q.width / aim.offsetWidth) || 1; }
+      tg += dt; const t = tg; /* đồng hồ riêng: nghỉ rồi chạy tiếp không giật */
       /* đích của lò xo: kéo thì ngả về phía em + quay theo hướng nhắm; thả thì về 0 (lò xo tự vượt nhẹ = giật lại) */
       if (keo) { ngua.t = keo.dy * 0.32; quay.t = -keo.dx * 0.45; nhun.t = -Math.hypot(keo.dx, keo.dy) * 0.05; }
       else { ngua.t = 0; quay.t = Math.sin(t * 0.8) * 0.09; nhun.t = 0; }
@@ -151,11 +153,12 @@
       chuot.updateMatrixWorld(true);
       /* phím đạn nằm giữa hai chốt: đặt nút HTML đúng chỗ (lúc kéo, lobby-slingshot.js dời nó bằng transform) */
       const [rx, ry] = toScreen(v.copy(rest).applyMatrix4(than.matrixWorld));
-      const zf = (aim.getBoundingClientRect().width / aim.offsetWidth) || 1; /* khối cổng đang phóng/thu (CSS zoom) */
-      ball.style.left = (rx / zf) + 'px'; ball.style.top = (ry / zf) + 'px';
+      /* zf: khối cổng đang phóng/thu (CSS zoom). Lệch dưới 0,3px thì để yên, khỏi tính lại bố cục */
+      const bx = rx / zf, by = ry / zf;
+      if (Math.abs(bx - bx0) > 0.3 || Math.abs(by - by0) > 0.3) { bx0 = bx; by0 = by; ball.style.left = bx + 'px'; ball.style.top = by + 'px'; }
       /* đầu dây ở phím: tia từ máy quay qua tâm nút cắt mặt phẳng đứng qua chỗ phím nằm */
-      const br = ball.getBoundingClientRect(), cr = cv.getBoundingClientRect();
-      nd.set(((br.left + br.width / 2 - cr.left) / W) * 2 - 1, -(((br.top + br.height / 2 - cr.top) / H) * 2 - 1));
+      if (keo) { const br = ball.getBoundingClientRect(), cr = cv.getBoundingClientRect(); nd.set(((br.left + br.width / 2 - cr.left) / W) * 2 - 1, -(((br.top + br.height / 2 - cr.top) / H) * 2 - 1)); }
+      else nd.set(((rx - ox) / W) * 2 - 1, -(((ry - oy) / H) * 2 - 1)); /* không kéo: tâm phím chính là chỗ vừa đặt */
       ray.setFromCamera(nd, cam);
       const restW = rest.clone().applyMatrix4(than.matrixWorld);
       mp.setFromNormalAndCoplanarPoint(cam.getWorldDirection(w).negate(), restW);
@@ -164,15 +167,20 @@
       if (++lan % 30 === 0) mauDay();
       renderer.render(scene, cam);
       if (lan === 2) aim.classList.add('ss-3d'); /* có hình 3D rồi mới ẩn ảnh phẳng */
-      raf = requestAnimationFrame(frame);
+      if (keo || lan < 3 || now < toi || dangRung()) raf = requestAnimationFrame(frame);
     }
+    /* lò xo còn chuyển động rõ (vừa thả tay) thì chưa nghỉ */
+    const dangRung = () => Math.abs(ngua.v) > 0.02 || Math.abs(nhun.v) > 0.02 || Math.abs(ngua.x) > 0.01;
+    const goi = () => { if (chay && !raf) { t0 = performance.now(); raf = requestAnimationFrame(frame); } };
     const api = {
-      start() { if (chay) return; chay = true; t0 = performance.now(); size(); raf = requestAnimationFrame(frame); },
+      start() { if (chay) return; chay = true; toi = Math.max(toi, performance.now() + 1200); size(); goi(); },
       stop() { chay = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+      /** Vẽ thêm ms mili giây (kể từ bây giờ) rồi nghỉ; 0 = nghỉ ngay khi lò xo đứng yên. */
+      thuc(ms) { doLai = true; toi = ms ? Math.max(toi, performance.now() + ms) : 0; if (ms) goi(); },
       /** dx, dy ∈ [-1, 1]: độ kéo đã chia cho bán kính kéo tối đa */
-      pull(dx, dy) { keo = { dx, dy }; },
-      release(shot) { keo = null; if (shot) { ngua.v -= 9; nhun.v += 1.2; } },
-      kick() { ngua.v -= 6; },
+      pull(dx, dy) { keo = { dx, dy }; goi(); },
+      release(shot) { keo = null; if (shot) { ngua.v -= 9; nhun.v += 1.2; } goi(); },
+      kick() { ngua.v -= 6; goi(); },
     };
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); api.stop(); aim.classList.remove('ss-3d'); cv.remove(); });
     return api;

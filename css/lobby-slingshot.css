@@ -5,6 +5,7 @@
    Vẽ phẳng kiểu giấy cắt (bóng đặc lệch), không phát sáng. Chữ từ 14px (điện thoại).
    ============================================================ */
 body.ss-full { overflow: hidden; }
+body.ss-full #lobby { visibility: hidden; } /* cổng che kín: phía sau không vẽ, không Tab lọt vào được */
 body.ss-full #codeGate.ss-on {
   position: fixed; inset: 0; z-index: 900; display: flex; justify-content: center; overflow-y: auto;
   padding: clamp(1.25rem, 5vh, 3rem) 1rem clamp(1rem, 4vh, 2.5rem); background: #e6eff7; grid-column: auto; grid-row: auto;

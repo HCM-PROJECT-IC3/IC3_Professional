@@ -135,7 +135,7 @@
   //    2 lớp: trong tranh Sân trường + sau nền trang (nằm dưới các khung, không che chữ, không bắt chuột).
   //    Mỗi hạt = 3 lớp lồng nhau, mỗi lớp 1 chuyển động (rơi · lắc ngang · lật xoay 3D) → rơi tự nhiên như thật.
   //    Chỉ transform, ít phần tử; chạy ~90 giây rồi mờ dần dừng, em rê chuột / chạm / gõ phím thì rơi tiếp (máy phòng tin yếu
-  //    không phải chạy mãi khi để yên). Tắt hẳn khi máy bật "giảm chuyển động" (css/lobby-soft.css § Hạt rơi).
+  //    không phải chạy mãi khi để yên). Máy chậm (js/nhip-may.js): còn 1/3 số hạt, mỗi lần 8 giây, không lật xoay. Tắt hẳn khi máy bật "giảm chuyển động" (css/lobby-soft.css § Hạt rơi).
   const ROI = {
     tuyet: { mau: ['#ffffff'], s: [2, 5.5], h: 1, br: '50%', t: [8, 15], w: [5, 16], xoay: 0 },
     dao: { mau: ['#f7b3c8', '#f29bb8', '#fbd0dd', '#ee86a8'], s: [5, 8], h: .72, br: '80% 0 80% 0', t: [9, 15], w: [14, 34], xoay: 1 },
@@ -165,7 +165,7 @@
         `--l:${rnd(2.2, 4).toFixed(2)}s`, `--w:${(rnd(k.w[0], k.w[1]) * to).toFixed(1)}px`, `--s:${s.toFixed(1)}px`, `--h:${(s * k.h).toFixed(1)}px`,
         `--c:${k.mau[i % k.mau.length]}`, `--o:${rnd(.65, 1).toFixed(2)}`, `--br:${k.br}`,
         k.xoay ? `--q:${rnd(2.5, 5).toFixed(2)}s;--ax:${rnd(.2, 1).toFixed(2)};--ay:${rnd(0, .8).toFixed(2)}` : ''].filter(Boolean).join(';');
-      v += `<i style="${st}"><b></b></i>`;
+      v += `<i style="${st}"><b><u></u></b></i>`;
     }
     return `<span class="roi-lop ${cls} roi-${kieu}" aria-hidden="true">${v}</span>`;
   }
@@ -175,15 +175,16 @@
     if (lobby && k.nen && !lobby.querySelector(':scope > .roi-nen')) lobby.insertAdjacentHTML('afterbegin', lopRoi(k.nen, 26, 1.5, 'roi-nen'));
     const lops = () => document.querySelectorAll('.roi-lop');
     if (!lops().length) return;
-    let hen = 0;
+    let hen = 0, lau = 90 * 1000;
     const chay = () => {
       lops().forEach((l) => l.classList.add('is-chay'));
       clearTimeout(hen);
-      hen = setTimeout(() => lops().forEach((l) => l.classList.remove('is-chay')), 90 * 1000);
+      hen = setTimeout(() => lops().forEach((l) => l.classList.remove('is-chay')), lau);
     };
     let cho = 0; // gộp các lần rê chuột liên tục: tối đa 1 lần/giây
     const danhThuc = () => { if (cho) return; cho = setTimeout(() => { cho = 0; }, 1000); chay(); };
     ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, danhThuc, { passive: true }));
+    if (window.EduNhip) window.EduNhip.khiCham(() => { lau = 8000; lops().forEach((l) => l.classList.add('is-nhe')); chay(); });
     chay();
   }
 

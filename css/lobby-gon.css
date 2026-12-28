@@ -163,3 +163,11 @@ body.hoc-o-ben #lobby .lobby-card > .lobby-col-more { display: none !important; 
 }
 /* Chưa biết em là ai: không hiện Luyện thêm (thanh trái ở màn rộng, cuối trang ở điện thoại) */
 body.chua-biet-em #lobby #lobbySideHoc, body.chua-biet-em #lobby .lobby-card > .lobby-col-more, body.chua-biet-em #lobby .lobby-side .lobby-me { display: none !important; }
+
+/* Máy đã nhớ em: che khung tới khi trang bài dựng xong (js/lobby-gon.js moKhung). Che bằng visibility nên chỗ vẫn giữ, không nhảy.
+   Chốt an toàn: 5 giây sau tự hiện dù JS hỏng. Cổng mã trường nằm ngoài khung nên không bị che. */
+.dang-mo #lobby :is(.lobby-card, .lobby-me) > * { visibility: hidden; animation: hien-khung 0s 5s forwards; }
+.dang-mo #lobby .lobby-card { position: relative; }
+.dang-mo #lobby .lobby-card::before { content: "Đang mở bài của em"; position: absolute; left: 50%; top: 38%; transform: translateX(-50%); font-size: 1.1rem; font-weight: 700; color: var(--muted, #5b6b7b); animation: an-dong 0s 5s forwards; }
+@keyframes hien-khung { to { visibility: visible; } }
+@keyframes an-dong { to { visibility: hidden; } }

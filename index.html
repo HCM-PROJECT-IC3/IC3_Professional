@@ -146,6 +146,9 @@
           </div>
         </details>
       </header>
+      <!-- Máy đã nhớ em (lớp, tên): giữ khung trống tới khi trang bài dựng xong rồi hiện một lần, không hiện mẫu 3 bước rồi nhảy chỗ.
+           js/lobby-gon.js gỡ .dang-mo; css/lobby-gon.css tự hiện sau 5 giây nếu JS hỏng. -->
+      <script>try { const m = JSON.parse(localStorage.getItem("eduquiz_me_v1") || "null"); if (m && m.n && m.c && localStorage.getItem("eduquiz_school_code_v1")) document.documentElement.classList.add("dang-mo"); } catch (e) { /* máy chặn bộ nhớ: hiện như thường */ }</script>
       <div class="lobby-card">
         <!-- Xác minh trường (roster.mode = 'school-code' | 'class-code'): chưa có mã thì chỉ hiện khung này, ẩn 3 bước bên dưới.
              Đúng mã → hiện Trường / Lớp / Tên và chọn bài (js/lobby-roster.js lockLobby). -->
@@ -480,6 +483,7 @@
   <script src="js/ui-select.js" data-auto="select.lh-student" defer></script>
   <script src="js/ui-date.js" defer></script>
   <script src="js/lobby-roster.js" defer></script>
+  <script src="js/nhip-may.js" defer></script><!-- máy chậm thì hiệu ứng tự nhẹ đi -->
   <script src="js/lobby-slingshot.js" defer></script>
 
   <script src="js/services/ai-core.js" defer></script>
