@@ -343,17 +343,18 @@ body.needs-school-code #lobby .lobby-card > .lobby-col-3 { display: none !import
 #lobby .ls-san .ls-chu { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ══ Hạt rơi theo sự kiện / mùa (js/arena/arena-entry.js batRoi) ══
-   i: rơi từ trên xuống (lớp cao bằng khung → translateY 100% = rơi hết khung) · b: lắc ngang · b::before: hình hạt, lật xoay 3D.
+   i: rơi từ trên xuống (lớp cao bằng khung → translateY 100% = rơi hết khung) · b: lắc ngang · u: hình hạt, lật xoay 3D.
+   Hình hạt phải là thẻ thật: đặt chuyển động này trên ::before thì trình duyệt tính lại kiểu mỗi khung hình (đo 29/12/2026: 80% CPU, thẻ thật 4%).
    Chỉ chạy khi có .is-chay (~90 giây sau lần chạm/rê chuột gần nhất); hết giờ thì mờ dần và dừng hẳn. */
 .roi-lop { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 2.5s ease; }
 .roi-lop.is-chay { opacity: 1; }
 .roi-lop i { position: absolute; top: 0; left: var(--x); height: 100%; animation: roi-xuong var(--t) linear var(--d) infinite; animation-play-state: paused; }
 .roi-lop b { display: block; animation: roi-lac var(--l) ease-in-out var(--d) infinite alternate; animation-play-state: paused; }
-.roi-lop b::before { content: ""; display: block; width: var(--s); height: var(--h); border-radius: var(--br); background: var(--c); opacity: var(--o);
+.roi-lop u { display: block; width: var(--s); height: var(--h); border-radius: var(--br); background: var(--c); opacity: var(--o);
   animation: roi-xoay var(--q, 4s) linear infinite; animation-play-state: paused; }
 .roi-lop.is-chay :is(i, b) { animation-play-state: running; }
-.roi-lop.is-chay b::before { animation-play-state: running; }
-.roi-tuyet b::before, .roi-mua b::before { animation: none; }
+.roi-lop.is-chay u { animation-play-state: running; }
+.roi-tuyet u, .roi-mua u { animation: none; }
 .roi-mua b { animation: none; transform: skewX(-12deg); }
 @keyframes roi-xuong { from { transform: translateY(-6%); } to { transform: translateY(102%); } }
 @keyframes roi-lac { from { transform: translateX(calc(var(--w) * -1)); } to { transform: translateX(var(--w)); } }
@@ -362,10 +363,15 @@ body.needs-school-code #lobby .lobby-card > .lobby-col-3 { display: none !import
 #lobby:has(> .roi-nen) { isolation: isolate; }
 #lobby > .roi-nen { position: fixed; z-index: -1; }
 /* nền sáng: tuyết trắng không thấy → xanh xám nhạt; nền tối giữ trắng */
-:root:not([data-theme="dark"]) .roi-nen.roi-tuyet b::before { background: #b9cde2; }
+:root:not([data-theme="dark"]) .roi-nen.roi-tuyet u { background: #b9cde2; }
 /* điện thoại / máy hẹp: bớt nửa số hạt nền */
 @media (max-width: 700px) { .roi-nen i:nth-child(2n) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .roi-lop { display: none; } }
+/* máy chậm (js/nhip-may.js): còn 1/3 số hạt, chỉ rơi, không lắc và không lật */
+.roi-lop.is-nhe i:not(:nth-child(3n)) { display: none; }
+.roi-lop.is-nhe :is(b, u) { animation: none; }
+/* cổng Xác minh trường đang phủ cả trang: không cho hạt rơi ở phía sau, chỗ không ai thấy */
+body.ss-full .roi-lop { display: none; }
 
 /* Tranh Sân trường: lớp tranh (đúng tỉ lệ 200:76) bám đáy khung; khung cao hơn thì phía trên là trời cùng màu */
 #lobby .ls-canh { background: var(--troi, #a6e3ec); }

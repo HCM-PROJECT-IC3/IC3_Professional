@@ -46,12 +46,13 @@ Bản chạy thử dùng chung Firebase và Apps Script với trang thật: bài
 
 ```mermaid
 flowchart LR
-  HS[Học sinh] --> Web[Trang tĩnh<br>GitHub Pages, Cloudflare]
-  GV[Giáo viên, điều phối] --> Web
-  Web -->|nộp bài, đọc kết quả| GAS[Apps Script] --> Sheet[(Google Sheet)]
-  Web -->|đăng nhập, lớp, lịch dạy| FB[(Firebase)]
+  HS["Học sinh"] --> Web["Trang web<br>(tệp tĩnh)"]
+  GV["Giáo viên"] --> Web
+  Web -->|bài làm| GAS["Apps<br>Script"] --> Sheet[("Google<br>Sheet")]
+  Web -->|tài khoản, lớp| FB[("Firebase")]
 ```
 
+Trang web phát từ GitHub Pages, bản dự phòng ở Cloudflare. Điều phối và admin đi cùng đường với giáo viên.
 Mọi thứ chạy trên gói miễn phí nên mỗi lượt đọc, ghi đều được đếm. Dữ liệu nào nằm ở đâu:
 [docs/architecture/BACKEND-MAP.md](docs/architecture/BACKEND-MAP.md).
 

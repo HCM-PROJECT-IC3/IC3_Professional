@@ -1,5 +1,16 @@
 # Giấy phép mã của bên thứ ba
 
+## Thư viện trong `js/vendor/`
+
+| Thư viện | Bản | Giấy phép | Dùng để |
+|---|---|---|---|
+| [SheetJS](https://sheetjs.com/) (`xlsx.full.min.js`) | 0.20.3 | Apache-2.0 | Đọc, ghi Excel ở trang nhân sự |
+| [MSAL Browser](https://github.com/AzureAD/microsoft-authentication-library-for-js) (`msal-browser.min.js`) | 3.30.0 | MIT | Đồng bộ SharePoint ở Lịch giảng dạy |
+| [JSZip](https://stuk.github.io/jszip/) | 3.10.1 | MIT | Tải nhiều ảnh thành một tệp zip |
+| [Chart.js](https://www.chartjs.org/) | 4.4.4 | MIT | Biểu đồ |
+
+SheetJS chỉ phát hành bản mới ở `cdn.sheetjs.com`. Bản trên npm dừng ở 0.18.5 và có lỗ hổng, đừng lấy lại từ đó.
+
 ## anime-pilot
 
 Nguồn: https://github.com/andrewtdiz/anime-pilot

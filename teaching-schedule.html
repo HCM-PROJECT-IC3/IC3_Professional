@@ -2,6 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
+<!-- Chỉ chạy mã của trang này và Firebase; mã từ nơi khác bị trình duyệt chặn (docs/BAO-MAT.md) -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="js/page-transition-guard.js"></script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -681,9 +683,9 @@
 
 <!-- Vai trò: admin toàn quyền; teacher xem cả đội, sửa lịch của mình; teaching_coordinator chỉ xem + Báo cáo + Hỗ trợ xăng xe. coordinator (Điều phối đào tạo) không vào trang này. Quyền thật do firestore.rules quyết định. -->
 <script>window.EDU_ALLOWED_ROLES = ['admin', 'teacher', 'teaching_coordinator'];</script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js" integrity="sha384-1hBNr0agKHNFwbheHcAJzeLri4PPLTLbaXUH5d9CauwS3A/PrkIt2tzxBJK3bHjY" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js" integrity="sha384-QCZO5nLB2oUUv0yv01wZHylPt2CPzKdo0YnmSYCTIOo8XPPIlsIP3f1cikv2oiJ1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js" integrity="sha384-qhzYx5B1KizZLjRTmJkBWYES6I+tL9Qz1J8BmFNo/18Ix+AtopUC1cuY3VW43Pe0" crossorigin="anonymous"></script>
 <script src="js/firebase-config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/auth-guard.js"></script>
@@ -710,12 +712,11 @@
 <script src="js/services/apps-script-client.js"></script>
 <script src="js/services/apps-script-map-distance.js"></script>
 
-<!-- Đọc file Excel (.xlsx/.xls) ngay trên trình duyệt bằng SheetJS, cùng
-     thư viện/CDN đã dùng ở roster-manager.html (đã kiểm chứng hoạt động). -->
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- Đọc file Excel (.xlsx/.xls) ngay trên trình duyệt bằng SheetJS (js/vendor, dùng chung mọi trang). -->
+<script src="js/vendor/xlsx.full.min.js" defer></script>
 
 <!-- MSAL.js cho nút Đồng bộ SharePoint (Microsoft Graph) — cấu hình ở đầu js/services/sharepoint-sync.js. -->
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
+<script src="js/vendor/msal-browser.min.js"></script>
 <script src="js/services/sharepoint-sync.js?v=2"></script>
 
 <!-- Xuất PDF lịch tuần từng giáo viên — TÁI DÙNG đúng 2 thư viện đã có sẵn
@@ -745,25 +746,8 @@
 <script src="js/teaching-timetable.js"></script>
 <script src="js/teaching-timetable-import.js"></script>
 
-<!-- Tab "Báo cáo" — biểu đồ dùng Chart.js, đúng file local + thứ tự
-     rơi về CDN (cdnjs → jsDelivr → unpkg) đã dùng ở ic3-dashboard.html,
-     không thêm phiên bản/thư viện khác cho đồng bộ toàn hệ thống. -->
+<!-- Tab "Báo cáo" — biểu đồ dùng Chart.js trong js/vendor. -->
 <script src="js/vendor/chart.umd.min.js"></script>
-<script>
-  if (typeof Chart === 'undefined') {
-    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"><\/script>');
-  }
-</script>
-<script>
-  if (typeof Chart === 'undefined') {
-    document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"><\/script>');
-  }
-</script>
-<script>
-  if (typeof Chart === 'undefined') {
-    document.write('<script src="https://unpkg.com/chart.js@4.4.4/dist/chart.umd.min.js"><\/script>');
-  }
-</script>
 <script src="js/teaching-schedule-report.js"></script>
 <script src="js/teaching-schedule-travel.js"></script>
 <script src="js/teaching-schedule-leave.js"></script>

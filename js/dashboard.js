@@ -800,7 +800,7 @@ async function deleteReportRows(ids) {
 }
 
 /** Hiện thông báo lỗi thân thiện thay cho canvas trắng khi Chart.js không tải được
- *  (bị chặn mạng, tracking prevention, adblock, CDN sập...). Không im lặng bỏ qua. */
+ *  (bị chặn mạng, tracking prevention, adblock...). Không im lặng bỏ qua. */
 function showChartLibUnavailable(canvasId) {
   const canvas = document.getElementById(canvasId);
   if (!canvas || !canvas.parentElement) return;
@@ -816,7 +816,7 @@ function showChartLibUnavailable(canvasId) {
     msg.querySelector('.btn-retry-chart').addEventListener('click', () => {
       msg.innerHTML = 'Đang thử tải lại…';
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js';
+      s.src = 'js/vendor/chart.umd.min.js?lai=' + Date.now();
       s.onload = () => renderReportCharts(_reportFiltered);
       s.onerror = () => { location.reload(); };
       document.body.appendChild(s);

@@ -159,17 +159,26 @@
     global.EduLazyLoad.loadScripts(TEP3).then(() => {
       if (tt3 !== 'tai') return;
       M3 = global.EduSan3D.may({ yeu: (ly) => { if (ly === 'mat') M3 = null; bo3(ly === 'cham'); }, moiKhung: () => {}, sauMay: xep3, nghi: () => A.role() !== 'san' || !!document.querySelector('dialog[open]') });
-      M3.giu = nho3() === '1'; tt3 = 'co';
+      M3.giu = nho3() === '1';
+      /* dựng cảnh từng phần trong lúc em còn xem sân dạng tranh; xong mới chuyển sang 3D */
+      return (S && S.khung ? M3.dungTruoc(canh3(), () => tt3 === 'tai' && !!(S && S.khung)) : Promise.resolve(true)).then(() => {
+      if (tt3 !== 'tai') return;
+      tt3 = 'co';
       if (S && S.khung) { if (S.khu === 'san' && !S.cho.some((c) => c.trong)) ve(S.khu, true); else gan3(); } /* mặt bằng (s3-mat-bang.js) tải cùng gói 3D: dựng lại để có nhãn vật trong phòng */
+      });
     }).catch((e) => { console.warn('[Sân trường 3D]', e && e.message); bo3(); });
   }
   /** Gắn cảnh 3D vào khung đang mở. */
+  function canh3() {
+    const k = KHU[S.khu];
+    return { khu: S.khu, canh: S.canh, mo: S.mo, xay: daXay(A.profile()), em: myLook(), yen: reduced(),
+      nguoi: k.ai.concat(k.phu || []).map((a) => ({ id: a.id, x: a.x, y: a.y, lon: a.lon, look: a.lon ? null : BC.norm(a.ve || BC.ofName(a.ten + S.khu)), dang: a.dang, doc: a.doc, cap: a.cap, lung: a.lung, trai: a.trai })) };
+  }
   function gan3() {
-    const k = KHU[S.khu], me = S;
+    const me = S;
     try {
       M3.S = S; S.ba = true;
-      M3.dat(S.khung, { khu: S.khu, canh: S.canh, mo: S.mo, xay: daXay(A.profile()), em: myLook(), yen: reduced(),
-        nguoi: k.ai.concat(k.phu || []).map((a) => ({ id: a.id, x: a.x, y: a.y, lon: a.lon, look: a.lon ? null : BC.norm(a.ve || BC.ofName(a.ten + S.khu)), dang: a.dang, doc: a.doc, cap: a.cap, lung: a.lung, trai: a.trai })) });
+      M3.dat(S.khung, canh3());
       M3.tien = M3.tienDich = 0; M3.tuDong = !/[?&]3d=1/.test(location.search);
     } catch (e) { console.warn('[Sân trường 3D]', e && e.message); bo3(); return; }
     S.xep = [...S.dat.querySelectorAll('.sn-cho, .sn-bien, .sn-nguoi')].map((el) => {

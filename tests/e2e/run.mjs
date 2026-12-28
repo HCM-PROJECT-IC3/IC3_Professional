@@ -82,10 +82,20 @@ const launch = (name) => puppeteer.launch({
 const gha = !!process.env.GITHUB_ACTIONS;
 const ghaEscape = (s) => String(s).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 
+// Chrome sập / promise không ai bắt: Node tự thoát mà không ghi gì đọc được từ ngoài. In lý do rồi mới thoát.
+let dangChay = '';
+for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, (e) => {
+  const loi = (e && (e.stack || e.message)) || String(e);
+  console.log(`  ✗ ${dangChay}: tiến trình kiểm thử dừng đột ngột (${ev})\n      → ${loi}`);
+  if (gha) console.log(`::error title=E2E ${dangChay}::${ghaEscape(`Dừng đột ngột (${ev}) → ${loi.slice(0, 1500)}`)}`);
+  process.exit(1);
+});
+
 let failed = 0;
 let total = 0;
 const started = Date.now();
 for (const name of run) {
+  dangChay = name;
   const browser = await launch(name);
   const results = [];
   const check = (label, ok, info) => {

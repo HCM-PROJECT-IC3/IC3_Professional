@@ -138,6 +138,19 @@
     mq.addEventListener ? mq.addEventListener('change', put) : mq.addListener(put);
   }
 
+  // ── 6. Máy đã nhớ em: index.html che khung (.dang-mo) cho tới khi trang bài dựng xong. Khung yên 120 ms là hiện, tối đa 2,5 giây.
+  function moKhung() {
+    const goc = document.documentElement, card = document.querySelector('#lobby .lobby-card');
+    if (!goc.classList.contains('dang-mo') || !card) return;
+    let hen = 0;
+    const mo = () => { clearTimeout(hen); clearTimeout(tran); mat.disconnect(); goc.classList.remove('dang-mo'); };
+    const tran = setTimeout(mo, 2500);
+    const xem = () => { clearTimeout(hen); if (document.querySelector('#lobby .lobby-card.is-nhanh, .custom-exam-banner')) hen = setTimeout(mo, 120); };
+    const mat = new MutationObserver(xem);
+    mat.observe(card, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    xem();
+  }
+
   function all() { theEm(); chuongTrinh(); cachLam(); nhanh(); }
   function init() {
     if (!$('studentName') || !$('lobby')) return;
@@ -150,6 +163,7 @@
     // đổi học sinh (Không phải em) → thu gọn lại cho em sau
     $('studentName')?.addEventListener('change', () => { if (!$('studentName').value) chon = false; });
     placeExtras();
+    moKhung();
     all();
     setTimeout(all, 400); // lobby-roster chọn sẵn Lớp/Tên đã nhớ sau khi tải xong
   }

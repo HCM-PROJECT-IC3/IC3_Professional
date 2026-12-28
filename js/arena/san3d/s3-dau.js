@@ -13,7 +13,10 @@
   if (!T || !S3) return;
   const PI = Math.PI, DY = 1.162, rad = PI / 180; // DY: độ cao tâm đầu
   const em = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const tronMau = (a, b, t) => '#' + new T.Color(a).lerp(new T.Color(b), Math.max(0, Math.min(1, t))).getHexString();
+  /* Đọc mã màu "#rrggbb" một lần rồi nhớ: dựng một người gọi hàng nghìn lần với vài chục màu (đo 29/12/2026: 0,8 giây trên máy chậm) */
+  const khoMau = new Map(), _tron = new T.Color();
+  const docMau = (s) => { if (typeof s !== 'string') return new T.Color(s); let c = khoMau.get(s); if (!c) { if (khoMau.size > 4000) khoMau.clear(); khoMau.set(s, c = new T.Color(s)); } return c; }; /* màu trả về dùng chung: chỉ đọc, không sửa */
+  const tronMau = (a, b, t) => '#' + _tron.copy(docMau(a)).lerp(docMau(b), Math.max(0, Math.min(1, t))).getHexString();
   const gs = (x, y, x0, y0, sx, sy) => Math.exp(-(((x - x0) / sx) ** 2) - (((y - y0) / sy) ** 2));
   const huong = (az, pol) => [Math.sin(pol) * Math.sin(az), Math.cos(pol), Math.sin(pol) * Math.cos(az)];
   const MX = .0335, MY = -.004, HAM = .17, HMU = 2.5, CAM = .092, RM = .0870; // HAM, HMU, CAM: độ thon má, cằm học sinh (26/12, lần 2: mặt người thật, má bầu, cằm tròn nhỏ) // mắt: lệch ngang, độ cao so với tâm đầu, bán kính
@@ -282,5 +285,5 @@
     }
     return mVien;
   }
-  S3.Dau = { DY, MY, MAI, KIEU_MAT, em, tronMau, huong, matDau, veMat, doiMat, toc, vlNguoi, vlMat, vlVien };
+  S3.Dau = { DY, MY, MAI, KIEU_MAT, em, tronMau, docMau, huong, matDau, veMat, doiMat, toc, vlNguoi, vlMat, vlVien };
 })(window);

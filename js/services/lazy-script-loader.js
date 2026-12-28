@@ -18,7 +18,9 @@
   const loaded = new Set();  // src đã tải xong
   const pending = new Map(); // src -> Promise đang tải dở
 
-  function loadOne(src) {
+  /** muc: đường dẫn, hoặc { src, integrity } cho file ở máy chủ khác (sai mã băm là trình duyệt không chạy). */
+  function loadOne(muc) {
+    const src = typeof muc === 'string' ? muc : muc.src;
     if (loaded.has(src)) return Promise.resolve();
     if (pending.has(src)) return pending.get(src);
     // Trang đã nạp sẵn bằng thẻ <script> tĩnh (vd ic3-dashboard nạp custom-exam-codec.js) → khỏi tải lại.
@@ -26,6 +28,7 @@
     if (document.querySelector(`script[src="${src}"]:not([defer]):not([async]):not([data-lazy])`)) { loaded.add(src); return Promise.resolve(); }
     const p = new Promise((resolve, reject) => {
       const el = document.createElement('script');
+      if (muc.integrity) { el.integrity = muc.integrity; el.crossOrigin = 'anonymous'; }
       el.src = src;
       el.dataset.lazy = '1';
       el.onload = () => { loaded.add(src); pending.delete(src); resolve(); };

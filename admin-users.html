@@ -2,6 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
+<!-- Chỉ chạy mã của trang này và Firebase; mã từ nơi khác bị trình duyệt chặn (docs/BAO-MAT.md) -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="js/page-transition-guard.js"></script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -86,9 +88,9 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js" integrity="sha384-1hBNr0agKHNFwbheHcAJzeLri4PPLTLbaXUH5d9CauwS3A/PrkIt2tzxBJK3bHjY" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js" integrity="sha384-QCZO5nLB2oUUv0yv01wZHylPt2CPzKdo0YnmSYCTIOo8XPPIlsIP3f1cikv2oiJ1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js" integrity="sha384-qhzYx5B1KizZLjRTmJkBWYES6I+tL9Qz1J8BmFNo/18Ix+AtopUC1cuY3VW43Pe0" crossorigin="anonymous"></script>
 <!-- Chỉ Admin. Khai báo trước auth-guard.js (mặc định của nó cho cả teacher/student). -->
 <script>window.EDU_ALLOWED_ROLES = ['admin'];</script>
 <script src="js/firebase-config.js"></script>
@@ -109,9 +111,8 @@
 <script src="js/services/activity-log-service.js"></script>
 <script src="js/ui-select.js"></script>
 <script src="js/admin-users.js"></script>
-<!-- "Nhập giáo viên từ Excel" — đọc file bằng SheetJS, cùng CDN/phiên
-     bản đã dùng ở teaching-schedule.html cho đồng bộ toàn hệ thống. -->
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- "Nhập giáo viên từ Excel" — đọc file bằng SheetJS (js/vendor, dùng chung mọi trang). -->
+<script src="js/vendor/xlsx.full.min.js" defer></script>
 <script src="js/admin-users-import.js"></script>
 <script src="js/motion.js"></script>
 </body>

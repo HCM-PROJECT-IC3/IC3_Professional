@@ -47,19 +47,35 @@
     const z = Math.max(hep ? 1 : 0.8, Math.min(hep ? 1.15 : 1.45, cao / h));
     if (Math.abs(z - 1) > 0.01) box.style.zoom = z.toFixed(3);
     gate.style.setProperty('--z', Math.abs(z - 1) > 0.01 ? z.toFixed(3) : 1); /* cảnh hai bên co theo bề rộng khối đã phóng */
+    if (m3) m3.thuc(400); /* đang nghỉ mà khối đổi cỡ: vẽ lại vài khung cho phím đạn về đúng chỗ */
   }
   const henVua = () => { if (!vuaHen) vuaHen = requestAnimationFrame(vua); };
 
   /* ── Hồng tâm chuyển động mượt: mỗi đĩa lắc theo tổng vài sóng sin lệch nhịp (liên tục, không đổi chiều đột ngột),
      chỉ đổi transform. Mép đĩa (bóng đặc) lệch theo góc xoay → thấy độ dày. Đĩa đang chờ phóng to dần (không nhảy).
-     Trúng: đĩa lật một vòng rồi nảy nhẹ. Chỉ chạy khi cổng hiện, tab mở, máy không giảm chuyển động. ── */
-  const tam = { raf: 0, on: false, s: [] };
+     Trúng: đĩa lật một vòng rồi nảy nhẹ. Chỉ chạy khi cổng hiện, tab mở, máy không giảm chuyển động.
+     Em để yên 30 giây thì đĩa và chuột 3D đứng nghỉ, chạm / rê chuột / gõ phím là chạy tiếp. Máy chậm (js/nhip-may.js):
+     chỉ chạy 1,2 giây sau mỗi lần em bấm, nên lúc đọc và nghĩ máy không phải vẽ gì. ── */
+  const tam = { raf: 0, on: false, s: [], t: 0, toi: 0 };
+  const NGHI_MS = 30000, NGAN_MS = 1200;
+  const chamMay = () => !!(window.EduNhip && window.EduNhip.cham);
+  /** Cho hồng tâm + chuột 3D chạy thêm một lúc. nhe = chỉ rê chuột: máy chậm thì bỏ qua. */
+  function thuc(nhe) {
+    if (!tam.on || (nhe && chamMay())) return;
+    const ms = chamMay() ? NGAN_MS : NGHI_MS;
+    tam.toi = performance.now() + ms;
+    if (!tam.raf) { tam.t0 = 0; tam.raf = requestAnimationFrame(tamVe); }
+    if (m3) m3.thuc(ms);
+  }
   const deoRa = (x) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2); /* easeOutBack */
-  function tamTrung(i) { const o = tam.s[i]; if (o) o.trung = performance.now(); }
+  function tamTrung(i) { const o = tam.s[i]; if (o) o.trung = performance.now(); thuc(); }
   function tamVe(now) {
     tam.raf = 0; if (!tam.on) return;
+    /* chỉ đung đưa: 30 khung/giây; đang lật vì trúng: đủ nhịp */
+    if (tam.t0 && now - tam.t0 < 30 && !tam.s.some((o) => o && o.trung)) { tam.raf = requestAnimationFrame(tamVe); return; }
     const dt = Math.max(0, Math.min(0.05, ((now - (tam.t0 || now)) / 1000))); tam.t0 = now;
-    const t = now / 1000, spans = gate.querySelectorAll('.gate-slots.ss-tam span');
+    tam.t += dt;                                    /* đồng hồ riêng: nghỉ rồi chạy tiếp thì đĩa đi tiếp từ chỗ cũ, không giật */
+    const t = tam.t, spans = gate.querySelectorAll('.gate-slots.ss-tam span');
     spans.forEach((el, i) => {
       const o = tam.s[i] || (tam.s[i] = { k: 1, trung: 0, v: 1, ph: i * 1.7 }), p = i * 1.7;
       const cho = el.classList.contains('ss-cho'), a = 1 - Math.exp(-dt * 6); /* đổi dần, không theo số khung hình/giây */
@@ -78,13 +94,13 @@
       const m = -Math.sin(ry * Math.PI / 180) * 6;
       el.style.boxShadow = `${m.toFixed(1)}px 1px 0 var(--mep), ${(m * 0.4 + 3).toFixed(1)}px 5px 0 rgba(30, 60, 90, .18)`;
     });
-    tam.raf = requestAnimationFrame(tamVe);
+    if (now < tam.toi) tam.raf = requestAnimationFrame(tamVe);
   }
   function tamChay(bat) {
     const slots = gate && gate.querySelector('.gate-slots.ss-tam'); if (!slots) return;
     bat = bat && !reduced() && !document.hidden;
     slots.classList.toggle('ss-js', bat);
-    if (bat && !tam.on) { tam.on = true; tam.t0 = 0; tam.raf = requestAnimationFrame(tamVe); }
+    if (bat && !tam.on) { tam.on = true; thuc(); }
     if (!bat && tam.on) { tam.on = false; if (tam.raf) cancelAnimationFrame(tam.raf); tam.raf = 0; slots.querySelectorAll('span').forEach((el) => { el.style.transform = ''; el.style.boxShadow = ''; }); }
   }
 
@@ -96,7 +112,7 @@
     window.EduLazyLoad.loadScripts(['js/vendor/three-san.min.js', 'js/lobby-chuot3d.js']).then(() => {
       if (!window.EduChuot3D || !stage) return;
       m3 = window.EduChuot3D.mount(stage.querySelector('.ss-aim'), ball);
-      if (m3 && document.body.classList.contains('ss-full') && !document.hidden) m3.start();
+      if (m3 && document.body.classList.contains('ss-full') && !document.hidden) { m3.start(); thuc(); }
     }).catch(() => { /* không nạp được: giữ ảnh phẳng */ });
   }
 
@@ -177,6 +193,9 @@
     $('ssDel').addEventListener('click', () => { input.value = input.value.slice(0, -1); input.dispatchEvent(new Event('input', { bubbles: true })); });
     stage.querySelector('.ss-keys').addEventListener('click', (e) => { const k = e.target.closest('.ss-key'); if (k) { aim(+k.dataset.i); shoot(); } });
     dragBall();
+    ['pointerdown', 'keydown'].forEach((ev) => gate.addEventListener(ev, () => thuc(), { passive: true }));
+    gate.addEventListener('pointermove', () => thuc(true), { passive: true });
+    if (window.EduNhip) window.EduNhip.khiCham(() => { tam.toi = 0; if (m3) m3.thuc(0); });
     aim(Math.floor(ALPHA.length / 2));
     return true;
   }
