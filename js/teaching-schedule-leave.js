@@ -414,6 +414,11 @@
     document.querySelectorAll('[data-tab="leave"]').forEach((b) => b.addEventListener('click', refresh));
     if (location.hash === '#nghi-phep') { const b = document.querySelector('.tab-btn[data-tab="leave"]'); if (b) b.click(); }
   }
+  // Soát trước khi xuất PDF (js/teaching-schedule.js) đọc đơn nghỉ trên máy này: chỉ của chính giáo viên, bỏ đơn "Không duyệt".
+  global.EduTeachingLeave = {
+    code: () => me.code,
+    lines: () => st.list.filter((f) => f.status !== 'no').flatMap((f) => f.lines || []).filter((l) => l && l.from && l.to),
+  };
   let started = false;
   global.addEventListener('edu:ready', (e) => { if (started) return; started = true; init(e.detail); });
 })(window);
