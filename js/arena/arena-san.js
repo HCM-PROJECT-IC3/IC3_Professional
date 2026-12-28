@@ -7,7 +7,8 @@
    Đồ họa 3D (js/arena/san3d, nạp khi cần): máy có WebGL thật thì sân trường dựng bằng 3D, các nút và nhãn ở file này đặt lên đúng chỗ;
    máy yếu hoặc không có WebGL thì dùng tranh vẽ (arena-san-art.js). ?3d=1 / ?3d=0 để ép.
    Phòng chức năng mở dần theo số trận (EduArenaBanCore.PHONG); nhiệm vụ dẫn em tới đúng phòng, vào nhầm thì thầy cô giải thích.
-   Không xao nhãng: mỗi người một việc (đọc sách, chơi ô ăn quan, quét sân), chỉ thỉnh thoảng có một cảnh ngắn rồi thôi;
+   Sân sống động (28/12/2026): các bạn luôn có việc, không ai ngồi hay đứng yên một chỗ; đời sống, trò dân gian và chuyện của Mia ở
+   arena-doi-song.js. Không xao nhãng: việc học vẫn là MỘT dòng "Việc của em", chuyện của Mia mỗi ngày nhiều nhất hai chuyện,
    đố vui tối đa 5 câu có xu mỗi ngày.
    ============================================================ */
 (function (global) {
@@ -49,6 +50,7 @@
       { id: 'sut', x: 150, y: 382, hop: [100, 320, 104, 62], cua: [102, 352, 100, 26], den: [150, 324], chu: 'Sân bóng', nhan: 'Sút phạt đền', di: () => moTT('sut') },
       { id: 'chay', x: 858, y: 410, hop: [808, 334, 100, 76], cua: [812, 372, 92, 30], den: [858, 338], chu: 'Đường chạy', nhan: 'Chạy vượt rào', di: () => moTT('chay') },
       { id: 'tu', x: 803, y: Y0, hop: [781, 184, 44, 92], cua: [787, 210, 32, 64], den: [803, 194], chu: 'Phòng thay đồ', nhan: 'Phòng thay đồ', nhanY: 30, /* nhãn hạ thấp: không che câu Hậu học văn */ di: () => openTu() },
+      { id: 'oaq', x: 470, y: 388, hop: [386, 390, 104, 28], cua: [424, 392, 66, 22], den: [438, 384], chu: 'Ô ăn quan, trò chơi dân gian', nhan: 'Chơi ô ăn quan', di: () => { if (DS) DS.moOaq(); } },
       { id: 'ra', x: 640, y: Y1, bx: 548, sat: -1, nhan: 'Ra cổng', chu: 'Ra cổng trường', di: () => sang('cong') },
     ]), ai: [
       { id: 'cn', lon: 'chunhiem', ten: 'Cô chủ nhiệm', x: 62, y: 330, phong: 'lop', noi: 'Thầy cô chiếu mã phòng lên bảng thì em vào Lớp học, nhập họ tên và mã 6 ký tự là vào cùng cả lớp. Mã không có số 0, 1 và chữ O, I, L nên em đừng lo nhầm.' },
@@ -56,18 +58,19 @@
       { id: 'tpt', lon: 'tpt', ten: 'Cô Tổng phụ trách', x: 716, y: 332, trai: 1, giao: 1, phong: 'bt' },
       { id: 'tt1', lon: 'thuthu', ten: 'Cô thủ thư', x: 862, y: 318, phong: 'tv', noi: 'Câu nào em làm sai, cô giữ lại trong Sổ tay câu sai. Ôn lại hai, ba lần là em nhớ.' },
       { id: 'tt2', lon: 'tt', ten: 'Thầy Phòng Truyền thống', x: 1234, y: 332, trai: 1, phong: 'tt', noi: 'Hành trình IC3 đi qua 7 vùng đất. Mỗi chặng là một trận ngắn, qua chặng thì đi tiếp.' },
-      { id: 'lan', ten: 'Lan', x: 424, y: 402, ve: { toc: 'bim', da: 'b', ao: 'dongphuc' }, dang: 'xom', do: 1, noi: 'Mình đang chơi ô ăn quan. Mình đố bạn một câu trong bài đang học nhé. Đúng được xu.' },
-      { id: 'minh', ten: 'Minh', x: 212, y: 388, ve: { toc: 'ngan', da: 'c', ao: 'dongphuc', tay: 'sach' }, cap: 1, noi: 'Mình vừa ở Thư viện ra. Câu sai ôn lại là lần sau làm đúng.' },
-      { id: 'nam', ten: 'Nam', x: 924, y: 386, ve: { toc: 'dinh', da: 'c', ao: 'theduc', dau: 'bang' }, cau: 1, noi: 'Đấu cầu lông với bọn mình không? Trả lời đúng câu hỏi thì bạn được giao cầu.' },
-      { id: 'bong', ten: 'Bống', x: 1106, y: 396, ve: { toc: 'duoi', da: 'a', ao: 'congnghe', dau: 'lencn' }, trai: 1, tt: 'ro', noi: 'Phòng nào có dấu Đến đây là phòng bạn cần vào đó. Rảnh thì ra ném bóng rổ với mình.' },
-      { id: 'vy', ten: 'Vy', x: 342, y: 374, ve: { toc: 'bob', da: 'b', ao: 'truot' }, trai: 1, tt: 'day', noi: 'Bọn mình đang thiếu người nhảy dây. Trả lời đúng câu hỏi thì mình quay chậm cho bạn dễ nhảy.' },
-      { id: 'ti', ten: 'Tí', x: 200, y: 366, ve: { toc: 'dinh', da: 'c', ao: 'khoac', dau: 'luoi' }, trai: 1, tt: 'sut', noi: 'Sân bóng mini ở góc này. Đá phạt đền với mình một trận không? Trả lời đúng thì tâm ngắm vững hơn.' },
-      { id: 'hoa', ten: 'Hoa', x: 906, y: 334, ve: { toc: 'bim', da: 'a', ao: 'theduc', dau: 'hoa' }, tt: 'chay', noi: 'Đường chạy có hai làn rào thấp. Bọn mình sắp chạy vượt rào, bạn chạy cùng nhé.' },
-      { id: 'quet', lon: 'laocong', ten: 'Cô lao công', x: 40, y: 410, noi: 'Lá rụng cả sân, sáng nào cô cũng quét một lượt. Ăn quà xong em bỏ vỏ vào thùng rác giúp cô nhé.' },
-    ], phu: [ // người trong cảnh, không bấm được: hai bạn ngó vào lớp, bạn chơi ô ăn quan với Lan, bạn ngồi bồn cây đọc sách
+      { id: 'lan', ten: 'Lan', x: 424, y: 402, ve: { toc: 'bim', da: 'b', ao: 'dongphuc' }, song: 1, do: 1, noi: 'Bạn chơi ô ăn quan với mình không? Hay mình đố bạn một câu trong bài đang học, đúng được xu.' },
+      { id: 'minh', ten: 'Minh', x: 212, y: 388, ve: { toc: 'ngan', da: 'c', ao: 'dongphuc', tay: 'sach' }, cap: 1, song: 1, noi: 'Mình vừa ở Thư viện ra. Câu sai ôn lại là lần sau làm đúng.' },
+      { id: 'nam', ten: 'Nam', x: 924, y: 386, ve: { toc: 'dinh', da: 'c', ao: 'theduc', dau: 'bang' }, song: 1, cau: 1, noi: 'Đấu cầu lông với bọn mình không? Trả lời đúng câu hỏi thì bạn được giao cầu.' },
+      { id: 'bong', ten: 'Bống', x: 1106, y: 396, ve: { toc: 'duoi', da: 'a', ao: 'congnghe', dau: 'lencn' }, trai: 1, song: 1, tt: 'ro', noi: 'Phòng nào có dấu Đến đây là phòng bạn cần vào đó. Rảnh thì ra ném bóng rổ với mình.' },
+      { id: 'vy', ten: 'Vy', x: 342, y: 374, ve: { toc: 'bob', da: 'b', ao: 'truot' }, trai: 1, song: 1, tt: 'day', noi: 'Bọn mình đang thiếu người nhảy dây. Trả lời đúng câu hỏi thì mình quay chậm cho bạn dễ nhảy.' },
+      { id: 'ti', ten: 'Tí', x: 200, y: 366, ve: { toc: 'dinh', da: 'c', ao: 'khoac', dau: 'luoi' }, trai: 1, song: 1, tt: 'sut', noi: 'Sân bóng mini ở góc này. Đá phạt đền với mình một trận không? Trả lời đúng thì tâm ngắm vững hơn.' },
+      { id: 'hoa', ten: 'Hoa', x: 906, y: 334, ve: { toc: 'bim', da: 'a', ao: 'theduc', dau: 'hoa' }, song: 1, tt: 'chay', noi: 'Đường chạy có hai làn rào thấp. Bọn mình sắp chạy vượt rào, bạn chạy cùng nhé.' },
+      { id: 'quet', lon: 'laocong', ten: 'Cô lao công', x: 40, y: 408, song: 1, noi: 'Lá rụng cả sân, sáng nào cô cũng quét một lượt. Ăn quà xong em bỏ vỏ vào thùng rác giúp cô nhé.' },
+      { id: 'khang', ten: 'Khang', x: 540, y: 396, ve: { toc: 'xoan', da: 'c', ao: 'thamhiem' }, trai: 1, song: 1, noi: 'Lò cò phải đứng một chân, không được chạm vạch. Mình tập cả tuần mới đi hết các ô đấy.' },
+      { id: 'thu', ten: 'Thư', x: 960, y: 350, ve: { toc: 'bob', da: 'a', ao: 'vay', mat: 'kinh', tay: 'sach' }, song: 1, noi: 'Mình đang tìm truyện dân gian để kể cho em mình nghe. Bạn thích Thánh Gióng hay Tấm Cám?' },
+      { id: 'mia', ten: 'Mia', x: 690, y: 396, ve: { toc: 'duoi', da: 'a', ao: 'khoac' }, trai: 1, song: 1, get noi() { return DS ? DS.loiMia() : 'Xin chào. Mình là Mia.'; } },
+    ], phu: [ // người trong cảnh, không bấm được: hai bạn ngó vào lớp
       { id: 'ngo1', x: 98, y: 266, ve: { toc: 'dai', da: 'a', ao: 'vay' }, lung: 1 }, { id: 'ngo2', x: 122, y: 267, ve: { toc: 'ngan', da: 'c', ao: 'dongphuc' }, lung: 1, cap: 1 }, /* id: để Tham quan trường gọi động tác giơ tay */
-      { x: 520, y: 404, ve: { toc: 'xoan', da: 'c', ao: 'thamhiem' }, dang: 'xom', trai: 1 },
-      { x: 1018, y: 312, ve: { toc: 'bob', da: 'a', ao: 'vay', mat: 'kinh' }, dang: 'ngoi', doc: 1 },
     ] },
     cong: { ten: 'Cổng trường', vao: [640, 356], cho: [
       { id: 'xe', x: 176, y: Y0, hop: [114, 126, 132, 142], cua: [130, 180, 92, 60], den: [176, 156], chu: 'Xe buýt tham quan', nhan: 'Đổi cảnh đấu', di: () => { const b = $('arCanhBtn'); if (b) b.click(); } },
@@ -77,14 +80,17 @@
       { id: 'bv', lon: 'baove', ten: 'Bác bảo vệ', x: 800, y: 320, giao: 1, noi: 'Chào cháu. Các phòng học ở trong sân, cháu bấm vào cổng để vào.' },
       { id: 'bm', lon: 'banhmi', ten: 'Cô bán bánh mì', x: 292, y: 318, do: 1, noi: 'Bánh mì nóng đây. Đợi cô nướng bánh, cô đố em một câu nhé. Đúng được xu.' },
       { id: 'ct', lon: 'cantin', ten: 'Cô căn-tin', x: 1124, y: 320, noi: `Căn-tin có hộp Linh vật, mỗi hộp ${(C && C.PACK_PRICE) || 100} xu. Xu có được khi em trả lời đúng.` },
-      { id: 'ti', ten: 'Tí', x: 462, y: 350, ve: { toc: 'dinh', da: 'c', ao: 'dongphuc' }, cap: 1, trai: 1, noi: 'Muốn thay đồ thì vào Phòng thay đồ trong sân, cạnh Thư viện. Còn xe buýt tham quan ở đây, lên xe là chọn cảnh cho trận đấu.' },
-      { id: 'hoa', ten: 'Hoa', x: 930, y: 354, ve: { toc: 'bim', da: 'a', ao: 'vay' }, cap: 1, noi: 'Lần đầu vào trường à? Bấm vào cổng để vào sân, các phòng học và sân chơi ở trong đó.' },
+      { id: 'ti', ten: 'Tí', x: 462, y: 350, ve: { toc: 'dinh', da: 'c', ao: 'dongphuc' }, cap: 1, trai: 1, song: 1, noi: 'Muốn thay đồ thì vào Phòng thay đồ trong sân, cạnh Thư viện. Còn xe buýt tham quan ở đây, lên xe là chọn cảnh cho trận đấu.' },
+      { id: 'hoa', ten: 'Hoa', x: 930, y: 354, ve: { toc: 'bim', da: 'a', ao: 'vay' }, cap: 1, song: 1, noi: 'Lần đầu vào trường à? Bấm vào cổng để vào sân, các phòng học và sân chơi ở trong đó.' },
       { id: 'ong', lon: 'ongba', ten: 'Ông Tư', x: 54, y: 392, noi: '' },
-    ], phu: [ // quán trà đá dưới gốc bàng, phụ huynh đưa con đi học, một bạn đang chạy vào trường
-      { x: 140, y: 398, ve: { toc: 'ngan', da: 'b', ao: 'dongphuc', tay: 'bmi' }, dang: 'ngoi', trai: 1 },
-      { x: 1176, y: 326, lon: 'phuhuynh', trai: 1 }, { x: 694, y: 290, ve: { toc: 'duoi', da: 'b', ao: 'vay' }, lung: 1, cap: 1 },
+      { id: 'khoa', ten: 'Khoa', x: 250, y: 398, ve: { toc: 'ngan', da: 'b', ao: 'dongphuc', tay: 'bmi' }, trai: 1, song: 1, noi: 'Bánh mì của cô ngon lắm. Mình mua thêm một ổ cho em mình, chiều mang về.' },
+      { id: 'thao', ten: 'Thảo', x: 700, y: 352, ve: { toc: 'duoi', da: 'b', ao: 'vay' }, cap: 1, song: 1, noi: 'Sáng nào mình cũng chào bác bảo vệ trước khi vào lớp. Bác nhớ tên cả trường luôn.' },
+      { id: 'mia', ten: 'Mia', x: 600, y: 396, ve: { toc: 'duoi', da: 'a', ao: 'khoac' }, song: 1, get noi() { return DS ? DS.loiMia() : 'Xin chào. Mình là Mia.'; } },
+    ], phu: [ // phụ huynh đưa con đi học
+      { x: 1176, y: 326, lon: 'phuhuynh', trai: 1 },
     ] },
   };
+  let DS = null; // đời sống sân trường (arena-doi-song.js), dựng khi vẽ sân lần đầu
   let S = null; // { khu, x, y, dich, raf, sc, cw, lech, tx }
   // Mùa, buổi, thời tiết, dịp lễ (js/season-core.js; ?canh=thu,toi,mua để xem trước). Không có file đó thì tranh như cũ.
   /** Mùa, buổi, trời của lúc này; sk: sự kiện đang vào dịp (sân 3D trang trí theo). */
@@ -192,7 +198,7 @@
   function xep3() {
     if (!S || !S.xep || !M3) return;
     const E = global.EduSan3D, W3 = M3.w, H3 = M3.h;
-    if (S.dl) diLaiKhung();
+    if (S.dl) diLaiKhung(); if (DS) DS.khung3();
     { const ph = S.bay ? '' : M3.phong || ''; if (ph !== S.phongNay) { S.phongNay = ph; hudPhong(ph); box.classList.toggle('is-trong', !!ph); } } /* G3: vào phòng thì hiện thẻ tên phòng, hàng nút các phòng */
     if (S.bb) {
       const on = !!S.ban && !S.bay && M3.coNha() && M3.b > .6; if (on !== S.bbOn) { S.bbOn = on; box.classList.toggle('is-nha', on); }
@@ -349,8 +355,7 @@
     box.classList.add('is-sang');
     setTimeout(xong, 230);
   }
-  // ══ Các nhân vật tương tác: thầy cô, các bạn chào em khi em đi ngang; thỉnh thoảng các bạn chuyền bóng, sang nói chuyện
-  //    với nhau, mua bánh mì. Mỗi cảnh vài giây, cách nhau 7–11 giây, dừng khi em đang nói chuyện / mở Bản đồ / máy giảm chuyển động. ══
+  // ══ Các nhân vật tương tác: thầy cô, các bạn chào em khi em đi ngang. Các bạn đi lại, chơi với nhau: arena-doi-song.js. ══
   const KHOI = { that: true }, EM = { that: true, lat: true }; // EM: có cả hình nhìn từ sau lưng, đi vào phía trong thì quay lưng lại
   const viTri = (a) => a.x + (a.dx || 0);
   const aiOf = (id) => S && KHU[S.khu].ai.find((x) => x.id === id);
@@ -363,7 +368,7 @@
     if (!a || !el || !el.animate) { if (xong) xong(); return; }
     if (ba()) { if (!M3C()) { if (xong) xong(); return; } const me = S; M3.di(id, x, () => { a.dx = x - a.x; if (S === me && xong) xong(); }); return; }
     const tu = a.dx || 0, den = x - a.x, ms = Math.max(200, Math.abs(den - tu) / 110 * 1000);
-    quayVe(id, den > tu); el.classList.add('is-di');
+    quayVe(id, den > tu); el.style.setProperty('--nhip', Math.ceil(ms / 260)); el.classList.add('is-di');
     const an = el.animate([{ translate: `${tu}px 0` }, { translate: `${den}px 0` }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
     an.onfinish = () => { if (el.isConnected) { a.dx = den; el.style.translate = `${den}px 0`; } an.cancel(); el.classList.remove('is-di'); if (xong) xong(); };
   }
@@ -397,10 +402,10 @@
   }
   /** Em đi ngang qua thì người đó quay sang, vẫy tay chào (mỗi người một lần mỗi lần vào khu, cách nhau ít nhất 2,5 giây). */
   function chaoEm() {
-    if (!S || !S.daDi || reduced() || !S.loi || !S.loi.hidden) return;
+    if (!S || !S.daDi || reduced() || !S.loi || !S.loi.hidden || (DS && DS.trongHang())) return;
     const now = Date.now(); S.chao = S.chao || {};
     if (now - (S.chaoLuc || 0) < 2500) return;
-    const a = KHU[S.khu].ai.find((x) => !S.chao[x.id] && !x.ban && Math.abs(viTri(x) - S.x) < 105 && Math.abs(x.y - S.y) < 70);
+    const a = KHU[S.khu].ai.find((x) => !S.chao[x.id] && (!x.ban || x.song) && !x.luot && Math.abs(viTri(x) - S.x) < 105 && Math.abs(x.y - S.y) < 70);
     if (!a) return;
     S.chao[a.id] = 1; S.chaoLuc = now;
     quayVe(a.id, S.x > viTri(a)); vay(a.id);
@@ -427,50 +432,6 @@
       vay(a.id); mieng(a.id, kieu === 'mung' ? 'Em vui nhỉ.' : a.id === 'bv' || a.id === 'bm' ? 'Chào cháu.' : a.lon ? 'Chào em.' : 'Chào bạn.', 1600);
     }, 450);
   }
-  // ── Quả cầu lông gà của Nam và Bống: bay qua lại khi hai bạn đá cho nhau ──
-  const BONG_SVG = '<svg viewBox="-8 -12 16 20" width="15" height="19" aria-hidden="true"><path d="M-1 2L-6-9l4 2 2-4 2 4 4-2L1 2z" fill="#d8483a" stroke="#6b3a2c" stroke-width=".8" stroke-linejoin="round"/><path d="M0 2V-7M-1 2l-3-7M1 2l3-7" stroke="#f3d27a" stroke-width=".9"/><ellipse cy="3" rx="4" ry="1.700" fill="#3a78a8" stroke="#33414d" stroke-width=".8"/><ellipse cy="5" rx="3.400" ry="1.400" fill="#f3d27a" stroke="#33414d" stroke-width=".7"/></svg>';
-  let bongO = 'nam';
-  const choBong = (id) => { const a = KHU.san.ai.find((x) => x.id === id), b = KHU.san.ai.find((x) => x.id === (id === 'nam' ? 'bong' : 'nam')); return [viTri(a) + (viTri(b) > viTri(a) ? 24 : -24), a.y - 1]; };
-  const bongHtml = () => { const [x, y] = choBong(bongO); return `<i class="sn-bong" style="left:${x}px;top:${y}px;z-index:${Math.round(y) + 1}">${BONG_SVG}</i>`; };
-  function chuyenBong(xong) {
-    if (ba()) {
-      if (!M3C()) { xong(); return; }
-      const tu = M3.C.cau.o, den = tu === 'nam' ? 'bong' : 'nam', me = S; aiOf(tu).ban = aiOf(den).ban = 1;
-      M3.daCau(tu, den, () => { if (S !== me) return; mieng(den, ['Đỡ được rồi.', 'Cú này hay đấy.', 'Tới lượt mình.'][Math.floor(Math.random() * 3)], 1600); setTimeout(() => { aiOf(tu) && (aiOf(tu).ban = 0); aiOf(den) && (aiOf(den).ban = 0); xong(); }, 1700); });
-      return;
-    }
-    const tu = bongO, den = tu === 'nam' ? 'bong' : 'nam', b = box.querySelector('.sn-bong');
-    if (!b || !b.animate) { xong(); return; }
-    quayVe(tu, viTri(aiOf(den)) > viTri(aiOf(tu))); quayVe(den, viTri(aiOf(tu)) > viTri(aiOf(den)));
-    aiOf(tu).ban = aiOf(den).ban = 1;
-    const chan = nguoiEl(tu) && nguoiEl(tu).querySelector('.leg-r');
-    setTimeout(() => {
-      if (chan && chan.animate) chan.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-38deg)', offset: .4 }, { transform: 'rotate(0)' }], { duration: 360, easing: 'ease-out' });
-      const [x1, y1] = choBong(tu), [x2, y2] = choBong(den), dx = x2 - x1, dy = y2 - y1;
-      // quả cầu vút lên cao rồi rơi xuống chân bạn kia; bóng đổ dưới đất đi thẳng nên thấy rõ độ cao
-      const an = b.animate([{ translate: '0 0' }, { translate: `${dx * .5}px ${dy * .5}px` }, { translate: `${dx}px ${dy}px` }], { duration: 950, delay: 140, easing: 'linear', fill: 'forwards' });
-      const hinh = b.querySelector('svg');
-      if (hinh) hinh.animate([{ transform: 'translateY(0) rotate(0)', easing: 'ease-out' }, { transform: `translateY(-92px) rotate(${dx > 0 ? 160 : -160}deg)`, easing: 'ease-in' }, { transform: `translateY(0) rotate(${dx > 0 ? 360 : -360}deg)` }], { duration: 950, delay: 140 });
-      an.onfinish = () => {
-        b.style.left = x2 + 'px'; b.style.top = y2 + 'px'; b.style.zIndex = Math.round(y2) + 1; an.cancel(); bongO = den;
-        mieng(den, ['Đỡ được rồi.', 'Cú này hay đấy.', 'Tới lượt mình.'][Math.floor(Math.random() * 3)], 1600);
-        setTimeout(() => { const A1 = aiOf(tu), A2 = aiOf(den); if (A1) A1.ban = 0; if (A2) A2.ban = 0; xong(); }, 1700);
-      };
-    }, 300);
-  }
-  /** Bạn A sang chỗ bạn B nói chuyện rồi về chỗ cũ. */
-  const sangNoi = (a, b, cau) => (xong) => {
-    const A1 = aiOf(a), B1 = aiOf(b);
-    if (!A1 || !B1) { xong(); return; }
-    const goc = viTri(A1), bx = viTri(B1), toiX = bx + (goc < bx ? -64 : 64), [c1, c2] = cau[Math.floor(Math.random() * cau.length)];
-    A1.ban = B1.ban = 1;
-    diToiX(a, toiX, () => {
-      quayVe(a, bx > toiX); quayVe(b, toiX > bx);
-      mieng(a, c1, 2600);
-      setTimeout(() => { mieng(b, c2, 2800); }, 1500);
-      setTimeout(() => { diToiX(a, goc, () => { A1.ban = B1.ban = 0; xong(); }); }, 4500);
-    });
-  };
   /** Tiếng vang từ một chỗ trong cảnh (trống trường, loa phường), không phải lời của ai. */
   function tieng(x, y, chu, ms, w) { // w: chỗ phát ra tiếng trong cảnh 3D (mét)
     if (!S || !S.dat) return;
@@ -486,17 +447,7 @@
     if (t && t.animate) t.animate([{ transform: 'none' }, { transform: 'scale(1.06,.95)', offset: .15 }, { transform: 'none', offset: .5 }, { transform: 'none' }], { duration: 620, iterations: 3, easing: 'ease-out' });
     if (M3C()) M3.trong();
     tieng(744, 214, 'Tùng, tùng, tùng', 2200, [2.77, 1.95, -1.05]);
-    setTimeout(() => { mieng('bong', 'Trống ra chơi rồi.', 2200); setTimeout(xong, 2300); }, 1900);
-  }
-  /** Cô lao công đưa vài nhát chổi, lá và bụi dạt đi. */
-  function quetSan(xong) {
-    const a = aiOf('quet'), el = nguoiEl('quet'), t = el && el.querySelector('.arm-r');
-    if (!a || (ba() ? !M3C() : !t || !t.animate)) { xong(); return; }
-    if (ba()) M3.dien('quet', 'quet', 3800); else t.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-13deg)', offset: .4 }, { transform: 'rotate(9deg)', offset: .75 }, { transform: 'rotate(0)' }], { duration: 900, iterations: 4, easing: 'ease-in-out' });
-    a.ban = 1; // đang quét thì không dừng tay chào
-    for (let i = 0; i < 4; i++) setTimeout(() => { if (el.isConnected) { bui(a.x + 26 + i * 3, a.y + 1); bui(a.x + 36 + i * 3, a.y + 2, 60); } }, 500 + i * 900);
-    mieng('quet', 'Em đi vòng bên này cho khỏi bụi nhé.', 2800);
-    setTimeout(() => { a.ban = 0; xong(); }, 3800);
+    setTimeout(() => { mieng(['bong', 'nam', 'vy'][Math.floor(Math.random() * 3)], 'Trống ra chơi rồi.', 2200); setTimeout(xong, 2300); }, 1900);
   }
   const loaPhuong = (xong) => { tieng(868, 152, 'Đây là đài truyền thanh phường', 3000, [6.06, 3.1, -.6]); setTimeout(xong, 3200); };
   // ── Đàn chim sẻ nhặt thóc giữa sân: em tới gần thì bay vụt lên, em đi xa rồi mới sà xuống lại ──
@@ -515,42 +466,14 @@
       box.querySelectorAll('.sn-se').forEach((b, i) => { if (!b.animate) return; b.getAnimations().forEach((a) => a.cancel()); b.animate([{ translate: `${120 + i * 30}px -200px`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 1100 + i * 160, easing: 'ease-out' }); });
     }
   }
-  const CANH = {
-    san: [
-      chuyenBong,
-      quetSan,
-      sangNoi('minh', 'lan', [['Câu Tin học hôm qua bạn làm đúng không?', 'Mình sai một câu, ôn lại ở Thư viện rồi.'], ['Ra chơi đá cầu với Nam không?', 'Ừ, học xong mình ra.'], ['Bạn luyện được bao nhiêu xu rồi?', 'Đủ mua cái nón lá rồi đấy.']]),
-      danhTrong,
-      chuyenBong,
-      sangNoi('bong', 'tt2', [['Thầy ơi, chặng sau của Hành trình IC3 ở đâu ạ?', 'Qua đủ chặng này là thấy đường đi tiếp em ạ.']]),
-    ],
-    cong: [
-      sangNoi('ti', 'bm', [['Cô ơi, cho cháu một ổ bánh mì ạ.', 'Của cháu đây, còn nóng giòn.']]),
-      loaPhuong,
-      sangNoi('hoa', 'ct', [['Hôm nay căn-tin có gì ạ?', 'Có sữa đậu và bánh bao cháu ạ.']]),
-    ],
-  };
-  let henCanh = 0;
-  function lichCanh() {
-    clearTimeout(henCanh);
-    if (reduced()) return;
-    henCanh = setTimeout(chayCanh, 7000 + Math.random() * 4000);
-  }
-  function chayCanh() {
-    const me = S;
-    if (!me || !me.khung || !me.khung.isConnected || box.offsetParent === null || document.hidden || !me.loi.hidden || me.ban || me.canhDang) { lichCanh(); return; }
-    const ds = CANH[me.khu] || [];
-    if (!ds.length) return;
-    me.canhSo = ((me.canhSo || 0) + 1) % ds.length;
-    me.canhDang = true;
-    ds[me.canhSo](() => { if (S === me) { me.canhDang = false; lichCanh(); } });
-  }
   /** Nơi em cần tới trong khu đang đứng: phòng của nhiệm vụ, hoặc cổng nếu em còn ở ngoài. */
   function dichOf(khu, nv) {
     if (!nv || !nv.phong) return null;
     return khu === 'cong' ? 'vao' : nv.phong;
   }
 
+  /** Đời sống sân trường: dựng một lần, trước lần vẽ sân đầu tiên. */
+  function dungDS() { if (!DS && global.EduArenaDoiSong) DS = global.EduArenaDoiSong.tao({ A, B, ART, KHU, box, esc, tiLe, reduced, ba, M3C, myLook, nguoiEl, quayVe, mieng, vay, viTri, bui, danhTrong, loaPhuong, cuChi, noi, dong, hoi, di, chay, sang, ganDay, hop, mo: (d) => mo(d), S: () => S }); }
   function ve(id, giu) {
     if (M3 && M3.bay) M3.thoiBay(); /* dựng lại sân (đổi khu, đổi đồ họa) giữa chuyến tham quan: dừng bay */
     if (S && S.chieu) S.chieu.xong();
@@ -561,6 +484,8 @@
     const x0 = cu ? ghim(S.x, 24, W - 24) : k.vao[0], y0 = cu ? ghim(S.y, Y0, Y1) : k.vao[1];
     const cn = canhNay();
     if (id === 'san' && NV) { const L = NV.lich(nvd(), cn && cn.buoi); k.ai.forEach((a) => { if (a.x0 === undefined) { a.x0 = a.x; a.y0 = a.y; } const v = L[a.id]; a.x = v ? v[0] : a.x0; a.y = v ? v[1] : a.y0; }); } /* G5: thầy cô đổi chỗ theo buổi */
+    dungDS();
+    if (DS) DS.truocVe(id, cu);
     S = { khu: id, x: x0, y: y0, vx: 0, vy: 0, ph: 0, huong: 1, nghieng: 0, dich: null, raf: 0, nv, toi: dich, mo, canh: cn, daDi: cu, ban: banMo };
     S.cho = choCua(id);
     const choHtml = S.cho.map((c) => {
@@ -583,7 +508,7 @@
       <svg class="sn-lop sn-xa" viewBox="-60 0 1400 430" aria-hidden="true">${lop.xa}</svg>
       <div class="sn-dat"><svg class="sn-nen" viewBox="-20 0 1320 430" aria-hidden="true">${lop.nen}</svg>${id === 'san' && !ba() ? daXay(p).map((x) => xayHtml(x, cn, x === moiXay)).join('') : ''}
         <svg class="sn-duong" viewBox="0 0 1280 430" aria-hidden="true"><path/></svg>
-        ${choHtml}${aiHtml}${nguoi(emSvg(), 'Em', 'sn-em', S.x, S.y)}${id === 'san' && !ba() ? (reduced() ? '' : bongHtml()) + seHtml() : ''}
+        ${choHtml}${aiHtml}${nguoi(emSvg(), 'Em', 'sn-em', S.x, S.y)}${id === 'san' && !ba() ? (reduced() ? '' : `<i class="sn-bong" style="visibility:hidden">${global.EduArenaDoiSong ? global.EduArenaDoiSong.CAU_SVG : ''}</i>`) + seHtml() : ''}
       </div><svg class="sn-lop sn-can" viewBox="-60 0 1400 430" aria-hidden="true">${lop.can}</svg>${!reduced() && !ba() && ART.hat ? ART.hat(cn) : ''}${ba() ? '<p class="sn-dung">Đang dựng sân trường</p>' : ''}${cn ? `<span class="sn-mua">${esc(cn.ten)}</span>` : ''}${ba() && id === 'san' ? '<div class="sn-dangphong" hidden></div><div class="sn-laban" hidden aria-hidden="true"><i></i><span></span></div>' : ''}<div class="sn-loi" role="dialog" aria-live="polite" hidden></div></div>
       <div class="sn-duoi"><p class="sn-nv" role="status" title="${esc(nv.viec)}"><b>${nv.phong ? 'Việc của em' : 'Xong việc'}</b>${buocHtml(nv)} <span>${esc(nv.ngan || nv.viec)}</span></p>
         ${tienHtml(nv)}${nv.phong ? `<button type="button" class="sn-dua" data-dua>Vào ${esc(P[nv.phong].ten)}</button>` : ''}
@@ -615,7 +540,7 @@
     if (tt3 === 'co') gan3(); else tai3();
     if (!S.khung) return;
     if (tt3 === 'khong' && id === 'san' && !daTq()) { const me = S; setTimeout(() => { if (S === me && !S.bay) thamTruong(); }, reduced() ? 0 : 700); } /* Tranh vẽ: lần đầu cũng có Tham quan trường, dạng trình chiếu ảnh */
-    k.ai.forEach((a) => { a.ban = 0; }); lichCanh();
+    k.ai.forEach((a) => { a.ban = 0; }); if (DS) DS.bat();
     if (id === 'san') diLaiBat();
     if (moiXay && id === 'san') { const m = XA[moiXay]; moiXay = ''; if (!reduced()) for (let i = 0; i < 7; i++) bui(m.x - 50 + i * 16.6, m.y + 2, i * 40); }
     // Nhiệm vụ mới: thầy cô gần nhất nhắc một lần (lần sau chỉ còn dòng "Việc của em" và vạch chỉ đường)
@@ -952,18 +877,18 @@
   /* ── G7: thầy cô đi lại. Từ chỗ đứng theo buổi (G5) đi theo đường của mặt bằng ra từng chỗ trong data/nhiem-vu/*.json diLai
      (trước cửa phòng mình, cột cờ), đứng một lúc rồi về. Em đến gần (dưới 2 m) hoặc nói chuyện thì dừng, quay sang em; em đi khỏi
      thì đi tiếp. Tranh vẽ: đi ngang tới đúng chỗ đó trên dải sân (diToiX). Máy giảm chuyển động, đang tham quan, mở Bản đồ: đứng yên. ── */
-  const DL_O = [6000, 9500], DL_NHA = [15000, 28000], ngauMs = (r) => r[0] + Math.random() * (r[1] - r[0]);
+  const DL_O = [5000, 8000], DL_NHA = [8000, 16000], ngauMs = (r) => r[0] + Math.random() * (r[1] - r[0]);
   function diLaiBat() {
     const me = S; me.dl = null;
     const D = NV && nvd(); if (!D || reduced()) return;
     const ds = NV.diLai(D); me.dl = {};
-    KHU.san.ai.forEach((a) => { if (ds[a.id]) { me.dl[a.id] = { a, dich: ds[a.id], i: 0, tt: 'nha', nha: [a.x, a.y], hen: 0, di: null }; dlHen(me, a.id, ngauMs([6000, 20000])); } });
+    KHU.san.ai.forEach((a) => { if (ds[a.id]) { me.dl[a.id] = { a, dich: ds[a.id], i: 0, tt: 'nha', nha: [a.x, a.y], hen: 0, di: null }; dlHen(me, a.id, ngauMs([3000, 12000])); } });
   }
   function dlHen(me, id, ms) { const w = me.dl && me.dl[id]; if (!w) return; clearTimeout(w.hen); w.hen = setTimeout(() => dlBuoc(me, id), ms); }
   const dlSong = (me) => S === me && me.khung && me.khung.isConnected && A.role() === 'san';
   function dlBuoc(me, id) {
     if (!dlSong(me)) return;
-    const w = me.dl[id], a = w.a, ban = me.bay || me.ban || me.canhDang || document.hidden || (me.loi && !me.loi.hidden && me.loiAi === id);
+    const w = me.dl[id], a = w.a, ban = me.bay || document.hidden || (me.loi && !me.loi.hidden && me.loiAi === id);
     const dangDi = Object.keys(me.dl).filter((k) => k !== id && me.dl[k].tt !== 'nha').length; /* mỗi lúc nhiều nhất 2 người rời chỗ */
     if (ban || (ba() && !M3C()) || (w.tt === 'nha' && dangDi >= 2)) { dlHen(me, id, ban ? 3000 : ngauMs([5000, 11000])); return; }
     const veNha = w.tt === 'o', nut = w.dich[w.i % w.dich.length], xong = () => {
@@ -1061,7 +986,7 @@
         let con = 0; if (d.sau) d.sau.reduce((q, n) => { con += Math.hypot(n[0] - q[0], (n[1] - q[1]) * ky); return n; }, [d.x, d.y]);
         const dx = d.x - me.x, dy = (d.y - me.y) * ky, xa = Math.hypot(dx, dy), v = Math.hypot(me.vx, me.vy);
         if (xa <= Math.max(.6, v * dt) && !con) toi = true;
-        else if (xa > .01) { const muon = Math.min(d.nhanh ? vch : vmx, Math.sqrt(2 * HAM * (xa + con))); tx = dx / xa * muon; ty = dy / xa * muon; }
+        else if (xa > .01) { const muon = Math.min(d.toc || (d.nhanh ? vch : vmx), /* toc: đi cùng nhịp với hàng rồng rắn */ Math.sqrt(2 * HAM * (xa + con))); tx = dx / xa * muon; ty = dy / xa * muon; }
       } else if (me.phim && (me.phim.x || me.phim.y)) {
         const n = Math.hypot(me.phim.x, me.phim.y), vm = me.phim.chay ? vch : vmx; tx = me.phim.x / n * vm; ty = me.phim.y / n * vm * (ba() ? 1 : .7);
       }
@@ -1120,10 +1045,10 @@
   // ── Đứng gần cửa hay người: hiện nút nhỏ trên đầu em, phím Enter là vào / hỏi chuyện ──
   /** Chỗ gần em nhất (cửa phòng, biển, thầy cô, các bạn) trong tầm với, hoặc null. */
   function ganNhat() {
-    if (!S || !S.daDi || S.dich) return null;
+    if (!S || !S.daDi || S.dich || (DS && DS.trongHang())) return null;
     const k = KHU[S.khu]; let tot = null, min = Infinity;
     S.cho.forEach((c) => { const dx = Math.abs(S.x - c.x), dy = Math.abs(S.y - c.y); if (dx < 60 && dy < 44 && dx + dy < min) { min = dx + dy; tot = { c }; } });
-    k.ai.forEach((a) => { const dx = Math.abs(S.x - viTri(a)), dy = Math.abs(S.y - a.y) * 1.5; if (dx < 92 && dy < 60 && dx + dy < min) { min = dx + dy; tot = { a }; } });
+    k.ai.forEach((a) => { if (a.luot) return; /* đang đi ngang qua: không bật nút */ const dx = Math.abs(S.x - viTri(a)), dy = Math.abs(S.y - a.y) * 1.5; if (dx < 92 && dy < 60 && dx + dy < min) { min = dx + dy; tot = { a }; } });
     return tot;
   }
   const chuGan = (g) => g.c ? (g.c.phong ? `Vào ${P[g.c.phong] ? P[g.c.phong].ten : g.c.chu}` : g.c.nhan || g.c.chu) : g.a.do ? `${g.a.ten} đố em` : `Hỏi ${g.a.ten.replace(/^(Cô|Thầy|Bác)(?= )/, (m) => m.toLowerCase())}`;
@@ -1131,8 +1056,8 @@
       sat -1 là nhãn chỉ hiện trên Bản đồ (chỉ đổi lớp khi khác trước). */
   function nhanGan() {
     if (!S || !S.nhan) return;
-    let gan = null, dMin = Infinity;
-    for (const n of S.nhan) { const dx = Math.abs((n.a ? viTri(n.a) : n.x) - S.x), dy = Math.abs(n.y - S.y); if (dx < 140 && dy < (n.sat || 120)) { const d = Math.hypot(dx, dy * 1.4); if (d < dMin) { dMin = d; gan = n; } } }
+    let gan = null, dMin = Infinity; const hang = DS && DS.trongHang(); /* đang trong hàng rồng rắn: cất nhãn */
+    for (const n of S.nhan) { if (hang || (n.a && n.a.luot)) continue; const dx = Math.abs((n.a ? viTri(n.a) : n.x) - S.x), dy = Math.abs((n.a ? n.a.y : n.y) - S.y); if (dx < 140 && dy < (n.sat || 120)) { const d = Math.hypot(dx, dy * 1.4); if (d < dMin) { dMin = d; gan = n; } } }
     for (const n of S.nhan) { const g = n === gan; if (n.el._gan !== g) { n.el._gan = g; n.el.classList.toggle('is-gan', g); } }
   }
   function ganDay() {
@@ -1160,7 +1085,7 @@
   /** Thầy cô, các bạn đứng gần thì quay mặt về phía em. */
   function ngo() {
     KHU[S.khu].ai.forEach((a) => {
-      if (a.ban) return; // đang bận nói chuyện với bạn khác thì không quay
+      if (a.ban || a.luot) return; // đang bận nói chuyện với bạn khác thì không quay
       const x = viTri(a);
       if (ba()) { if (M3C()) { const gan = Math.hypot(x - S.x, (a.y - S.y) * KY) < 130; if (gan) M3.nhinEm(a.id); else if (a.nhin) M3.thoiNhin(a.id); a.nhin = gan; } return; }
       const el = nguoiEl(a.id);
@@ -1239,6 +1164,7 @@
   }
   function hoi(a) {
     if (M3C()) M3.nhinEm(a.id); else quayVe(a.id, S.x > viTri(a));
+    if (DS && DS.hoi(a)) return; /* chuyện của Mia: đúng người đang chờ thì kể tiếp */
     if (a.giao) { if (!keChuyen(a, '')) giaoViec(); return; }
     let chu = a.noi;
     if (a.id === 'tt1') chu = thuThu(chu);
@@ -1246,7 +1172,7 @@
     if (a.id === 'bong' || a.id === 'minh') { const x = daXay(A.profile()); if (x.length) chu = `Sân mình có ${x.map((i) => thuong(XA[i].ten)).join(', ')} là nhờ em góp xu đấy. ` + chu; }
     if (a.phong && S.nv.phong && a.phong !== S.nv.phong) chu += ` Việc của em bây giờ ở ${P[S.nv.phong].ten}.`;
     if (!a.do && !a.cau && !a.tt && keChuyen(a, chu)) return; /* G5: lời kể của việc chính, hoặc nhờ việc phụ */
-    noi(a.id, chu, a.do ? [['Đố mình đi', () => { dong(); openDo(a.ten); }], ['Để sau', dong]] : a.cau ? [['Vào sân', () => { dong(); moCau(); }], ['Để sau', dong]] : a.tt ? [[{ ro: 'Ném bóng rổ', day: 'Nhảy dây', sut: 'Đá phạt đền', chay: 'Chạy cùng' }[a.tt], () => { dong(); moTT(a.tt); }], ['Để sau', dong]] : null);
+    noi(a.id, chu, a.id === 'mia' ? null : a.do ? [['Đố mình đi', () => { dong(); openDo(a.ten); }], a.id === 'lan' && DS ? ['Chơi ô ăn quan', () => DS.moOaq()] : null, ['Để sau', dong]].filter(Boolean) : a.cau ? [['Vào sân', () => { dong(); moCau(); }], ['Để sau', dong]] : a.tt ? [[{ ro: 'Ném bóng rổ', day: 'Nhảy dây', sut: 'Đá phạt đền', chay: 'Chạy cùng' }[a.tt], () => { dong(); moTT(a.tt); }], ['Để sau', dong]] : null);
   }
   /** Sân cầu lông 3D (js/arena/arena-cau.js); xong thì về lại chỗ cũ, xu và phòng mới mở hiện ra. */
   const veLai = () => { if (A.role() !== 'san' || !S || !S.khung) return; ve(S.khu, true); S.khung.focus({ preventScroll: true }); };
@@ -1371,8 +1297,8 @@
       if (!S.sc && !co()) return;
       const c = e.target.closest('[data-cho]'), q = e.target.closest('[data-do]'), ai = e.target.closest('[data-ai]');
       if (c) { const k = S.cho.find((x) => x.id === c.dataset.cho); A.sfx('click'); toi(k); return; } /* bấm vào cửa, quầy, sân chơi: vào luôn, không đi bộ tới */
-      if (q) { const n = KHU[S.khu].ai.find((x) => x.do), nx = viTri(n); A.sfx('click'); di(nx + (S.x < nx ? -62 : 62), n.y + 4, () => openDo(n.ten)); return; }
-      if (ai) { const a = KHU[S.khu].ai.find((x) => x.id === ai.dataset.ai), ax = viTri(a); A.sfx('click'); di(ax + (S.x < ax ? -66 : 66), a.y + 6, () => hoi(a)); return; }
+      if (q) { const n = KHU[S.khu].ai.find((x) => x.do), nx = viTri(n); A.sfx('click'); if (DS) DS.giu(n.id, 9000); di(nx + (S.x < nx ? -62 : 62), n.y + 4, () => openDo(n.ten)); return; }
+      if (ai) { const a = KHU[S.khu].ai.find((x) => x.id === ai.dataset.ai), ax = viTri(a); A.sfx('click'); if (DS) DS.giu(a.id, 9000); /* bạn đứng lại chờ em */ di(ax + (S.x < ax ? -66 : 66), a.y + 6, () => hoi(a)); return; }
       if (!S.loi.hidden) { dong(); return; }
       if (ba()) { if (!M3C()) return; const k = S.khung.getBoundingClientRect(), p = M3.dam(e.clientX - k.left, e.clientY - k.top); di(p.x, p.y, null, true); return; }
       const r = S.dat.getBoundingClientRect();
@@ -1598,7 +1524,7 @@
     return `<div class="sn-phong" style="--cot:${cot};--hang:${Math.max(1, Math.ceil(n / cot))};background:${ART.matDat(canhNay())}"><svg class="sn-nen" viewBox="0 40 1280 390" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${ART.bg('san', null, canhNay())}</svg>${nen3 ? `<img class="sn-nen3" src="${nen3}" alt="">` : ''}<div class="sn-hang">${list.map((x) =>
       `<button type="button" class="sn-hs${x.off ? ' is-off' : ''}${x.moi ? ' is-moi' : ''}" data-who="${esc(x.id)}" title="${esc(x.name)}${x.off ? ' (mất kết nối)' : ''}, bấm để sửa tên hoặc mời ra"><span class="sn-hinh" aria-hidden="true"${x.hinh ? '' : ` data-anh3="${BC.valid(x.ban) ? x.ban : BC.pack(BC.ofName(x.name))}"`}>${x.hinh || B.svg(BC.valid(x.ban) ? x.ban : BC.ofName(x.name))}</span><span class="sn-ten">${esc(goi(x.name))}</span></button>`).join('')}</div></div>`;
   }
-  global.EduArenaSan = { ve, roomYard, openDo, thamQuan, state: () => S, KHU, tai3D, co3D: ba, canhNay, anh3, moCau, moTT, moNhaTC, moThang, may3: () => M3C() };
+  global.EduArenaSan = { ve, roomYard, openDo, thamQuan, state: () => S, KHU, tai3D, co3D: ba, canhNay, anh3, moCau, moTT, moNhaTC, moThang, may3: () => M3C(), doiSong: () => DS };
   const veNv = $('arVeNv');
   if (veNv) veNv.addEventListener('click', (e) => { const b = e.target.closest('[data-ve-di]'); if (b) raSanDiToi(b.dataset.veDi); });
   document.addEventListener('arena:vi', veTen); /* xong trận, cộng xu, đổi biệt danh: việc của em có thể đã đổi */
