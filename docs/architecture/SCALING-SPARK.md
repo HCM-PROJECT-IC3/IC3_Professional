@@ -17,7 +17,7 @@ Spark không**, và **(2) code đã được tách để mỗi tác vụ ghi đ�
 - Muốn quay lại như cũ: đặt `firestore: 'all'` (dashboard tự đọc Firestore) **và** đổi `quizResultsOpen()` trong
   `firestore.rules` thành `true` rồi publish rules (rules mặc định đóng ghi `quiz_results`; test CI
   `backend-consistency.test.js` báo đỏ nếu 2 chỗ lệch nhau).
-- Sau khi dán `apps/Code.gs` mới: chạy hàm **`kiemTraSauDeploy`** (hoặc menu 🎯 Công cụ IC3 → 🩺) — phải đủ ✅
+- Sau khi dán `apps/Code.gs` mới: chạy hàm **`kiemTraSauDeploy`** (hoặc menu Công cụ IC3 → Kiểm tra sau khi deploy) — phải đủ ✅
   trước khi Deploy *New version* và push web.
 
 Giới hạn Apps Script đã xử lý thêm trong đợt này:
@@ -182,8 +182,7 @@ Vượt mức thì reCAPTCHA trả lỗi cho mọi request mới. Mỗi phiên t
   hết giờ. Nay chống trùng bằng CacheService (6 giờ), khoá chỉ bao quanh `appendRow`.
 - **Đã sửa:** một file Sheet tối đa 10 triệu ô. Khi tab nhật ký vượt 300.000 dòng, script tự
   tạo file mới `NhatKyNopBai <ngày giờ>` và ghi đường dẫn vào tab `DanhMucNhatKy` của file chính.
-  Tab `ThongKe` (công thức QUERY) chỉ thống kê file chính; muốn thống kê file mới thì chạy lại
-  `setupThongKeSheet_` trên file đó.
+  Tab `TongQuan` chỉ tính bài ở file chính; số liệu đủ mọi file xem ở trang Báo cáo kết quả.
 - **Đã sửa (26/10/2026, BACKEND_VERSION 2026-10-26):** trước đây mỗi bài nộp giữ **khoá chung**
   (`LockService.getScriptLock`) suốt lúc mở file + đếm dòng + `appendRow` (~0,5–1 giây). Cả hệ
   thống vì thế chỉ ghi được **~1–2 bài/giây**. Cuối tiết, nhiều lớp nộp cùng lúc phải xếp hàng chờ
@@ -220,7 +219,7 @@ gzip nên thực tế ước chừng 0,4–0,5 MB, chưa tính ảnh câu hỏi 
    mới ("kết nối dịch vụ bên ngoài" cho xác thực + GitHub, "Maps" cho tính km) — thiếu bước này
    các API mới báo lỗi quyền. Project Settings → Script Properties → thêm `GITHUB_TOKEN`
    (fine-grained, "Contents: Read and write" trên đúng repo) nếu dùng nút đẩy câu hỏi. Sau đó Deploy → *Manage deployments* → ✏️ → *New
-   version* (giữ nguyên URL). Chạy menu **Công cụ IC3 → Định dạng NhatKyNopBai** 1 lần.
+   version* (giữ nguyên URL). Chạy menu **Công cụ IC3 → Sắp xếp lại file** 1 lần.
 2. Deploy web như thường lệ. Mặc định `firestore: 'all'` nên dashboard hoạt động như cũ.
 3. Trước mùa ôn thi: chọn chế độ theo §3, cân nhắc chia Sheet theo trường (§5.2) và chuyển
    host trang học sinh (§5.3).

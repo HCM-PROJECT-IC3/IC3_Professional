@@ -71,6 +71,9 @@ jobs:
       - name: Apps Script — sổ cái TechRealm trên Sheet giả lập (luật dùng chung với trình duyệt)
         run: node apps/__tests__/tr-ledger.test.js
 
+      - name: Apps Script — menu "Sắp xếp lại file" không đụng dữ liệu
+        run: node apps/__tests__/sheet-setup.test.js
+
       - name: MOS — tiêu chí chấm không "đạt sẵn" trên tệp đề gốc
         run: node mos/tools/test-rubrics.js
 
