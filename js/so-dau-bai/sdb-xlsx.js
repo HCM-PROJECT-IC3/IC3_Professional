@@ -11,8 +11,7 @@
   'use strict';
 
   // Bản tự chứa (ExcelJS 4.4.0, dùng chung với Báo cáo/Soạn đề) — mạng trường chặn CDN / offline vẫn xuất được.
-  // CDN chỉ là dự phòng khi file cục bộ lỗi.
-  const SRC = ['js/vendor/exceljs.min.js', 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'];
+  const SRC = ['js/vendor/exceljs.min.js'];
   const FONT = 'Times New Roman';
   const COLS = [
     { h: 'Thứ, ngày', w: 12 }, { h: 'Lớp', w: 7 }, { h: 'Tiết TKB', w: 10 }, { h: 'Tiết PPCT', w: 7.5 },

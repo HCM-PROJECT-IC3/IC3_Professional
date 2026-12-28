@@ -24,6 +24,8 @@ export function startServer(root) {
       if (!err && st.isDirectory()) { file = path.join(file, 'index.html'); }
       fs.readFile(file, (e, buf) => {
         if (e) { res.writeHead(404, { 'content-type': 'text/plain' }).end('404'); return; }
+        // Bộ kiểm thử thay Firebase SDK bằng bản giả nên mã băm (SRI) không khớp: gỡ ở đây. scripts/check-architecture.js (R4) kiểm SRI trong mã nguồn.
+        if (path.extname(file).toLowerCase() === '.html') buf = Buffer.from(buf.toString('utf8').replace(/ integrity="sha384-[^"]+" crossorigin="anonymous"/g, ''));
         res.writeHead(200, { 'content-type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
         res.end(buf);
       });

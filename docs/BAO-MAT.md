@@ -18,6 +18,23 @@ Repo công khai. Thứ gì đã đẩy lên thì coi như cả mạng đã đọ
 `node scripts/check-secrets.js` chặn phần lớn các trường hợp trên và chạy trong CI. Nó không nhận ra tên người, nên vẫn phải tự đọc lại
 phần thay đổi trước khi commit.
 
+## Mã từ máy chủ khác
+
+Trang nhân sự giữ phiên đăng nhập, nên mã lạ chạy được ở đó là đọc được dữ liệu trường. Có hai lớp chặn:
+
+- **Mã băm (SRI):** thẻ `<script>` trỏ ra ngoài phải có `integrity`. Tệp trên CDN bị đổi một ký tự là trình duyệt không chạy.
+- **Content-Security-Policy:** 14 trang nạp Firebase chỉ chạy mã của chính trang và của Firebase.
+
+`node scripts/check-architecture.js` (luật R4, chạy trong CI) báo lỗi nếu thiếu một trong hai.
+
+Thêm thư viện mới: chép tệp vào `js/vendor/` và ghi vào [GIAY-PHEP-BEN-THU-BA.md](GIAY-PHEP-BEN-THU-BA.md). Không trỏ thẳng ra CDN.
+
+Nâng phiên bản Firebase: đổi số phiên bản và mã băm ở các trang HTML, `js/services/firebase-loader.js` và `web/src/services/legacy/runtime.ts`. Lấy mã băm:
+
+```bash
+curl -s https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js | openssl dgst -sha384 -binary | openssl base64 -A
+```
+
 ## Quyền chia sẻ Google Sheet
 
 Sheet dữ liệu của Apps Script phải để **Share → General access → Restricted**. Apps Script chạy bằng tài khoản chủ Sheet nên web vẫn hoạt động.

@@ -24,10 +24,18 @@
   const CONFIG_SCRIPT = 'js/firebase-config.js';
   let loading = null;
 
+  // Mã băm của SDK (SRI): file trên gstatic bị đổi thì trình duyệt từ chối chạy. Nâng phiên bản: xem docs/BAO-MAT.md.
+  const SRI = { '10.13.0': {
+    'firebase-app-compat.js': 'sha384-1hBNr0agKHNFwbheHcAJzeLri4PPLTLbaXUH5d9CauwS3A/PrkIt2tzxBJK3bHjY',
+    'firebase-auth-compat.js': 'sha384-QCZO5nLB2oUUv0yv01wZHylPt2CPzKdo0YnmSYCTIOo8XPPIlsIP3f1cikv2oiJ1',
+    'firebase-firestore-compat.js': 'sha384-qhzYx5B1KizZLjRTmJkBWYES6I+tL9Qz1J8BmFNo/18Ix+AtopUC1cuY3VW43Pe0',
+  } };
+
   function sdkUrls() {
     const cfg = (global.EduBackend && global.EduBackend.firebaseSdk) || {};
-    const base = 'https://www.gstatic.com/firebasejs/' + (cfg.version || '10.13.0') + '/';
-    return ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'].map((n) => base + n);
+    const ver = cfg.version || '10.13.0', bam = SRI[ver] || {};
+    const base = 'https://www.gstatic.com/firebasejs/' + ver + '/';
+    return ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'].map((n) => ({ src: base + n, integrity: bam[n] }));
   }
 
   /** @returns {Promise<Object>} window.EduFirebase đã khởi tạo. */

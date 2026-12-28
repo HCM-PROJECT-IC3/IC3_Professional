@@ -2,6 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
+<!-- Chỉ chạy mã của trang này và Firebase; mã từ nơi khác bị trình duyệt chặn (docs/BAO-MAT.md) -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="js/page-transition-guard.js"></script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -82,9 +84,9 @@
 <div class="toast" id="toast"></div>
 
 <script src="js/image-manager-page.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js" integrity="sha384-1hBNr0agKHNFwbheHcAJzeLri4PPLTLbaXUH5d9CauwS3A/PrkIt2tzxBJK3bHjY" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js" integrity="sha384-QCZO5nLB2oUUv0yv01wZHylPt2CPzKdo0YnmSYCTIOo8XPPIlsIP3f1cikv2oiJ1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js" integrity="sha384-qhzYx5B1KizZLjRTmJkBWYES6I+tL9Qz1J8BmFNo/18Ix+AtopUC1cuY3VW43Pe0" crossorigin="anonymous"></script>
 <!-- Chỉ Admin. Khai báo trước auth-guard.js để chặn cả khi mở thẳng bằng URL. -->
 <script>window.EDU_ALLOWED_ROLES = ['admin'];</script>
 <script src="js/firebase-config.js"></script>
@@ -92,7 +94,7 @@
 <script src="js/auth-guard.js"></script>
 <script src="js/idle-logout.js"></script>
 <script src="js/services/data-cache-service.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="js/vendor/jszip.min.js"></script>
 <!-- Đẩy data/ic3/*.json + ảnh lên GitHub QUA APPS SCRIPT (token GitHub nằm ở Apps Script,
      không ở trình duyệt) — xem nút "Xuất ra data/ic3 (đồng bộ học sinh)". -->
 <script src="js/backend-config.js"></script>

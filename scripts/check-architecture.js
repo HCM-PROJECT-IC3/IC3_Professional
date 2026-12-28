@@ -9,7 +9,9 @@
      R2 Repository không đụng giao diện — js/repositories/ không dùng document / innerHTML / alert / confirm.
      R3 Giao diện không gọi thẳng Firestore — ngoài các adapter hạ tầng (FIRESTORE_ADAPTERS), file nào gọi
         db.collection / db.batch / FieldValue... phải đi qua js/repositories/. Nợ cũ ghi ở BASELINE theo kiểu
-        "bánh cóc": được GIẢM (khi đó hạ số trong BASELINE), không được TĂNG, không thêm file mới. */
+        "bánh cóc": được GIẢM (khi đó hạ số trong BASELINE), không được TĂNG, không thêm file mới.
+     R4 Mã từ máy chủ khác — thẻ <script src="https://…"> phải có integrity + crossorigin; trang nạp Firebase phải có
+        Content-Security-Policy; không document.write mã từ ngoài. Mã băm trong HTML và firebase-loader.js phải giống nhau. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -89,6 +91,28 @@ Object.keys(counts).forEach((f) => {
 });
 Object.keys(BASELINE).forEach((f) => { if ((counts[f] || 0) < BASELINE[f]) improved.push(`${f}: ${BASELINE[f]} → ${counts[f] || 0}`); });
 
+// ── R4: mã từ máy chủ khác ──
+const bam = {}; // URL → mã băm đầu tiên gặp
+const ghiBam = (url, sha, o) => {
+  if (bam[url] && bam[url] !== sha) errors.push(`R4 ${o} — mã băm của ${url} khác với trang khác`);
+  bam[url] = bam[url] || sha;
+};
+fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).forEach((f) => {
+  const src = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
+  for (const m of src.matchAll(/<script\b[^>]*\bsrc\s*=\s*["'](?:https?:)?\/\/[^>]*>/gi)) {
+    const url = /src\s*=\s*["']([^"']+)/i.exec(m[0])[1], sha = (/integrity="(sha\d+-[^"]+)"/i.exec(m[0]) || [])[1];
+    if (!sha || !/crossorigin/i.test(m[0])) errors.push(`R4 ${f}:${lineOf(src, m.index)} — script từ máy chủ khác thiếu integrity/crossorigin: ${url}. Để file vào js/vendor/ hoặc thêm mã băm (docs/BAO-MAT.md).`);
+    else ghiBam(url, sha, f);
+  }
+  if (/document\.write\([^)]*https?:/i.test(src)) errors.push(`R4 ${f} — document.write nạp mã từ máy chủ khác`);
+  if (/firebasejs\//.test(src) && !/http-equiv="Content-Security-Policy"/i.test(src)) errors.push(`R4 ${f} — trang nạp Firebase phải có thẻ Content-Security-Policy (chép từ login.html)`);
+});
+for (const f of ['js/services/firebase-loader.js', 'web/src/services/legacy/runtime.ts']) {
+  const p = path.join(ROOT, f);
+  if (!fs.existsSync(p)) continue;
+  for (const m of fs.readFileSync(p, 'utf8').matchAll(/(firebase-[a-z-]+\.js)[^\n]*?'(sha384-[^']+)'/g)) ghiBam(Object.keys(bam).find((u) => u.endsWith('/' + m[1])) || m[1], m[2], f);
+}
+
 if (process.argv.includes('--report')) {
   console.log('Lượt gọi Firestore trực tiếp ngoài repository/adapter:');
   Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([f, n]) => console.log(`  ${String(n).padStart(3)}  ${f}`));
@@ -98,5 +122,5 @@ if (errors.length) {
   process.exit(1);
 }
 const domainCount = files.filter(({ f }) => isDomain(f)).length;
-console.log(`✔ Kiến trúc: ${domainCount} file Domain thuần, repository không đụng giao diện, giao diện không thêm lượt gọi Firestore trực tiếp.`);
+console.log(`✔ Kiến trúc: ${domainCount} file Domain thuần, repository không đụng giao diện, giao diện không thêm lượt gọi Firestore trực tiếp, thẻ script từ ngoài đều có mã băm.`);
 if (improved.length) console.log('  Nợ đã giảm — hạ BASELINE trong scripts/check-architecture.js: ' + improved.join(' · '));

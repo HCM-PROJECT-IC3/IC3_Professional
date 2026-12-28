@@ -2,6 +2,8 @@
 <html lang="vi" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<!-- Chỉ chạy mã của trang này và Firebase; mã từ nơi khác bị trình duyệt chặn (docs/BAO-MAT.md) -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="js/page-transition-guard.js"></script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -556,29 +558,14 @@
 <!-- ========================================
      JAVASCRIPT
      ======================================== -->
-<!-- Chart.js: ưu tiên bản trong js/vendor (Edge/Brave hay chặn CDN), không có thì thử cdnjs → jsDelivr → unpkg. -->
+<!-- Chart.js: bản trong js/vendor, không lấy từ CDN (Edge/Brave hay chặn). -->
 <script src="js/vendor/chart.umd.min.js"></script>
-<script>
-  if (typeof Chart === 'undefined') {
-    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"><\/script>');
-  }
-</script>
-<script>
-  if (typeof Chart === 'undefined') {
-    document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"><\/script>');
-  }
-</script>
-<script>
-  if (typeof Chart === 'undefined') {
-    document.write('<script src="https://unpkg.com/chart.js@4.4.4/dist/chart.umd.min.js"><\/script>');
-  }
-</script>
 <!-- Hiệu ứng khối cho biểu đồ (js/charts-3d.js). Nạp sau Chart.js, trước dashboard.js. -->
 <script src="js/charts-3d.js"></script>
 <script src="js/dashboard-page.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js" integrity="sha384-1hBNr0agKHNFwbheHcAJzeLri4PPLTLbaXUH5d9CauwS3A/PrkIt2tzxBJK3bHjY" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js" integrity="sha384-QCZO5nLB2oUUv0yv01wZHylPt2CPzKdo0YnmSYCTIOo8XPPIlsIP3f1cikv2oiJ1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js" integrity="sha384-qhzYx5B1KizZLjRTmJkBWYES6I+tL9Qz1J8BmFNo/18Ix+AtopUC1cuY3VW43Pe0" crossorigin="anonymous"></script>
 <script src="js/firebase-config.js"></script>
 <!-- Nguồn kết quả bài nộp: Firestore hoặc Google Sheet (Apps Script) — js/backend-config.js → dashboard.readFrom -->
 <script src="js/backend-config.js"></script>
