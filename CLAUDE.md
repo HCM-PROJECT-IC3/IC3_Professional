@@ -18,7 +18,7 @@ Web ôn luyện IC3 / MOS cho trường học: trang tĩnh (GitHub Pages, Cloudf
 
 - Chi phí trước hết: với mỗi thay đổi, đếm số lượt đọc/ghi Firestore và số lần gọi Apps Script tăng thêm trên mỗi học sinh. Giao diện không gọi Firestore trực tiếp (`check-architecture.js` chặn).
 - Không đưa vào repo: tên giáo viên, nhân sự, dữ liệu học sinh thật, ID Sheet thật của trường, khoá API, `.env`, đường dẫn máy (`C:\Users\<tên>\...`). Script nhận đường dẫn qua tham số hoặc biến môi trường.
-- Giao diện: màu phẳng, không gradient mượt, không bóng phát sáng, không mờ kính, không emoji màu trên nút/tiêu đề (`check-ai-look.js`, `ui-audit.mjs`). Máy phòng tin yếu: không animation trang trí chạy mãi.
+- Giao diện: màu phẳng, không gradient mượt, không bóng phát sáng, không mờ kính, không emoji màu trên nút/tiêu đề (`check-ai-look.js`, `ui-audit.mjs`). Máy phòng tin yếu: không animation trang trí chạy mãi. Riêng Sân trường: người luôn có việc, không ngồi hay đứng yên một chỗ, nhưng có trần số người bước và nghỉ khi ẩn trang (`arena-doi-song.js`).
 - Điện thoại: chữ ≥ 14px; câu hỏi dài được cuộn, có gợi ý cuộn.
 - E2E: máy CI không có card hình, Đấu trường tự về Tranh vẽ. Kiểm tra cần đi lại / quay máy trong 3D thì dùng `ctx.check3d(...)` hoặc bọc khối bằng `if (ctx.co3d('tên')) { ... }`. Giả máy CI tại chỗ: `E2E_GPU=0 E2E_CHROME_ARGS="--disable-gpu" npm test -- arena-san`. Bộ mới thì thêm số giây vào `SECS` trong `tests/e2e/run.mjs`.
 - Trong các dòng JS viết dồn một dòng ở `js/arena/`: dùng `/* */`, không dùng `//`. Xem trên trình duyệt sau khi sửa.
