@@ -178,11 +178,17 @@ export default async function ({ base, page, check, shot, sleep }) {
     check(`Chế độ nhanh ${w}px: không dòng chào thừa (tên đã ở thẻ em), bài em sắp làm + Bắt đầu bấm được ngay trong màn đầu; khung chọn bài và Ôn luyện/Kiểm tra ẩn sau "Chọn bài khác"; chữ ≥14px, không tràn ngang`,
       a.nhanh && !a.chao && a.hoc && !a.c2 && !a.mode && a.start && a.doi && a.tit.length > 3 && !a.overX && a.fs >= 14, a);
     await n.evaluate(() => document.getElementById('lobbyDoiBai').click()); await sleep(300);
-    const o = await n.evaluate(() => { const v = (e) => !!e && !!e.offsetParent; return { c2: v(document.querySelector('.lobby-col-2')), mode: v(document.getElementById('examModeToggle')), tab: v(document.getElementById('mtModeToggle')), nut: document.getElementById('lobbyDoiBai').getAttribute('aria-expanded') }; });
+    const o = await n.evaluate(() => { const v = (e) => !!e && !!e.offsetParent; return { c2: v(document.querySelector('.lobby-col-2')), mode: v(document.getElementById('examModeToggle')), khoa: document.getElementById('examModeTestBtn').disabled, tab: v(document.getElementById('mtModeToggle')), nut: document.getElementById('lobbyDoiBai').getAttribute('aria-expanded') }; });
     await shot(n, `trang-chu-nhanh-mo-${w}.png`);
+    // Bài chọn sẵn đổi theo tuần học (lobby-today-lesson.js): tuần Bài học thì ẩn cặp nút, tuần Ôn tập / Kiểm tra thì hiện.
+    // Bấm chuột thật: trang chỉ giữ lựa chọn của em khi cú bấm là thật (isTrusted).
+    const nhom = async (id) => { await n.click('#mtModeToggle [data-mode="' + id + '"]'); await sleep(300);
+      return n.evaluate(() => ({ nhom: document.querySelector('#mtModeToggle .is-active')?.dataset.mode, mode: !!document.getElementById('examModeToggle').offsetParent, bai: document.getElementById('minitestSelect').value })); };
+    const kt = await nhom('exam'), bh = await nhom('bai'), cd = await nhom('topic');
     await n.evaluate(() => document.getElementById('lobbyDoiBai').click()); await sleep(200);
-    const d = await n.evaluate(() => !document.querySelector('.lobby-col-2').offsetParent);
-    check(`Chế độ nhanh ${w}px: bấm "Chọn bài khác" → hiện nhóm bài + Ôn luyện/Kiểm tra; bấm "Thu gọn" → ẩn lại`, o.c2 && o.mode && o.tab && o.nut === 'true' && d, { o, d });
+    const d = await n.evaluate(() => !document.querySelector('.lobby-col-2').offsetParent && !document.getElementById('examModeToggle').offsetParent);
+    check(`Chế độ nhanh ${w}px: bấm "Chọn bài khác" → hiện nhóm bài; nhóm Kiểm tra, Chủ đề có Ôn luyện/Kiểm tra, nhóm Bài học thì không; bấm "Thu gọn" → ẩn lại`,
+      o.c2 && o.mode === !o.khoa && o.tab && o.nut === 'true' && kt.nhom === 'exam' && kt.mode && !!kt.bai && bh.nhom === 'bai' && !bh.mode && cd.nhom === 'topic' && cd.mode && d, { o, kt, bh, cd, d });
     await shot(n, `trang-chu-nhanh-${w}.png`);
     check(`Chế độ nhanh ${w}px: không lỗi JS`, !n.errors.length, n.errors);
     await n.closeAll();
