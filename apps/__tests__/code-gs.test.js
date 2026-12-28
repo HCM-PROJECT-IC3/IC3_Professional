@@ -211,7 +211,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const src = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
-vm.runInContext(src + '\n;this.__api = { handleRequest_, asText_, submittedMs_, doGet, noFormula_, kiemTraSauDeploy, schoolIdOf_, questionStatus_, answerKeyOf_, aiBuild_, classRowsCsv_, logTab_, SYSTEM_ID_: SPREADSHEET_ID_DATA };', ctx);
+vm.runInContext(src + '\n;this.__api = { handleRequest_, asText_, submittedMs_, doGet, noFormula_, kiemTraSauDeploy, schoolIdOf_, questionStatus_, answerKeyOf_, aiBuild_, classRowsCsv_, lessonClassKey_, lessonLast_, logTab_, SYSTEM_ID_: SPREADSHEET_ID_DATA };', ctx);
 const api = ctx.__api;
 const call = (action, p) => JSON.parse(JSON.stringify(api.handleRequest_(Object.assign({ action }, p || {}))));
 
@@ -644,12 +644,38 @@ eq('listResults đọc được cả file mới', call('listResults', as('admin1
   eq('sổ lớp: tên trên Sheet đã đổi → từ chối, không ghi lệch', [w('teachX', { marks: [{ row: 10, name: 'Lê Chi', m: 'v' }] }).code, rows[10][7].v], ['conflict', '']);
   eq('sổ lớp: cột không còn là tiết đó → từ chối', w('teachX', { cols: [{ col: 6, tiet: 3 }] }).code, 'conflict');
   eq('sổ lớp: ký hiệu lạ / cột ngoài vùng', [w('teachX', { marks: [{ row: 10, name: 'Nguyễn An', m: '=HACK()' }] }).code, w('teachX', { cols: [{ col: 3, tiet: 3 }] }).code], ['invalid-argument', 'invalid-argument']);
+  // Tiến độ bài dạy (52-lesson-progress.gs): tab TienDoLop giả
+  const tdRows = [['SchoolId', 'Lop', 'Tiet', 'Ngay', 'Bai', 'CapNhat']];
+  tabs.TienDoLop = {
+    getName: () => 'TienDoLop', getParent: () => mainFile, getMaxColumns: () => 6, deleteColumns() {},
+    getLastRow: () => tdRows.length, appendRow: (v) => { tdRows.push(v.slice()); },
+    getRange: (r, c, n, m) => ({
+      getDisplayValues: () => tdRows.slice(r - 1, r - 1 + n).map((x) => x.slice(c - 1, c - 1 + m).map(bookDisp)),
+      setValues: (v) => { tdRows[r - 1] = v[0].slice(); },
+    }),
+  };
+  const td = () => tdRows.slice(1).map((r) => r.slice(0, 5).map(bookDisp));
   const ok = w('teachX');
   eq('sổ lớp: giáo viên ghi điểm danh + ngày (kiểu ngày như ô bên) + tick hoàn thành',
     [ok.data, rows[10][7].v, rows[11][7].v, show(rows[6][7].v), rows[6][7].f, rows[9][7].v], [{ written: 2, ngay: true, done: true }, 'v', 'x', '13.10', 'dd.mm', true]);
+  eq('tiến độ: ghi điểm danh xong lưu 1 dòng cho lớp — tiết, ngày, bài vừa học / buổi này / buổi tới; không có tên học sinh, giáo viên, mã file',
+    [td(), /Nguyễn|Bảo|CLASSFORM/.test(JSON.stringify(tdRows))], [[['th-x', '3.1', '3', '2026-10-13', '["Bài 2","Bài 3","Bài 4",""]']], false]);
   eq('sổ lớp: ghi lại y hệt → không ghi gì, không đè ngày đã có', w('teachX', { ngay: '2026-10-20' }).data, { written: 0, ngay: false, done: false });
   eq('sổ lớp: tiết chưa hiện số (ô TIẾT trống) vẫn ghi được, ký hiệu Mới/NL',
     [w('teachX', { cols: [{ col: 8, tiet: 4 }], marks: [{ row: 10, name: 'Nguyễn An', m: 'nl' }, { row: 11, name: 'Trần Bình', m: 'moi' }], done: false }).data.written, rows[10][8].v, rows[11][8].v], [2, 'NL', 'Mới']);
+  eq('tiến độ: buổi sau ghi đè đúng dòng của lớp', td().map((r) => [r[1], r[2], r[4]]), [['3.1', '4', '["Bài 3","Bài 4","",""]']]);
+  w('teachX', { cols: [{ col: 6, tiet: 2 }], marks: [{ row: 10, name: 'Nguyễn An', m: 'v' }], done: false });
+  eq('tiến độ: sửa điểm danh buổi cũ không kéo tiến độ lùi lại', td().map((r) => r[2]), ['4']);
+  eq('tiến độ: lỗi lưu tiến độ không làm hỏng điểm danh', (() => { const keep = tabs.TienDoLop; tabs.TienDoLop = { getName: () => 'x', getMaxColumns: () => 6, getParent: () => mainFile, getLastRow: () => { throw new Error('hỏng'); } };
+    const r = w('teachX', { cols: [{ col: 8, tiet: 4 }], marks: [{ row: 10, name: 'Nguyễn An', m: 'x' }], done: false }); tabs.TienDoLop = keep; return [r.ok, r.data && r.data.written]; })(), [true, 1]);
+  {
+    const D = [['', '', '', '', 'TIẾT', '1', '2', '3', '4', '5'], ['', '', '', '', 'NGÀY', '01.09', '02.09', '03.09', '', ''], ['', '', '', '', 'BÀI DẠY', 'Bài 1', 'Bài 2', 'Bài 3', 'Bài 3', 'Ôn tập CĐ1'], ['Nguyễn An', '', '', '', '', 'x', 'x', 'x', '', '']];
+    const L = api.lessonLast_(D.map((r) => r.slice()));
+    eq('tiến độ: đọc thẳng sổ lớp → buổi gần nhất có ngày; bài 2 tiết mới xong tiết đầu thì ghi "học tiếp"; không lộ tên học sinh',
+      [L && L.n, L && L.b, /Nguyễn/.test(JSON.stringify(L))], [3, ['Bài 2', 'Bài 3', 'Ôn tập CĐ1', '', 'Bài 3'], false]);
+    eq('tiến độ: sổ chưa ghi ngày nào → null', api.lessonLast_(D.map((r, i) => (i === 1 ? ['', '', '', '', 'NGÀY', '', '', '', '', ''] : r))), null);
+  }
+  eq('tiến độ: tên lớp viết kiểu nào cũng về 1 khoá', ['4A2', '4/2', 'Lớp 4.2', '4a2'].map((x) => api.lessonClassKey_(x)), ['4.2', '4.2', '4.2', '4.2']);
 }
 
 
@@ -737,6 +763,25 @@ eq('listResults đọc được cả file mới', call('listResults', as('admin1
     eq('mã trường: bản đệm hết hạn → đọc Sheet 1 lần rồi lại dùng đệm', [opens, again[0], again[1]], [1, { '4A6': ['An', 'Em'] }, { '4A6': ['An', 'Em'] }]);
     ctx.SpreadsheetApp.openById = realOpen;
   }
+  // Tiến độ bài dạy cho trang chủ học sinh: công khai nhưng phải có mã trường
+  {
+    const lp = (code) => call('lessonProgress', { code });
+    eq('tiến độ: mã trường → bài của từng lớp trường đó; mã sai bị từ chối', [lp(sX.code).data.classes, lp('AB').code, lp('ZZZZZ9').code],
+      [{ '3.1': { n: 4, d: lp(sX.code).data.classes['3.1'].d, b: ['Bài 3', 'Bài 4', '', ''] } }, 'invalid-argument', 'not-found']);
+    const realOpen = ctx.SpreadsheetApp.openById;
+    let opens = 0;
+    ctx.SpreadsheetApp.openById = (id) => { opens++; return realOpen(id); };
+    for (let k = 0; k < 40; k++) lp(sX.code);
+    eq('tiến độ: 40 máy cùng hỏi → 0 lần mở Sheet, 0 lượt đọc Firestore', opens, 0);
+    ctx.SpreadsheetApp.openById = realOpen;
+    // Lớp chưa điểm danh qua web: hỏi kèm tên lớp → máy chủ xem sổ 1 lần rồi giữ đệm; lớp không có trong sổ cũng không hỏi lại
+    ctx.SpreadsheetApp.openById = (id) => { opens++; return realOpen(id); };
+    opens = 0;
+    for (let k = 0; k < 40; k++) call('lessonProgress', { code: sX.code, lop: '3A9' });
+    eq('tiến độ: 40 máy của lớp không có sổ → không mở file nào', opens, 0);
+    ctx.SpreadsheetApp.openById = realOpen;
+  }
+
   // Mã trường của tôi (Trang giáo viên): chỉ trường được gán
   const my = (uid) => call('mySchoolCodes', as(uid));
   const codeZ = s2.data.schools.find((s) => s.school === 'TH Z').code;
