@@ -23,6 +23,27 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 28/12/2026 — Trang chủ mở đúng bài của lớp, có robot Ram chỉ cách làm
+
+- Trang chủ có 3 thẻ: Vừa học, Hôm nay, Chuẩn bị. Khối 3, 4, 5 theo đúng phân phối chương trình trong sổ điểm danh
+  (60 tiết, tab BÁO GIẢNG), gồm cả tiết Ôn tập và Kiểm tra. Góc trên ghi lớp đang ở tiết mấy trên 60.
+- Thẻ đổi theo buổi đã ghi trong sổ của lớp, kể cả khi thầy cô điểm danh thẳng trên Google Sheet. Lớp chưa ghi buổi nào
+  thì tính theo lịch năm học. Bài hôm nay được chọn sẵn, em chỉ cần bấm Bắt đầu.
+- Khối 6, 7, 8 vẫn theo bảng 45 tiết cũ, vì sổ chưa có phân phối chương trình cho các khối này.
+- Mỗi bài có 3 ý cần nhớ, việc chuẩn bị cho buổi sau và tranh vẽ theo chủ đề.
+- "Xem Ram làm mẫu": màn hình mô phỏng, bàn tay bấm từng bước, Ram nói việc cần làm. Có mẫu cho bài ôn luyện, bài kiểm tra
+  và từng dạng câu. Em tự bấm Tiếp; xem xong thì trang chỉ đúng nút cần bấm.
+- Robot Ram dựng 3D: vẫy tay, nói, nghĩ, chỉ tay, nhảy mừng, nhìn theo con trỏ. Bấm vào Ram thì Ram nhắc một câu.
+  Em rời máy 40 giây thì Ram đứng yên.
+- Khung "Hỏi Ram" ở trang chủ và trong lúc làm bài. Gõ không dấu vẫn hiểu. Ram không nói đáp án; lúc Kiểm tra thì chỉ nói cách bấm.
+  Câu trả lời soạn sẵn, tìm ngay trên máy, không dùng AI. Lời của Ram đã soát lại cho đúng mực với học sinh.
+- Cổng Xác minh trường: Ram chỉ cách nhập mã, bảng treo ghi 3 bước vào học. Chữ "bắn" đổi thành "nhập", "bấm".
+- Tên bài ôn tập, kiểm tra không còn ghi "(Tiết 7)", vì số đó theo bảng cũ, lệch với sổ.
+- Chi phí: 0 lượt Firestore. Mỗi máy gọi Apps Script tối đa 1 lần cho mỗi lớp trong 3 giờ (12 giờ nếu lớp đã điểm danh hôm nay),
+  máy chủ trả từ bộ đệm. Ảnh Ram 435 KB, tải một lần, không cần card hình.
+- Triển khai: dán `apps/Code.gs` mới, Deploy → New version (`2026-12-28b`). Trang tính `TienDoLop` tự tạo.
+  Chưa triển khai thì trang chủ vẫn chạy, bài tính theo lịch năm học.
+
 ## 28/12/2026 — Chăm chút nét mặt, tóc, tai; mỗi bạn một gương mặt
 
 - Mỗi kiểu tóc có gương mặt riêng, bản 2D và 3D giống nhau: độ mở mắt, dáng mày, độ rộng và độ lệch miệng cười.
