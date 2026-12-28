@@ -85,8 +85,9 @@
 /* ── Bản tranh (máy không có WebGL) ── */
 .cl-nguoi { position: absolute; left: 0; top: 0; width: 72px; height: 117px; transform-origin: 0 0; pointer-events: none; }
 .cl-nguoi > svg:first-child { width: 72px; height: 117px; }
-.cl-vot { position: absolute; right: -4px; top: 24px; width: 24px; height: 56px; transform-origin: 50% 96%; rotate: 28deg; transition: rotate .1s, translate .1s; }
-.cl-nguoi[data-dang="cao"] .cl-vot { rotate: -18deg; translate: -4px -34px; } .cl-nguoi[data-dang="thap"] .cl-vot { rotate: 150deg; translate: 2px 18px; } .cl-nguoi[data-dang="lao"] > svg:first-child { rotate: 34deg; transform-origin: 50% 90%; } .cl-nguoi[data-dang="mung"] .cl-vot { rotate: 0deg; translate: 0 -38px; }
+.cl-vot { position: absolute; right: 9px; top: 15px; width: 24px; height: 56px; transform-origin: 50% 96%; rotate: 28deg; transition: rotate .1s, translate .1s; }
+.cl-nguoi .arm { transition: rotate .1s; } .cl-nguoi:is([data-dang="cao"], [data-dang="mung"]) .arm-r { rotate: -150deg; } .cl-nguoi[data-dang="mung"] .arm-l { rotate: 150deg; } .cl-nguoi[data-dang="thap"] .arm-r { rotate: -35deg; }
+.cl-nguoi[data-dang="cao"] .cl-vot { rotate: -18deg; translate: 11px -54px; } .cl-nguoi[data-dang="thap"] .cl-vot { rotate: 110deg; translate: 14px -2px; } .cl-nguoi[data-dang="lao"] > svg:first-child { rotate: 34deg; transform-origin: 50% 90%; } .cl-nguoi[data-dang="mung"] .cl-vot { rotate: 0deg; translate: 11px -54px; }
 .cl-nguoi.is-di :is(.leg-l, .arm-r) { animation: sn-dua .22s ease-in-out infinite alternate; } .cl-nguoi.is-di .leg-r { animation: sn-dua .22s ease-in-out infinite alternate-reverse; }
 
 /* ── Màn thấp (máy phòng Tin 1366 × 650) ── */

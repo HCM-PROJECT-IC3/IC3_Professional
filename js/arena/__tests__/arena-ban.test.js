@@ -52,6 +52,20 @@ t('mọi món đều có tranh: thẻ đóng mở đủ, không NaN/undefined, k
     assert.strictEqual(new Set(ra).size, ra.length, 'trùng tranh ở ngăn ' + k);
   });
 });
+t('người lớn, học sinh trang Gọi tên và mọi dáng: tranh lành, đủ lớp cho CSS cử động', () => {
+  const lanh = (s, ten) => {
+    assert(!/NaN|undefined|null|\sid="/.test(s), ten);
+    const stack = [];
+    for (const m of s.matchAll(/<(\/?)([a-z]+)[^>]*?(\/?)>/gi)) { if (m[1]) assert.strictEqual(stack.pop(), m[2], ten); else if (!m[3]) stack.push(m[2]); }
+    assert.strictEqual(stack.length, 0, ten);
+  };
+  const lon = ART.LON.map((k) => ART.lon(k, 'that')); lon.forEach((s, i) => lanh(s, ART.LON[i])); assert.strictEqual(new Set(lon).size, 11);
+  for (let i = 0; i < 24; i++) { const s = ART.kid(i); lanh(s, 'kid' + i); ['np-disc', 'np-pose-stand', 'np-pose-run', 'np-mouth-o', 'np-tears', 'leg leg-l', 'arm arm-r'].forEach((c) => assert(s.includes(c), c)); }
+  ['trongtai', 'thumon', 'bitmat'].forEach((vai) => { const s = ART.kid(6, { vai }); lanh(s, vai); assert.notStrictEqual(s, ART.kid(6)); });
+  B.KHO.ao.items.forEach(([ao]) => B.KHO.toc.items.forEach(([toc]) => [{ dang: 'xom' }, { dang: 'ngoi', doc: true }, { doc: true, lat: true, cap: true }, { lat: true, cap: true }].forEach((q) => {
+    const s = ART.svg({ ao, toc, dau: 'non', tay: 'co' }, { that: true, ...q }); lanh(s, ao + toc); assert.strictEqual(s.includes('bn-sau'), !!q.lat);
+  })));
+});
 t('phòng mở dần theo số trận: em mới chỉ có Lớp học và Phòng Tin học', () => {
   const mo = (g) => Object.keys(B.PHONG).filter((id) => B.daMo({ games: g }, id)).join();
   assert.strictEqual(mo(0), 'lop,tin'); assert.strictEqual(mo(1), 'lop,tin,tv'); assert.strictEqual(mo(2), 'lop,tin,tv,tt'); assert.strictEqual(mo(3), 'lop,tin,tv,tt,bt');

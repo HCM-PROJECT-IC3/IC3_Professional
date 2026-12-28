@@ -58,15 +58,15 @@
       { id: 'tt2', lon: 'tt', ten: 'Thầy Phòng Truyền thống', x: 1234, y: 332, trai: 1, phong: 'tt', noi: 'Hành trình IC3 đi qua 7 vùng đất. Mỗi chặng là một trận ngắn, qua chặng thì đi tiếp.' },
       { id: 'lan', ten: 'Lan', x: 424, y: 402, ve: { toc: 'bim', da: 'b', ao: 'dongphuc' }, dang: 'xom', do: 1, noi: 'Mình đang chơi ô ăn quan. Mình đố bạn một câu trong bài đang học nhé. Đúng được xu.' },
       { id: 'minh', ten: 'Minh', x: 212, y: 388, ve: { toc: 'ngan', da: 'c', ao: 'dongphuc', tay: 'sach' }, cap: 1, noi: 'Mình vừa ở Thư viện ra. Câu sai ôn lại là lần sau làm đúng.' },
-      { id: 'nam', ten: 'Nam', x: 924, y: 386, ve: { toc: 'dinh', da: 'c', ao: 'theduc' }, cau: 1, noi: 'Đấu cầu lông với bọn mình không? Trả lời đúng câu hỏi thì bạn được giao cầu.' },
-      { id: 'bong', ten: 'Bống', x: 1106, y: 396, ve: { toc: 'duoi', da: 'a', ao: 'theduc' }, trai: 1, tt: 'ro', noi: 'Phòng nào có dấu Đến đây là phòng bạn cần vào đó. Rảnh thì ra ném bóng rổ với mình.' },
-      { id: 'vy', ten: 'Vy', x: 342, y: 374, ve: { toc: 'bob', da: 'b', ao: 'theduc' }, trai: 1, tt: 'day', noi: 'Bọn mình đang thiếu người nhảy dây. Trả lời đúng câu hỏi thì mình quay chậm cho bạn dễ nhảy.' },
-      { id: 'ti', ten: 'Tí', x: 200, y: 366, ve: { toc: 'dinh', da: 'c', ao: 'theduc' }, trai: 1, tt: 'sut', noi: 'Sân bóng mini ở góc này. Đá phạt đền với mình một trận không? Trả lời đúng thì tâm ngắm vững hơn.' },
-      { id: 'hoa', ten: 'Hoa', x: 906, y: 334, ve: { toc: 'bim', da: 'a', ao: 'theduc' }, tt: 'chay', noi: 'Đường chạy có hai làn rào thấp. Bọn mình sắp chạy vượt rào, bạn chạy cùng nhé.' },
+      { id: 'nam', ten: 'Nam', x: 924, y: 386, ve: { toc: 'dinh', da: 'c', ao: 'theduc', dau: 'bang' }, cau: 1, noi: 'Đấu cầu lông với bọn mình không? Trả lời đúng câu hỏi thì bạn được giao cầu.' },
+      { id: 'bong', ten: 'Bống', x: 1106, y: 396, ve: { toc: 'duoi', da: 'a', ao: 'congnghe', dau: 'lencn' }, trai: 1, tt: 'ro', noi: 'Phòng nào có dấu Đến đây là phòng bạn cần vào đó. Rảnh thì ra ném bóng rổ với mình.' },
+      { id: 'vy', ten: 'Vy', x: 342, y: 374, ve: { toc: 'bob', da: 'b', ao: 'truot' }, trai: 1, tt: 'day', noi: 'Bọn mình đang thiếu người nhảy dây. Trả lời đúng câu hỏi thì mình quay chậm cho bạn dễ nhảy.' },
+      { id: 'ti', ten: 'Tí', x: 200, y: 366, ve: { toc: 'dinh', da: 'c', ao: 'khoac', dau: 'luoi' }, trai: 1, tt: 'sut', noi: 'Sân bóng mini ở góc này. Đá phạt đền với mình một trận không? Trả lời đúng thì tâm ngắm vững hơn.' },
+      { id: 'hoa', ten: 'Hoa', x: 906, y: 334, ve: { toc: 'bim', da: 'a', ao: 'theduc', dau: 'hoa' }, tt: 'chay', noi: 'Đường chạy có hai làn rào thấp. Bọn mình sắp chạy vượt rào, bạn chạy cùng nhé.' },
       { id: 'quet', lon: 'laocong', ten: 'Cô lao công', x: 40, y: 410, noi: 'Lá rụng cả sân, sáng nào cô cũng quét một lượt. Ăn quà xong em bỏ vỏ vào thùng rác giúp cô nhé.' },
     ], phu: [ // người trong cảnh, không bấm được: hai bạn ngó vào lớp, bạn chơi ô ăn quan với Lan, bạn ngồi bồn cây đọc sách
       { id: 'ngo1', x: 98, y: 266, ve: { toc: 'dai', da: 'a', ao: 'vay' }, lung: 1 }, { id: 'ngo2', x: 122, y: 267, ve: { toc: 'ngan', da: 'c', ao: 'dongphuc' }, lung: 1, cap: 1 }, /* id: để Tham quan trường gọi động tác giơ tay */
-      { x: 520, y: 404, ve: { toc: 'xoan', da: 'c', ao: 'dongphuc' }, dang: 'xom', trai: 1 },
+      { x: 520, y: 404, ve: { toc: 'xoan', da: 'c', ao: 'thamhiem' }, dang: 'xom', trai: 1 },
       { x: 1018, y: 312, ve: { toc: 'bob', da: 'a', ao: 'vay', mat: 'kinh' }, dang: 'ngoi', doc: 1 },
     ] },
     cong: { ten: 'Cổng trường', vao: [640, 356], cho: [
@@ -141,9 +141,9 @@
   /** Trang chủ không tải bộ 3D: lưu sẵn ảnh nhân vật của em (bộ đồ đã đổi) trên máy để trang chủ dùng. Đồng phục thường thì trang chủ có ảnh sẵn. */
   function luuEm() {
     const l = myLook(), k = BC.pack(l); if (!ba()) return;
-    try { const cu = JSON.parse(localStorage.getItem('arena_em_anh3') || 'null'); if (cu && cu.k === k) return; } catch (e) { /* ghi lại */ }
-    if (l.dau === 'khong' && l.tay === 'khong' && l.da !== 'd' && l.mat !== 'ram' && /^(dongphuc|vay)$/.test(l.ao) && (l.ao === 'vay') === ['bob', 'bim', 'duoi', 'dai'].includes(l.toc)) return;
-    tai3D(TEP_ANH).then((S3) => S3.chanDung(l, { kieu: 'nguoi' })).then((a) => { try { localStorage.removeItem('arena_em_anh2'); localStorage.setItem('arena_em_anh3', JSON.stringify({ k, a })); } catch (e) { /* máy đầy: thôi */ } }).catch(() => {});
+    try { const cu = JSON.parse(localStorage.getItem('arena_em_anh5') || 'null'); if (cu && cu.k === k) return; } catch (e) { /* ghi lại */ }
+    if (l.dau === 'khong' && l.tay === 'khong' && l.da !== 'd' && l.mat !== 'ram' && !/^(kim|khoi)$/.test(l.toc) && /^(dongphuc|vay)$/.test(l.ao) && (l.ao === 'vay') === ['bob', 'bim', 'duoi', 'dai'].includes(l.toc)) return;
+    tai3D(TEP_ANH).then((S3) => S3.chanDung(l, { kieu: 'nguoi' })).then((a) => { try { localStorage.removeItem('arena_em_anh4'); localStorage.setItem('arena_em_anh5', JSON.stringify({ k, a })); } catch (e) { /* máy đầy: thôi */ } }).catch(() => {});
   }
   const KY = 3.195; // một đơn vị tranh theo chiều sâu dài bằng mấy đơn vị theo chiều ngang (0,085 m / 0,0266 m)
   function bo3(luu) { tt3 = 'khong'; if (luu) nho3('0'); if (M3) M3.dung(); box.classList.remove('is-3d', 'is-cho3d'); if (S && S.khung) ve(S.khu, true); }
@@ -1309,7 +1309,7 @@
   function thay() {
     if (S && S.em && ba()) { if (M3C()) M3.em(myLook()); }
     else if (S && S.em) { const t = S.em.querySelector('.sn-than'), v = emSvg(); if (S.ve !== v) { S.ve = v; t.innerHTML = v; } const d = box.querySelector('.sn-do'); if (d) d.textContent = BC.doLeft(A.profile(), A.today()) ? 'Đố bạn' : 'Mai đố tiếp'; }
-    document.querySelectorAll('[data-ban-em]').forEach((el) => { el.innerHTML = B.svg(myLook()); el.dataset.anh3 = BC.pack(myLook()); if (el.parentElement) anh3(el.parentElement); });
+    document.querySelectorAll('[data-ban-em]').forEach((el) => { el.innerHTML = B.svg(myLook(), { tuoi: 1 }); el.dataset.anh3 = BC.pack(myLook()); if (el.parentElement) anh3(el.parentElement); });
   }
   // Tên phòng ở thanh đầu phòng (← Sân trường / tên phòng)
   const TEN_VAI = { student: 'Lớp học', solo: 'Phòng Tin học', minigame: 'Phòng Truyền thống · Hành trình IC3', teacher: 'Thầy cô mở phòng cho cả lớp' };
