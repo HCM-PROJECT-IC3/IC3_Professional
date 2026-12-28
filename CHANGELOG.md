@@ -23,6 +23,19 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 26/12/2026 — Lịch giảng dạy: soát lỗi trước khi xuất, nhắc tuần mới, xem theo ngày trên điện thoại
+
+- Soát trước khi xuất PDF (Phiếu công tác, Lịch giảng dạy, 1 giáo viên hoặc cả đội): báo buổi dạy chưa ghi trường,
+  buổi dạy chưa có mã lớp (ngày đó không lên phiếu), có mã lớp mà chưa chọn loại hình, tuần chưa tạo hoặc chưa nhập,
+  buổi dạy trùng đơn nghỉ phép của chính mình (đơn lưu trên máy). Chọn "Quay lại sửa" hoặc "Vẫn xuất PDF".
+- Thanh nhắc trên Lịch tuần: tuần này chưa tạo (Admin bấm "Tạo tuần này", điền sẵn ngày và chép từ tuần liền trước);
+  từ Thứ 6 nhắc tạo tuần sau; nêu tên giáo viên chưa nhập lịch tuần này. Giáo viên chưa có lịch: nút "Nhập lịch" và
+  "Chép từ tuần trước" (chép vào hộp sửa, bấm Lưu mới ghi). Bấm ✕ để ẩn đến khi mở lại trang.
+- Chế độ xem "Theo ngày": chọn Thứ 2–7, mỗi giáo viên có lịch hôm đó 1 thẻ Sáng/Chiều (loại hình, lớp, trường),
+  lịch của mình đứng đầu. Điện thoại mở sẵn chế độ này: không kéo ngang, chữ ≥ 14px.
+- Chi phí: soát lỗi, thanh nhắc, Theo ngày dùng dữ liệu đã tải, 0 lượt đọc/ghi thêm. "Chép từ tuần trước" đọc tối đa
+  1 lượt khi bấm (0 nếu tuần đó đã xem), lưu vẫn 1 lượt ghi như cũ.
+
 ## 26/12/2026 — Phiếu công tác và Lịch giảng dạy gộp được 2 tuần cuối tháng (tuần vắt qua năm mới)
 
 - Lỗi: tuần "28.12 - 2.1.2027" nhập từ Excel bị lưu thành tuần của năm 2027. Hậu quả: xuất từ tuần 21.12 không gộp được
