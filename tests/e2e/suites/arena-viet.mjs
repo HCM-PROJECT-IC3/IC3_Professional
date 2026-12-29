@@ -152,8 +152,9 @@ export default async function (ctx) {
     await open('?vai=solo&3d=1&mode=' + mode);
     await p.evaluate(() => document.getElementById('arPlay').click());
     const len = await p.waitForFunction(() => document.querySelector('#arScene .ar-sc-3d') && !document.querySelector('#arScene.is-cho3'), { timeout: 60000, polling: 100 }).then(() => true, () => false);
-    await p.evaluate(() => EduArenaScene.drama('theme'));
-    const chay = /moon|boss/.test(mode) || await p.waitForFunction(() => document.querySelector('.ar-sc-3d')?.dataset.qua, { timeout: 15000, polling: 50 }).then(() => true, () => false);
+    // Ghi lại lúc tốp bạn bắt đầu chạy: máy vẽ chậm thì có thể chạy xong giữa hai lần hỏi
+    await p.evaluate(() => { const cv = document.querySelector('.ar-sc-3d'); window.__qua = !!cv?.dataset.qua; if (cv) new MutationObserver(() => { window.__qua = true; }).observe(cv, { attributes: true, attributeFilter: ['data-qua'] }); EduArenaScene.drama('theme'); });
+    const chay = /moon|boss/.test(mode) || await p.waitForFunction(() => window.__qua, { timeout: 60000, polling: 50 }).then(() => true, () => false);
     const r = await p.evaluate(() => { const el = document.getElementById('arScene'), a = el.querySelector('.ar-sc-nen3'), n = a ? a.getBoundingClientRect() : {}, b = el.getBoundingClientRect(); return { anh: a ? a.naturalWidth : 0, full: n.left <= b.left + 1 && n.right >= b.right - 1 && n.top <= b.top + 1 && n.bottom >= b.bottom - 4, dip: el.querySelector('.ar-sc-3d')?.dataset.dip || 'lang', wide: document.documentElement.scrollWidth - innerWidth }; });
     check(`3D ${mode}/${id}: nền lấp kín, băng rôn đúng chủ đề, có tốp bạn chạy ngang`, len && chay && r.anh > 0 && r.full && r.dip === id && r.wide <= 0, { len, chay, r });
     await p.evaluate(() => document.querySelector('.ar-intro') && document.querySelector('.ar-intro').click()); await sleep(500);
@@ -183,7 +184,8 @@ export default async function (ctx) {
   // ── Máy yếu: khung hình thấp kéo dài thì nền tự đứng yên, máy khoẻ thì không ──
   const watch = (slow) => p.evaluate(async (bad) => {
     const real = window.requestAnimationFrame; sessionStorage.clear(); document.body.classList.remove('is-lite');
-    if (bad) window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 60);
+    // Giả cả hai loại máy: đo nhịp thật thì máy CI chậm bị tính là máy yếu
+    let gio = 0; window.requestAnimationFrame = bad ? (f) => setTimeout(() => f(performance.now()), 60) : (f) => setTimeout(() => f(gio += 16), 4);
     const box = document.createElement('div'); box.style.cssText = 'width:900px;height:150px'; document.body.appendChild(box);
     EduArenaScene.mount(box, { mode: 'speed', players: [{ id: 'me', me: true, name: 'Bin', score: 0 }] });
     await new Promise((r) => setTimeout(r, 4600));

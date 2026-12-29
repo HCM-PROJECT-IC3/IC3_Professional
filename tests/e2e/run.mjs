@@ -91,6 +91,9 @@ for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, (e)
   process.exit(1);
 });
 
+// E2E_CHAM=4: làm CPU của trang chậm 4 lần, để bắt tại máy những kiểm tra chỉ hỏng khi máy CI chậm.
+const CHAM = Number(process.env.E2E_CHAM) || 1;
+
 let failed = 0;
 let total = 0;
 const started = Date.now();
@@ -129,6 +132,8 @@ for (const name of run) {
       }
       const p = await bc.newPage();
       await p.setViewport({ width, height });
+      p.setDefaultNavigationTimeout(90000); // máy CI vẽ 3D bằng CPU: mở Đấu trường có lúc quá 30 giây mặc định
+      if (CHAM > 1) await p.emulateCPUThrottling(CHAM);
       // Múi giờ trình duyệt = múi giờ của Node (TZ) → giờ trang và giờ dữ liệu giả luôn khớp, ở máy VN cũng như CI (UTC).
       if (process.env.TZ) await p.emulateTimezone(process.env.TZ);
       // Tham quan trường (arena-san.js) tự chạy ~20 giây ở lần đầu vào sân 3D: coi như đã xem, trừ khi bài kiểm tra đặt '0'
