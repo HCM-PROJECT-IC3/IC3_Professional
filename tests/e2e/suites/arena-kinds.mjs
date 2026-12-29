@@ -133,7 +133,7 @@ async function room(ctx) {
     const right = kind === 'spot' ? q.correct.map((i) => { const a = q.areas[i]; return Math.round((a.x + a.w / 2) * 10) * 1000 + Math.round((a.y + a.h / 2) * 10); }) : q.correct;
     await host.evaluate((ok, k) => { // 24 em giả lập: 2/3 đúng, còn lại sai
       const R = EduArenaRoomCore, rm = EduArenaRoom._host().room, opt = R.current(rm).options.length;
-      rm.order.filter((id) => /^v/.test(id)).forEach((id, j) => {
+      rm.order.filter((id) => /^v\d+$/.test(id)).forEach((id, j) => {
         let a = ok.slice();
         if (j % 3 === 0) a = k === 'spot' ? a.map((v, t) => (100 + j * 30) * 1000 + 300 + t * 90 + j * 12) : k === 'word' ? a.slice().reverse() : a.map((v, t) => (t ? v : (v + 1) % opt));
         if (k === 'spot' && j % 3) a = a.map((v) => v + (j % 5) * 4);
