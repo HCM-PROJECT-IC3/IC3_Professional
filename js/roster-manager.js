@@ -77,7 +77,7 @@
 
   function friendlyError(err) {
     if (err && err.code === 'permission-denied') {
-      return 'Chưa có quyền ghi dữ liệu roster — kiểm tra xem firestore.rules đã được publish chưa.';
+      return 'Không ghi được: chỉ sửa được học sinh, lớp của trường bạn phụ trách. Chuyển từ trường khác hoặc sửa khoá học thì nhờ Admin.';
     }
     return err && err.message ? err.message : String(err);
   }
@@ -331,7 +331,10 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
     }
     // Sửa dữ liệu cũ (chạy nền, mỗi bước bọc riêng): 1 bước lỗi KHÔNG báo "Lỗi tải dữ liệu" — dữ liệu đã hiện đủ,
     // trước đây thông báo đó khiến người dùng bấm Tải lại (đọc lại cả nghìn học sinh) vô ích.
-    for (const fix of [repairKnownBadTeacherNames, renameGenericCourseNames, repairDuplicateCourses, backfillSchoolIds]) {
+    // Khoá học dùng chung mọi trường: chỉ Admin đổi tên/gộp (rules chặn người khác; điều phối không thấy lớp trường khác
+    // nên gộp sẽ bỏ sót lớp của họ). Không gọi với vai trò khác, khỏi gửi lệnh ghi bị từ chối mỗi lần mở trang.
+    const fixes = isAdmin ? [renameGenericCourseNames, repairDuplicateCourses, backfillSchoolIds] : [];
+    for (const fix of fixes) {
       try { await fix(); } catch (err) { console.warn('[Quản lý lớp] Bỏ qua bước sửa dữ liệu cũ', fix.name, err); }
     }
   }
@@ -405,42 +408,6 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
       renderCourses();
       renderClasses();
       toast(`Đã gộp ${deletedCount} khoá học trùng tên (chuyển ${mergedCount} lớp về khoá học giữ lại)`);
-    }
-  }
-
-  /** Tự sửa 1 lần dữ liệu GV bị đọc sai từ 1 lần nhập cũ (trước khi
-   * TeacherMatch.nameFromSheet() được vá lỗi bỏ ngoặc dư / chữ mẫu chưa
-   * điền — xem hàm đó): lớp 3/11 và 3/12 trường "TiH Phan Chu Trinh" đang
-   * lưu literal "(Nguyễn Tuyết Nhi)" / "(Tên lót + Tên)" làm teacherName,
-   * trong khi đối chiếu sheet gốc ("Nhi - FORM QUẢN LÝ LỚP 3.xlsx") cả 2
-   * lớp đều do cô Nguyễn Tuyết Nhi phụ trách. Chạy mỗi lần tải trang,
-   * không làm gì nếu dữ liệu đã đúng (an toàn để chạy nhiều lần) — có thể
-   * xoá đoạn này sau khi xác nhận dữ liệu đã sạch. */
-  async function repairKnownBadTeacherNames() {
-    const SCHOOL = 'TiH Phan Chu Trinh';
-    const CLASS_NAMES = ['3/11', '3/12'];
-    const BAD_VALUES = ['(Nguyễn Tuyết Nhi)', '(Tên lót + Tên)'];
-    const CORRECT_NAME = 'Nguyễn Tuyết Nhi';
-
-    const badStudents = state.students.filter((s) =>
-      s.school === SCHOOL && CLASS_NAMES.includes(s.className) && BAD_VALUES.includes(s.teacherName));
-    for (const s of badStudents) {
-      await window.EduRepositories.studentRoster.update(s.id, stamp({ teacherName: CORRECT_NAME }));
-      s.teacherName = CORRECT_NAME;
-    }
-
-    const badClasses = state.classes.filter((cl) =>
-      CLASS_NAMES.includes(cl.name) && BAD_VALUES.includes(cl.teacherName));
-    for (const cl of badClasses) {
-      await window.EduRepositories.class.update(cl.id, { teacherName: CORRECT_NAME });
-      cl.teacherName = CORRECT_NAME;
-    }
-
-    if (badStudents.length || badClasses.length) {
-      renderClasses();
-      renderStudentTeacherFilter();
-      renderStudents();
-      toast(`Đã tự sửa GV → "${CORRECT_NAME}" cho ${badStudents.length} học sinh + ${badClasses.length} lớp (${SCHOOL}, ${CLASS_NAMES.join(' & ')})`);
     }
   }
 
@@ -549,15 +516,16 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
       tbody.innerHTML = '<tr><td colspan="4" class="empty-cell">Chưa có khoá học nào.</td></tr>';
       return;
     }
+    const suaDuoc = !!myProfile && myProfile.role === 'admin'; // khoá học dùng chung mọi trường (firestore.rules)
     tbody.innerHTML = state.courses.map((c) => {
       const classCount = state.classes.filter((cl) => cl.courseId === c.id).length;
       return `<tr data-id="${esc(c.id)}">
         <td>${esc(c.name)}</td>
         <td>${esc(COURSE_LEVEL_LABEL[c.level] || c.level || '—')}</td>
         <td>${classCount}</td>
-        <td>
+        <td>${suaDuoc ? `
           <button type="button" class="btn-edit-text" data-edit-course="${c.id}">Sửa</button>
-          <button type="button" class="btn-danger-text" data-del-course="${c.id}">Xoá</button>
+          <button type="button" class="btn-danger-text" data-del-course="${c.id}">Xoá</button>` : 'Dùng chung, Admin sửa'}
         </td>
       </tr>`;
     }).join('');
@@ -1223,7 +1191,10 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
    * khoá mới (có trường) để tránh trùng lặp về sau. */
   function studentDocIdFor(r, format) {
     if (format === 'classSheet') return `${docIdSlug(r.school)}_${docIdSlug(r.className)}_${docIdSlug(r.mssv || r.name)}`;
-    return r.mssv || null; // định dạng flat: giữ nguyên hành vi cũ (không đổi để tránh ảnh hưởng dữ liệu đã nạp trước đây)
+    if (!r.mssv) return null;
+    // Định dạng flat: MSSV trùng giữa hai trường thì mã chỉ có MSSV ghi đè học sinh trường kia, và firestore.rules từ chối
+    // cả lần nạp. Học sinh đã nạp trước đây khớp theo MSSV + trường (existingId) nên giữ mã cũ, không tạo trùng.
+    return r.school ? `${docIdSlug(r.school)}_${docIdSlug(r.mssv)}` : r.mssv;
   }
 
   /** Gắn nhãn new/update/skip cho từng dòng đã đọc, dựa trên dữ liệu hiện có trong state. */
@@ -1489,8 +1460,8 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
         await flushIfFull();
       }
 
-      // 2) Tạo/cập nhật từng học sinh. Định dạng flat: có MSSV → dùng MSSV
-      // làm ID (hành vi cũ, không đổi); định dạng classSheet: dùng ID ghép
+      // 2) Tạo/cập nhật từng học sinh. Định dạng flat: có MSSV → ID mới là
+      // "trường_MSSV", học sinh đã có giữ ID cũ; định dạng classSheet: dùng ID ghép
       // "trường_lớp_mã số hs" (xem studentDocIdFor) vì MSSV trong file này
       // không duy nhất toàn trường, THẬM CHÍ không duy nhất giữa CÁC TRƯỜNG
       // (nhiều trường dùng chung tên lớp "4A5"/"4A3") — tránh học sinh khác

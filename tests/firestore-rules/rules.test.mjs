@@ -8,7 +8,7 @@ import {
   assertFails, assertSucceeds, initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
-  addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where,
+  addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 
 let env;
@@ -129,6 +129,28 @@ describe('students_roster — cách ly theo trường', () => {
     await assertFails(updateDoc(doc(db('coordA'), 'students_roster', 's1'), { school: 'THCS B' }));
     await assertFails(setDoc(doc(db('teacherA'), 'students_roster', 'n3'), st('THCS A')));
   });
+  test('sửa: không ghi đè, không kéo học sinh trường khác về trường mình (kể cả khi biết mã hồ sơ)', async () => {
+    const keo = { school: 'THCS A', schoolId: 'thcs-a' };
+    for (const uid of ['coordA', 'schoolAdminA', 'schoolAdminIdOnly']) {
+      await assertFails(updateDoc(doc(db(uid), 'students_roster', 's2'), keo));
+      await assertFails(setDoc(doc(db(uid), 'students_roster', 's2'), { name: 'Đè', className: '6A', status: 'active', ...keo }));
+      await assertFails(setDoc(doc(db(uid), 'students_roster', 's2'), keo, { merge: true })); // đường nạp Excel
+      await assertFails(deleteDoc(doc(db(uid), 'students_roster', 's2')));
+    }
+    await assertFails(updateDoc(doc(db('coordA'), 'students_roster', 's2'), { name: 'Đổi tên' }));
+  });
+  test('sửa: học sinh trường mình vẫn sửa, nạp lại, xoá được; bản ghi cũ ghi bù schoolId được', async () => {
+    await assertSucceeds(updateDoc(doc(db('coordA'), 'students_roster', 's1'), { className: '6B' }));
+    await assertSucceeds(setDoc(doc(db('schoolAdminA'), 'students_roster', 's1'), { name: 'An', school: 'THCS A' }, { merge: true }));
+    await assertSucceeds(updateDoc(doc(db('schoolAdminIdOnly'), 'students_roster', 's1'), { status: 'inactive' }));
+    await assertSucceeds(updateDoc(doc(db('coordA'), 'students_roster', 's3'), { schoolId: 'thcs-a' }));
+    await assertSucceeds(deleteDoc(doc(db('coordA'), 'students_roster', 's3')));
+  });
+  test('phụ trách hai trường: chuyển học sinh giữa hai trường đó được; Admin chuyển trường nào cũng được', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'users', 'coordAB'), { role: 'coordinator', approved: true, schools: ['THCS A', 'THCS B'], name: 'ĐP AB', email: 'ab@x' }));
+    await assertSucceeds(updateDoc(doc(db('coordAB'), 'students_roster', 's2'), { school: 'THCS A', schoolId: 'thcs-a' }));
+    await assertSucceeds(updateDoc(doc(db('admin1'), 'students_roster', 's1'), { school: 'THCS B', schoolId: 'thcs-b' }));
+  });
   test('giáo viên: đọc học sinh mình phụ trách (teacherId), không đọc em khác', async () => {
     await assertSucceeds(getDoc(doc(db('teacherA'), 'students_roster', 's1')));
     await assertFails(getDoc(doc(db('teacherA'), 'students_roster', 's3')));
@@ -137,6 +159,67 @@ describe('students_roster — cách ly theo trường', () => {
   test('điều phối giáo viên / chưa đăng nhập: không đọc roster', async () => {
     await assertFails(getDoc(doc(db('tcoord'), 'students_roster', 's1')));
     await assertFails(getDoc(doc(db(null), 'students_roster', 's1')));
+  });
+});
+
+describe('classes, courses — ghi theo trường; khoá học dùng chung chỉ Admin sửa', () => {
+  const lop = (school, them = {}) => ({ name: '6A', school, courseId: 'k6', teacherId: '', teacherName: '', ...them });
+  const NHAN_SU = ['coordA', 'schoolAdminA', 'schoolAdminIdOnly'];
+  beforeEach(() => env.withSecurityRulesDisabled(async (ctx) => {
+    const fs = ctx.firestore();
+    await setDoc(doc(fs, 'classes', 'la'), lop('THCS A', { schoolId: 'thcs-a' }));
+    await setDoc(doc(fs, 'classes', 'lb'), lop('THCS B', { schoolId: 'thcs-b' }));
+    await setDoc(doc(fs, 'classes', 'cu'), { name: '6C' }); // lớp cũ thiếu trường
+    await setDoc(doc(fs, 'courses', 'k6'), { name: 'Khoá học Khối 6', level: 'thcs' });
+  }));
+
+  test('lớp trường mình: thêm, sửa, nạp Excel điền giáo viên, xoá được', async () => {
+    for (const uid of NHAN_SU) {
+      await assertSucceeds(setDoc(doc(db(uid), 'classes', 'moi-' + uid), lop('THCS A', { schoolId: 'thcs-a', createdAt: serverTimestamp() })));
+      await assertSucceeds(updateDoc(doc(db(uid), 'classes', 'la'), { name: '6A1' }));
+      await assertSucceeds(setDoc(doc(db(uid), 'classes', 'la'), { teacherId: 'teacherA', teacherName: 'GV A' }, { merge: true }));
+      await assertSucceeds(deleteDoc(doc(db(uid), 'classes', 'moi-' + uid)));
+    }
+  });
+  test('lớp trường khác hoặc lớp cũ thiếu trường: không thêm, sửa, kéo về, xoá được', async () => {
+    for (const uid of NHAN_SU) {
+      const f = db(uid);
+      await assertFails(setDoc(doc(f, 'classes', 'x-' + uid), lop('THCS B', { schoolId: 'thcs-b' })));
+      await assertFails(updateDoc(doc(f, 'classes', 'lb'), { name: 'Đổi' }));
+      await assertFails(updateDoc(doc(f, 'classes', 'lb'), { school: 'THCS A', schoolId: 'thcs-a' }));
+      await assertFails(deleteDoc(doc(f, 'classes', 'lb')));
+      await assertFails(updateDoc(doc(f, 'classes', 'la'), { school: 'THCS B', schoolId: 'thcs-b' }));
+      await assertFails(updateDoc(doc(f, 'classes', 'cu'), { school: 'THCS A', schoolId: 'thcs-a' }));
+    }
+    await assertFails(updateDoc(doc(db('teacherA'), 'classes', 'la'), { name: 'x' }));
+  });
+  test('khoá học: nhân sự trường đọc, tạo được; sửa, xoá, thêm trường lạ bị chặn', async () => {
+    const f = db('coordA');
+    await assertSucceeds(getDocs(query(collection(f, 'courses'), limit(100))));
+    await assertSucceeds(setDoc(doc(f, 'courses', 'k7'), { name: 'Khoá học Khối 7', level: 'thcs', createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(f, 'courses', 'k8'), { name: 'Khoá học Khối 8', level: 'thcs', la: 1 }));
+    await assertFails(updateDoc(doc(f, 'courses', 'k6'), { name: 'Đổi' }));
+    await assertFails(setDoc(doc(f, 'courses', 'k6'), { name: 'Đè', level: 'thcs' }));
+    await assertFails(deleteDoc(doc(f, 'courses', 'k6')));
+    await assertFails(setDoc(doc(db('teacherA'), 'courses', 'k9'), { name: 'x', level: 'thcs' }));
+  });
+  test('Admin: sửa lớp mọi trường, lớp cũ, khoá học', async () => {
+    const f = db('admin1');
+    await assertSucceeds(updateDoc(doc(f, 'classes', 'lb'), { school: 'THCS A' }));
+    await assertSucceeds(updateDoc(doc(f, 'classes', 'cu'), { school: 'THCS A' }));
+    await assertSucceeds(updateDoc(doc(f, 'courses', 'k6'), { name: 'Đổi' }));
+    await assertSucceeds(deleteDoc(doc(f, 'courses', 'k6')));
+  });
+  test('nạp Excel lớn: một lô 400 lệnh (khoá học + lớp + học sinh, vừa tạo vừa sửa) vẫn trong giới hạn của rules', async () => {
+    const tao = (sua) => {
+      const f = db('schoolAdminIdOnly'), b = writeBatch(f), o = { school: 'THCS A', schoolId: 'thcs-a' };
+      if (!sua) b.set(doc(f, 'courses', 'k9'), { name: 'Khoá học Khối 9', level: 'thcs' });
+      for (let i = 0; i < 30; i++) b.set(doc(f, 'classes', 'c' + i), { ...lop('THCS A'), ...o, name: 'L' + i + sua }, { merge: true });
+      for (let i = 0; i < 369; i++) b.set(doc(f, 'students_roster', 'e' + i), { name: 'Em ' + i + sua, className: '6A', status: 'active', ...o }, { merge: true });
+      return b.commit();
+    };
+    await assertSucceeds(tao(''));
+    await assertSucceeds(tao(' sửa'));
   });
 });
 

@@ -12,14 +12,14 @@ const FAKE = `window.__ghi = [];
   document.addEventListener('animationstart', (e) => { if (e.animationName === 'vua-luu') (window.__quet = window.__quet || []).push(e.target.dataset.id || e.target.dataset.uid || e.target.dataset.docid); });`;
 
 export default async function ({ base, page, check, shot }) {
-  const mo = async (trang, { dem = [], giam = false } = {}) => {
+  const mo = async (trang, { dem = [], giam = false, ai = ADMIN } = {}) => {
     const p = await page({ width: 1366, height: 800 });
     p.chan = [];
     p.on('request', (r) => {
       if (r.isInterceptResolutionHandled()) return;
       if (/firestore\.googleapis|identitytoolkit|securetoken|firebaseinstallations|script\.google/.test(r.url())) { p.chan.push(r.url()); r.abort(); }
     });
-    await stubAuth(p, base, ADMIN, FAKE);
+    await stubAuth(p, base, ai, FAKE);
     await seed(p, base, { ic3_theme: 'light' });
     if (giam) await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     if (dem.length) {
@@ -90,6 +90,24 @@ export default async function ({ base, page, check, shot }) {
   check('Danh sách lớp: tên mới đã hiện, không lỗi JavaScript', /4A2 mới/.test(await p.$eval('tr[data-id="l2"]', (e) => e.innerText).catch(() => '')) && !p.errors.length, p.errors);
   await p.closeAll();
 
+  // ── Khoá học dùng chung mọi trường: hai bản trùng tên + tên trần "Khối 5". Điều phối mở trang: 0 lệnh ghi, không có nút Sửa/Xoá; Admin thì tự dọn ──
+  const DP = { uid: 'c1', role: 'coordinator', approved: true, name: 'Điều phối Một', schools: ['TH A'] };
+  const demTrung = { ...dem, courses: [{ id: 'k4', name: 'Khoá học Khối 4' }, { id: 'k4b', name: 'Khoá học Khối 4' }, { id: 'k5', name: 'Khối 5' }] };
+  p = await mo('index.html'); await p.addScriptTag({ url: base + 'js/services/roster-cache-service.js' });
+  const khoaDp = await p.evaluate((h) => window.EduRosterCache.SCOPED_KEYS.manager + window.EduRosterCache.scopeKeyOf(h), DP); await p.closeAll();
+  // Hàm giả gắn trước khi trang chạy bước tự sửa: ghi lại mọi lời gọi ngay từ đầu
+  const demGhi = async (ai, k) => {
+    const q = await page({ width: 1366, height: 800 }); q.on('request', (r) => { if (!r.isInterceptResolutionHandled() && /firestore\.googleapis|script\.google/.test(r.url())) r.abort(); });
+    await stubAuth(q, base, ai, FAKE + `if (R.course) { R.course.update = ghi('course'); R.course.remove = ghi('xoa-course'); }`);
+    await seed(q, base, { ic3_theme: 'light' }); await q.addScriptTag({ url: base + 'js/services/data-cache-service.js' });
+    await q.evaluate(async (a, b, c) => { await window.EduDataCache.setAsync(a, b, c, true); }, k, demTrung, DAY);
+    await q.goto(base + 'roster-manager.html', { waitUntil: 'domcontentloaded' }); await q.waitForSelector('#courseRows tr[data-id="k4"]', { timeout: 15000 }); await new Promise((ok) => setTimeout(ok, 1500));
+    const kq = await q.evaluate(() => ({ ghi: window.__ghi.map((x) => x[0] + ':' + x[1]), nut: document.querySelectorAll('[data-edit-course], [data-del-course]').length, nutLop: document.querySelectorAll('[data-edit-class]').length })); kq.loi = [...q.errors]; await q.closeAll(); return kq;
+  };
+  const dp = await demGhi(DP, khoaDp), qt = await demGhi(ADMIN, khoa);
+  check('Khoá học, điều phối: mở trang không gửi lệnh ghi nào, không có nút Sửa/Xoá; lớp trường mình vẫn sửa được', !dp.ghi.length && !dp.nut && dp.nutLop === 2 && !dp.loi.length, dp);
+  check('Khoá học, Admin: vẫn sửa được', qt.nut > 0 && !qt.loi.length, qt);
+
   // ── Nạp Excel "FORM QUẢN LÝ LỚP": tự nhận giáo viên (tên giả; lệnh ghi đi vào batch giả) ──
   const demNap = {
     courses: [{ id: 'k3', name: 'Khoá học Khối 3' }],
@@ -120,6 +138,25 @@ export default async function ({ base, page, check, shot }) {
   check('Nạp Excel: lớp cũ chưa có giáo viên thì nạp lại là bù, không tạo trùng', lo.filter((x) => x[1] === 'l2' && x[3] === 'g-thu').length === 1 && lo.filter((x) => x[1] === 'th-a_3a2_ic3-1' && x[3] === 'g-thu').length === 1, lo);
   check('Nạp Excel: chưa khớp thì để trống; lớp đã có giáo viên thì giữ nguyên người cũ', gvEm('3A3') === '' && gvLop('3A3') === '' && gvEm('3A4') === 'g-mau1' && !lo.some((x) => x[1] === 'l4'), lo);
   check('Nạp Excel: không lỗi JavaScript', !p.errors.length, p.errors);
+  await p.closeAll();
+
+  // ── Nạp Excel dạng danh sách (MSSV / Trường / Lớp / Họ tên): hai trường trùng MSSV; "HS2" đã nạp từ trước với mã cũ ──
+  const demDs = { ...demNap, classes: [], students: [{ id: 'HS2', mssv: 'HS2', name: 'Em Cũ', school: 'TH A', className: '3A1', classId: '', teacherId: '', teacherName: '', status: 'active' }] };
+  p = await mo('roster-manager.html', { dem: [[khoa, demDs, DAY, true]] });
+  await p.waitForFunction(() => window.XLSX && /Em Cũ/.test(document.body.textContent), { timeout: 15000 });
+  await p.evaluate(() => {
+    let n = 0; window.__batch = [];
+    const col = (ten) => () => ({ doc: (id) => ({ id: id || ten + (++n), ten }) }), R = window.EduRepositories;
+    R.course.col = col('courses'); R.class.col = col('classes'); R.studentRoster.col = col('students');
+    Object.defineProperty(window.EduFirebase, 'db', { configurable: true, value: { batch: () => ({ set: (r, d) => window.__batch.push([r.ten, r.id, d.name || '', d.school]), commit: async () => {} }) } });
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['MSSV', 'Trường', 'Lớp', 'Họ và tên'], ['HS1', 'TH A', '3A1', 'Em Một'], ['HS1', 'TH B', '3A1', 'Em Hai'], ['HS2', 'TH A', '3A2', 'Em Cũ']]), 'DS');
+    const dt = new DataTransfer(); dt.items.add(new File([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], 'ds.xlsx'));
+    const o = document.getElementById('importExcelInput'); o.files = dt.files; o.dispatchEvent(new Event('change'));
+  });
+  await p.waitForSelector('#importModalOverlay.show', { timeout: 10000 }); await p.click('#importConfirmBtn');
+  await p.waitForFunction(() => !document.getElementById('importModalOverlay').classList.contains('show'), { timeout: 10000 }).catch(() => {});
+  const ds = (await p.evaluate(() => window.__batch)).filter((x) => x[0] === 'students'), maDs = (ten) => ds.filter((x) => x[2] === ten).map((x) => x[1]).join();
+  check('Nạp danh sách: hai trường trùng MSSV không ghi đè nhau; học sinh đã nạp giữ mã cũ', maDs('Em Một') === 'th-a_hs1' && maDs('Em Hai') === 'th-b_hs1' && maDs('Em Cũ') === 'HS2' && ds.length === 3 && !p.errors.length, [ds, p.errors]);
   await p.closeAll();
 
   // ── Câu hỏi và hình ảnh: lưu câu (bản nháp trong trình duyệt) ──

@@ -60,7 +60,7 @@
 
   /**
    * Tên trong file → tài khoản giáo viên. Trùng cả họ tên trước, rồi mới tới tên rút gọn (từ 2 chữ, khớp phần cuối).
-   * Có dấu khớp đúng thì ưu tiên ("Tuyết Nhi" không lẫn "Tuyết Nhị").
+   * Có dấu khớp đúng thì ưu tiên ("Mẫu Thi" không lẫn "Mẫu Thị").
    * @returns {{teacher: object|null, candidates: object[]}} candidates > 1: nhiều người khớp, phải chọn tay.
    */
   function findTeacher(name, teachers) {

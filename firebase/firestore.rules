@@ -85,7 +85,7 @@ service cloud.firestore {
         || (isSchoolStaff() && inScope(resource.data, 'school', myStaffSchools()))
         || (isApprovedTeacher() && resource.data.teacherId == request.auth.uid);
     }
-    // Ghi/xoá roster: chỉ Admin và điều phối của trường đó (giáo viên chỉ đọc).
+    // Ghi/xoá roster (học sinh và lớp): chỉ Admin và điều phối của trường đó (giáo viên chỉ đọc).
     function canWriteRosterStudent() {
       return isAdmin()
         || (isSchoolStaff() && inScope(request.resource.data, 'school', myStaffSchools()));
@@ -275,23 +275,35 @@ service cloud.firestore {
 
     // ---- Roster (roster-manager.html, coordinator/teacher dashboard) ----
     // Trang học sinh đọc file tĩnh data/roster/students-active.json, không đọc Firestore.
-    // courses/classes không có field trường nên điều phối truy cập toàn bộ.
+    // Khoá học ("Khoá học Khối 3") dùng chung mọi trường, không có field trường: điều phối đọc và tạo
+    // (nạp Excel tự tạo khối còn thiếu); sửa/xoá đụng tới trường khác nên chỉ Admin.
     match /courses/{courseId} {
       allow get: if isAdmin() || isSchoolStaff();
       allow list: if request.query.limit <= 10000 && (isAdmin() || isSchoolStaff());
-      allow write: if isAdmin() || isSchoolStaff();
+      allow create: if isAdmin() || (isSchoolStaff()
+        && request.resource.data.keys().hasOnly(['name', 'level', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 200);
+      allow update, delete: if isAdmin();
     }
 
+    // Lớp: ghi theo trường, cùng luật với students_roster (sửa thì cả trường cũ lẫn trường mới phải thuộc phạm vi).
+    // Lớp cũ thiếu field school: chỉ Admin sửa.
     match /classes/{classId} {
       allow get: if isAdmin() || isSchoolStaff();
       allow list: if request.query.limit <= 10000 && (isAdmin() || isSchoolStaff());
-      allow write: if isAdmin() || isSchoolStaff();
+      allow create: if canWriteRosterStudent();
+      allow update: if canWriteRosterStudent() && canDeleteRosterStudent();
+      allow delete: if canDeleteRosterStudent();
     }
 
     match /students_roster/{studentId} {
       allow get: if canAccessRosterStudent();
       allow list: if request.query.limit <= 10000 && canAccessRosterStudent();
-      allow create, update: if canWriteRosterStudent();
+      allow create: if canWriteRosterStudent();
+      // Sửa: cả trường CŨ lẫn trường MỚI phải thuộc phạm vi.
+      // Chuyển trường ngoài phạm vi: Admin làm.
+      allow update: if canWriteRosterStudent() && canDeleteRosterStudent();
       allow delete: if canDeleteRosterStudent();
     }
 

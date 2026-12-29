@@ -175,7 +175,7 @@ body {
 table {
   width: 100%;
   /* Nâng từ 640px — bảng Học sinh có 8 cột (kể cả "Trường"/"GV phụ trách"
-     hay dài như "TiH Nguyễn Trung Ngạn"/"Nguyễn Tuyết Nhi"), 640px quá
+     hay dài), 640px quá
      chật khiến trình duyệt bóp các cột lại, rớt chữ xuống 2-3 dòng nhìn
      rối — hẹp hơn mức này thì cuộn ngang (overflow-x: auto ở trên) thay vì
      bóp cột. */
