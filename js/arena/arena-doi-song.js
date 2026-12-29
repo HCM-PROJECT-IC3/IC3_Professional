@@ -3,7 +3,7 @@
    nhặt lá), và chuyện của Mia: em dắt bạn mới đi quanh trường, mỗi chuyện được một tấm bưu thiếp Việt – Anh.
    Nạp SAU arena-doi-song-core.js, TRƯỚC arena-san.js (arena-san.js gọi EduArenaDoiSong.tao(ctx) rồi truocVe / bat mỗi lần vẽ sân).
    Chạy cả ở tranh vẽ (2D, WAAPI trên transform) và cảnh 3D (s3-may.js diDuong). 0 mạng, 0 Firebase: lưu ở p.ds của hồ sơ biệt danh.
-   Nhẹ máy: một nhịp 220 ms lo hết, mỗi lúc nhiều nhất 6 người bước (điện thoại 4, máy chậm 3); nghỉ hẳn khi ẩn trang, mở hộp thoại,
+   Nhẹ máy: một nhịp 220 ms lo hết, mỗi lúc nhiều nhất 6 người bước (điện thoại 4, máy chậm 3; có rồng rắn 7-8; cảnh 3D 9); nghỉ hẳn khi ẩn trang, mở hộp thoại,
    tham quan trường, máy đặt giảm chuyển động. Nhịp tay chân có số lần đếm trước, không chạy vô hạn.
    ============================================================ */
 (function (global) {
@@ -148,9 +148,17 @@
     }
     function catCau() { const b = me && me.dat.querySelector('.sn-bong'); if (b) b.style.visibility = 'hidden'; const M = c.M3C(); if (M && M.C.cau && !M.C.cau.bay) M.C.cau.g.visible = false; }
     function batDau(ten, nguoi, thamSo) { const v = { ten, nguoi, gen: HD[ten](...(thamSo || nguoi)), cho: null, den: 0 }; nguoi.forEach((w) => { w.viec = v; w.a.ban = 1; }); viec.push(v); return v; }
+    /** Số người đang bước và sắp bước: hàng rồng rắn giữ chỗ cả nhóm, cặp đang đi thì tính cả bạn chưa kịp bước. */
+    const CAP_DI = ['chuyen', 'duoi'], dangBuoc = () => ds.filter((w) => w.duong || (w.viec && (w.viec.ten === 'rong' || (CAP_DI.includes(w.viec.ten) && w.viec.nguoi.some((x) => x.duong))))).length;
+    /** Trần số người bước cùng lúc. Có hàng rồng rắn (5 người) thì vẫn chừa chỗ cho bạn khác, không bắt cả sân đứng nhìn. */
+    let ket = false; /* có nhóm đang chờ chỗ: ai tới sau không được chen trước */
+    const tran = () => { const it = me.hep || cham > 6; return c.ba() ? 9 : rongNay ? (it ? 7 : 8) : me.hep ? 4 : it ? 3 : 6; };
     function chayViec(v) {
       if (v.nguoi.some((w) => w.giu > gio)) return; /* em đang hỏi chuyện một bạn trong nhóm: cả nhóm chờ */
-      if (v.den > gio || (v.cho && !v.cho.every((f) => f()))) return; v.cho = null;
+      if (v.den > gio || (v.cho && !v.cho.every((f) => f()))) return;
+      /* chặng sau của một việc cũng phải còn chỗ mới đi: không thì nhiều nhóm cùng bước một lúc, vượt trần */
+      if (v.ten !== 'rong' && (!v.chay || v.ten === 'loco' || CAP_DI.includes(v.ten)) && !v.nguoi.some((w) => w.duong) && (ket || dangBuoc() + (v.chay && v.ten === 'loco' ? 1 : v.nguoi.length) > tran())) { ket = true; return; }
+      v.cho = null; v.chay = true;
       let r; try { r = v.gen.next(); } catch (e) { console.warn('[Đời sống sân trường]', v.ten, e && e.message); r = { done: true }; }
       if (r.done) { viec = viec.filter((x) => x !== v); v.nguoi.forEach((w) => { w.viec = null; w.a.ban = 0; w.nghi = gio + 250 + rng() * 900; w.cu = v.ten; }); if (v.ten === 'rong') { rongNay = null; nutRong(); } return; }
       if (typeof r.value === 'number') v.den = gio + r.value; else v.cho = r.value;
@@ -158,10 +166,11 @@
     /** Người rảnh thì có việc ngay; việc nhóm luân phiên (rút hết túi mới lặp lại) để mỗi lúc một khác. */
     const NHOM = { san: ['cau', 'loco', 'chuyen', 'rong', 'oaq', 'duoi', 'chuyen', 'cau'], cong: ['chuyen', 'cau', 'duoi', 'chuyen'] };
     function phanViec() {
-      const hs = ds.filter((w) => !w.viec && !w.a.lon && w.giu <= gio), ranh = hs.filter((w) => w.nghi <= gio).sort((a, b) => a.nghi - b.nghi), /* ai chờ lâu nhất đi trước */ buoc = ds.filter((w) => w.duong && !w.nghiDi).length, tran = c.ba() ? 9 : me.hep ? 4 : cham > 6 ? 3 : rongNay ? 8 : 6;
-      ds.forEach((w) => { if (w.a.lon && !w.viec && w.nghi <= gio && buoc < tran + 1) batDau('quet', [w]); });
-      if (!ranh.length || buoc >= tran) return;
-      if (gio > (me.nhomLuc || 0) && hs.length >= 2) {
+      const hs = ds.filter((w) => !w.viec && !w.a.lon && w.giu <= gio), ranh = hs.filter((w) => w.nghi <= gio).sort((a, b) => a.nghi - b.nghi), /* ai chờ lâu nhất đi trước */ buoc = dangBuoc(), con = ket ? 0 : tran() - buoc;
+      ds.forEach((w) => { if (w.a.lon && !w.viec && w.nghi <= gio && con > 0) batDau('quet', [w]); });
+      if (!ranh.length || con <= 0) return;
+      if (gio > (me.nhomLuc || 0) && hs.length >= 2 && !(rongNay && con < 2)) {
+        if (con < 2) return; /* chờ đủ chỗ cho hai bạn */
         if (!tui.length) tui = NHOM[me.khu].slice().sort(() => rng() - .5);
         const t = tui[tui.length - 1], can = t === 'rong' ? 5 : 2;
         if (viec.some((v) => v.ten === t && t !== 'chuyen') || (t === 'rong' && (hs.length < 5 || buoc > 2)) || (t === 'oaq' && xa([me.x, me.y], [470, 404]) < 60)) { tui.unshift(tui.pop()); me.nhomLuc = gio + 1200; }
@@ -202,7 +211,7 @@
         const giu = w.giu > gio; if (giu && w.duong && !w.nghiDi) { quay(w, me.x); if (c.M3C()) c.M3C().nhinEm(w.id); }
         tamDung(w, giu);
       });
-      viec.slice().forEach(chayViec); phanViec(); emTheo(); nutRong(); nhatRac(); veDau();
+      ket = false; viec.slice().forEach(chayViec); phanViec(); emTheo(); nutRong(); nhatRac(); veDau();
       if (gio > trongLuc) { trongLuc = gio + 80000 + rng() * 40000; if (!nay().buoc || nay().buoc.viec !== 'trong') (me.khu === 'san' ? c.danhTrong : c.loaPhuong)(() => {}); }
       if (gio - nhacLuc > 440) { nhacLuc = gio; if (!me.em.classList.contains('is-di')) c.ganDay(); }
     }
