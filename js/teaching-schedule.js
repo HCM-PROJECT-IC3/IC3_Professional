@@ -240,6 +240,7 @@
       document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target)) d.open = false; });
     });
   }
+  window.addEventListener('edu:lich-du-phong', () => toast('Google Sheet đang chậm. Lịch đang xem lấy từ bản dự phòng, lát nữa hãy sửa.'));
   /** Admin: chép lịch từ Firebase sang Google Sheet (teaching-sheet-store.js) rồi đối chiếu từng bản ghi. */
   function setupCopyToSheet() {
     const btn = document.getElementById('copySheetBtn');

@@ -24,14 +24,14 @@ function sheetTabs_() {
     { ten: SHEET_ROSTER_CODES, nhom: 'lop', viec: 'Mã lớp và danh sách học sinh từng lớp', ghi: 'Web, trang Quản lý lớp', rong: [100, 240, 80, 100, 300, 150], anCot: [5], ngay: [6] },
     { ten: SHEET_CLASS_BOOKS, nhom: 'lop', viec: 'Sổ lớp dùng chung của từng trường', ghi: 'Web, trang Điểm danh', rong: [120, 150, 240, 260, 160, 160, 150], anCot: [1, 2], an: 'trong' },
     { ten: SHEET_LESSON_PROGRESS, nhom: 'lop', viec: 'Lớp đang học tới tiết, bài nào', ghi: 'Web, tự cập nhật', rong: [180, 80, 70, 100, 340, 150], an: 'trong' },
-    { ten: SHEET_TEACHING, nhom: 'lop', viec: 'Lịch giảng dạy, TKB lớp, giờ tiết của giáo viên. Sửa ở web, đừng sửa ở đây', ghi: 'Web, trang Lịch giảng dạy',
-      rong: [230, 110, 100, 220, 170, 150, 120, 300], anCot: [1, 7, 8], ngay: [6], an: 'trong', loc: true },
     { ten: SHEET_SUBMISSION_LOG, nhom: 'bai', viec: 'Bài IC3 học sinh đã nộp', ghi: 'Web, mỗi bài một dòng', giu: 2, loc: true,
       rong: [120, 190, 70, 210, 360, 70, 90, 100, 110, 90, 170, 150, 220, 90, 120, 120], anCot: [1, 10, 15, 16], diem: 6, trangThai: 11, nhieuTab: 9 },
     { ten: SHEET_MOS_LOG, nhom: 'bai', viec: 'Bài MOS học sinh đã nộp', ghi: 'Web, mỗi bài một dòng', loc: true, an: 'trong', diem: 7, anCot: [1] },
     { ten: SHEET_ARENA_LOG, nhom: 'bai', viec: 'Kết quả Phòng cả lớp ở Đấu trường', ghi: 'Web, khi giáo viên lưu phòng', loc: true, an: 'trong' },
     { ten: SHEET_EXAM_SETS, nhom: 'bai', viec: 'Đề giáo viên tự soạn', ghi: 'Web, tab Soạn đề', rong: [110, 90, 150, 220, 320, 70, 100, 200, 120, 170, 150], anCot: [1, 3, 9], an: 'trong' },
     { ten: SHEET_ACTIVITY_LOG, nhom: 'he', viec: 'Nhật ký: ai đăng nhập, sửa, xoá', ghi: 'Web, tự ghi', rong: [150, 130, 90, 150, 180, 360, 170], an: 'luon', loc: true, ngay: [1] },
+    { ten: SHEET_TEACHING, nhom: 'he', viec: 'Dữ liệu gốc của ' + SHEET_TEACHING_VIEW + '. Đừng sửa ở đây', ghi: 'Web, trang Lịch giảng dạy',
+      rong: [230, 110, 100, 220, 170, 150, 120, 300], anCot: [1, 7, 8], ngay: [6], an: 'luon', loc: true },
     { ten: 'NhatKyAI', nhom: 'he', viec: 'Nhật ký Trợ lý AI', ghi: 'Web, tự ghi', an: 'luon' },
     { ten: SHEET_LOG_CATALOG, nhom: 'he', viec: 'Các file nhật ký cũ đã tách ra', ghi: 'Web, khi file này đầy', rong: [150, 260, 420], an: 'luon' },
     { ten: SHEET_ROSTER, nhom: 'he', viec: 'Danh sách học sinh kiểu cũ', ghi: 'Nhập tay (bản cũ)', an: 'luon' },
@@ -60,6 +60,7 @@ function sapXepSheet() {
   const loi = [];
   const thu = function (ten, fn) { try { return fn(); } catch (e) { loi.push(ten + ': ' + (e && e.message || e)); return null; } };
   const overview = thu(SHEET_OVERVIEW, function () { return buildOverview_(ss); });
+  thu(SHEET_TEACHING_VIEW, function () { buildTeachingView_(ss); });
   sheetTabs_().forEach(function (t) {
     const sheet = ss.getSheetByName(t.ten);
     if (sheet && !t.giuNguyen) thu(t.ten, function () { styleDataTab_(sheet, t); });
@@ -100,7 +101,7 @@ function hideTechTabs_(ss) {
 
 /** Thứ tự: TongQuan, HuongDan, rồi theo sheetTabs_(). Tab lạ (thầy cô tự thêm) giữ nguyên, nằm sau. */
 function orderTabs_(ss) {
-  [SHEET_OVERVIEW, SHEET_GUIDE].concat(sheetTabs_().map(function (t) { return t.ten; }))
+  [SHEET_OVERVIEW, SHEET_TEACHING_VIEW, SHEET_GUIDE].concat(sheetTabs_().map(function (t) { return t.ten; }))
     .map(function (n) { return ss.getSheetByName(n); }).filter(Boolean)
     .forEach(function (s, i) {
       if (s.getIndex() === i + 1) return;
@@ -243,6 +244,7 @@ function buildGuide_(ss) {
   s.getRange('A2').setValue('Đừng đổi tên tab, tiêu đề cột hay chèn cột: web đọc theo đúng tên và vị trí.').setFontColor(S.muted);
   headStyle_(s.getRange('A4:E4').setValues([['Nhóm', 'Tab', 'Dùng để làm gì', 'Ai ghi', 'Tình trạng']]));
   const rows = [[SHEET_GROUPS.xem[0], SHEET_OVERVIEW, 'Số liệu chung, theo trường, theo lớp', 'Tự tính', 'Đang hiện']];
+  if (ss.getSheetByName(SHEET_TEACHING_VIEW)) rows.push([SHEET_GROUPS.xem[0], SHEET_TEACHING_VIEW, 'Lịch giảng dạy cả đội, chọn tuần ở ô C2', 'Tự tính từ lịch trên web', 'Đang hiện']);
   sheetTabs_().forEach(function (t) {
     const tab = ss.getSheetByName(t.ten);
     if (tab) rows.push([SHEET_GROUPS[t.nhom][0], t.ten, t.viec, t.ghi, tab.isSheetHidden() ? 'Đang ẩn' : 'Đang hiện']);
@@ -251,6 +253,7 @@ function buildGuide_(ss) {
   const tips = [
     ['Xem tab đang ẩn', 'Menu Công cụ IC3 → Hiện tab kỹ thuật'],
     ['Xem cột đang ẩn', 'Bấm mũi tên giữa hai chữ cái tên cột'],
+    ['Sửa lịch giảng dạy', 'Sửa ở web, trang Lịch giảng dạy. Tab ' + SHEET_TEACHING_VIEW + ' tự đổi theo'],
     ['Sửa danh sách lớp', 'Sửa ở web, trang Quản lý lớp. Sửa tay ở đây sẽ bị ghi đè'],
     ['Chia sẻ file', 'Luôn để Restricted, chỉ thêm đúng người cần. File có tên và điểm học sinh'],
   ];

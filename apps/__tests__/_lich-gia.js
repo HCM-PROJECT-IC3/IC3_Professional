@@ -55,8 +55,8 @@ module.exports = function taoAppsScript(users) {
     } },
   };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8') + '\n;this.__h = handleRequest_;', ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8') + '\n;this.__h = handleRequest_; this.__tiet = teachingPeriods_; this.__khongDay = TEACHING_NO_CLASS;', ctx);
   const exp = Math.floor(Date.now() / 1000) + 3600;
   const token = (uid) => 'h.' + Buffer.from(JSON.stringify({ user_id: uid, aud: 'data-ic3', exp })).toString('base64url') + '.s';
-  return { dem, tabs, cache, token, goi: (p) => JSON.parse(JSON.stringify(ctx.__h(JSON.parse(JSON.stringify(p))))) };
+  return { dem, tabs, cache, token, ctx, goi: (p) => JSON.parse(JSON.stringify(ctx.__h(JSON.parse(JSON.stringify(p))))) };
 };

@@ -1,5 +1,6 @@
 // Lịch giảng dạy lưu trên Google Sheet (teachingStore: 'sheet'): trang thật + apps/Code.gs thật, Google và Firestore giả.
-// Kiểm: nút Chép báo khớp; xem thử không lưu được; bật Sheet thì mở trang, sửa, tải lại đều 0 lượt Firestore cho lịch.
+// Kiểm: nút Chép báo khớp; xem thử không lưu được; bật Sheet thì mở trang, sửa, tải lại đều 0 lượt ĐỌC Firestore cho lịch,
+// mỗi lần lưu đúng 1 lượt ghi dự phòng; Apps Script lỗi thì vẫn xem được lịch từ bản dự phòng.
 import { createRequire } from 'node:module';
 import { FAKE_SDK, AUTH } from './lich-giang-day.mjs';
 const taoAppsScript = createRequire(import.meta.url)('../../../apps/__tests__/_lich-gia.js');
@@ -70,6 +71,8 @@ export default async function ({ base, page, check, sleep, shot }) {
   loiGoi.length = 0;
   const l1 = await sua('9A9');
   check('Sửa + Lưu: 1 lượt đọc kiểm tra + 1 lượt ghi, bảng thấy ngay', !l1.mo && /9A9/.test(l1.bang) && loiGoi.join() === 'teachingRead,teachingWrite', [loiGoi, l1.toast]);
+  const dp = await p.evaluate(() => window.__writes.map((w) => [w.col + '/' + w.id, w.data.days && w.data.days['6'].morning.periods[0]]));
+  check('Lưu 1 lịch: đúng 1 lượt ghi dự phòng sang Firestore, 0 lượt đọc', JSON.stringify(dp) === '[["teaching_schedule/GV0001__2026-12-21","9A9"]]' && !(await doc()).length, dp);
   const l2 = await sua('9A8');
   check('Sửa tiếp lần 2: không báo nhầm "vừa được sửa ở máy khác"', !hop.length && /9A8/.test(l2.bang), hop);
   await shot(p, 'lich-google-sheet.png');
@@ -94,9 +97,13 @@ export default async function ({ base, page, check, sleep, shot }) {
   await p.evaluate(async () => { localStorage.clear(); for (const d of await indexedDB.databases()) indexedDB.deleteDatabase(d.name); });
   await mo(p);
   check('Máy khác mở trang: thấy lịch vừa lưu trên Sheet', /7B7/.test(await p.evaluate(() => document.getElementById('dashMatrixBody').innerText)) && !(await doc()).length, await doc());
+  const ghiTruoc = await p.evaluate(() => window.__writes.length);
   mang = false;
   const mat = await sua('2D2');
-  check('Mất mạng khi lưu: hộp sửa còn mở (không mất phần đang gõ), không ghi sang Firestore', mat.mo && /mất kết nối/.test(mat.toast) && await p.evaluate(() => !window.__writes.length), mat.toast);
+  check('Mất mạng khi lưu: hộp sửa còn mở (không mất phần đang gõ), không ghi sang Firestore', mat.mo && /mất kết nối/.test(mat.toast) && await p.evaluate((n) => window.__writes.length === n, ghiTruoc), mat.toast);
+  await p.evaluate(async () => { localStorage.clear(); for (const d of await indexedDB.databases()) indexedDB.deleteDatabase(d.name); });
+  await mo(p);
+  check('Apps Script lỗi: mở trang vẫn thấy lịch từ bản dự phòng', /5\.3/.test(await p.evaluate(() => document.getElementById('dashMatrixBody').innerText)) && (await doc()).length > 0, await doc());
   mang = true;
   check('Lịch trên Sheet (Admin): không lỗi JS', !p.errors.length, p.errors);
   await p.closeAll();

@@ -27,7 +27,10 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 
 - Đã bật `teachingStore: 'sheet'`: tuần, Lịch tuần, TKB lớp, Giờ tiết đọc và ghi ở tab `LichGiangDay`, 0 lượt Firestore.
 - Sau khi web lên bản này, Admin bấm Nhập lịch → Chép lịch sang Google Sheet thêm một lần, để lấy phần sửa ở máy còn mở trang cũ.
-- Lịch ở Firebase giữ nguyên làm bản dự phòng, không cập nhật nữa.
+- Sheet có tab `LichTuan`: lịch cả đội theo tuần, chọn tuần ở ô C2, tự đổi khi thầy cô lưu trên web. Chỉ để xem.
+- Firebase thành bản dự phòng: mỗi lần lưu ghi thêm 1 lượt, không đọc. Apps Script lỗi thì trang đọc tạm từ đó.
+- Đổi lại `teachingStore: 'firestore'` vẫn thấy lịch mới. Không cần bản dự phòng thì đặt `teachingBackup: false`.
+- **Việc phải làm:** dán lại `apps/Code.gs` (bản 2026-12-29.2), Deploy → New version, rồi trong Sheet bấm Công cụ IC3 → Sắp xếp lại file.
 
 ## 29/12/2026 — Lịch giảng dạy có thể lưu trên Google Sheet
 
@@ -41,7 +44,6 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
   2. Lịch giảng dạy → Nhập lịch → Chép lịch sang Google Sheet, chờ báo khớp hết.
   3. Xem thử `teaching-schedule.html?lich=sheet` (chỉ xem).
   4. Đổi `teachingStore` thành `'sheet'` trong `js/backend-config.js`, đẩy web, rồi bấm Chép thêm một lần.
-- Đã sửa lịch trên Sheet mà đổi lại `'firestore'` thì web hiện lịch cũ ở Firebase, phần sửa sau chỉ còn trên Sheet.
 ## 29/12/2026 — Lịch giảng dạy: tuần 28.12 - 2.1.2027 không còn hiện hai lần
 
 - Tuần này được lưu bằng hai mã: bản nhập Excel trước 26/12 ghi nhầm năm 2027, bản nhập sau ghi đúng 2026.

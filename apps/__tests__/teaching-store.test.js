@@ -26,14 +26,16 @@ const FS = {
   teaching_timetable: { 'GV1__2026-12-21': { teacherCode: 'GV1', weekKey: '2026-12-21', days: { 2: { morning: [{ maLop: '3/1', truong: '' }] } }, updatedAt: { seconds: 90, nanoseconds: 0 } } },
   teaching_timetable_periods: { GV1: { byDay: { 2: { morning: [{ start: '07:00', end: '07:35' }] } } } },
 };
-let fsGhi = 0;
+let fsGhi = 0, fsLoi = false, fsDoc = 0; const daGhi = [];
+const ghi = (c, id, d) => { if (fsLoi) throw Object.assign(new Error('Firestore lỗi'), { code: 'unavailable' }); fsGhi++; daGhi.push({ c, id, d: JSON.parse(JSON.stringify(d)) }); };
+const kho = {}; globalThis.localStorage = { getItem: (k) => (k in kho ? kho[k] : null), setItem: (k, v) => { kho[k] = String(v); } };
 const snap = (d) => ({ id: d[0], exists: true, data: () => JSON.parse(JSON.stringify(d[1])) });
-const col = (c) => { const q = { where: () => q, orderBy: () => q, limit: () => q, get: async () => ({ metadata: {}, docs: Object.entries(FS[c]).map(snap) }), doc: () => ({ set: async () => { fsGhi++; } }) }; return q; };
+const col = (c) => { const q = { where: () => q, orderBy: () => q, limit: () => q, get: async () => { fsDoc++; return { metadata: {}, docs: Object.entries(FS[c]).map(snap) }; }, doc: (id) => ({ c, id, set: async (d) => ghi(c, id, d) }) }; return q; };
 
 globalThis.window = globalThis;
 globalThis.location = { search: '' };
 globalThis.firebase = { firestore: { FieldValue: { serverTimestamp: () => 'TS' } } };
-globalThis.EduFirebase = { db: { collection: col, batch: () => ({ set() { fsGhi++; }, commit: async () => {} }) } };
+globalThis.EduFirebase = { db: { collection: col, batch: () => { const ds = []; return { set(ref, d) { ds.push([ref.c, ref.id, d]); }, commit: async () => ds.forEach((x) => ghi(...x)) }; } } };
 globalThis.EduBackend = { teachingStore: 'sheet' };
 let toi = 'ad', goi = [];
 globalThis.EduAppsScript = { call: async (action, body) => {
@@ -114,14 +116,50 @@ globalThis.EduModels.TeachingSchedule.todayWeekKey = () => '2026-12-21';
   toi = 'dt'; eq('điều phối đào tạo: không xem được', await loi(() => R.teachingSchedule.listByWeek('2026-12-21')), 'permission-denied');
   toi = 'ad';
   eq('dữ liệu lạ, quá dài bị từ chối', [await loi(() => luu('GV1__2026-12-21', Object.assign(lich('GV1', '2026-12-21', 'x'.repeat(46000), 0)))), await loi(() => luu('a/b__2026', lich('a/b', '2026', '1', 0)))], ['invalid-argument', 'invalid-argument']);
-  eq('mọi việc trên không ghi Firestore lần nào', fsGhi, 0);
 
-  // ── Mất mạng: báo lỗi, không quay sang Firestore ──
+  // ── Bản dự phòng ở Firestore: ghi thêm đúng bản vừa lưu, không đọc ──
+  eq('nhập 130 giáo viên: 130 lượt ghi dự phòng; lưu bị từ chối thì không ghi gì', [daGhi.filter((x) => x.d.weekKey === '2027-01-04').length, daGhi.some((x) => x.id === 'GV2__2026-12-21')], [130, false]);
+  daGhi.length = 0; let d0 = fsDoc;
+  await luu('GV1__2026-12-21', lich('GV1', '2026-12-21', '6/6', 0));
+  eq('lưu 1 lịch: 1 lượt ghi Firestore, 0 lượt đọc, đúng nội dung', [daGhi.map((x) => x.c + '/' + x.id), lop(daGhi[0].d), fsDoc - d0, kho.eduquiz_lich_cho_du_phong], [['teaching_schedule/GV1__2026-12-21'], '6/6', 0, '[]']);
+  fsLoi = true; daGhi.length = 0;
+  eq('Firestore lỗi: lưu lên Sheet vẫn xong, nhớ lại để ghi bù', [await loi(() => luu('GV1__2026-12-21', lich('GV1', '2026-12-21', '6/7', 0))), kho.eduquiz_lich_cho_du_phong], ['không lỗi', '["lich/GV1__2026-12-21"]']);
+  fsLoi = false;
+  await luu('GV1__2026-12-21', { teacherCode: 'GV1', weekKey: '2026-12-21', days: { 3: { morning: buoi('8/8') } } });
+  eq('… lần lưu sau ghi bù cả bản, không chỉ phần vừa sửa', [daGhi.length, lop(daGhi[0].d), daGhi[0].d.days[3].morning.periods[0], kho.eduquiz_lich_cho_du_phong], [1, '6/7', '8/8', '[]']);
+  globalThis.EduBackend.teachingBackup = false; daGhi.length = 0;
+  await luu('GV1__2026-12-21', lich('GV1', '2026-12-21', '6/8', 0));
+  eq('teachingBackup: false → không ghi Firestore', daGhi.length, 0);
+  delete globalThis.EduBackend.teachingBackup;
+
+  // ── Tab LichTuan: hàm LICHTUAN chạy trên đúng các dòng của tuần ──
+  const tuanNay = gs.tabs.LichGiangDay.rows.filter((x) => x[1] === '2026-12-21');
+  const bang = JSON.parse(JSON.stringify(gs.ctx.LICHTUAN(tuanNay)));
+  eq('LichTuan: mỗi giáo viên 2 dòng, 8 cột, trường + lớp từng tiết', [bang.length, bang.every((x) => x.length === 8), bang[0].slice(0, 4), bang[1].slice(0, 3)], [4, true, ['Thầy GV1', 'Sáng', 'Trường Thử\nT1: 6/8', 'Trường Thử\nT1: 8/8'], ['GV1', 'Chiều', '']]);
+  const mot = (days, tkb) => gs.ctx.LICHTUAN([['lich/A__w', 'w', 'A', '', '', '', '', JSON.stringify({ teacherName: 'Cô \r\n A', days })]].concat(tkb ? [['tkb/A__w', 'w', 'A', '', '', '', '', JSON.stringify({ days: tkb })]] : []))[0];
+  eq('… tiết liền nhau gộp, loại khác Dạy chính ghi rõ, soạn bài bỏ lớp cũ ở TKB, trống thì lấy TKB', Array.from(mot({ 2: { morning: { type: 'Dạy Trám', location: 'TH X', periods: ['4.3', '4.3', '', '5.4', ''] } }, 3: { morning: { type: 'Soạn bài', periods: [] } }, 4: { morning: { type: '', location: '', periods: [] } } },
+    { 3: { morning: [{ maLop: '6A4', truong: 'Y' }] }, 4: { morning: [{ maLop: '', truong: '' }, { maLop: '6A1', truong: 'TH Y' }] } })).slice(0, 5), ['Cô A', 'Sáng', 'Dạy Trám · TH X\nT1-2: 4.3 · T4: 5.4', 'Soạn bài', 'TH Y\nT2: 6A1']);
+  eq('… tuần trống, dữ liệu lạ: không lỗi', [gs.ctx.LICHTUAN('')[0][0], gs.ctx.LICHTUAN([['lich/A__w', 'w', 'A', '', '', '', '', 'hỏng']])[0][0]], ['Tuần này chưa có lịch.', 'Tuần này chưa có lịch.']);
+  const M = globalThis.EduModels.TeachingSchedule, TT = globalThis.EduModels.TeachingTimetable;
+  const mau = []; [null, ...M.NON_TEACHING_TYPES, 'Dạy chính', ''].forEach((type) => [[], ['1', '', '2'], ['', ' '], ['1', '2', '3', '4', '5', '6']].forEach((periods) => [null, [], ['7', { maLop: '8' }], Array(7).fill({ maLop: '9', truong: 'T' })].forEach((c) => mau.push([type === null ? null : { type, periods }, c]))));
+  eq('… luật ghép tiết giống hệt trang web (' + mau.length + ' trường hợp)', mau.filter(([a, c]) => JSON.stringify(gs.ctx.__tiet(a, c)) !== JSON.stringify(M.effectivePeriods(a, c, TT.cellOf))), []);
+  eq('… danh sách loại không dạy giống trang web', Array.from(gs.ctx.__khongDay), Array.from(M.NON_TEACHING_TYPES));
+
+  // ── Apps Script lỗi: đọc bản dự phòng; lưu thì báo lỗi, không ghi riêng sang Firestore ──
   const that = globalThis.EduAppsScript.call;
   globalThis.EduAppsScript.call = async () => { throw Object.assign(new Error('mất kết nối'), { code: 'unavailable' }); };
-  eq('mất mạng: đọc và ghi đều báo lỗi', [await loi(() => R.teachingWeek.listAll()), await loi(() => luu('GV1__2026-12-21', lich('GV1', '2026-12-21', '1', 0))), fsGhi], ['unavailable', 'unavailable', 0]);
+  const g0 = fsGhi, canhBao = console.warn; console.warn = () => {};
+  eq('Apps Script lỗi: vẫn xem được lịch từ Firestore', [(await R.teachingWeek.listAll()).map((w) => w.id), (await R.teachingSchedule.listByWeek('2026-12-21')).length > 0], [['2026-12-21', '2026-12-28'], true]);
+  eq('… mở nhiều phần cùng lúc (cả đọc từng bản ghi): đều có dữ liệu', (await Promise.all([R.teachingSchedule.listByWeek('2026-12-21'), R.teachingSchedule.getById('GV1__2026-12-21'), R.teachingPeriodTimes.getById('GV1')])).map(Boolean), [true, true, true]);
+  eq('… lưu thì báo lỗi, không ghi riêng sang Firestore; nhớ lại để kiểm tra bù', [await loi(() => luu('GV1__2026-12-21', lich('GV1', '2026-12-21', '1', 0))), fsGhi - g0, kho.eduquiz_lich_cho_du_phong], ['unavailable', 0, '["lich/GV1__2026-12-21"]']);
+  globalThis.EduAppsScript.call = async () => { throw Object.assign(new Error('không có quyền'), { code: 'permission-denied' }); };
+  globalThis.EduBackend.teachingBackup = false;
+  eq('tắt dự phòng: báo lỗi như thường', await loi(() => R.teachingWeek.listAll()), 'permission-denied');
+  delete globalThis.EduBackend.teachingBackup; console.warn = canhBao;
   globalThis.EduAppsScript.call = that;
-  eq('có mạng lại: đọc bình thường', (await R.teachingWeek.listAll()).length > 0, true);
+  const gio = Date.now; Date.now = () => gio() + 5 * 60 * 1000; goi = [];
+  eq('hết 2 phút: hỏi lại Sheet', [(await R.teachingWeek.listAll()).length > 2, goi], [true, ['teachingRead']]);
+  Date.now = gio;
 
   console.log(fails ? `\n${fails} FAIL` : '\nTất cả PASS');
   process.exit(fails ? 1 : 0);

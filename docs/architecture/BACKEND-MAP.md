@@ -24,7 +24,7 @@ máy có phiên giáo viên).
 | Danh sách lớp theo **mã lớp** (chế độ `roster.mode = 'class-code'`, mặc định tắt) | Sheet tab `MaLop` | Admin (roster-manager → Apps Script `publishRosterCodes`) | Học sinh nhập mã → `rosterByCode` (1 lớp/lần, 0 lượt Firebase) |
 | Tài khoản, vai trò, trường phụ trách (`users`) | Firebase | Đăng ký / Admin | Mọi trang quản trị; Apps Script (xác thực) |
 | Roster quản lý (`students_roster`, `classes`, `courses`) | Firebase | Điều phối / Admin | Dashboard |
-| Lịch dạy, TKB, giờ tiết | Firebase `teaching_*`, hoặc Sheet tab `LichGiangDay` khi `teachingStore: 'sheet'` (`teachingRead`, `teachingWrite`) | Giáo viên / Điều phối GV | teaching-schedule, diem-danh |
+| Lịch dạy, TKB, giờ tiết | Sheet tab `LichGiangDay` (`teachingRead`, `teachingWrite`), bảng xem `LichTuan`; Firebase `teaching_*` là bản dự phòng (`teachingBackup`) | Giáo viên / Điều phối GV | teaching-schedule, diem-danh |
 | Hồ sơ giáo viên, khoảng cách xăng xe (`teaching_teachers`, `teaching_travel_distances`) | Firebase | Giáo viên / Điều phối GV | teaching-schedule |
 | Phòng cả lớp của Đấu trường (thay `live_rooms` cũ) | **Không lưu ở server** — máy giáo viên giữ trạng thái, học sinh nối WebRTC (máy chủ bắt tay `0.peerjs.com`, 0 lượt Firebase) | Giáo viên (máy chủ phòng) | Học sinh trong phòng |
 | Cộng đồng giáo viên (`gvlab_*`) | Firebase | Giáo viên | Giáo viên |
