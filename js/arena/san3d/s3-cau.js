@@ -127,7 +127,7 @@
     const tia = []; for (let i = 0; i < 10; i++) { const m = new T.Mesh(new T.PlaneGeometry(.035, .22), new T.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false })); m.visible = false; sc.add(m); tia.push(m); } let noT = 9, noM = 1; const noP = new T.Vector3();
 
     const cam = new T.PerspectiveCamera(40, 2, .15, 700), vt = new T.Vector3(), tam = new T.Vector3(), _a = new T.Vector3(), _b = new T.Vector3(), _d = new T.Vector3(), XUONG_DUOI = new T.Vector3(0, -1, 0), qd = new T.Quaternion();
-    const V = { nguoi, w: 0, h: 0, muc: 0, kieu: 'cho', ngay: true, rungT: 0, tg: 0, ba: true };
+    const V = { nguoi, w: 0, h: 0, muc: Math.min(1, S3.mucNho()), kieu: 'cho', ngay: true, rungT: 0, tg: 0, ba: true };
     let bo = false, so = 0, tb = 0;
     const mau = (m, c) => { if (m.userData.mau !== c) { m.userData.mau = c; m.color.set(c); } }; /* chỉ đổi màu khi khác màu cũ: khỏi đọc chuỗi màu mỗi hình */
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!bo && o.cham) o.cham('mat'); });

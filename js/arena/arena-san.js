@@ -179,7 +179,7 @@
     try {
       M3.S = S; S.ba = true;
       M3.dat(S.khung, canh3());
-      M3.tien = M3.tienDich = 0; M3.tuDong = !/[?&]3d=1/.test(location.search);
+      M3.tien = M3.tienDich = 0; M3.tuDong = !/[?&]3d=1/.test(location.search); if (!M3.tuDong && M3.muc) { M3.muc = 0; M3.co(); } /* ?3d=1: luôn đủ nét */
     } catch (e) { console.warn('[Sân trường 3D]', e && e.message); bo3(); return; }
     S.xep = [...S.dat.querySelectorAll('.sn-cho, .sn-bien, .sn-nguoi')].map((el) => {
       const ai = el.querySelector('[data-ai]'), c = el.dataset.cho && S.cho.find((x) => x.id === el.dataset.cho);

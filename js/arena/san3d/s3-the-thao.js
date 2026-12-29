@@ -164,7 +164,7 @@
     let khoP = null;
 
     const cam = new T.PerspectiveCamera(40, 2, .15, 700), vt = V3(0, 0, 0), nhin = V3(0, 0, 0), _a = V3(0, 0, 0), _b = V3(0, 0, 0), _h = V3(0, 0, 0), _k = V3(0, 0, 0);
-    const V = { nguoi, w: 0, h: 0, muc: 0, kieu: 'cho', ngay: true, rungT: 0, tg: 0, ba: true }; let bo = false, so = 0, tb = 0, cuPha = '', fov = 40;
+    const V = { nguoi, w: 0, h: 0, muc: Math.min(1, S3.mucNho()), kieu: 'cho', ngay: true, rungT: 0, tg: 0, ba: true }; let bo = false, so = 0, tb = 0, cuPha = '', fov = 40;
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!bo && o.cham) o.cham('mat'); }); k.insertBefore(cv, k.firstChild);
     V.co = () => { const w = k.clientWidth, h = k.clientHeight; if (!w || !h) return; ren.setPixelRatio([Math.min(1.5, global.devicePixelRatio || 1), 1, .7][V.muc]); ren.setSize(w, h, false); cam.aspect = w / h; V.w = w; V.h = h; V.ngay = true; };
     V.goc = (g) => { V.kieu = g; }; V.chieu = (x, y, z) => { _a.set(x, y, z).project(cam); return { x: (_a.x + 1) / 2 * V.w, y: (1 - _a.y) / 2 * V.h }; };

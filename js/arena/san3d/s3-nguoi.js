@@ -32,7 +32,7 @@
   /* xương phụ chạy bằng lò xo (28/12/2026), nối sau 13 xương chính nên động tác Blender và các dáng cũ không đổi: tóc 3 nhánh x 2 khớp, đuôi khăn quàng, gấu váy / tà áo */
   const PHU = ['tocT1', 'tocT2', 'tocP1', 'tocP2', 'tocS1', 'tocS2', 'khan', 'vay']; PHU.forEach((x, i) => { B[x] = XUONG.length + i; });
 
-  function Luoi(ct) { this.p = []; this.c = []; this.i = []; this.si = []; this.sw = []; this.u = []; this.h = []; this.loai = 0; this.ct = ct || 1; }
+  function Luoi(ct) { this.p = []; this.c = []; this.i = []; this.si = []; this.sw = []; this.u = []; this.h = []; this.loai = 0; this.ct = ct || 1; this.j = []; } /* j: bảng tam giác thưa cho người ở xa, dùng chung bộ đỉnh với i */
   const _c = new T.Color();
   /** Lưới tham số: fn(u, v) → [x, y, z]; w(x, y, z, u, v) → [[xương, trọng số], ...]; mau: màu hoặc hàm(u, v). vong: khép kín theo u. */
   Luoi.prototype.mat = function (nu, nv, vong, fn, w, mau, o) {
@@ -48,6 +48,12 @@
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
       const a = goc + j * cu + i, b = goc + j * cu + (vong ? (i + 1) % nu : i + 1), c = b + cu, d = a + cu;
       if (o.lat) this.i.push(a, b, c, a, c, d); else this.i.push(a, c, b, a, d, c);
+    }
+    /* bản xa: bỏ cách một đỉnh ở hướng đủ dày (từ 8 ô), khoảng 1/4 số tam giác */
+    const bu = nu >= 8 ? 2 : 1, bv = nv >= 8 ? 2 : 1;
+    for (let j = 0; j < nv; j += bv) for (let i = 0; i < nu; i += bu) {
+      const i2 = Math.min(nu, i + bu) % cu, j2 = Math.min(nv, j + bv), a = goc + j * cu + i, b = goc + j * cu + i2, c = goc + j2 * cu + i2, d = goc + j2 * cu + i;
+      if (o.lat) this.j.push(a, b, c, a, c, d); else this.j.push(a, c, b, a, d, c);
     }
     return this;
   };
@@ -66,7 +72,7 @@
   Luoi.prototype.hinh = function (geo, mt, w, mau) {
     const goc = this.p.length / 3, v = new T.Vector3(), a = geo.attributes.position; _c.set(mau); const r = _c.r, g = _c.g, b = _c.b;
     for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(mt); this.p.push(v.x, v.y, v.z); this.c.push(r, g, b); this.si.push(w, 0, 0, 0); this.sw.push(1, 0, 0, 0); this.u.push(0, 0); this.h.push(this.loai); }
-    if (geo.index) for (let i = 0; i < geo.index.count; i++) this.i.push(goc + geo.index.getX(i)); else for (let i = 0; i < a.count; i++) this.i.push(goc + i);
+    const n = geo.index ? geo.index.count : a.count; for (let i = 0; i < n; i++) { const k = goc + (geo.index ? geo.index.getX(i) : i); this.i.push(k); this.j.push(k); }
     return this;
   };
   Luoi.prototype.hop = function (x, y, z, w, h, d, b, mau, r) { r = r || []; const m = S3.mt(x, y, z, r[0], r[1], r[2]); m.scale(new T.Vector3(w, h, d)); return this.hinh(new T.BoxGeometry(1, 1, 1).toNonIndexed(), m, b, mau); };
@@ -74,6 +80,7 @@
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2)); g.setAttribute('chat', new T.Float32BufferAttribute(this.h, 1));
     g.setAttribute('skinIndex', new T.Uint16BufferAttribute(this.si, 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute(this.sw, 4)); g.setIndex(this.i); g.computeVertexNormals();
+    const x = g.userData.xa = new T.BufferGeometry(); for (const k in g.attributes) x.setAttribute(k, g.attributes[k]); x.setIndex(this.j);
     return g;
   };
 
@@ -335,8 +342,9 @@
     [than3, mat3].forEach((m) => { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; goc.add(m); m.bind(khung, new T.Matrix4()); });
     [than3, mat3].forEach((m) => { const v3 = new T.SkinnedMesh(m.geometry, S3.Dau.vlVien()); v3.frustumCulled = false; goc.add(v3); v3.bind(khung, new T.Matrix4()); }); /* viền mực quanh người: nhìn như người giấy cắt dán, cả lớp da mặt (quả cầu kín) để có nét cằm, má; dùng chung lưới và khung xương */
     mat3.castShadow = !lon;
+    const luoi = goc.children.filter((m) => m.isSkinnedMesh).map((m) => ({ m, gan: m.geometry, xa: m.geometry.userData.xa }));
     goc.scale.setScalar(ti); goc.rotation.order = 'YXZ';
-    return new Nguoi(goc, xs, tx2, { ti, chopMi: mat2.chop, nm: mat2, treo: Object.keys(treo.diem), treoDau, rieng, hat: o.hat || 1, cam, lon, cao: 1.34 * ti * (lon ? 1.02 : 1.045), bu: HH * (CH - .84), nu, dai: lon ? k.duoi === 'aodai' : /^aodai/.test(L.ao) });
+    return new Nguoi(goc, xs, tx2, { ti, luoi, chopMi: mat2.chop, nm: mat2, treo: Object.keys(treo.diem), treoDau, rieng, hat: o.hat || 1, cam, lon, cao: 1.34 * ti * (lon ? 1.02 : 1.045), bu: HH * (CH - .84), nu, dai: lon ? k.duoi === 'aodai' : /^aodai/.test(L.ao) });
   }
 
   // ── Cử động: mọi dáng tính bằng góc khớp, đổi dáng thì trôi mềm sang dáng mới ──
@@ -499,7 +507,11 @@
       this.nd = [.02 + (h1 - .5) * .10, yaw]; this.liec = 1.6 + h1 * 3.4; return this.nd;
     },
     quay(goc, ngay) { this.muon = goc; if (ngay) this.gocQuay = goc; },
-    bo() { this.goc.traverse((m) => { if (m.isSkinnedMesh) { m.geometry.dispose(); if (m.material.map) m.material.dispose(); m.skeleton.dispose(); } }); this.tex.dispose(); this.nm.bo(); if (this.goc.parent) this.goc.parent.remove(this.goc); },
+    /** Ở xa thì dùng lưới thưa: cùng dáng, cùng màu, khoảng 1/4 số tam giác. */
+    nhe(on) { on = !!on; if (on === !!this.thua) return; this.thua = on; this.luoi.forEach((l) => { l.m.geometry = on ? l.xa : l.gan; }); },
+    /** Ngoài khung hình thì không vẽ (lưới có xương phải tắt cắt khung của three.js vì khối bao không theo động tác). */
+    khuatDi(on) { on = !!on; if (on === !!this.khuat) return; this.khuat = on; this.luoi.forEach((l) => { l.m.visible = !on; }); this.nm.goc.visible = !on; },
+    bo() { this.luoi.forEach((l) => { l.gan.dispose(); l.xa.dispose(); }); this.goc.traverse((m) => { if (m.isSkinnedMesh) { m.geometry.dispose(); if (m.material.map) m.material.dispose(); m.skeleton.dispose(); } }); this.tex.dispose(); this.nm.bo(); if (this.goc.parent) this.goc.parent.remove(this.goc); },
   };
   S3.nguoi = nguoi;
 })(window);

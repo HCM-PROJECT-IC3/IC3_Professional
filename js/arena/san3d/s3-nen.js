@@ -189,6 +189,15 @@
   };
   S3.Lo = Lo;
 
+  /** Mức vẽ máy này chịu được (0 đủ nét, 1, 2 nhẹ nhất). Nhớ 3 ngày để lần sau vào là êm ngay, khỏi giật vài giây rồi mới giảm; hết hạn thì thử lại mức đủ nét. */
+  const KMUC = 'arena_muc_3d', HAN_MUC = 3 * 864e5;
+  S3.mucNho = (v) => {
+    try {
+      if (v !== undefined) { localStorage.setItem(KMUC, JSON.stringify([v, Date.now()])); return v; }
+      const [m, luc] = JSON.parse(localStorage.getItem(KMUC) || '[0,0]'); return Date.now() - luc < HAN_MUC ? Math.max(0, Math.min(2, m | 0)) : 0;
+    } catch (e) { return v || 0; /* máy chặn lưu hoặc dữ liệu hỏng */ }
+  };
+
   // ── Tấm chữ: biển sơn kẻ tay, có vết phai ──
   S3.khungVe = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   function tamVe(w, h, ve, o) {

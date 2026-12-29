@@ -235,7 +235,7 @@ input[type="range"] { width: 100%; accent-color: var(--np-accent); height: 28px;
   font: 800 56px/1.1 var(--np-display); padding: 2px 20px; border-radius: 14px; white-space: nowrap; animation: np-stamp .35s ease; }
 /* Lễ hội lúc công bố (js/fx-party.js): tia sáng xoay sau khung · tên nảy từng chữ · câu khen · đếm 3-2-1 */
 .np-banner > .edp-rays { width: 130%; z-index: 0; }
-.np-banner.is-party .np-banner-box { z-index: 1; border-width: 6px; animation: np-pop .5s ease, np-glowring 1.6s ease-in-out .5s infinite alternate; }
+.np-banner.is-party .np-banner-box { z-index: 1; border-width: 6px; animation: np-pop .5s ease, np-glowring 1.6s ease-in-out .5s 6 alternate; }
 .np-banner-cheer { margin: 2px 0 0; font: 800 26px/1.2 var(--np-display); color: #2f7be0; animation: np-cheer .5s cubic-bezier(.2, 1.6, .4, 1) .9s both; }
 .np-world.is-small .np-banner-cheer { font-size: 44px; }
 .np-cd { position: absolute; left: 50%; top: 46%; z-index: 960; transform: translate(-50%, -50%); font: 800 210px/1 var(--np-display); color: #ffd23f;
@@ -440,7 +440,7 @@ input[type="range"] { width: 100%; accent-color: var(--np-accent); height: 28px;
 .np-cc.is-dealing { transform: translateY(420px) rotate(-12deg); opacity: 0; }
 .np-cc.is-lift { transform: translateY(-26px) scale(1.04); z-index: 2; }
 .np-cc.is-ready:hover { transform: translateY(-10px); }
-.np-cc.is-ready .np-cc-back { animation: np-cc-glow 1.2s ease-in-out infinite alternate; }
+.np-cc.is-ready .np-cc-back { box-shadow: 0 8px 0 rgba(0, 0, 0, .35), 0 0 0 5px #ffd34d; animation: np-cc-glow 1.2s ease-in-out 5 alternate; }
 .np-cc.is-pick { z-index: 3; }
 .np-cc-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.3, .5, 1); }
 .np-cc.is-flip .np-cc-in { transform: rotateY(180deg); }
