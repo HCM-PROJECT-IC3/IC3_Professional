@@ -1,5 +1,7 @@
 // Đo lượt đọc Firestore thật sự phát sinh (Firestore giả trong trình duyệt, 0 request tới Firebase thật). Thêm 13/12/2026.
 // Portfolio: 2 feed (Chứng chỉ, Hoạt động) × 12 bài — mở lần đầu đọc 1 doc likes/{uid} mỗi bài (24); mở lại thì 0 (nhớ trên máy).
+import { gaLoader } from './_helpers.mjs';
+
 const FAKE = `(function(){
   window.__reads = []; // đường dẫn mỗi lần .get() 1 document / 1 truy vấn
   const posts = Array.from({ length: 12 }, (_, i) => ({ id: 'p' + i, data: () => ({ category: 'activity', title: 'Bài ' + i, text: 'Nội dung ' + i,
@@ -37,11 +39,11 @@ async function open(p, base) {
 
 export default async function ({ base, page, check }) {
   const p = await page({ width: 1280, height: 800 });
+  await gaLoader(p, FAKE);
   await p.setRequestInterception(true);
   p.on('request', (r) => {
     if (r.isInterceptResolutionHandled()) return;
     const u = r.url();
-    if (u === base + 'js/services/firebase-loader.js') return r.respond({ status: 200, contentType: 'text/javascript', body: FAKE });
     if (u === base + 'js/auth.js') return r.respond({ status: 200, contentType: 'text/javascript', body: AUTH });
     if (!u.startsWith(base)) return r.abort();
     r.continue();

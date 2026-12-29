@@ -1,13 +1,10 @@
 // Portfolio: feed/chứng chỉ nghe realtime nhưng TẠM NGẮT khi tab ẩn > 60 giây, nghe lại khi hiện (js/portfolio.js § liveQuery).
 // Firebase giả đếm số lần đăng ký/huỷ nghe — không request nào tới Firebase thật.
+import { gaLoader } from './_helpers.mjs';
+
 export async function portfolioPause({ base, page, check }) {
   const p = await page({ width: 1280, height: 800 });
-  await p.setRequestInterception(true);
-  p.on('request', (r) => {
-    if (r.isInterceptResolutionHandled()) return;
-    const u = r.url();
-    if (u === base + 'js/services/firebase-loader.js') {
-      return r.respond({ status: 200, contentType: 'text/javascript', body: `(function(){
+  await gaLoader(p, `(function(){
         const snap = { empty: true, docs: [], size: 0, exists: false, forEach() {}, data: () => ({}), docChanges: () => [] };
         const chain = new Proxy(function(){}, {
           get(t, k) {
@@ -21,8 +18,11 @@ export async function portfolioPause({ base, page, check }) {
         window.EduFirebaseLoader = {
           ensure() { window.EduFirebase = { db: chain, auth: chain }; window.firebase = chain; return Promise.resolve(window.EduFirebase); },
           hasStoredSession: () => Promise.resolve(false), newDocId: () => 'x'.repeat(20) };
-      })();` });
-    }
+      })();`);
+  await p.setRequestInterception(true);
+  p.on('request', (r) => {
+    if (r.isInterceptResolutionHandled()) return;
+    const u = r.url();
     if (u === base + 'js/auth.js') {
       return r.respond({ status: 200, contentType: 'text/javascript', body: 'window.EduAuth = { ROLE_LABEL: {}, onAuthReady(cb) { setTimeout(() => cb(null, null), 0); }, logoutUser: async () => {} };' });
     }

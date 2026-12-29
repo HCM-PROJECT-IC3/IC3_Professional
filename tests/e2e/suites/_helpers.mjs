@@ -69,6 +69,11 @@ export async function stubAuth(p, base, profile, patch = '') {
   });
 }
 
+/** Đặt sẵn EduFirebaseLoader giả (ma: mã gán window.EduFirebaseLoader) trước mọi mã của trang và không cho ghi đè.
+ *  Chặn theo tên file firebase-loader.js không đủ: bản rút gọn (E2E_ROOT=dist-hosting) gộp file đó vào bundles/. */
+export const gaLoader = (p, ma) => p.evaluateOnNewDocument(`${ma}
+  { const gia = window.EduFirebaseLoader; Object.defineProperty(window, 'EduFirebaseLoader', { configurable: true, get: () => gia, set() {} }); }`);
+
 /** Ghi bản đệm IndexedDB bằng CHÍNH js/services/data-cache-service.js (đúng định dạng trang cũ lưu).
  *  entries: [[key, value, persist]] — persist=true: bản lưu bền (qua nhiều phiên). */
 export async function seedCache(p, base, entries) {

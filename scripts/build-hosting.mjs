@@ -173,7 +173,7 @@ export function cloudflareRedirects(out) {
 
 const NOT_FOUND_HTML = '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
   + '<link rel="icon" href="/favicon.svg" type="image/svg+xml">' // không có thẻ này trình duyệt tự xin /favicon.ico → thêm 1 lần 404
-  + '<title>Không tìm thấy trang</title><body style="font-family:system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 16px">'
+  + '<title>Không tìm thấy trang</title><body style="font-family:system-ui,sans-serif;font-variant-emoji:text;max-width:32rem;margin:15vh auto;padding:0 16px">'
   + '<h1>Không tìm thấy trang</h1><p>Đường dẫn này không có. <a href="/">Về trang chủ</a></p></body></html>\n';
 
 /** Giới hạn host miễn phí: Cloudflare Pages 20.000 file + 25 MiB/file; Firebase 10 GB lưu trữ; GitHub Pages 1 GB. */
