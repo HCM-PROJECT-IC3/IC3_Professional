@@ -23,6 +23,8 @@
    vi (đổi giáo viên) không khớp query nên không thấy qua delta → đọc lại toàn bộ SCOPED_FULL_MS/lần; nút "Làm mới
    dữ liệu" đọc toàn bộ tối đa MANUAL_FULL_MS/lần, các lần bấm khác chỉ hỏi phần thay đổi.
 
+   MÁY MỚI (29/12/2026): bản chụp dùng chung ở roster_snapshots, xem publishSnapshot() / readSnapshot().
+
    Mọi lần ghi students_roster trên máy này gọi invalidate() → lần đọc sau hỏi phần thay đổi
    (không đọc lại toàn bộ). Bản đệm cũ vẫn được dùng làm phương án cuối khi Firebase hết lượt
    đọc/mất mạng.
@@ -116,6 +118,7 @@
       students: mergeChanges(base.students, changes, keep),
       fullAt: base.fullAt,
       watermark: laterStamp(base.watermark || null, watermarkOf(changes)),
+      changed: changes.length,
     };
   }
 
@@ -197,6 +200,91 @@
     return { docs: part.docs, watermark: laterStamp(part.watermark, laterStamp(max, cap) === max ? cap : max) };
   }
 
+  // ── Bản chụp dùng chung giữa các MÁY Admin (29/12/2026) ──
+  // Bản đệm ở trên nằm trong từng trình duyệt: máy mới, trình duyệt khác, cửa sổ ẩn danh, bản quá 14 ngày đều đọc lại cả
+  // danh sách (~2.800 lượt). Nay máy nào vừa đọc toàn bộ thì cất danh sách thành vài document ở roster_snapshots; máy khác
+  // đọc các document đó rồi hỏi phần thay đổi kể từ mốc của bản chụp.
+  // Chỉ Admin đọc, ghi (firebase/firestore.rules). Không đọc được, thiếu phần hoặc hỏng: đọc toàn bộ như trước.
+  const SNAP_COL = 'roster_snapshots';
+  const SNAP_DELETED = 'da-xoa';
+  const SNAP_CHARS = 300000; // tối đa 3 byte mỗi ký tự → dưới trần 1 MiB của một document
+  const SNAP_MAX_DOCS = 20;
+  const SNAP_REFRESH_AT = 300; // phần thay đổi kể từ bản chụp nhiều hơn mức này → chụp lại
+  const snapOff = () => !!(global.EduBackend && global.EduBackend.rosterDeltaSync === false);
+  const snapCol = () => global.EduFirebase.db.collection(SNAP_COL);
+
+  function splitText(text, size) {
+    const parts = [];
+    for (let i = 0; i < text.length;) {
+      let end = Math.min(text.length, i + size);
+      const c = text.charCodeAt(end - 1);
+      if (end < text.length && c >= 0xd800 && c <= 0xdbff) end--; // không cắt đôi một ký tự ghép
+      parts.push(text.slice(i, end));
+      i = end;
+    }
+    return parts;
+  }
+
+  /** Cất danh sách ĐANG HỌC cho máy khác. entry: { students, fullAt, watermark }. Không ném lỗi: hỏng thì máy khác đọc như trước. */
+  async function publishSnapshot(entry) {
+    if (snapOff() || !entry || !Array.isArray(entry.students) || !entry.students.length || !entry.fullAt) return false;
+    try {
+      const parts = splitText(JSON.stringify(entry.students), SNAP_CHARS);
+      if (parts.length > SNAP_MAX_DOCS - 2) return false;
+      const gen = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      const batch = global.EduFirebase.db.batch(); // cả lô vào cùng lúc: máy khác không thấy bản nửa cũ nửa mới
+      parts.forEach((data, i) => batch.set(snapCol().doc('phan-' + i), {
+        gen, i, n: parts.length, count: entry.students.length, fullAt: entry.fullAt, watermark: entry.watermark || null, data,
+      }));
+      await batch.commit();
+      return true;
+    } catch (err) {
+      console.warn('[EduRosterCache] Chưa cất được bản chụp danh sách:', err.message);
+      return false;
+    }
+  }
+
+  /** Bản chụp mới nhất → nền { students, fullAt, watermark } cho deltaFrom(), hoặc null (nơi gọi đọc toàn bộ). */
+  async function readSnapshot() {
+    if (snapOff()) return null;
+    try {
+      const snap = await snapCol().limit(SNAP_MAX_DOCS).get();
+      if (snap.metadata && snap.metadata.fromCache) return null;
+      if (global.EduFirebase.countSnap) global.EduFirebase.countSnap('roster_snapshots (bản chụp danh sách)', snap);
+      const docs = new Map(snap.docs.map((d) => [d.id, d.data()]));
+      const head = docs.get('phan-0');
+      if (!head || !head.fullAt || Date.now() - head.fullAt >= FULL_RESYNC_MS) return null;
+      let text = '';
+      for (let i = 0; i < head.n; i++) {
+        const part = docs.get('phan-' + i);
+        if (!part || part.gen !== head.gen) return null;
+        text += part.data;
+      }
+      const students = JSON.parse(text);
+      if (!Array.isArray(students) || students.length !== head.count) return null;
+      // Xoá hẳn không để lại dấu cho phần thay đổi nên phải bỏ ở đây. Xoá rồi thêm lại: updatedAt mới hơn dấu xoá → giữ.
+      const gone = (docs.get(SNAP_DELETED) || {}).ids || {};
+      const kept = students.filter((s) => {
+        const at = gone[s.id];
+        const st = stampOf(s.updatedAt);
+        return !at || !!(st && st[0] * 1000 > at);
+      });
+      return { students: kept, fullAt: head.fullAt, watermark: head.watermark || null };
+    } catch (err) {
+      return null;
+    }
+  }
+
+  /** Admin vừa xoá hẳn 1 học sinh: ghi dấu để máy dùng bản chụp cũng bỏ em đó (1 lượt ghi). */
+  async function markDeleted(id) {
+    if (snapOff()) return;
+    try {
+      await snapCol().doc(SNAP_DELETED).set({ ids: { [id]: Date.now() } }, { merge: true });
+    } catch (err) {
+      console.warn('[EduRosterCache] Chưa ghi được dấu xoá vào bản chụp:', err.message);
+    }
+  }
+
   function readAll() {
     return pagedRead('active', () => global.EduFirebase.db.collection('students_roster').where('status', '==', 'active'),
       'students_roster (đang học, bản đệm chung)');
@@ -228,10 +316,18 @@
       if (curUsable && !wasDirty && Date.now() - (cur.cachedAt || 0) < maxAgeMs) return cur.students;
       try {
         let entry = await deltaFrom(curUsable ? cur : null, isActive);
+        let share = false;
+        if (!entry) {
+          entry = await deltaFrom(await readSnapshot(), isActive);
+          share = !!entry && entry.changed > SNAP_REFRESH_AT;
+        }
         if (!entry) {
           const full = await readAll();
           entry = { students: full.docs, fullAt: Date.now(), watermark: full.watermark };
+          share = true;
         }
+        delete entry.changed;
+        if (share) publishSnapshot(entry); // chạy nền, trang không phải chờ
         entry.cachedAt = Date.now();
         dirty = false;
         await save(entry);
@@ -258,8 +354,9 @@
   async function seedAllStatuses() {
     if (global.EduBackend && global.EduBackend.rosterDeltaSync === false) return null;
     const C = cache();
-    const hit = C ? await C.getAsync(ROSTER_KEY, true, /* allowStale */ true) : null;
-    if (!hit || !Array.isArray(hit.students) || !hit.fullAt || Date.now() - hit.fullAt >= FULL_RESYNC_MS) return null;
+    let hit = C ? await C.getAsync(ROSTER_KEY, true, /* allowStale */ true) : null;
+    if (!hit || !Array.isArray(hit.students) || !hit.fullAt || Date.now() - hit.fullAt >= FULL_RESYNC_MS) hit = await readSnapshot();
+    if (!hit) return null;
     try {
       const snap = await global.EduFirebase.db.collection('students_roster').where('status', '!=', 'active').limit(10000).get();
       if (snap.metadata && snap.metadata.fromCache) return null;
@@ -335,6 +432,7 @@
   global.EduRosterCache = {
     activeAll, put, invalidate, stampRoster, deltaFrom, scopedRoster, seedAllStatuses, watermarkOf, alreadyStamped, resolveUnstamped,
     scopeKeyOf, scopedActiveFrom, seedScopedAllStatuses, SCOPED_KEYS, pagedRead,
+    publishSnapshot, readSnapshot, markDeleted,
     ROSTER_KEY, TTL_MS, FULL_RESYNC_MS, SCOPED_FULL_MS, MANUAL_FULL_MS,
   };
 })(window);

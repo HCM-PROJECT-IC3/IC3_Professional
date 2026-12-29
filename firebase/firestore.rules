@@ -297,6 +297,13 @@ service cloud.firestore {
       allow delete: if canDeleteRosterStudent();
     }
 
+    // Bản chụp danh sách đang học cho các máy Admin (js/services/roster-cache-service.js § publishSnapshot):
+    // máy mới đọc vài document thay cho cả students_roster. Gồm mọi trường nên chỉ Admin.
+    match /roster_snapshots/{docId} {
+      allow get, write: if isAdmin();
+      allow list: if request.query.limit <= 20 && isAdmin();
+    }
+
     match /students_roster/{studentId} {
       allow get: if canAccessRosterStudent();
       allow list: if request.query.limit <= 10000 && canAccessRosterStudent();

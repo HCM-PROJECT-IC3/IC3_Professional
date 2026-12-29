@@ -270,6 +270,8 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
         let base = !opts.full && window.EduDataCache
           ? await window.EduDataCache.getAsync(cacheKey, /* persist */ true, /* allowStale */ true)
           : null;
+        // Bản riêng đã quá hạn đọc toàn bộ: dựng lại nền từ bản đệm chung hoặc bản chụp của máy khác trước khi phải đọc hết
+        if (base && isAdmin && !opts.deltaOnly && Date.now() - (base.fullAt || 0) >= window.EduRosterCache.FULL_RESYNC_MS) base = null;
         // Admin chưa có bản đệm riêng của trang này nhưng máy đã đọc roster ở trang khác (Quản lý tài khoản, Dashboard...):
         // dựng nền từ bản đệm chung + HS đã nghỉ, khỏi đọc lại cả ~3.000 học sinh (07/11/2026).
         if (!base && !opts.full && isAdmin && window.EduRosterCache && window.EduRosterCache.seedAllStatuses) {
@@ -317,6 +319,8 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
       renderDataAge();
       // Admin vừa đọc toàn bộ → các trang quản lý khác khỏi đọc lại; Điều phối tải lại sau khi ghi → bỏ bản đệm chung
       if (isAdmin || forceRefresh) shareRoster();
+      // Vừa đọc toàn bộ → cất bản chụp để máy Admin khác khỏi đọc lại (vài lượt ghi)
+      if (isAdmin && !got.fromDelta) window.EduRosterCache.publishSnapshot({ students: state.students.filter((s) => s.status === 'active'), fullAt: state.fullAt, watermark: state.watermark });
 
       renderCourses();
       renderClasses();
@@ -1606,6 +1610,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
     if (!confirm(`Xoá học sinh "${student ? student.name : ''}" khỏi danh sách?`)) return;
     try {
       await window.EduRepositories.studentRoster.remove(id);
+      if (myProfile && myProfile.role === 'admin') window.EduRosterCache.markDeleted(id);
       logRosterChange('delete_student', id);
       toast('Đã xoá học sinh');
       dropOne('students', id);

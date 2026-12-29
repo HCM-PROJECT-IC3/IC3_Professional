@@ -102,6 +102,25 @@ describe('students_roster — chỉ đọc phần thay đổi (scopedRoster)', (
   });
 });
 
+describe('roster_snapshots — bản chụp danh sách, chỉ Admin', () => {
+  test('Admin ghi cả lô, đọc danh sách có giới hạn, ghi dấu xoá', async () => {
+    const f = db('admin1');
+    const b = writeBatch(f);
+    for (let i = 0; i < 3; i++) b.set(doc(f, 'roster_snapshots', 'phan-' + i), { gen: 'g', i, n: 3, count: 1, fullAt: 1, watermark: null, data: 'ệ'.repeat(300000) });
+    await assertSucceeds(b.commit());
+    await assertSucceeds(setDoc(doc(f, 'roster_snapshots', 'da-xoa'), { ids: { s1: 1 } }, { merge: true }));
+    await assertSucceeds(getDocs(query(collection(f, 'roster_snapshots'), limit(20))));
+    await assertFails(getDocs(collection(f, 'roster_snapshots')));
+  });
+  test('vai trò khác và khách: không đọc, không ghi', async () => {
+    for (const uid of ['coordA', 'schoolAdminA', 'teacherA', 'tcoord', null]) {
+      await assertFails(getDoc(doc(db(uid), 'roster_snapshots', 'phan-0')));
+      await assertFails(getDocs(query(collection(db(uid), 'roster_snapshots'), limit(20))));
+      await assertFails(setDoc(doc(db(uid), 'roster_snapshots', 'phan-0'), { data: '[]' }));
+    }
+  });
+});
+
 describe('students_roster — cách ly theo trường', () => {
   test('điều phối A: đọc học sinh trường A, không đọc trường B', async () => {
     await assertSucceeds(getDoc(doc(db('coordA'), 'students_roster', 's1')));

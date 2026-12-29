@@ -175,7 +175,7 @@ function newTab() { // 1 tab = bản nạp module riêng (biến trong module ri
 
   // activeAll đọc toàn bộ theo phần (F5 lúc Admin đang tải bản đệm chung)
   store.clear();
-  reads = 0; queries = 0; killAfter = 1;
+  reads = 0; queries = 0; killAfter = 2; // truy vấn 1: hỏi bản chụp dùng chung (chưa có), truy vấn 2: phần đầu của danh sách
   newTab().R.activeAll();
   await sleep(200);
   killAfter = Infinity;
