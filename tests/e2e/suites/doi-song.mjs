@@ -78,9 +78,10 @@ export default async function (ctx) {
     await p.evaluate(() => document.querySelector('.oq-o[data-o="3"]').click()); await sleep(120); await ctx.shot(p, 'doi-song-o-an-quan.png', { fullPage: false });
     await p.evaluate(() => document.querySelector('#arOaq [data-c="1"]').click());
     const t0 = Date.now(); let het = false;
-    while (Date.now() - t0 < 150000 && !het) { het = await p.evaluate(() => { const d = document.querySelector('#arOaq'), k = d.querySelector('[data-ket]'); if (d.querySelector('[data-lai]')) return true; const o = [...d.querySelectorAll('.oq-o:not(:disabled)')]; if (o.length) { if (k) k.click(); else { o[0].click(); d.querySelector('[data-c="1"]').click(); } } return !!d.querySelector('[data-lai]'); }); await sleep(250); }
-    const diem = await p.evaluate(() => [...document.querySelectorAll('.oq-diem span > b')].map((b) => +b.textContent));
-    check('chơi được tới lúc đếm điểm, tổng điểm hai bạn hợp lý, ván đầu trong ngày có 5 xu', het && diem[0] + diem[1] <= 70 && diem[0] + diem[1] >= 50 && (await ds(p)).oaq, diem);
+    while (Date.now() - t0 < 150000 && !het) { het = await p.evaluate(() => { const d = document.querySelector('#arOaq'), k = d.querySelector('[data-ket]'); if (d.querySelector('[data-lai]')) return true; const o = [...d.querySelectorAll('.oq-o:not(:disabled)')]; if (o.length) { if (k) { window.__conQuan = [...d.querySelectorAll('.oq-o.is-quan > b')].reduce((n, x) => n + (+x.textContent || 0), 0); k.click(); } else { o[0].click(); d.querySelector('[data-c="1"]').click(); } } return !!d.querySelector('[data-lai]'); }); await sleep(250); }
+    /* Đếm điểm sớm: phần còn trong 2 ô quan không tính cho ai (Lan đi ngẫu nhiên nên tổng có khi < 50). Cộng lại luôn đủ 70. */
+    const diem = await p.evaluate(() => [...document.querySelectorAll('.oq-diem span > b')].map((b) => +b.textContent).concat(window.__conQuan || 0));
+    check('chơi được tới lúc đếm điểm, tổng điểm hai bạn hợp lý, ván đầu trong ngày có 5 xu', het && diem[0] + diem[1] + diem[2] === 70 && (await ds(p)).oaq, diem);
     await p.evaluate(() => document.querySelector('#arOaq .sn-nut [data-dong]').click());
     check('chơi xong ván thì chuyện của Mia đi tiếp', await cho(p, () => document.querySelector('#arThe[open]'), 4000)); await p.close();
   }
