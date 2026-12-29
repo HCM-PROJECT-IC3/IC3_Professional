@@ -81,5 +81,26 @@
     };
   }
 
-  global.EduOverviewCore = { build };
+  /**
+   * Việc đang chờ Admin, đếm từ bản đệm trên máy (0 lượt đọc).
+   * users = bản đệm 'admin-users:delta' { users: [{ id, u }], checkedAt } · schools = bản đệm 'admin-schools:list' | null
+   * → { known, at, items: [{ n, text, href }] }
+   */
+  function adminTodo(users, schools) {
+    const list = users && Array.isArray(users.users) ? users.users.map((x) => x.u || {}) : null;
+    const items = [], add = (n, text, href) => { if (n) items.push({ n, text, href }); };
+    if (list) {
+      const waiting = (u) => u.role === 'teacher' && u.approved === false, none = (a) => !Array.isArray(a) || !a.length;
+      add(list.filter(waiting).length, 'tài khoản chờ duyệt', 'admin-users.html#pending');
+      add(list.filter((u) => (['coordinator', 'school_admin'].includes(u.role) && none(u.schools))
+        || (u.role === 'teacher' && !waiting(u) && (none(u.schools) || !u.teacherCode))).length, 'tài khoản thiếu trường hoặc mã NV', 'admin-users.html#issues');
+    }
+    if (Array.isArray(schools)) {
+      add(schools.filter((s) => s.status !== 'inactive' && (!String(s.phone || '').trim() || !String(s.contactName || '').trim())).length,
+        'trường thiếu điện thoại hoặc người liên hệ', 'admin-schools.html#contact');
+    }
+    return { known: !!list, at: list ? users.checkedAt || users.fullAt || 0 : 0, items };
+  }
+
+  global.EduOverviewCore = { build, adminTodo };
 })(typeof window !== 'undefined' ? window : globalThis);

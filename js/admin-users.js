@@ -458,6 +458,30 @@ window.EDU_ALLOWED_ROLES = ['admin'];
     ['student', 'Học sinh', (r) => r.u.role === 'student'],
   ];
 
+  // Mở thẳng một thẻ lọc bằng đường dẫn, vd admin-users.html#pending (thẻ "Việc cần xử lý" ở Tổng quan dùng).
+  if (TABS.some(([k]) => k === location.hash.slice(1))) F.tab = location.hash.slice(1);
+
+  /** Xuất danh sách ĐANG LỌC ra Excel, từ dữ liệu đã tải (0 lượt đọc). Email tạo từ số CCCD thì để trống: không đưa số CCCD ra file. */
+  function exportRows() {
+    return visibleRows().map((r) => {
+      const { doc, u } = r, teacher = u.role === 'teacher';
+      return [u.name || '', /@iigteacher\.local$/i.test(u.email || '') ? '' : u.email || '', roleLabel(u.role), isPending(u) ? 'Chờ duyệt' : 'Đang dùng',
+        (Array.isArray(u.schools) ? u.schools : []).join(', '), teacher ? classesOf(doc.id).map((c) => c.name || '?').sort(vi).join(', ') : '',
+        teacher ? u.teacherCode || '' : '', issuesOf(r).join(', ')];
+    });
+  }
+  document.getElementById('auExport').addEventListener('click', () => {
+    const rows = exportRows();
+    if (!rows.length) { toast('Không có tài khoản nào để xuất.'); return; }
+    if (!window.XLSX) { toast('Chưa tải xong phần xuất Excel, thử lại sau vài giây.'); return; }
+    const ws = XLSX.utils.aoa_to_sheet([['Họ tên', 'Email', 'Vai trò', 'Trạng thái', 'Trường được xem', 'Lớp đang dạy', 'Mã NV', 'Cần xử lý']].concat(rows));
+    ws['!cols'] = [24, 28, 20, 12, 36, 30, 12, 30].map((wch) => ({ wch }));
+    const wb = XLSX.utils.book_new(), d = new Date(), p = (n) => String(n).padStart(2, '0');
+    XLSX.utils.book_append_sheet(wb, ws, 'TaiKhoan');
+    XLSX.writeFile(wb, `tai-khoan-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.xlsx`);
+    toast(`Đã xuất ${rows.length} tài khoản`);
+  });
+
   function haystack({ doc, u }) {
     return plain([u.name, u.email, u.teacherCode, roleLabel(u.role), ...(u.schools || []), ...classesOf(doc.id).map((c) => c.name)].join(' '));
   }

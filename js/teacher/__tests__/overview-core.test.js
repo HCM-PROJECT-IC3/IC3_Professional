@@ -48,5 +48,12 @@ assertEq('Lịch giảng dạy: lịch tuần đúng thứ, có giờ, lớp ch�
   [['Thứ 3', '3A2', 'done', ''], ['Thứ 4', '6A4', 'tkb', '14:20–15:05'], ['Thứ 5', '3A2', 'planned', '07:30–08:05']]);
 assertEq('máy chưa có sổ lớp', [build([], 'Bảo', {}).hasData, build([], 'Bảo', {}).unmatched], [false, false]);
 
+// Việc cần xử lý của Admin
+var U = function (role, x) { return { id: 'x', u: Object.assign({ role: role, approved: true, schools: ['TH A'], teacherCode: 'M1' }, x) }; };
+var todo = O.adminTodo({ checkedAt: 5, users: [U('teacher', { approved: false, schools: [], teacherCode: '' }), U('teacher'), U('teacher', { teacherCode: '' }), U('coordinator', { schools: [] }), U('student', { schools: [] })] },
+  [{ status: 'active', phone: '1', contactName: 'A' }, { status: 'active', phone: '', contactName: 'A' }, { status: 'inactive' }]);
+assertEq('việc của Admin: chờ duyệt không đếm 2 lần, trường đã ngừng bỏ qua', [todo.known, todo.at, todo.items.map(function (x) { return x.n; })], [true, 5, [1, 2, 1]]);
+assertEq('chưa có bản đệm: nói chưa biết, không báo "hết việc"', O.adminTodo(null, null), { known: false, at: 0, items: [] });
+
 console.log(failures ? failures + ' FAIL' : 'Tất cả PASS');
 process.exit(failures ? 1 : 0);

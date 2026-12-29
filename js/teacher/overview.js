@@ -67,6 +67,25 @@
         : 'Tài khoản chưa được gán trường — nhờ Admin gán để thấy mã trường.'}</p>`;
     return `<section class="ov-card" id="ovSchoolCodes"><h3>Mã trường của tôi</h3>${body}</section>`;
   }
+  // Việc của Admin: đếm từ bản đệm mà trang Quản lý tài khoản và Danh mục trường đã lưu trên máy này. Không hỏi máy chủ.
+  let todo = null;
+  async function loadTodo() {
+    const C = global.EduDataCache;
+    if ((global.EduCurrentProfile || {}).role !== 'admin' || !C) return;
+    const [us, sc] = await Promise.all([C.getAsync('admin-users:delta', true), C.getAsync('admin-schools:list', false)]);
+    todo = global.EduOverviewCore.adminTodo(us, sc);
+    const old = document.getElementById('ovAdminTodo');
+    if (old) old.outerHTML = todoCard();
+  }
+  function todoCard() {
+    if ((global.EduCurrentProfile || {}).role !== 'admin') return '';
+    const t = todo, at = t && t.at ? new Date(t.at) : null;
+    const body = !t ? '<p class="ov-empty">Đang xem…</p>'
+      : !t.known ? '<p class="ov-empty">Mở Quản lý tài khoản một lần để có số liệu trên máy này.</p>'
+      : t.items.length ? `<ul class="ov-todo">${t.items.map((x) => `<li><a href="${x.href}"><b>${x.n}</b> ${esc(x.text)}</a></li>`).join('')}</ul>`
+      : '<p class="ov-empty">Không có việc nào đang chờ.</p>';
+    return `<section class="ov-card" id="ovAdminTodo"><h3>Việc cần xử lý</h3>${body}${at ? `<p class="ov-note">Theo lần mở Quản lý tài khoản lúc ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')} ngày ${dm(at)}.</p>` : ''}</section>`;
+  }
   async function copyText(btn) {
     const text = btn.dataset.copy, old = btn.textContent;
     try { await navigator.clipboard.writeText(text); }
@@ -143,7 +162,7 @@
       root.innerHTML = `${hello}<div class="ov-grid"><section class="ov-card ov-start"><h3>${r.unmatched ? 'Chưa thấy lớp mang tên của bạn' : 'Chưa có sổ lớp trên máy này'}</h3>
         <p>${r.unmatched ? 'Máy này đã đọc sổ lớp nhưng tên trên Sheet khác tên tài khoản. Mở Lịch dạy & điểm danh, thẻ Cài đặt, sửa "Tên của tôi".' : 'Mở Lịch dạy & điểm danh, bấm "Cập nhật tất cả" để đọc sổ lớp.'}</p>
         <a class="ov-go" href="so-dau-bai.html?view=dd" target="eduquiz-sodaubai">Mở Lịch dạy & điểm danh</a></section>${actions}
-        ${codeCard()}${schoolCards(global.EduSdbSources.listBooks(localStorage, me.uid))}</div>`;
+        ${todoCard()}${codeCard()}${schoolCards(global.EduSdbSources.listBooks(localStorage, me.uid))}</div>`;
       loadBooks();
       loadCodes();
       return;
@@ -159,6 +178,7 @@
       <div class="ov-grid">
         <section class="ov-card ov-week"><h3>Lịch tuần này</h3>${weekList(r.week)}</section>
         <div class="ov-side">
+          ${todoCard()}
           ${actions}
           ${codeCard()}
           <section class="ov-card"><h3>Học sinh cần chú ý${r.watch.length ? ` <small>${r.watch.length}</small>` : ''}</h3>
@@ -183,9 +203,10 @@
       if (cp) { copyText(cp); return; }
       const b = e.target.closest('[data-nav]'); if (b) document.getElementById(b.dataset.nav)?.click();
     });
-    document.getElementById('navOverview')?.addEventListener('click', render);
+    document.getElementById('navOverview')?.addEventListener('click', () => { render(); loadTodo(); });
     global.addEventListener('storage', (e) => { if (e.key === SOLOP || e.key === 'eduquiz_tkb_v2' || String(e.key).startsWith('sodaubai_v1')) render(); });
     render();
+    loadTodo();
     return read().hasData;
   }
 

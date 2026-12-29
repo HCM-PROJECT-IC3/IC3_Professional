@@ -639,3 +639,18 @@ body {
 .charts-grid, .watchlists-grid { grid-auto-flow: row dense; align-items: stretch; }
 .chart-card, .watchlist-card { display: flex; flex-direction: column; }
 .chart-card-body { flex: 1 1 auto; }
+
+/* ── 29/12/2026: thanh đi tới phần (js/section-nav.js) ── */
+.sec-nav { position: sticky; top: var(--topbar-h, 0px); z-index: 20; display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem 0; margin-bottom: .8rem; background: var(--bg) }
+.sec-nav[hidden], .sec-nav a[hidden] { display: none }
+.sec-nav a { display: inline-flex; align-items: center; min-height: 2.4rem; padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font-size: .88rem; font-weight: 700; text-decoration: none }
+.sec-nav a:hover { border-color: var(--purple); color: var(--purple-ink) }
+#tiOverview, #tiTools, #kpiGrid, #chartsGrid, #watchlistsGrid, #schoolCompareCard, #wrongQCard, #studentTableCard { scroll-margin-top: calc(var(--topbar-h, 0px) + 4.2rem) }
+#tiOverview:focus, #tiTools:focus, #kpiGrid:focus, #chartsGrid:focus, #watchlistsGrid:focus, #schoolCompareCard:focus, #wrongQCard:focus, #studentTableCard:focus { outline: none }
+@media (max-width: 720px) {
+  /* Điện thoại: thanh trên nhiều nút, cao gần 1/3 màn hình; để cả hai cuộn theo trang */
+  .topbar { position: static }
+  .sec-nav { position: static }
+  .sec-nav a { min-height: 2.75rem; font-size: 14px }
+  #tiOverview, #tiTools, #kpiGrid, #chartsGrid, #watchlistsGrid, #schoolCompareCard, #wrongQCard, #studentTableCard { scroll-margin-top: calc(var(--topbar-h, 0px) + .6rem) }
+}

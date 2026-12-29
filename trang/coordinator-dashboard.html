@@ -83,6 +83,11 @@
     <button type="button" class="btn btn-ghost" id="refreshDataBtn" title="Đọc lại dữ liệu mới nhất từ máy chủ (dữ liệu hiện đang cache tạm 3 phút để đỡ tốn băng thông)"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Làm mới dữ liệu</button>
   </div>
 
+  <!-- Nhảy nhanh tới từng phần: mục nào đang ẩn thì nút cũng ẩn (js/section-nav.js) -->
+  <nav class="sec-nav" id="secNav" aria-label="Đi tới phần" hidden>
+    <a href="#kpiGrid">Số liệu chính</a><a href="#chartsGrid">Biểu đồ</a><a href="#watchlistsGrid">Cần chú ý</a><a href="#schoolCompareCard">So sánh trường</a><a href="#wrongQCard">Câu hay sai</a><a href="#studentTableCard">Danh sách học sinh</a>
+  </nav>
+
   <div class="loading-note" id="loadingNote">Đang tải dữ liệu roster &amp; kết quả bài thi...</div>
   <!-- 1 nguồn lỗi (roster hoặc kết quả bài nộp) chỉ báo ở đây kèm nút thử lại đúng nguồn đó — phần còn lại vẫn hiện -->
   <div class="partial-note" id="partialNote" role="status" hidden></div>
@@ -346,6 +351,7 @@
 <script src="js/services/ai-service.js"></script>
 <script src="js/teacher/wrong-questions.js"></script>
 <script src="js/coordinator/dashboard.js"></script>
+<script src="js/section-nav.js"></script>
 <script src="js/motion.js"></script>
 
 <!-- Kệ sách 3D (modal) — dùng chung với Dashboard Giáo viên -->

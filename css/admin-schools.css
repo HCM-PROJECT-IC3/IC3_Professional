@@ -50,3 +50,16 @@
   .wrap { padding: 1rem }
   .kpi-row { grid-template-columns: 1fr 1fr }
 }
+
+/* ── 29/12/2026: tìm, lọc, dòng chưa lưu ── */
+.sc-bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .9rem }
+.sc-bar[hidden] { display: none }
+.sc-bar input { flex: 1 1 16rem; max-width: 26rem; min-height: 2.6rem; padding: .4rem .8rem; border: 1.5px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: .9rem }
+.sc-tabs { display: flex; flex-wrap: wrap; gap: .3rem }
+.sc-tabs button { min-height: 2.6rem; padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer }
+.sc-tabs button span { color: var(--muted); font-weight: 600 }
+.sc-tabs button[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: #fff }
+.sc-tabs button[aria-pressed="true"] span { color: #fff }
+.schools-table tr.is-draft td { background: var(--yellow-lt) }
+.schools-table tr.is-draft .school-name::after { content: 'Chưa lưu'; display: block; font-size: max(12px, .75rem); font-weight: 700; color: var(--text) }
+@media (max-width: 640px) { .sc-bar input, .sc-tabs button { font-size: 14px } .sc-bar input { max-width: none; flex-basis: 100% } }

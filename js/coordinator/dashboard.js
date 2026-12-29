@@ -155,13 +155,13 @@
     if (wait > 0) { toast(`Dữ liệu vừa được làm mới — bấm lại sau ${Math.ceil(wait / 1000)} giây.`); return; }
     markRefreshed();
     btn.disabled = true;
-    const oldLabel = btn.textContent;
+    const oldLabel = btn.innerHTML;
     btn.innerHTML = '<i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Đang tải...';
     try {
       if (await boot(true)) toast('Đã cập nhật dữ liệu mới nhất.');
     } finally {
       btn.disabled = false;
-      btn.textContent = oldLabel;
+      btn.innerHTML = oldLabel;
     }
   });
 

@@ -85,6 +85,11 @@
     <button type="button" class="btn btn-ghost" id="refreshDataBtn" title="Đọc lại dữ liệu mới nhất từ máy chủ (dữ liệu hiện đang cache tạm 3 phút để đỡ tốn băng thông)"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Làm mới dữ liệu</button>
   </div>
 
+  <!-- Nhảy nhanh tới từng phần: mục nào đang ẩn thì nút cũng ẩn (js/section-nav.js) -->
+  <nav class="sec-nav" id="secNav" aria-label="Đi tới phần" hidden>
+    <a href="#tiOverview">Tổng quan lớp</a><a href="#tiTools">Giao bài, chuyên cần</a><a href="#chartsGrid">Biểu đồ</a><a href="#watchlistsGrid">Cần chú ý</a><a href="#wrongQCard">Câu hay sai</a><a href="#studentTableCard">Danh sách học sinh</a>
+  </nav>
+
   <div class="loading-note" id="loadingNote">Đang tải dữ liệu học sinh &amp; kết quả bài thi của trường bạn...</div>
 
   <!-- ============ TỔNG QUAN LỚP + GIAO BÀI · SO SÁNH ĐỢT · CHUYÊN CẦN (js/teacher/insights.js — 0 lượt Firebase thêm) ============ -->
@@ -132,27 +137,27 @@
   <!-- ============ 6 LOẠI BIỂU ĐỒ (dùng lại nguyên js/coordinator/charts.js) ============ -->
   <div class="charts-grid" id="chartsGrid" hidden>
     <div class="chart-card">
-      <div class="chart-card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Điểm trung bình theo lớp (Bar)</div>
+      <div class="chart-card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Điểm TB theo lớp <small>lớp yếu nhất trước · vạch đạt 70%</small></div>
       <div class="chart-card-body"><canvas id="chartBar"></canvas></div>
     </div>
     <div class="chart-card">
-      <div class="chart-card-title"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Xu hướng điểm TB theo ngày (Line)</div>
+      <div class="chart-card-title"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> <span id="lineTitle">Điểm TB theo tuần</span> <small>rê chuột để xem số bài</small></div>
       <div class="chart-card-body"><canvas id="chartLine"></canvas></div>
     </div>
     <div class="chart-card">
-      <div class="chart-card-title"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Tỷ lệ Đạt / Chưa đạt (Pie)</div>
+      <div class="chart-card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Phân bố điểm <small id="bandsNote"></small></div>
       <div class="chart-card-body"><canvas id="chartPie"></canvas></div>
     </div>
     <div class="chart-card">
-      <div class="chart-card-title"><i class="fa-solid fa-circle-nodes" aria-hidden="true"></i> So sánh điểm TB giữa các lớp (Radar)</div>
+      <div class="chart-card-title"><i class="fa-solid fa-user-check" aria-hidden="true"></i> Học sinh đã làm bài theo lớp <small>% sĩ số · lớp ít nhất trước</small></div>
       <div class="chart-card-body"><canvas id="chartRadar"></canvas></div>
     </div>
     <div class="chart-card chart-card-wide">
-      <div class="chart-card-title"><i class="fa-solid fa-temperature-half" aria-hidden="true"></i> Ma trận điểm TB: Lớp × Bài thi (Heatmap)</div>
+      <div class="chart-card-title"><i class="fa-solid fa-temperature-half" aria-hidden="true"></i> Điểm TB: Lớp × Bài thi</div>
       <div class="chart-card-body" id="chartHeatmap"><div class="chart-empty">Chưa đủ dữ liệu.</div></div>
     </div>
     <div class="chart-card">
-      <div class="chart-card-title"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Tiến độ tổng quan (Progress)</div>
+      <div class="chart-card-title"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Tiến độ tổng quan</div>
       <div class="chart-card-body" id="chartProgress"></div>
     </div>
   </div>
@@ -366,6 +371,7 @@
 <script src="js/teacher/student-comment-core.js"></script>
 <script src="js/teacher/insights.js"></script>
 <script src="js/teacher/dashboard.js"></script>
+<script src="js/section-nav.js"></script>
 <script src="js/motion.js"></script>
 
 <!-- Kệ sách 3D (modal) — dùng chung với Dashboard Điều phối đào tạo -->

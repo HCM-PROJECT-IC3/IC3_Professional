@@ -23,6 +23,35 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 29/12/2026 — Trang quản trị và giáo viên: tìm nhanh hơn, tên biểu đồ đúng
+
+- Kết quả lớp của tôi: sửa tên bốn biểu đồ không khớp với hình (vd ghi "Tỷ lệ Đạt / Chưa đạt" nhưng hình là phân bố điểm).
+- Kết quả lớp của tôi, Tổng quan điều phối: thêm hàng nút đi tới từng phần. Trên điện thoại, thanh trên cùng cuộn theo trang, không che màn hình.
+- Tổng quan của Admin: thẻ **Việc cần xử lý** đếm tài khoản chờ duyệt, tài khoản thiếu trường hoặc mã NV, trường thiếu liên hệ. Bấm vào là tới đúng danh sách. Số liệu lấy từ lần mở Quản lý tài khoản gần nhất trên máy đó.
+- Quản lý tài khoản: nút **Xuất Excel** cho danh sách đang lọc. Email tạo từ số CCCD để trống trong file.
+- Danh mục trường: ô tìm, nút lọc Thiếu liên hệ, Chưa có học sinh, Đã ngừng. Dòng sửa chưa lưu được tô màu; đổi trạng thái trường khác không còn làm mất chữ đang gõ.
+- Không thêm lượt đọc Firestore hay lần gọi Apps Script.
+
+## 29/12/2026 — Lịch giảng dạy: hết tuần trùng, bảng gọn, tìm người dạy thay
+
+- Tuần bắc qua hai năm (28.12 - 2.1.2027) chỉ còn hiện một dòng trong ô chọn tuần. Lịch của hai bản được gộp, không mất dữ liệu.
+- Ô chọn tuần ghi rõ tuần trước, tuần này, tuần sau.
+- Tổng quan có **Bảng gọn**: mỗi giáo viên hai dòng Sáng, Chiều. Bỏ dấu tích để về bảng cũ, máy nhớ lựa chọn.
+- Nút **Dạy thay**: chọn giáo viên nghỉ, buổi và tiết. Web liệt kê người trống tiết đó, ưu tiên người đang ở cùng trường. Chép sẵn tin nhắn, người có quyền thì bấm Xếp để mở Sửa lịch đã điền sẵn.
+- Báo **trùng lớp** khi hai giáo viên cùng một lớp, cùng tiết. Giáo viên chỉ thấy chỗ trùng của mình.
+- "Chỉ hiện GV chưa có lịch" dùng được cả ở Tổng quan.
+- Tất cả tính trên lịch đã tải: không thêm lượt đọc Firestore hay lần gọi Apps Script.
+
+## 29/12/2026 — Đấu trường mượt hơn, bớt lượt đọc Firestore, báo cáo tuần trong Sheet
+
+- Đấu trường 3D: người ở xa dùng lưới thưa hơn, người ngoài khung hình không vẽ. Số tam giác còn khoảng một nửa. Máy yếu đã phải hạ mức hình thì 3 ngày sau vẫn bắt đầu ở mức đó.
+- Chuỗi đúng, rút thẻ, Gọi tên: viền sáng nhấp nháy vài lần rồi đứng yên, không chạy mãi.
+- Quản lý (Admin): mở trên máy mới hoặc trình duyệt khác không đọc lại cả danh sách học sinh nữa. Máy đọc trước cất một bản chụp, máy sau lấy bản đó và chỉ hỏi phần thay đổi. Đo thử với 2.800 em: từ 2.773 lượt còn 3 lượt.
+- Học sinh do Điều phối xoá hẳn có thể còn hiện ở máy Admin khác tới 14 ngày, như trước. Bấm Tải lại để thấy ngay.
+- Sheet: menu Công cụ IC3 → **Làm báo cáo tuần** tạo tab `BaoCaoTuan`: từng lớp so với tuần trước, em cần giúp, bài điểm thấp nhất. Không tốn lượt Firestore, web không gọi thêm.
+- Trang Tự học: sửa biểu tượng hiện thành emoji màu trên một số máy.
+- **Triển khai:** đẩy web, rồi publish `firebase/firestore.rules` (có thêm `roster_snapshots`). Chưa publish thì web đọc danh sách như cũ. Dán lại `apps/Code.gs` (bản 2026-12-29.3), Deploy → New version. Muốn báo cáo tự chạy mỗi tuần: Apps Script → Trình kích hoạt → Thêm, chọn hàm `baoCaoTuan`.
+
 ## 29/12/2026 — Danh sách học sinh: không ghi đè chéo trường
 
 - Lớp học: Điều phối, Quản trị trường chỉ thêm, sửa, xoá lớp của trường mình.

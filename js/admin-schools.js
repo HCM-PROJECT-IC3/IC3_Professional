@@ -45,6 +45,43 @@
   let allSchools = []; // bản đầy đủ danh mục (admin: = schools) — để lưu lại bản đệm sau khi sửa
   let studentCount = null; // { schoolId: số HS đang học } — chỉ Admin
 
+  // Chữ đang gõ mà chưa bấm Lưu: { schoolId: { field: value } }. Bảng vẽ lại (đổi trạng thái, lọc, đếm xong học sinh) không làm mất.
+  const drafts = {};
+  const F = { q: '', tab: 'all' };
+  const plain = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  const lacksContact = (s) => !(s.phone || '').trim() || !(s.contactName || '').trim();
+  const TABS = [
+    ['all', 'Tất cả', () => true],
+    ['contact', 'Thiếu liên hệ', lacksContact],
+    ['empty', 'Chưa có học sinh', (s) => !!studentCount && !studentCount[s.id]],
+    ['inactive', 'Đã ngừng', (s) => s.status === S.SCHOOL_STATUS.INACTIVE],
+  ];
+  if (TABS.some(([k]) => k === location.hash.slice(1))) F.tab = location.hash.slice(1);
+  const valueOf = (s, k) => (drafts[s.id] && k in drafts[s.id] ? drafts[s.id][k] : s[k] || '');
+  function visible() {
+    const tab = TABS.find((t) => t[0] === F.tab) || TABS[0], words = plain(F.q).split(/\s+/).filter(Boolean);
+    return schools.filter((s) => {
+      if (drafts[s.id]) return true; // dòng chưa lưu luôn hiện, khỏi quên
+      const h = plain([s.name, s.id, s.address, s.phone, s.contactName, s.note].join(' '));
+      return tab[2](s) && words.every((w) => h.includes(w));
+    });
+  }
+  function renderBar() {
+    document.getElementById('scBar').hidden = schools.length < 2;
+    document.getElementById('scTabs').innerHTML = TABS.map(([k, label, fn]) => {
+      const n = schools.filter(fn).length;
+      return !n && k !== 'all' && k !== F.tab ? '' : `<button type="button" data-tab="${k}" aria-pressed="${F.tab === k}">${label} <span>${n}</span></button>`;
+    }).join('');
+  }
+  function noteDraft(tr, inp) {
+    const id = tr.dataset.id, cur = schools.find((s) => s.id === id), k = inp.dataset.field;
+    const d = drafts[id] || (drafts[id] = {});
+    if (inp.value.trim() === (cur[k] || '')) delete d[k]; else d[k] = inp.value;
+    if (!Object.keys(d).length) delete drafts[id];
+    tr.classList.toggle('is-draft', !!drafts[id]);
+  }
+  window.addEventListener('beforeunload', (e) => { if (Object.keys(drafts).length) { e.preventDefault(); e.returnValue = ''; } });
+
   const isAdmin = () => profile && profile.role === 'admin';
 
   function logSchoolChange(schoolAction, schoolId, meta) {
@@ -72,6 +109,7 @@
 
   function render() {
     renderKpis();
+    renderBar();
     const tbody = document.getElementById('schoolRows');
     if (!schools.length) {
       tbody.innerHTML = `<tr><td colspan="9" class="empty-cell">${isAdmin()
@@ -79,7 +117,12 @@
         : 'Tài khoản chưa được gán trường nào — liên hệ Quản trị viên.'}</td></tr>`;
       return;
     }
-    tbody.innerHTML = schools.map((s) => {
+    const rows = visible();
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="9" class="empty-cell">Không có trường nào khớp. Bỏ bớt chữ tìm hoặc chọn "Tất cả".</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((s) => {
       const inactive = s.status === S.SCHOOL_STATUS.INACTIVE;
       const status = isAdmin()
         ? `<select class="statusSelect" aria-label="Trạng thái ${esc(s.name)}">
@@ -88,9 +131,9 @@
            </select>`
         : `<span class="badge ${inactive ? 'pending' : 'student'}">${inactive ? 'Ngừng' : 'Đang hoạt động'}</span>`;
       const count = studentCount ? (studentCount[s.id] || 0).toLocaleString('vi-VN') : '—';
-      const inputs = repo.INFO_FIELDS.map((k) => `<td><input class="infoInput" data-field="${k}" value="${esc(s[k])}"
+      const inputs = repo.INFO_FIELDS.map((k) => `<td><input class="infoInput" data-field="${k}" value="${esc(valueOf(s, k))}"
         maxlength="500" aria-label="${LABELS[k]} — ${esc(s.name)}" placeholder="${LABELS[k]}"></td>`).join('');
-      return `<tr data-id="${esc(s.id)}" class="${inactive ? 'is-inactive' : ''}">
+      return `<tr data-id="${esc(s.id)}" class="${inactive ? 'is-inactive' : ''}${drafts[s.id] ? ' is-draft' : ''}">
         <td class="school-name">${esc(s.name)}</td>
         <td><code>${esc(s.id)}</code></td>
         <td class="num">${count}</td>
@@ -99,6 +142,8 @@
         <td><button type="button" class="btn btn-ghost saveInfoBtn"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Lưu</button></td>
       </tr>`;
     }).join('');
+
+    tbody.querySelectorAll('.infoInput').forEach((inp) => inp.addEventListener('input', () => noteDraft(inp.closest('tr'), inp)));
 
     tbody.querySelectorAll('.saveInfoBtn').forEach((btn) => btn.addEventListener('click', async (e) => {
       const tr = e.target.closest('tr');
@@ -112,6 +157,9 @@
       try {
         await repo.updateInfo(id, info);
         changed.forEach((k) => { cur[k] = info[k]; });
+        delete drafts[id];
+        tr.classList.remove('is-draft');
+        renderBar();
         saveList(allSchools);
         logSchoolChange('update_info', id, { fields: changed });
         toast('Đã lưu thông tin trường');
@@ -193,6 +241,15 @@
       }
     }
   }
+
+  document.getElementById('scSearch').addEventListener('input', (e) => { F.q = e.target.value; render(); });
+  document.getElementById('scTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tab]');
+    if (!b) return;
+    F.tab = b.dataset.tab;
+    render();
+    document.querySelector(`#scTabs [data-tab="${F.tab}"]`)?.focus();
+  });
 
   window.addEventListener('edu:ready', ({ detail }) => {
     profile = detail.profile;
