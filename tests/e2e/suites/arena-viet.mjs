@@ -185,13 +185,15 @@ export default async function (ctx) {
   const watch = (slow) => p.evaluate(async (bad) => {
     const real = window.requestAnimationFrame; sessionStorage.clear(); document.body.classList.remove('is-lite');
     // Giả cả hai loại máy: đo nhịp thật thì máy CI chậm bị tính là máy yếu
-    let gio = 0; window.requestAnimationFrame = bad ? (f) => setTimeout(() => f(performance.now()), 60) : (f) => setTimeout(() => f(gio += 16), 4);
+    // Máy khoẻ: một đồng hồ chung cho mọi vòng vẽ, mỗi nhịp 16 ms, như trình duyệt thật
+    let gio = 0, cho = []; const nhip = bad ? 0 : setInterval(() => { gio += 16; cho.splice(0).forEach((f) => f(gio)); }, 4);
+    window.requestAnimationFrame = bad ? (f) => setTimeout(() => f(performance.now()), 60) : (f) => cho.push(f);
     const box = document.createElement('div'); box.style.cssText = 'width:900px;height:150px'; document.body.appendChild(box);
     EduArenaScene.mount(box, { mode: 'speed', players: [{ id: 'me', me: true, name: 'Bin', score: 0 }] });
     await new Promise((r) => setTimeout(r, 4600));
     const on = document.body.classList.contains('is-lite'), leaf = box.querySelector('.vn-drift');
     const out = { on, drift: !!leaf && getComputedStyle(leaf).display !== 'none', moving: document.getAnimations().filter((a) => a.effect.target && a.effect.target.closest && a.effect.target.closest('.ar-sc-bg')).length };
-    window.requestAnimationFrame = real; EduArenaScene.clear(); box.remove(); document.body.classList.remove('is-lite'); sessionStorage.clear();
+    clearInterval(nhip); window.requestAnimationFrame = real; EduArenaScene.clear(); box.remove(); document.body.classList.remove('is-lite'); sessionStorage.clear();
     return out;
   }, slow);
   await p.evaluate(() => localStorage.setItem('eduquiz_arena_canh_v1', 'tet'));
