@@ -42,7 +42,7 @@ const DATA = {
     5: { morning: [], afternoon: [cell('6A2', MKH), cell('6A3', MKH)] },
   } } },
 };
-export const FAKE_SDK = `(function(){
+export const fakeSdk = (DATA) => `(function(){
   const DATA = ${JSON.stringify(DATA)};
   window.__reads = []; window.__writes = [];
   const ts = { toMillis: () => Date.now(), toDate: () => new Date(), seconds: Math.floor(Date.now() / 1000) };
@@ -75,6 +75,7 @@ export const FAKE_SDK = `(function(){
   fs.setLogLevel = () => {};
   window.firebase = { apps: [1], initializeApp() {}, firestore: fs, auth: () => ({ onAuthStateChanged() {}, currentUser: null, signOut: () => Promise.resolve() }) };
 })();`;
+export const FAKE_SDK = fakeSdk(DATA);
 export const AUTH = `window.EduAuth = { ROLE_LABEL: { admin: 'Quản trị viên' }, logoutUser: async () => {},
   onAuthReady(cb) { setTimeout(() => cb({ uid: 'u1', email: 'gv@example.test' }, { uid: 'u1', role: 'admin', approved: true, name: 'Trần Thị Thử', teacherCode: 'GV0001' }), 50); } };`;
 
@@ -133,8 +134,8 @@ export default async function ({ base, page, check, sleep, shot }) {
     document.body.click(); await new Promise((r) => setTimeout(r, 100));
     return { menus, loose, items, closed: !d.open, labels: [...document.querySelectorAll('.weekly-topbar-row .sidebar-group > label')].map((l) => getComputedStyle(l).position) };
   });
-  check('Thanh công cụ: Tuần mới + menu Nhập lịch + menu Xuất PDF (2 mục), bấm ra ngoài thì đóng; nhãn ô không bị che',
-    JSON.stringify(bar.menus) === '["Nhập lịch","Xuất PDF"]' && bar.loose.join() === 'Tuần mới' && bar.items.length === 2 && bar.closed && bar.labels.every((x) => x === 'absolute'), bar);
+  check('Thanh công cụ: Dạy thay, Tuần mới + menu Nhập lịch + menu Xuất PDF (2 mục), bấm ra ngoài thì đóng; nhãn ô không bị che',
+    JSON.stringify(bar.menus) === '["Nhập lịch","Xuất PDF"]' && bar.loose.join() === 'Dạy thay,Tuần mới' && bar.items.length === 2 && bar.closed && bar.labels.every((x) => x === 'absolute'), bar);
   // 2. Hộp sửa: ô tiết của buổi Soạn bài bị khoá, ghi rõ cả buổi; Nghỉ phép / Nghỉ lễ tách riêng
   await shot(p, 'lich-tong-quan.png');
   await p.evaluate(() => document.querySelector('#dashMatrixBody [data-edit-sched="GV0001"]').click());
@@ -326,7 +327,7 @@ export default async function ({ base, page, check, sleep, shot }) {
     return { menus: [...document.querySelectorAll('.sidebar-actions .act-menu')].filter(vis).length,
       btns: [...document.querySelectorAll('.sidebar-actions button')].filter(vis).map((b) => b.innerText.trim()) };
   });
-  check('Giáo viên: chỉ 1 nút "Nhập lịch của tôi từ Excel" (không menu 1 mục, không Xuất PDF / Tuần mới)', tv.menus === 0 && tv.btns.length === 1 && /Nhập lịch của tôi từ Excel/.test(tv.btns[0]), tv);
+  check('Giáo viên: chỉ có Dạy thay và "Nhập lịch của tôi từ Excel" (không menu 1 mục, không Xuất PDF / Tuần mới)', tv.menus === 0 && tv.btns.join() === 'Dạy thay,Nhập lịch của tôi từ Excel', tv);
   // Đổi tuần: bảng trượt vào từ đúng phía; vẽ lại cùng tuần thì đứng yên; giảm chuyển động thì tắt
   const truot = async () => t.evaluate(async () => {
     const goc = Element.prototype.animate, ra = []; Element.prototype.animate = function (k, o) { if (this.id === 'dashMatrixBody') ra.push(k[0].transform); return goc.call(this, k, o); };

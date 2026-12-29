@@ -332,7 +332,7 @@
         cached('weeks', () => window.EduRepositories.teachingWeek.listAll()),
       ]);
       state.teachers = teachers;
-      state.weeks = sortWeeks(weeks); // theo Thứ 2 thật (tuần lưu sai năm không nhảy xuống cuối)
+      state.weeks = sortWeeks(M.foldWrongYearWeeks(weeks)); // bản đệm cũ còn 2 dòng cho tuần vắt năm; theo Thứ 2 thật (tuần lưu sai năm không nhảy xuống cuối)
       renderTeacherTab();
       // renderWeekSelect() tự tải tuần khi vừa chọn tuần mặc định — trước đây dòng dưới
       // tải LẠI đúng tuần đó (lịch + TKB + giờ tiết bị đọc 2 lần mỗi lần mở trang).
@@ -828,7 +828,37 @@
     renderWeeklyTab();
   });
 
+  // ---- "Bảng gọn" ở Tổng quan: mỗi giáo viên 2 dòng (Sáng, Chiều), nhớ lựa chọn trên máy ----
+  const COMPACT_KEY = 'ts_dash_compact';
+  let compact = true;
+  try { compact = localStorage.getItem(COMPACT_KEY) !== '0'; } catch (e) { /* máy chặn lưu */ }
+  const compactChk = document.getElementById('dashCompactChk');
+  if (compactChk) {
+    compactChk.checked = compact;
+    compactChk.addEventListener('change', () => {
+      compact = compactChk.checked;
+      try { localStorage.setItem(COMPACT_KEY, compact ? '1' : '0'); } catch (e) { /* máy chặn lưu */ }
+      renderWeeklyTab();
+    });
+  }
+  const assistRow = (t) => ({ code: t.code, name: t.name, days: (state.schedulesByTeacher[t.code] || {}).days, tt: (state.timetablesByTeacher[t.code] || {}).days });
+  /** 1 ô của bảng gọn: mỗi lớp 1 nhãn "T1–2 4/3", dưới là trường. */
+  function compactCell(row, d, sessionKey, sess) {
+    const suffix = sess && sess.type ? (typeColorSuffix(sess.type) || 'prep') : 'main';
+    const list = window.EduModels.TeachingAssist.blocks(window.EduModels.TeachingAssist.cells(row, d, sessionKey));
+    const type = (sess && sess.type) || '';
+    if (!list.length) return type ? `<span class="dash-chip ${suffix}" title="${esc([type, sess.location].filter(Boolean).join(' · '))}">${esc(type)}</span>` : '<span class="dash-chip-off">—</span>';
+    const schools = [...new Set(list.map((b) => b.truong).filter(Boolean))];
+    return (type && type !== 'Dạy chính' ? `<span class="dash-c-type">${esc(type)}</span>` : '')
+      + list.map((b) => `<span class="dash-chip ${suffix}" title="${esc([type, 'Lớp ' + b.lop, b.truong].filter(Boolean).join(' · '))}"><i>T${b.from}${b.to > b.from ? '–' + b.to : ''}</i> ${esc(b.lop)}</span>`).join('')
+      + (schools.length ? `<span class="dash-c-school">${esc(schools.join(', '))}</span>` : '');
+  }
+
   function renderWeeklyTab() {
+    drawWeeklyTab();
+    window.dispatchEvent(new CustomEvent('edu:lich-tuan-ve')); // thanh trùng lớp (js/teaching-schedule-assist.js)
+  }
+  function drawWeeklyTab() {
     // Giáo viên giờ dùng CHUNG bảng "Tổng quan"/"Thẻ" nhiều GV với admin
     // (không còn chuyển sang khối riêng "Lịch của tôi"/renderMyWeekView()
     // nữa) — quyền sửa từng hàng bị khoá riêng ở canEditTeacherRow(), áp
@@ -869,6 +899,14 @@
         <span class="wk-progress-label"><b>${done}/${total}</b> giáo viên đã nhập lịch tuần này${missing ? ` · <b class="wk-progress-warn">${missing}</b> chưa nhập` : ' · đã đủ'}</span>` : '';
     }
 
+    // Lọc áp dụng cho cả Tổng quan (trước 29/12/2026 chỉ có tác dụng ở chế độ Thẻ). "Theo ngày" vốn chỉ liệt kê người có lịch.
+    const onlyMissingChk = document.getElementById('onlyMissingChk');
+    if (onlyMissingChk) onlyMissingChk.closest('label').hidden = state.viewMode === 'day';
+    if (compactChk) compactChk.closest('label').hidden = state.viewMode !== 'dashboard';
+    if (onlyMissingChk && onlyMissingChk.checked && state.viewMode !== 'day') {
+      teachers = teachers.filter((t) => !M.hasAnySchedule(daysOf(t)));
+    }
+
     if (state.viewMode === 'dashboard') {
       renderDashboardView(teachers, daysOf);
       return;
@@ -876,11 +914,6 @@
     if (state.viewMode === 'day') {
       renderDayView(teachers, daysOf);
       return;
-    }
-
-    const onlyMissingChk = document.getElementById('onlyMissingChk');
-    if (onlyMissingChk && onlyMissingChk.checked) {
-      teachers = teachers.filter((t) => !M.hasAnySchedule(daysOf(t)));
     }
 
     if (!teachers.length) {
@@ -1005,7 +1038,7 @@
     const tbody = document.getElementById('dashMatrixBody');
     const TTM = window.EduModels.TeachingTimetable;
     if (!teachers.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">Không có giáo viên khớp tìm kiếm.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">Không có giáo viên khớp tìm kiếm/bộ lọc.</td></tr>';
     } else {
       const sorted = [...teachers].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
       const rowsHtml = [];
@@ -1086,6 +1119,17 @@
           return;
         }
 
+        if (compact) {
+          const row = assistRow(t);
+          blocks.forEach((block, bi) => {
+            rowsHtml.push(`<tr class="${missingClass}${bi ? '' : teacherStartClass} dash-row-sess-${block.sessionKey}">`
+              + (bi ? '' : `<td class="dash-matrix-name-col" rowspan="${blocks.length}">${nameCellContent}</td>`)
+              + `<td class="dash-matrix-buoi-cell dash-sess-${block.sessionKey}">${block.sessionKey === 'morning' ? 'Sáng' : 'Chiều'}</td>`
+              + M.WEEKDAYS.map((d) => `<td class="dash-matrix-cell" data-day="${d}">${compactCell(row, d, block.sessionKey, (days[String(d)] || M.emptyDay())[block.sessionKey])}</td>`).join('') + '</tr>');
+          });
+          return;
+        }
+
         const totalRows = blocks.reduce((sum, b) => sum + b.periods.length, 0);
         let nameCellWritten = false;
         blocks.forEach((block, blockIdx) => {
@@ -1128,6 +1172,7 @@
           });
         });
       });
+      tbody.closest('table').classList.toggle('is-compact', compact);
       tbody.innerHTML = rowsHtml.join('');
       // Đổi tuần: bảng trượt vào từ phía của tuần đó (tuần sau từ phải, tuần trước từ trái). Vẽ lại cùng tuần thì đứng yên.
       const tuanCu = state.tuanDaVe, tuanMoi = state.currentWeekKey;
@@ -2795,4 +2840,16 @@
       if (pendingImport === imp) updateImportConfirmLabel();
     }
   });
+
+  // Cho js/teaching-schedule-assist.js (Dạy thay, trùng lớp): chỉ đọc dữ liệu tuần đang mở, sửa thì qua hộp Sửa lịch như thường.
+  window.EduTeachingScheduleUi = {
+    esc, toast, openSchedModal,
+    canEdit: canEditTeacherRow,
+    team: () => state.teachers.filter((t) => t.active !== false).map(assistRow),
+    weekKey: () => state.currentWeekKey,
+    weekLabel: () => { const w = state.weeks.find((x) => x.id === state.currentWeekKey); return (w && w.label) || state.currentWeekKey; },
+    myCode: () => (isTeacherRole() ? state.myTeacherCode : ''),
+    dateOf: (d) => dateForWeekdayLocal(state.currentWeekKey, d),
+    today: () => { const n = new Date().getDay(); return realKey(state.currentWeekKey) === M.todayWeekKey() && n ? n + 1 : null; },
+  };
 })();

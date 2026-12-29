@@ -1532,3 +1532,45 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   .dv-list { grid-template-columns: 1fr }
   .view-toggle-btn { font-size: 14px; padding: .45rem .7rem }
 }
+
+/* ── 29/12/2026: Tổng quan dạng gọn (2 dòng mỗi giáo viên), Dạy thay, trùng lớp ── */
+.chk-missing[hidden], .clash-bar[hidden] { display: none }
+.is-compact .dash-matrix-cell { min-width: 118px; padding: .35rem .4rem; vertical-align: top }
+.is-compact .dash-matrix-cell .dash-chip { margin-bottom: .2rem; gap: .35rem; padding: .28rem .4rem }
+.is-compact .dash-matrix-cell .dash-chip i { font-style: normal; font-weight: 600 }
+.dash-c-type, .dash-c-school { display: block; font-size: max(12px, .76rem); line-height: 1.3; color: #374151; overflow-wrap: anywhere }
+.dash-c-type { font-weight: 800; margin-bottom: .15rem }
+.is-compact .dash-matrix-avatar { width: 36px; height: 36px; font-size: .8rem }
+.is-compact .dash-matrix-name { font-size: .95rem }
+.is-compact .dash-matrix-name-actions { flex-direction: row }
+.is-compact .dash-matrix-teacher { flex-wrap: wrap; gap: .4rem .6rem }
+.is-compact .dash-matrix-stats { margin-top: .4rem }
+.is-compact .dash-matrix-stat-card { display: flex; align-items: baseline; justify-content: center; gap: .3rem; padding: .15rem .4rem }
+.is-compact .dash-matrix-stat-card b { font-size: 1rem }
+[data-theme="dark"] .dash-c-type, [data-theme="dark"] .dash-c-school { color: #1f2937 }
+
+.clash-bar { border: 1.5px solid var(--red); border-radius: var(--radius-sm); padding: .5rem .8rem; background: var(--card); font-size: .92rem }
+.clash-bar summary { cursor: pointer; font-weight: 700 }
+.clash-bar ul { margin: .4rem 0 .2rem; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .3rem }
+.clash-bar .link-btn { font-size: inherit }
+
+.sub-sessions { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .4rem }
+.sub-sess { display: flex; flex-direction: column; gap: .1rem; padding: .5rem .6rem; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--card); color: var(--text); font: inherit; font-size: .9rem; text-align: left; cursor: pointer }
+.sub-sess:hover { border-color: var(--purple) }
+.sub-sess.active { background: var(--purple); border-color: var(--purple); color: #fff }
+.sub-periods { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem }
+.sub-tiet { display: inline-flex; align-items: center; gap: .35rem; font-size: .92rem; min-height: 2rem; cursor: pointer }
+.sub-tiet input { width: 1.1rem; height: 1.1rem; accent-color: var(--purple) }
+.sub-count, .sub-empty { margin: 0; color: var(--muted); font-size: .92rem }
+.sub-list { display: flex; flex-direction: column; gap: .5rem }
+.sub-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: .5rem }
+.sub-who { flex: 1 1 15rem; min-width: 0; display: flex; flex-direction: column; gap: .1rem }
+.sub-who span { font-size: .92rem }
+.sub-who small { font-size: .85rem; color: var(--muted) }
+.sub-btns { display: flex; gap: .4rem; flex-wrap: wrap }
+@media (max-width: 700px) {
+  .clash-bar, .sub-sess, .sub-tiet, .sub-count, .sub-empty, .sub-who span, .sub-who small,
+  #subModalOverlay label, #subModalOverlay select, #subModalOverlay .btn { font-size: 14px }
+  .week-nav { flex-wrap: wrap; max-width: 100% }
+  .week-nav .form-input { flex: 1 1 0; min-width: 0 }
+}

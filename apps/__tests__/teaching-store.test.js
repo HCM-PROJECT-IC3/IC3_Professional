@@ -30,7 +30,7 @@ let fsGhi = 0, fsLoi = false, fsDoc = 0; const daGhi = [];
 const ghi = (c, id, d) => { if (fsLoi) throw Object.assign(new Error('Firestore lỗi'), { code: 'unavailable' }); fsGhi++; daGhi.push({ c, id, d: JSON.parse(JSON.stringify(d)) }); };
 const kho = {}; globalThis.localStorage = { getItem: (k) => (k in kho ? kho[k] : null), setItem: (k, v) => { kho[k] = String(v); } };
 const snap = (d) => ({ id: d[0], exists: true, data: () => JSON.parse(JSON.stringify(d[1])) });
-const col = (c) => { const q = { where: () => q, orderBy: () => q, limit: () => q, get: async () => { fsDoc++; return { metadata: {}, docs: Object.entries(FS[c]).map(snap) }; }, doc: (id) => ({ c, id, set: async (d) => ghi(c, id, d) }) }; return q; };
+const col = (c) => { const q = { where: () => q, orderBy: () => q, limit: () => q, get: async () => { fsDoc++; return { metadata: {}, docs: Object.entries(FS[c]).map(snap) }; }, doc: (id) => ({ c, id, get: async () => ({ id, exists: !!FS[c][id], data: () => FS[c][id] }), set: async (d) => ghi(c, id, d) }) }; return q; };
 
 globalThis.window = globalThis;
 globalThis.location = { search: '' };
@@ -131,6 +131,18 @@ globalThis.EduModels.TeachingSchedule.todayWeekKey = () => '2026-12-21';
   await luu('GV1__2026-12-21', lich('GV1', '2026-12-21', '6/8', 0));
   eq('teachingBackup: false → không ghi Firestore', daGhi.length, 0);
   delete globalThis.EduBackend.teachingBackup;
+
+  // ── Sheet còn dòng lưu ở mã sai năm (2027-12-28): ô chọn tuần 1 dòng, lịch hai nơi gộp lại ──
+  await globalThis.EduAppsScript.call('teachingWrite', { w: [
+    { k: 'tuan', id: '2027-12-28', data: { label: '28.12 - 2.1.2027' } },
+    { k: 'lich', id: 'GV3__2027-12-28', data: Object.assign(lich('GV3', '2027-12-28', '3/7', 0), { updatedAt: undefined }) },
+  ] });
+  eq('tuần vắt năm lưu 2 mã trên Sheet: chỉ 1 dòng', (await R.teachingWeek.listAll()).filter((x) => /12-28$/.test(x.id)).map((x) => x.id), ['2026-12-28']);
+  goi = [];
+  eq('… lịch ở cả 2 mã đều hiện, 1 lượt gọi', [(await R.teachingSchedule.listByWeek('2026-12-28')).map((d) => [d.teacherCode, d.weekKey, lop(d)]), goi.length], [[['GV2', '2026-12-28', '5/5'], ['GV3', '2026-12-28', '3/7']], 1]);
+  await luu('GV3__2026-12-28', { teacherCode: 'GV3', weekKey: '2026-12-28', days: { 3: { morning: buoi('9/9') } } });
+  const g3 = await R.teachingSchedule.getById('GV3__2026-12-28');
+  eq('… sửa 1 buổi: phần còn lại được chép sang mã đúng, không mất', [lop(g3), g3.days[3].morning.periods[0], !!g3.fromWrongKey], ['3/7', '9/9', false]);
 
   // ── Tab LichTuan: hàm LICHTUAN chạy trên đúng các dòng của tuần ──
   const tuanNay = gs.tabs.LichGiangDay.rows.filter((x) => x[1] === '2026-12-21');

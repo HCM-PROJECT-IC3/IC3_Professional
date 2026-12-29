@@ -88,10 +88,13 @@
     if (hit && Date.now() - hit.at < AHEAD_MS) return hit.p;
     return push(q);
   }
+  /** Tuần vắt năm (Thứ 2 từ 27 đến 31/12) có thể còn dòng lưu ở mã sai năm: hỏi cả hai trong cùng lượt gọi, rồi gộp như bản Firestore. */
+  const bothKeys = (weekKey) => { const wk = TS.rightYearKey(weekKey); return [wk, TS.wrongYearKey(wk)].filter(Boolean); };
+  const fold = (kind, rows) => (kind === 'tuan' ? TS.foldWrongYearWeeks(rows) : kind === 'gio' ? rows : TS.foldWrongYearRows(rows));
   /** Hỏi danh sách tuần → gần như chắc chắn hỏi tiếp lịch tuần này: lấy luôn trong cùng lượt gọi. */
   function lookAhead() {
-    const wk = TS.todayWeekKey();
-    [{ k: 'lich', g: wk }, { k: 'tkb', g: wk }, { k: 'gio', g: '-' }].forEach((q) => {
+    const wks = bothKeys(TS.todayWeekKey());
+    [...wks.map((g) => ({ k: 'lich', g })), ...wks.map((g) => ({ k: 'tkb', g })), { k: 'gio', g: '-' }].forEach((q) => {
       const k = JSON.stringify(q), p = push(q);
       ahead.set(k, { at: Date.now(), p });
       p.catch(() => ahead.delete(k)); // lỗi: câu hỏi thật sẽ hỏi lại
@@ -175,19 +178,22 @@
       if (where.length > 1 || (where.length && !weeks && !teachers) || (this.byWeek && !where.length)) {
         throw new Error('[Lịch trên Sheet] Chưa hỗ trợ truy vấn này: ' + JSON.stringify(where));
       }
-      const qs = weeks ? weeks.map((g) => ({ k: this.kind, g })) : teachers ? teachers.map((t) => ({ k: this.kind, t })) : [{ k: this.kind, g: '-' }];
+      const qs = weeks ? [...new Set([].concat(...weeks.map(bothKeys)))].map((g) => ({ k: this.kind, g })) : teachers ? teachers.map((t) => ({ k: this.kind, t })) : [{ k: this.kind, g: '-' }];
       if (this.kind === 'tuan') { lookAhead(); setTimeout(catchUp, 3000); }
-      const rows = [].concat(...await Promise.all(qs.map(ask)));
+      const rows = fold(this.kind, [].concat(...await Promise.all(qs.map(ask))));
       const by = o.orderBy;
       return by ? rows.sort((a, b) => (String(a[by] || '') < String(b[by] || '') ? -1 : 1)) : rows;
     }
     async listAll() { return (await this.list()).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); }
-    listByWeek(weekKey) { return this.list({ where: [['weekKey', '==', TS.rightYearKey(weekKey)]] }); }
+    listByWeek(weekKey) { return this.list({ where: [['weekKey', '==', weekKey]] }); }
     listByTeacher(teacherCode) { return this.list({ where: [['teacherCode', '==', teacherCode]], orderBy: 'weekKey' }); }
     /** Luôn hỏi máy chủ (không dùng bản đoán trước): nơi gọi dùng để biết máy khác vừa sửa chưa. */
     async getById(id) {
-      const rows = await push({ k: this.kind, g: this.byWeek ? String(id).split('__')[1] || '-' : '-' }, 'moi');
-      return rows.find((d) => d.id === id) || null;
+      const [code, week] = String(id).split('__');
+      const groups = this.byWeek ? bothKeys(week || '-') : ['-'];
+      const rows = fold(this.kind, [].concat(...await Promise.all(groups.map((g) => push({ k: this.kind, g }, 'moi')))));
+      const want = this.byWeek ? TS.scheduleDocId(code, groups[0]) : this.kind === 'tuan' ? TS.rightYearKey(id) : id;
+      return rows.find((d) => d.id === want) || null;
     }
     async commitItems(items) {
       const own = items.map((w) => Object.assign({}, w, { repo: this })), keys = own.map(keyOf);
@@ -205,7 +211,15 @@
       return n;
     }
     async createWithId(id, data) { await this.commitItems([{ id, data }]); return id; }
-    async upsert(id, data) { await this.commitItems([{ id, data, merge: true }]); }
+    async upsert(id, data) {
+      const [code, week] = String(id).split('__');
+      if (this.byWeek && bothKeys(week).length > 1) { // chép phần còn ở mã sai năm sang mã đúng, không để bản mới che mất
+        const wk = TS.rightYearKey(week);
+        data = global.EduTeachingWeekDocRepository.carryOver(await this.getById(id), data, wk);
+        id = TS.scheduleDocId(code, wk);
+      }
+      await this.commitItems([{ id, data, merge: true }]);
+    }
     async update(id, data) { await this.commitItems([{ id, data, merge: true }]); }
     invalidate() { /* bản đệm máy: EduScheduleReadCache.wrote() trong send() */ }
     col() { throw new Error('[Lịch trên Sheet] Không có collection Firestore; dùng EduBaseRepository.commitBatch().'); }

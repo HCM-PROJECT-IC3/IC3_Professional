@@ -367,7 +367,11 @@
   function weekOptionsHtml(weeks, keep, all) {
     const today = todayWeekKey();
     const list = all ? weeks : weekWindow(weeks, keep);
-    let html = list.map((w) => `<option value="${escW(w.id)}">${escW(w.label || w.id)}${mondayOfWeek(w.id, w.label) === today ? ' · tuần này' : ''}</option>`).join('');
+    const near = (w) => { // số tuần cách tuần này, tính theo ngày nên không lệch giờ
+      const n = Math.round((Date.parse(mondayOfWeek(w.id, w.label)) - Date.parse(today)) / 6048e5);
+      return n === 0 ? ' · tuần này' : n === -1 ? ' · tuần trước' : n === 1 ? ' · tuần sau' : '';
+    };
+    let html = list.map((w) => `<option value="${escW(w.id)}">${escW(w.label || w.id)}${near(w)}</option>`).join('');
     if (list.length < weeks.length) html += `<option value="${WEEK_ALL}">Xem tất cả ${weeks.length} tuần…</option>`;
     return html;
   }

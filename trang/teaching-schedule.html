@@ -87,7 +87,10 @@
 
           <label class="chk-missing"><input type="checkbox" id="onlyMissingChk"> Chỉ hiện GV chưa có lịch</label>
 
+          <label class="chk-missing" id="dashCompactLabel" title="Mỗi giáo viên 2 dòng, tiết liền nhau gộp lại. Bỏ tích để xem từng tiết."><input type="checkbox" id="dashCompactChk"> Bảng gọn</label>
+
           <div class="sidebar-actions">
+            <button type="button" class="btn btn-secondary" id="subBtn" title="Có người nghỉ: xem ai trống đúng tiết đó"><i class="fa-solid fa-user" aria-hidden="true"></i> Dạy thay</button>
             <button type="button" class="btn btn-secondary" id="newWeekBtn"><i class="fa-solid fa-clone" aria-hidden="true"></i> Tuần mới</button>
             <!-- Gọn: 2 cách nhập chung 1 menu, 2 kiểu PDF chung 1 menu (menu chỉ còn 1 mục thì thành nút thường — tidyMenus) -->
             <details class="act-menu">
@@ -112,6 +115,8 @@
         <div class="week-progress-bar force-hide" id="weekProgressBar"></div>
         <!-- Nhắc tuần mới: tuần này/tuần sau chưa tạo, GV chưa nhập lịch (renderWeekAlert, 0 lượt đọc thêm). -->
         <div class="week-alert force-hide" id="weekAlert" role="status"></div>
+        <!-- Hai giáo viên cùng một lớp, cùng tiết (js/teaching-schedule-assist.js, 0 lượt đọc thêm). -->
+        <div class="clash-bar" id="clashBar" hidden></div>
       </div>
 
       <div class="weekly-main">
@@ -701,6 +706,26 @@
   </div>
 </div>
 
+<!-- ============ MODAL: TÌM NGƯỜI DẠY THAY (js/teaching-schedule-assist.js) ============ -->
+<div class="modal-overlay" id="subModalOverlay">
+  <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="subTitle">
+    <div class="modal-header">
+      <h3 id="subTitle">Tìm người dạy thay</h3>
+      <button type="button" class="modal-close" data-sub-close aria-label="Đóng">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="subFrom">Giáo viên nghỉ</label>
+        <select id="subFrom" class="form-input"></select>
+      </div>
+      <div class="sub-sessions" id="subSessions" role="group" aria-label="Buổi cần dạy thay"></div>
+      <div class="sub-periods" id="subPeriods" role="group" aria-label="Tiết cần dạy thay"></div>
+      <div class="sub-list" id="subList" aria-live="polite"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-ghost" data-sub-close>Đóng</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <!-- Vai trò: admin toàn quyền; teacher xem cả đội, sửa lịch của mình; teaching_coordinator chỉ xem + Báo cáo + Hỗ trợ xăng xe. coordinator (Điều phối đào tạo) không vào trang này. Quyền thật do firestore.rules quyết định. -->
@@ -721,6 +746,7 @@
 <script src="js/ui/week-select.js"></script>
 <script src="js/repositories/teaching-schedule-repository.js"></script>
 <script src="js/models/teaching-timetable.model.js"></script>
+<script src="js/models/teaching-assist.model.js"></script>
 <script src="js/repositories/teaching-timetable-repository.js"></script>
 <script src="js/so-lop/tkb-source.js"></script>
 <script src="js/models/teaching-travel.model.js"></script>
@@ -768,6 +794,7 @@
 <script src="js/export/teaching-timetable-pdf.js"></script>
 
 <script src="js/teaching-schedule.js"></script>
+<script src="js/teaching-schedule-assist.js"></script>
 <script src="js/teaching-timetable.js"></script>
 <script src="js/teaching-timetable-import.js"></script>
 

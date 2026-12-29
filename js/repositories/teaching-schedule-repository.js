@@ -53,7 +53,10 @@
       const [code, week] = String(id).split('__');
       const wk = M.rightYearKey(week);
       if (!M.wrongYearKey(wk)) return super.upsert(id, data);
-      const old = await this.getById(id);
+      return super.upsert(M.scheduleDocId(code, wk), TeachingWeekDocRepository.carryOver(await this.getById(id), data, wk));
+    }
+    /** Phần sửa `data` + các buổi còn nằm ở bản mã sai năm `old` → dữ liệu ghi vào mã đúng `wk`. Dùng chung với kho Sheet. */
+    static carryOver(old, data, wk) {
       const days = Object.assign({}, data.days);
       if (old && old.fromWrongKey) {
         Object.keys(old.days || {}).forEach((d) => {
@@ -65,7 +68,7 @@
           days[d] = day;
         });
       }
-      return super.upsert(M.scheduleDocId(code, wk), Object.assign({}, data, { weekKey: wk }, data.days ? { days } : {}));
+      return Object.assign({}, data, { weekKey: wk }, data.days ? { days } : {});
     }
   }
   global.EduTeachingWeekDocRepository = TeachingWeekDocRepository;
