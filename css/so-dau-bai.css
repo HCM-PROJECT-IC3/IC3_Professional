@@ -3,7 +3,7 @@
    Sáng/tối theo công tắc chung (localStorage ic3_theme → html[data-theme], js/theme-inherit.js). */
 :root{
   --bg:#f3f5fc; --surface:#fff; --surface-2:#f8f9fd; --sunk:#eef0f9;
-  --ink:#1b2036; --ink-2:#4a5368; --ink-3:#6b7489;
+  --ink:#1b2036; --ink-2:#4a5368; --ink-3:#626b80;
   --line:#e1e6f4; --line-2:#c5cce3;
   --brand:#2f40b2; --brand-ink:#fff; --brand-soft:#eef0f9; --brand-hover:#26359a;
   --amber:#a14f05; --amber-soft:#fff6e3; --red:#c4271d; --red-soft:#fde8e7; --green:#147a48; --green-soft:#e4faee;

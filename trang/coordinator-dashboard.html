@@ -177,7 +177,7 @@
   <!-- ============ SO SÁNH GIỮA CÁC TRƯỜNG (chỉ hiện khi phạm vi có ≥ 2 trường — EduAnalytics.schoolComparison) ============ -->
   <div class="watchlist-card school-compare-card" id="schoolCompareCard" hidden>
     <div class="watchlist-title"><i class="fa-solid fa-school" aria-hidden="true"></i> So sánh giữa các trường <span class="watchlist-count" id="schoolCompareCount"></span></div>
-    <div class="table-scroll">
+    <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
       <table class="school-compare-table">
         <thead><tr><th>Trường</th><th>Học sinh</th><th>Đã làm bài</th><th>Tham gia</th><th>Lượt nộp</th><th>Điểm TB</th><th>Tỷ lệ đạt</th></tr></thead>
         <tbody id="schoolCompareRows"></tbody>
@@ -216,7 +216,7 @@
         <button type="button" class="btn btn-ghost" id="exportPdfBtn" title="Xuất báo cáo PDF (logo, header/footer, biểu đồ)"><i class="fa-solid fa-print" aria-hidden="true"></i> PDF</button>
       </div>
     </div>
-    <div class="table-scroll">
+    <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
       <table id="studentTable">
         <thead>
           <tr>

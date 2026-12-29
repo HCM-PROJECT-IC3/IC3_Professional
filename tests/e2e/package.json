@@ -8,6 +8,7 @@
     "ui-audit": "node ui-audit.mjs --strict"
   },
   "devDependencies": {
+    "axe-core": "4.14.1",
     "puppeteer-core": "23.11.1"
   }
 }

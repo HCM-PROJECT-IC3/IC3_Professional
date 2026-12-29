@@ -754,7 +754,7 @@
   // Chuyển "Tổng quan" ⇄ "Thẻ" — điều phối đào tạo cần thấy CẢ ĐỘI
   // cùng lúc (tổng quan) hoặc đọc/sửa chi tiết TỪNG giáo viên (thẻ).
   function setViewMode(mode) {
-    document.querySelectorAll('#viewToggle .view-toggle-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === mode));
+    document.querySelectorAll('#viewToggle .view-toggle-btn').forEach((b) => { const on = b.dataset.view === mode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
     state.viewMode = mode;
     document.getElementById('weeklyDashboard')?.classList.toggle('force-hide', mode !== 'dashboard');
     document.getElementById('weeklyCardsWrap')?.classList.toggle('force-hide', mode !== 'cards');

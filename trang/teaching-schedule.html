@@ -63,10 +63,10 @@
           <!-- Điều phối đào tạo cần TỔNG QUAN cả đội (18+ GV) hơn là xem
                từng người 1 — mặc định mở "Tổng quan" (ma trận), chuyển
                sang "Thẻ" khi cần đọc chi tiết/sửa lịch từng GV. -->
-          <div class="view-toggle" id="viewToggle" role="tablist">
-            <button type="button" class="view-toggle-btn active" data-view="dashboard"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Tổng quan</button>
-            <button type="button" class="view-toggle-btn" data-view="cards"><i class="fa-solid fa-id-card" aria-hidden="true"></i> Thẻ</button>
-            <button type="button" class="view-toggle-btn" data-view="day"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Theo ngày</button>
+          <div class="view-toggle" id="viewToggle" role="group" aria-label="Kiểu xem lịch">
+            <button type="button" class="view-toggle-btn active" aria-pressed="true" data-view="dashboard"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Tổng quan</button>
+            <button type="button" class="view-toggle-btn" aria-pressed="false" data-view="cards"><i class="fa-solid fa-id-card" aria-hidden="true"></i> Thẻ</button>
+            <button type="button" class="view-toggle-btn" aria-pressed="false" data-view="day"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Theo ngày</button>
           </div>
 
           <div class="sidebar-group">
@@ -188,7 +188,7 @@
         <span class="tt-legend-item"><span class="tt-level-badge tt-level-thcs">THCS</span> THCS · 45’/tiết</span>
         <span class="tt-legend-item tt-legend-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Giờ trong ô lệch với khung giờ đang áp dụng cho cả tuần</span>
       </div>
-      <div class="table-scroll">
+      <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
         <table class="tt-grid" id="ttGrid"></table>
       </div>
       <!-- Gợi ý Trường/Mã lớp khi gõ (loadSuggestions trong js/teaching-timetable.js), vẫn gõ tự do được. -->
@@ -212,7 +212,7 @@
       <div class="panel-toolbar-info"><span id="teacherCount">0</span> giáo viên</div>
       <button type="button" class="btn btn-primary push-right" id="addTeacherBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm giáo viên</button>
     </div>
-    <div class="table-scroll">
+    <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
       <table id="teachersTable">
         <thead><tr><th>Mã NV</th><th>Họ và tên</th><th>SĐT</th><th>Địa chỉ nhà</th><th>Trạng thái</th><th></th></tr></thead>
         <tbody id="teacherRows"><tr><td colspan="6" class="empty-cell">Đang tải...</td></tr></tbody>
@@ -266,7 +266,7 @@
         <h3><i class="fa-solid fa-calculator" aria-hidden="true"></i> Bảng tổng hợp (Pivot table) — Giáo viên × Loại hình phụ trách</h3>
         <span class="panel-toolbar-info">Đơn vị: số buổi (Sáng/Chiều)</span>
       </div>
-      <div class="table-scroll">
+      <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
         <table class="report-pivot" id="reportPivotTable">
           <thead><tr><th>Đang tải...</th></tr></thead>
           <tbody></tbody>
@@ -326,7 +326,7 @@
         <button type="button" class="btn btn-secondary" id="travelGmapsAllBtn"><i class="fa-solid fa-globe" aria-hidden="true"></i> Tính tất cả (miễn phí)</button>
         <span class="panel-toolbar-info">Cần địa chỉ nhà (tab "<i class="fa-solid fa-user" aria-hidden="true"></i> Giáo viên") — dùng bản đồ Google qua Apps Script, không cần API Key/thẻ ngân hàng (tối đa ~150 lượt tính/ngày/người)</span>
       </div>
-      <div class="table-scroll">
+      <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
         <table class="report-pivot" id="travelDistanceTable">
           <thead><tr><th>Giáo viên</th><th>Trường</th><th>Khoảng cách (km)</th><th></th></tr></thead>
           <tbody></tbody>
@@ -337,7 +337,7 @@
         <h3 id="travelResultTitle"><i class="fa-solid fa-car" aria-hidden="true"></i> Hỗ trợ xăng xe theo tuần</h3>
         <span class="panel-toolbar-info" id="travelRangeInfo"></span>
       </div>
-      <div class="table-scroll">
+      <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
         <table class="report-pivot" id="travelAllowanceTable">
           <thead><tr><th>Đang tải...</th></tr></thead>
           <tbody></tbody>

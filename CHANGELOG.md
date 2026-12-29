@@ -23,6 +23,38 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 29/12/2026 — Danh sách học sinh: không ghi đè chéo trường
+
+- Lớp học: Điều phối, Quản trị trường chỉ thêm, sửa, xoá lớp của trường mình.
+- Khoá học dùng chung mọi trường: chỉ Admin sửa, xoá. Nạp Excel vẫn tự tạo khoá học còn thiếu.
+- Điều phối, Quản trị trường chỉ sửa được học sinh đang thuộc trường mình.
+- Chuyển học sinh từ trường ngoài phạm vi về: nhờ Admin.
+- Nạp Excel dạng danh sách: hai trường trùng MSSV không còn ghi đè lên nhau. Học sinh đã nạp trước đây giữ nguyên.
+- **Triển khai:** đẩy web trước, rồi publish `firebase/firestore.rules`.
+
+## 29/12/2026 — Chữ rõ hơn, dùng được bằng bàn phím và máy đọc màn hình
+
+- Chữ nhạt màu được làm đậm hơn: nút Hỏi, thẻ bài đang chọn, link thầy cô ở sảnh, nút Nộp bài, Sổ đầu bài, trang quản lý, Gọi tên, Trang giáo viên.
+- Nút chỉ có hình (về trang chủ ở Đấu trường, Thế giới khối; xem trang học sinh ở trang quản lý) có tên cho máy đọc màn hình.
+- Bảng rộng và dải ảnh cuộn được bằng phím mũi tên.
+- Kiểm thử mới `tiep-can`: axe-core đo chuẩn WCAG 2.2 AA trên mọi trang, máy tính và điện thoại.
+
+## 29/12/2026 — Trang mới: Tự học Toán lớp 1 đến lớp 9
+
+- Trang `tu-hoc-toan.html`: mỗi lớp 8 bài trọng tâm, 72 bài, cùng 5 bước như trang Tin. Chưa phải toàn bộ sách giáo khoa.
+- Bước Thử cho em kéo hình: chấm tròn, đồng hồ, phân số, góc, hình hộp, đồ thị. Học lại một bài thì gặp câu mới.
+- Sảnh có nút **Tự học**: trong nhóm "Luyện thêm" (hiện khi em đã chọn tên). Nút hình ngôi nhà đưa em về sảnh.
+- Nút góc trái trên cùng đổi qua lại giữa Toán và Tin. Tiến độ hai môn lưu riêng trên máy, không gọi Firestore.
+
+## 29/12/2026 — Trang mới: Tự học Tin lớp 3 đến lớp 8
+
+- Trang `tu-hoc.html`: bấm ô lớp, chọn bài, học. Đủ 210 bài (mỗi lớp 35 bài), chữ to, không cần đăng nhập.
+- Mỗi bài có 5 bước: Đoán, Thử, Ghi nhớ, Tìm lỗi, Luyện. Câu sai có lời giải thích và được hỏi lại ở cuối.
+- Bước Thử cho em tự làm: rút dây mạng, sửa bảng tính, thử mật khẩu, xếp thứ tự gửi email, phân nhóm thiết bị...
+- Máy có giọng đọc tiếng Việt thì hiện nút Nghe. Có trang riêng cho bố mẹ, thầy cô.
+- Tiến độ chỉ lưu trên máy, xoá được.
+- Chi phí: 0 lượt Firestore, 0 lần gọi Apps Script.
+
 ## 29/12/2026 — Web tự kiểm tra file Excel lịch giảng dạy
 
 - Admin mở trang Lịch giảng dạy, web tự hỏi SharePoint xem file Excel có bản mới không. Có thì báo số buổi khác, bấm **Xem và cập nhật** để chọn mục cần lấy. Không bao giờ tự ghi.
@@ -109,6 +141,15 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 - Mỗi chuyện được một **bưu thiếp** chữ Việt và chữ Anh, có hình nhân vật của em. Lưu được thành ảnh ngay trên máy để gửi bạn bè; ảnh không có tên em.
 - **Ô ăn quan** chơi thật với Lan, đúng luật dân gian, không có câu hỏi. Mỗi ngày một ván có 5 xu.
 - 0 lượt Firebase, 0 lần gọi Apps Script: tất cả lưu ở hồ sơ biệt danh trên máy. Máy đặt giảm chuyển động thì mọi người đứng yên.
+
+## 28/12/2026 — Thư viện nhân vật: 3 người mẫu để duyệt
+
+- Trang mới `nhan-vat.html`: An, Mai và Cô Lan. Xoay mô hình, xem gần mặt, đổi 9 biểu cảm, 9 động tác, 2 bộ trang phục
+  và phụ kiện (cặp, khăn quàng, kính, sách, đồng hồ, thẻ). Máy không có card hình thì xem bằng ảnh 2D.
+- Mỗi người có khuôn mặt, kiểu tóc, vóc dáng riêng. Bài kiểm tra tự động báo lỗi nếu hai người gần trùng mặt.
+- Tải được file `.glb` và `.blend` ngay trên trang. Mỗi người có 3 mức chi tiết và bộ ảnh 2D nền trong ở `mo-hinh/`.
+- Sảnh và Đấu trường chưa đổi. Trang này chưa có link từ sảnh.
+- Chi phí: 0 lượt Firestore, 0 lần gọi Apps Script.
 
 ## 28/12/2026 — Trang chủ mở đúng bài của lớp, có robot Ram chỉ cách làm
 

@@ -77,7 +77,7 @@
 }
 #exam #timer-display { color: var(--text); }
 #exam .btn-submit-top {
-  background: var(--bad);
+  background: #c93a31;
   border: var(--line);
   box-shadow: var(--pop-sm);
   transition: transform .1s, box-shadow .1s;
@@ -1299,7 +1299,7 @@ html body #exam .option-btn.selected .option-marker { background: var(--pick-ink
 html body #exam :is(.tf-btn, .list-opt-btn):is(.selected, .selected-true, .selected-false) { animation: qp-chon .3s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes qp-chon { from { transform: scale(.82); } }
 #exam :is(.tf-row-num, .ordering-num, .match2col-num, .submit-left) { border: 0; border-radius: 5px; background: var(--chip); color: var(--text); }
-#exam .btn-submit-top { border-color: var(--bad); }
+#exam .btn-submit-top { border-color: #c93a31; }
 #exam .btn-submit-top .submit-left { background: rgba(0, 0, 0, .22); color: #fff; }
 [data-theme="dark"] #exam .btn-submit-top { background: #b53a32; border-color: #b53a32; }
 #exam .btn-next-primary, #exam .btn-next-primary:hover { background: var(--act) !important; border-color: var(--act) !important; color: #fff !important; font-weight: 700; }

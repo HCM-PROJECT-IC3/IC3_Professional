@@ -5,7 +5,7 @@
    ============================================================ */
 :root {
   --np-bg: #f3efe4; --np-paper: #fffdf7; --np-ink: #2d2416; --np-muted: #6f6450;
-  --np-accent: #d9472b; --np-accent-ink: #fff; --np-leaf: #4f8a3c; --np-line: #e2d8c2; --np-gold: #f2b632;
+  --np-accent: #d9472b; --np-accent-ink: #fff; --np-leaf: #437a32; --np-line: #e2d8c2; --np-gold: #f2b632;
   --np-display: 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
   --np-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
@@ -63,6 +63,7 @@ kbd { display: inline-block; padding: 0 .35rem; border-radius: 6px; background: 
 .np-go kbd { background: rgba(255,255,255,.22); }
 .np-go-sm { font-size: 1.1rem !important; padding: 6px 22px; }
 .np-add { border-radius: 999px; border: 2px solid var(--np-leaf); background: var(--np-leaf); color: #fff !important; padding: 8px 18px; }
+:root[data-theme="dark"] .np-add { color: #10240a !important; }
 
 /* ── Sân khấu ── */
 .np-stagewrap { position: relative; border-radius: 14px; overflow: hidden; background: #222; }

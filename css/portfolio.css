@@ -19,7 +19,7 @@
 :root {
   --gv-bg: #f3efe6;
   --gv-ink: #1a1a17;
-  --gv-muted: #766f60;
+  --gv-muted: #686153;
   --gv-accent: var(--purple, #2f40b2); /* navy IIG thật — xem css/theme.css */
   --gv-accent-lt: #e4e7f7;
 

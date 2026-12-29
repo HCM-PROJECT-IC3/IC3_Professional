@@ -48,7 +48,7 @@
       <div class="panel-toolbar-info"><span id="courseCount">0</span> khoá học</div>
       <button type="button" class="btn btn-primary" id="addCourseBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm khoá học</button>
     </div>
-    <div class="table-scroll">
+    <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
       <table>
         <thead><tr><th>Tên khoá học</th><th>Cấp học</th><th>Số lớp</th><th></th></tr></thead>
         <tbody id="courseRows"><tr><td colspan="4" class="empty-cell">Đang tải...</td></tr></tbody>
@@ -62,7 +62,7 @@
       <div class="panel-toolbar-info"><span id="classCount">0</span> lớp học</div>
       <button type="button" class="btn btn-primary" id="addClassBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm lớp học</button>
     </div>
-    <div class="table-scroll">
+    <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
       <table id="classesTable">
         <thead><tr><th>Tên lớp</th><th>Trường</th><th>Khoá học</th><th>Giáo viên phụ trách</th><th>Sĩ số</th><th></th></tr></thead>
         <tbody id="classRows"><tr><td colspan="6" class="empty-cell">Đang tải...</td></tr></tbody>
@@ -96,7 +96,7 @@
       Sau khi thêm/sửa/xoá/nạp Excel: Admin bấm <b>Cập nhật cho học sinh</b> — Apps Script đưa danh sách lên trang làm bài
       (học sinh thấy sau 1–2 phút). Điều phối đào tạo bấm <b>Xuất JSON</b> rồi gửi file cho Admin (file dùng chung cho mọi trường).
     </details>
-    <div class="table-scroll">
+    <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
       <table id="studentsRosterTable">
         <thead><tr><th>MSSV</th><th>Họ tên</th><th>Trường</th><th>Lớp</th><th>GV phụ trách</th><th>Trạng thái</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
         <tbody id="studentRows"><tr><td colspan="7" class="empty-cell">Đang tải...</td></tr></tbody>

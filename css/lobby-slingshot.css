@@ -358,7 +358,7 @@ body.ss-full #codeGate.ss-on {
 .ss-led { display: inline-flex; gap: .3rem; }
 .ss-led i { width: .5rem; height: .5rem; border-radius: 50%; background: #e8664f; }
 .ss-led i:nth-child(2) { background: #2f7fc4; } .ss-led i:nth-child(3) { background: #3f9a62; }
-.ss-teacher { margin: 0; font-size: 14px; color: #4f6f8f; }
+.ss-teacher { margin: 0; font-size: 14px; color: #3f5d7b; }
 .ss-kb-body { display: flex; gap: .4rem; align-items: stretch; }
 .ss-keys { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: .35rem; }
 .ss-key { height: 2.65rem; padding: 0; border: 0; border-radius: 9px; cursor: pointer; line-height: 1; font-family: inherit; background: #fff; color: #23313f; font-size: 16px; font-weight: 800;
