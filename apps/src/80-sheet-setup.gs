@@ -45,6 +45,7 @@ function sheetTabs_() {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('Công cụ IC3')
+    .addItem('Làm báo cáo tuần', 'baoCaoTuan')
     .addItem('Sắp xếp lại file', 'sapXepSheet')
     .addSeparator()
     .addItem('Hiện tab kỹ thuật', 'hienTabKyThuat')
@@ -101,7 +102,7 @@ function hideTechTabs_(ss) {
 
 /** Thứ tự: TongQuan, HuongDan, rồi theo sheetTabs_(). Tab lạ (thầy cô tự thêm) giữ nguyên, nằm sau. */
 function orderTabs_(ss) {
-  [SHEET_OVERVIEW, SHEET_TEACHING_VIEW, SHEET_GUIDE].concat(sheetTabs_().map(function (t) { return t.ten; }))
+  [SHEET_OVERVIEW, SHEET_WEEKLY, SHEET_TEACHING_VIEW, SHEET_GUIDE].concat(sheetTabs_().map(function (t) { return t.ten; }))
     .map(function (n) { return ss.getSheetByName(n); }).filter(Boolean)
     .forEach(function (s, i) {
       if (s.getIndex() === i + 1) return;
@@ -244,6 +245,7 @@ function buildGuide_(ss) {
   s.getRange('A2').setValue('Đừng đổi tên tab, tiêu đề cột hay chèn cột: web đọc theo đúng tên và vị trí.').setFontColor(S.muted);
   headStyle_(s.getRange('A4:E4').setValues([['Nhóm', 'Tab', 'Dùng để làm gì', 'Ai ghi', 'Tình trạng']]));
   const rows = [[SHEET_GROUPS.xem[0], SHEET_OVERVIEW, 'Số liệu chung, theo trường, theo lớp', 'Tự tính', 'Đang hiện']];
+  if (ss.getSheetByName(SHEET_WEEKLY)) rows.push([SHEET_GROUPS.xem[0], SHEET_WEEKLY, '7 ngày gần nhất: từng lớp, em cần giúp, bài điểm thấp', 'Menu Công cụ IC3 → Làm báo cáo tuần', 'Đang hiện']);
   if (ss.getSheetByName(SHEET_TEACHING_VIEW)) rows.push([SHEET_GROUPS.xem[0], SHEET_TEACHING_VIEW, 'Lịch giảng dạy cả đội, chọn tuần ở ô C2', 'Tự tính từ lịch trên web', 'Đang hiện']);
   sheetTabs_().forEach(function (t) {
     const tab = ss.getSheetByName(t.ten);
@@ -251,7 +253,8 @@ function buildGuide_(ss) {
   });
   s.getRange(5, 1, rows.length, 5).setValues(rows).setFontColor(S.text).setVerticalAlignment('middle');
   const tips = [
-    ['Xem tab đang ẩn', 'Menu Công cụ IC3 → Hiện tab kỹ thuật'],
+    ['Báo cáo tuần tự chạy', 'Apps Script → Trình kích hoạt → Thêm, chọn hàm baoCaoTuan, theo tuần'],
+    ['Xem tab đang ẩn','Menu Công cụ IC3 → Hiện tab kỹ thuật'],
     ['Xem cột đang ẩn', 'Bấm mũi tên giữa hai chữ cái tên cột'],
     ['Sửa lịch giảng dạy', 'Sửa ở web, trang Lịch giảng dạy. Tab ' + SHEET_TEACHING_VIEW + ' tự đổi theo'],
     ['Sửa danh sách lớp', 'Sửa ở web, trang Quản lý lớp. Sửa tay ở đây sẽ bị ghi đè'],

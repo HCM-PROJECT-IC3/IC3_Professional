@@ -31,7 +31,7 @@ function mkBook(init) {
       if (r < 1 || c < 1 || nr < 1 || nc < 1) throw new Error('vùng sai ' + p);
       const put = (i, j, v) => { while (st.rows.length < r + i) st.rows.push([]); st.rows[r + i - 1][c + j - 1] = v; st.writes++; };
       const o = {};
-      ['setBackground', 'setFontColor', 'setFontWeight', 'setFontSize', 'setHorizontalAlignment', 'setVerticalAlignment', 'setNumberFormat', 'setBorder', 'setWrapStrategy', 'setDataValidation']
+      ['setBackground', 'setFontColor', 'setFontWeight', 'setFontSize', 'setHorizontalAlignment', 'setVerticalAlignment', 'setNumberFormat', 'setNumberFormats', 'setBorder', 'setWrapStrategy', 'setDataValidation']
         .forEach((k) => { o[k] = () => R; });
       o.setValue = (v) => { put(0, 0, v); return R; };
       o.setValues = (v) => { if (v.length !== nr || v.some((x) => x.length !== nc)) throw new Error('setValues sai cỡ'); v.forEach((x, i) => x.forEach((y, j) => put(i, j, y))); return R; };
@@ -123,6 +123,34 @@ ctx.hienTabKyThuat();
 eq('hiện tab kỹ thuật', hidden(), []);
 ctx.anTabKyThuat();
 eq('ẩn lại', hidden(), ['DeGiaoVien', 'LichGiangDay', 'NhatKyHoatDong', 'ThongKe']);
+
+// Báo cáo tuần (56-weekly-report.gs)
+const DAY = 864e5, NOW = Date.now();
+const nop = (ten, lop, diem, ngay, bai = 'Bài 1', ok = true) => ({ studentName: ten, studentClass: lop, studentSchool: 'TH Thử', testName: bai, score: diem, submittedAtMs: NOW - ngay * DAY, integrityOk: ok });
+const bc = ctx.weeklyStats_([
+  nop('An', '3/11', 40, 1), nop('an ', '3/11', 30, 2, 'Bài 2'), nop('Bình', '3/11', 90, 3, 'Bài 1', false), nop('Chi', '3/2', 20, 1),
+  nop('An', '3/11', 60, 9), nop('An', '3/11', 99, 20), { ...nop('Lỗi', '3/11', 0, 1), submittedAtMs: null },
+], NOW);
+eq('tổng: 7 ngày, 7 ngày trước, số em (tên khác hoa/thường là một)', bc.tong, { bai: 4, truoc: 1, hs: 3, tb: 45, tbTruoc: 60, xem: 1 });
+eq('theo lớp: lớp 3/2 trước 3/11, chênh lệch, bài cần xem lại', bc.lop, [['TH Thử', '3/2', 1, 0, 1, 20, '', 0], ['TH Thử', '3/11', 3, 1, 2, 53.3, -6.7, 1]]);
+eq('cần giúp: từ 2 bài, TB dưới 50, kèm bài thấp nhất', bc.canGiup, [['TH Thử', '3/11', 'An', 2, 35, 'Bài 2']]);
+eq('bài ít lượt làm thì không xếp hạng', bc.baiKho, []);
+eq('bài khó: từ 5 lượt', ctx.weeklyStats_([10, 20, 60, 70, 40].map((d, i) => nop('Em ' + i, '4A', d, 1)), NOW).baiKho, [['Bài 1', 5, 40, '60%']]);
+eq('chưa có bài nào', ctx.weeklyStats_([], NOW).tong, { bai: 0, truoc: 0, hs: 0, tb: '', tbTruoc: '', xem: 0 });
+
+const docNhatKy = ctx.listResults_;
+let hoi;
+ctx.listResults_ = (p) => { hoi = p; return { truncated: false, rows: [nop('=An', '3/11', 40, 1), nop('=An', '3/11', 30, 2)] }; };
+ctx.baoCaoTuan();
+ctx.baoCaoTuan();
+ctx.listResults_ = docNhatKy;
+const bt = S('BaoCaoTuan').st.rows;
+eq('chỉ hỏi nhật ký 14 ngày', Math.round((Date.now() - hoi.sinceMs) / DAY), 14);
+eq('chạy 2 lần vẫn một tab, dữ liệu gốc không đổi', [order().filter((x) => x.startsWith('BaoCaoTuan')).length, snap() === before], [1, true]);
+eq('ghi đủ 3 bảng', bt.map((r) => r && r[0]).filter((x) => /^(Theo lớp|Học sinh cần giúp|Bài điểm thấp)/.test(x)).length, 3);
+eq('tên bắt đầu bằng "=" không thành công thức', bt.some((r) => r && r[2] === "'=An"), true);
+eq('sắp xếp lại: báo cáo nằm sau TongQuan, có trong HuongDan', [Array.from(ctx.sapXepSheet()), order().slice(0, 2), S('HuongDan').st.rows.some((r) => r[1] === 'BaoCaoTuan')], [[], ['TongQuan', 'BaoCaoTuan'], true]);
+
 ctx.onOpen();
 eq('mục menu nào cũng có hàm, tên không kết thúc bằng "_"', menu.filter((m) => typeof ctx[m] !== 'function' || /_$/.test(m)), []);
 
