@@ -23,6 +23,19 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 30/12/2026 — Đấu trường trên điện thoại: phím ảo, hết nháy, nhìn rộng, nhẹ hơn
+
+- Phím ảo trên điện thoại, máy tính bảng: nút tròn bên trái để đi (kéo hết cỡ thì chạy), nút bên phải làm việc ở gần: Hỏi, Vào, Chơi, Đố; không có gì gần thì vẫy tay. Vừa đi vừa kéo ngón kia để quay máy. Chạm xuống sân để đi vẫn dùng được. Tắt hoặc bật trong nút Thêm.
+- Đi bằng phím mà vướng bồn cây, rào thì em lách sang bên đi tiếp, không đứng kẹt.
+- Sân 3D có chiều sâu hơn: người có bóng đổ theo hướng nắng, nhà ở xa nhạt dần, em chạy thì máy quay lùi ra.
+- Điện thoại xoay ngang: khung sân vừa trọn màn, không phải cuộn.
+- Chạm vào sân không còn loé xanh cả khung (màu trình duyệt tự tô khi chạm). Qua cổng, mở Bản đồ buổi tối cũng không loé sáng.
+- Sân 3D trên màn hẹp: máy quay lùi xa và lên cao, em thấy khoảng 9 m bề ngang sân quanh mình (trước 4,5 m). Khung sân cao hơn, vẫn chừa đủ chỗ cho Việc của em và nút Bản đồ.
+- Bản đồ trên điện thoại nhìn từ trên xuống, thấy trọn trường; nhãn các chỗ không đè nhau, không bị cắt ở mép.
+- Tranh vẽ trên điện thoại cũng thấy sân rộng hơn khoảng 40%; chữ trên nhãn vẫn từ 14px.
+- Nhẹ máy: khung nhỏ vẽ ít tam giác hơn khoảng một phần ba, bóng người là vệt tròn dưới chân, người ở xa bỏ viền mực. Màn hình máy tính giữ nguyên hình như cũ.
+- Lời mời "Cài lên màn hình chính" không hiện ở Sân trường trên điện thoại nữa vì che nút Bản đồ; trang chủ vẫn mời.
+- Không thêm lượt gọi Firebase hay Apps Script nào.
 ## 29/12/2026 — Chữ rõ hơn ở mọi trang sau đăng nhập
 
 - Đo từng màn sau đăng nhập (tài khoản, trường, học sinh, kết quả, điều phối, Lịch giảng dạy, Sổ đầu bài, KPI Hub, Soạn đề, câu hỏi và hình ảnh, Gọi tên), nền sáng và tối, máy tính và điện thoại. Chữ đỏ, xanh, vàng, cam trước đây nhạt nay đủ đậm để đọc. Các ô chọn có tên cho máy đọc màn hình.

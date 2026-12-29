@@ -500,6 +500,91 @@ export default async function (ctx) {
     check('3D G3: không lỗi JS, không gọi Firebase', !p.errors.length && ![...p.external].some((h) => FIREBASE.test(h)), p.errors);
     await p.closeAll();
   }
+  // ── Điện thoại (30/12/2026): chạm không nháy, sân nhìn rộng, chữ vẫn đọc được, Bản đồ nhãn không đè nhau ──
+  const dtMo = async (rong, cao, q) => {
+    const p = await page({ width: rong, height: cao });
+    await p.setViewport({ width: rong, height: cao, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await mo(p, 50, { games: 3, sanNv: 'tv', tqXem: { lop: 1, tin: 1, tv: 1, tt: 1 } });
+    if (q) await p.goto(base + 'arena.html' + q, { waitUntil: 'domcontentloaded' });
+    return p;
+  };
+  /** Ngón tay thật trên phím ảo (CDP): kéo nút tròn theo hướng (x, y) tính bằng phần bán kính, giữ ms rồi nhả. */
+  const tayKeo = async (p, x, y, ms = 700) => {
+    const d = await p.evaluate(() => { const r = document.querySelector('[data-dia]').getBoundingClientRect(), S = EduArenaSan.state(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2, v: [S.x, S.y] }; });
+    const c = p._cdpTay || (p._cdpTay = await p.createCDPSession()), gui = (type, touchPoints) => c.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const vt = () => p.evaluate(() => { const S = EduArenaSan.state(); return [S.x, S.y]; });
+    await gui('touchStart', [{ x: d.x, y: d.y, id: 1 }]); await gui('touchMove', [{ x: d.x + d.r * x, y: d.y + d.r * y, id: 1 }]);
+    await sleep(ms); const giu = await vt(); await gui('touchEnd', []); await sleep(450);
+    const nha = await vt(); await sleep(350); const yen = await vt();
+    return { dx: giu[0] - d.v[0], dy: giu[1] - d.v[1], dung: Math.hypot(yen[0] - nha[0], yen[1] - nha[1]) < 1.5 };
+  };
+  {
+    const p = await dtMo(390, 844);
+    await p.evaluate(() => document.querySelector('.sn-loi-x')?.click());
+    const t0 = await p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), k = r('.sn-khung'), d = r('[data-dia]'), v = r('[data-tay]'), m = document.querySelector('.sn-tay-meo'); return { duoiTranh: d.top >= k.bottom - 1, dia: Math.round(d.width), viec: Math.round(Math.min(v.width, v.height)), chu: Math.min(...[document.querySelector('[data-tay]'), m].filter(Boolean).map((e) => parseFloat(getComputedStyle(e).fontSize))), meo: !!m }; });
+    check('phím ảo, Tranh vẽ: nằm dưới tranh (không che sân), to vừa ngón tay, chữ từ 14px, lần đầu có câu chỉ cách dùng', t0.duoiTranh && t0.dia >= 96 && t0.viec >= 48 && t0.chu >= 14 && t0.meo, t0);
+    const h2 = [await tayKeo(p, .7, 0), await tayKeo(p, -.7, 0), await tayKeo(p, 0, .7), await tayKeo(p, 0, -.7)];
+    check('phím ảo, Tranh vẽ: kéo bốn hướng em đi đúng bốn hướng, nhả tay là dừng', h2[0].dx > 10 && h2[1].dx < -10 && h2[2].dy > 4 && h2[3].dy < -4 && h2.every((h) => h.dung), h2);
+    const tat = await p.evaluate(async () => { document.querySelector('[data-tay-bat]').click(); const mat = !document.querySelector('.sn-tay'); document.querySelector('[data-tay-bat]').click(); return { mat, lai: !!document.querySelector('.sn-tay'), meo: !!document.querySelector('.sn-tay-meo') }; });
+    check('phím ảo: tắt, bật lại được trong menu Thêm; dùng rồi thì thôi nhắc', tat.mat && tat.lai && !tat.meo, tat);
+    const a = await p.evaluate(() => {
+      const mau = (q) => getComputedStyle(document.querySelector(q)).webkitTapHighlightColor, S = EduArenaSan.state();
+      return { mau: ['.sn-khung', '.sn-cho', '.sn-dat', 'button.sn-than', '[data-bd]'].map(mau), rong: Math.round(S.cw / S.sc), chu: [...document.querySelectorAll('.sn-den, .sn-nhan, .sn-bien, .sn-em .sn-ten')].map((e) => +(parseFloat(getComputedStyle(e).fontSize) * S.sc).toFixed(1)) };
+    });
+    check('điện thoại: chạm vào sân không bị trình duyệt tô màu (không nháy)', a.mau.every((m) => m === 'rgba(0, 0, 0, 0)'), a.mau);
+    check('điện thoại, Tranh vẽ: thấy ít nhất 450 đơn vị bề ngang sân (trước 335), chữ trên nhãn vẫn từ 14px', a.rong >= 450 && a.chu.length > 5 && Math.min(...a.chu) >= 13.9, a);
+    check('điện thoại: không tràn ngang, không lỗi JS', (await wide(p)) <= 0 && !p.errors.length, p.errors);
+    await p.closeAll();
+  }
+  if (ctx.co3d('3D điện thoại: sân rộng, nhẹ, Bản đồ gọn')) {
+    const p = await dtMo(390, 844, '?3d=1&canh=dong,toi,nang,khong');
+    await p.waitForFunction(() => { const b = document.getElementById('arSan'); return b && b.classList.contains('is-3d') && !b.classList.contains('is-cho3d'); }, { timeout: 90000, polling: 200 }).catch(() => {});
+    await sleep(1500);
+    const r = await p.evaluate(() => {
+      const M = EduArenaSan.may3(), E = EduSan3D, S = EduArenaSan.state(), x = E.X(S.x), z = E.Z(S.y), b = document.querySelector('.sn-duoi').getBoundingClientRect();
+      const net = M.cv.width; window.dispatchEvent(new Event('resize'));
+      return { met: +(M.w / (M.chieu(x + .5, 0, z).x - M.chieu(x - .5, 0, z).x)).toFixed(1), thua: !!M.emNv.thua, bong: M.emNv.luoi.some((l) => l.m.castShadow), nhe: M.nheMay, duoi: Math.round(b.bottom), cao: innerHeight, net: net === M.cv.width };
+    });
+    check('3D điện thoại: thấy ít nhất 8 m bề ngang sân quanh em (trước 4,5 m), thanh Việc của em và nút Bản đồ vẫn trong màn', r.met >= 8 && r.duoi <= r.cao, r);
+    check('3D điện thoại: chế độ nhẹ: em ở xa dùng lưới thưa, không vẽ lại bóng người', r.nhe && r.thua && !r.bong && r.net, r);
+    await p.evaluate(() => document.querySelector('.sn-loi-x')?.click());
+    const nut = await p.evaluate(() => { const b = document.querySelector('[data-tay]'); return { chu: b.innerText.trim(), day: b.getAttribute('aria-label') }; });
+    await p.evaluate(() => document.querySelector('[data-tay]').click()); await sleep(500);
+    const noi = await p.evaluate(() => !!document.querySelector('.sn-loi-x'));
+    check('phím ảo 3D: đứng cạnh cô thì nút bên phải ghi Hỏi, bấm là mở lời', nut.chu === 'Hỏi' && /^Hỏi /.test(nut.day) && noi, { nut, noi });
+    await p.evaluate(() => document.querySelector('.sn-loi-x')?.click());
+    const di = await tayKeo(p, .6, 0, 900), chay = await tayKeo(p, -1.1, 0, 900), xuong = await tayKeo(p, 0, .7), len = await tayKeo(p, 0, -.7);
+    check('phím ảo 3D: kéo đúng hướng theo mắt nhìn, nhả tay là dừng', di.dx > 15 && chay.dx < -15 && xuong.dy > 4 && len.dy < -4 && [di, chay, xuong, len].every((h) => h.dung), { di, chay, xuong, len });
+    check('phím ảo 3D: kéo hết cỡ thì chạy, nhanh hơn đi', -chay.dx > di.dx * 1.4, { di: di.dx, chay: chay.dx });
+    const k = await p.evaluate(() => { document.querySelector('.sn-loi-x')?.click(); const q = document.querySelector('.sn-khung').getBoundingClientRect(); const o = document.elementFromPoint(q.left + q.width * .8, q.top + q.height * .7); return [q.left + q.width * .8, q.top + q.height * .7, EduArenaSan.state().x, o && o.className]; });
+    await p.touchscreen.tap(k[0], k[1]);
+    check('3D điện thoại: chạm xuống sân thì em đi tới', await toi(p, (x0) => EduArenaSan.state().x > x0 + 20, k[2]), k);
+    await p.evaluate(() => document.querySelector('[data-bd]').click());
+    await p.waitForFunction(() => EduArenaSan.may3().b > .9995, { timeout: 15000, polling: 100 }).catch(() => {}); await sleep(300);
+    const bd = await p.evaluate(() => {
+      const q = document.querySelector('.sn-khung').getBoundingClientRect(), ds = [...document.querySelectorAll('.sn-dat :is(.sn-den, .sn-nhan, .sn-bien)')].filter((e) => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.textContent, e.getBoundingClientRect()]);
+      const hong = ds.filter(([, r2]) => r2.left < q.left || r2.right > q.right || r2.top < q.top || r2.bottom > q.bottom).map(([c]) => c + ' ra ngoài');
+      ds.forEach(([c, r1], i) => ds.slice(i + 1).forEach(([d, r2]) => { if (r1.left < r2.right - 1 && r2.left < r1.right - 1 && r1.top < r2.bottom - 1 && r2.top < r1.bottom - 1) hong.push(c + ' đè ' + d); }));
+      return { so: ds.length, hong };
+    });
+    check('3D điện thoại: Bản đồ hiện đủ nhãn các chỗ, không nhãn nào đè nhau hay lọt ra ngoài', bd.so >= 8 && !bd.hong.length, bd);
+    await shot(p, 'san-3d-dien-thoai-ban-do.png');
+    check('3D điện thoại: không lỗi JS, không gọi Firebase', !p.errors.length && ![...p.external].some((h) => FIREBASE.test(h)), p.errors);
+    await p.closeAll();
+  }
+  if (ctx.co3d('3D điện thoại xoay ngang: khung vừa màn, có phím ảo')) {
+    const p = await dtMo(844, 390, '?3d=1&canh=dong,sang,nang,khong');
+    await p.waitForFunction(() => { const b = document.getElementById('arSan'); return b && b.classList.contains('is-3d') && !b.classList.contains('is-cho3d'); }, { timeout: 90000, polling: 200 }).catch(() => {});
+    await sleep(1200);
+    const r = await p.evaluate(() => { const k = document.querySelector('.sn-khung').getBoundingClientRect(), d = document.querySelector('[data-dia]').getBoundingClientRect(), v = document.querySelector('[data-tay]').getBoundingClientRect(); return { day: Math.round(k.bottom), cao: innerHeight, trong: d.top >= k.top && d.bottom <= k.bottom + 6 && v.right <= k.right && d.left >= k.left }; });
+    check('điện thoại xoay ngang: khung sân và phím ảo nằm trọn trong màn', r.day <= r.cao && r.trong && (await wide(p)) <= 0 && !p.errors.length, { r, loi: p.errors });
+    await p.closeAll();
+  }
+  {
+    const p = await page({ width: 1280, height: 800 }); await mo(p, 50, { games: 3, sanNv: 'tv' });
+    check('máy tính (chuột): không hiện phím ảo, menu Thêm không có mục Phím ảo', await p.evaluate(() => !document.querySelector('.sn-tay, [data-tay-bat]')));
+    await p.closeAll();
+  }
   // ── G4: lớp nhập vai: cấp theo câu đúng và sao Hành trình, 7 nhánh = 7 vùng IC3, túi đồ, phòng mới ở khu sau (js/arena/arena-rpg.js) ──
   {
     const p = await page({ width: 390, height: 760 });

@@ -10,6 +10,10 @@
 /* ── Khung cảnh ── */
 .sn { margin-top: .6rem; }
 .sn-khung { position: relative; overflow: hidden; height: 380px; border: 1px solid var(--line); border-radius: 8px; background: #b9aa95; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: opacity .18s; }
+/* Chạm vào sân trên điện thoại: trình duyệt tự tô xanh cả khung (nháy như đèn). Tắt màu đó; bấm trúng đâu đã có vòng tròn dưới chân, chữ và tiếng. */
+.sn, .sn * { -webkit-tap-highlight-color: transparent; }
+.sn-khung, .sn-khung * { -webkit-touch-callout: none; }
+@media (hover: none) { .sn .sn-cho:hover, .sn.is-3d .sn-cho:hover { outline: 0; } .sn .sn-cho:focus-visible { outline: 3px solid #fff; } } /* màn cảm ứng: khung trắng không dính lại sau khi chạm */
 .sn.is-sang .sn-khung, .sn.is-den .sn-khung { opacity: 0; }
 /* Qua cổng, vào phòng: ống kính tiến về phía trước rồi mờ (--zt do js tính để tiến đúng về chỗ em); sang khu mới thì lùi nhẹ về chỗ */
 .sn-dat, .sn-lop { transition: scale .26s ease-in, translate .26s ease-in; }
@@ -65,6 +69,7 @@
 .sn:not(.is-ban) .sn-di { position: absolute; visibility: hidden; height: 0; overflow: hidden; padding: 0; border: 0; margin: 0; pointer-events: none; }
 .sn:not(.is-ban) .sn-cho.is-dich.is-toi .sn-den { opacity: 0; transition: opacity .2s; } /* tới gần chỗ cần đến: nút Enter trên đầu em thay cho dấu */
 .sn.is-ban .sn-gan { display: none; }
+.sn.co-gan:not(.is-ban) .sn-cho.is-gan .sn-nhan { opacity: 0; visibility: hidden; }
 /* Chỗ em vừa bấm trên sân: vòng elip nằm trên mặt đất, hiện ra một lần rồi đứng yên tới khi em tới */
 .sn-cham { position: absolute; z-index: 2; width: 40px; height: 14px; margin: -7px 0 0 -20px; border: 3px solid #fff2a8; border-radius: 50%; box-sizing: border-box; transform: scale(var(--s)); pointer-events: none; animation: sn-cham .35s ease-out 1 both; }
 /* Bụi dưới chân: một đốm nhạt phồng ra rồi tan (chỉ transform + opacity) */
@@ -273,7 +278,11 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @media (max-width: 700px) {
   .ar-body #arHome .ar-hero { flex-wrap: wrap; gap: .5rem; } .ar-body #arHome .ar-hero-main { display: contents; }
   .ar-body #arHome .ar-hero-main .ar-input { flex: 1; width: auto; min-width: 0; } .ar-body #arHome .ar-hero-main :is(.ar-hint, .ar-due) { order: 9; flex: 0 0 100%; }
-  .sn-den, .sn-bien { font-size: 18px; padding: 7px 13px; } .sn-do { font-size: 17px; padding: 8px 12px; }
+  .sn-den, .sn-bien { font-size: calc(17px * var(--bu, 1)); padding: 7px 13px; } .sn-do { font-size: calc(16px * var(--bu, 1)); padding: 8px 12px; }
+  /* --bu (arena-san.js co()): tranh thu nhỏ trên khung hẹp thì chữ phóng bù, vẫn từ 14px trở lên */
+  .sn-khung :is(.sn-nhan, .sn-bien.is-xay, .sn-khoa, .sn-mieng, .sn-hoi, .sn-ten) { font-size: calc(14px * var(--bu, 1)); } .sn-khung .sn-gan { font-size: calc(15px * var(--bu, 1)); max-width: calc(230px * var(--bu, 1)); } .sn-khung .sn-mieng { max-width: calc(190px * var(--bu, 1)); }
+  .sn.is-3d.is-ban .sn-dat :is(.sn-den, .sn-bien, .sn-nhan) { padding: 3px 8px 4px; font-size: 14px; animation: none; }
+  .sn.is-3d.is-ban .sn-dat :is(.sn-do, .sn-hoi) { display: none; } /* Bản đồ hẹp: chỉ để tên chỗ đến */
   .tu { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
   .sn-di { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -.8rem; padding: .5rem .8rem 0; } .sn-di::-webkit-scrollbar { display: none; } .sn-di-o { flex: none; }
   .tu-em { position: static; display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .2rem 1rem; align-items: center; text-align: left; } .tu-hinh { grid-row: 1 / span 4; height: 11rem; } .tu-hinh svg { width: 6rem; height: 9.8rem; } .tu-mua { justify-content: flex-start; margin: 0; }
@@ -313,6 +322,30 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .sn-mua { position: absolute; top: 8px; right: 10px; z-index: 4; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: #33404d; font: 600 .875rem/1.4 Inter, system-ui, sans-serif; pointer-events: none; }
 .sn-khung.is-toi .sn-mua { background: rgba(20, 30, 50, .82); color: #e8edf3; }
 
+/* ── Phím ảo trên điện thoại (arena-san.js tayHtml): nút có mép đáy dày như phím thật, bấm thì lún xuống. Cảnh 3D: nằm trên nền sân ở đáy khung;
+   Tranh vẽ: nằm ngay dưới tranh, không che ai. ── */
+.sn-tay { position: relative; z-index: 890; display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem; height: 124px; padding: 0 14px; box-sizing: border-box; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sn-tay > :is(.sn-dia, .sn-viec) { pointer-events: auto; touch-action: none; }
+.sn.is-3d .sn-tay { margin: -136px 0 calc(12px + .6rem); } .sn:not(.is-3d) .sn-tay { margin-top: .7rem; }
+.sn:is(.is-ban, .is-bay, .is-xuong, .is-cho3d) .sn-tay { visibility: hidden; } .sn.is-ban:not(.is-3d) .sn-tay { display: none; }
+.sn-dia { position: relative; flex: none; width: 116px; height: 116px; border: 2px solid #33404d; border-radius: 50%; background: rgba(255, 252, 245, .86); box-shadow: 0 5px 0 #33404d; }
+.sn-dia::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; } /* vùng chạm rộng hơn hình vẽ: đặt lệch ngón vẫn trúng */
+.sn-mui { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px; color: #66727e; pointer-events: none; } .sn-mui svg { display: block; }
+.sn-mui.is-len { transform: translateY(-43px); } .sn-mui.is-phai { transform: translateX(43px) rotate(90deg); } .sn-mui.is-xuong { transform: translateY(43px) rotate(180deg); } .sn-mui.is-trai { transform: translateX(-43px) rotate(-90deg); }
+.sn-mui.is-bam { color: #b3391f; }
+.sn-num { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -27px 0 0 -25px; border: 2px solid #33404d; border-radius: 50%; box-sizing: border-box; background: #ffd96b; box-shadow: 0 4px 0 #33404d; pointer-events: none; transition: transform .12s ease-out; }
+.sn-dia.is-giu .sn-num { transition: none; box-shadow: 0 1px 0 #33404d; margin-top: -24px; } .sn-dia.is-chay .sn-num { background: #f2935c; }
+.sn-viec { flex: none; display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: 12px; padding: 0 6px; border: 2px solid #33404d; border-radius: 50%; background: rgba(255, 252, 245, .92); color: #2b2118; box-shadow: 0 5px 0 #33404d; font: 700 16px/1.15 Inter, system-ui, sans-serif; cursor: pointer; }
+.sn-viec.is-co { background: #ffd96b; font-size: 19px; } .sn-viec:active { transform: translateY(4px); box-shadow: 0 1px 0 #33404d; } .sn-viec:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.sn-tay-meo { flex: 0 1 8.5rem; margin: 0 0 14px; padding: .4rem .6rem; border: 2px solid #33404d; border-radius: 6px; background: #fffcf5; color: #2b2118; font: 500 14px/1.35 Inter, system-ui, sans-serif; text-align: center; }
+.sn.co-tay:not(.is-ban) .sn-vaohang { bottom: 146px; }
+@media (max-width: 760px) { /* trong phòng: thẻ phòng lên đầu khung, chừa đáy khung cho phím ảo */
+  .sn.co-tay .sn-dangphong { inset: .5rem .5rem auto .5rem; } .sn.co-tay .sn-dangphong-the { padding: .5rem .7rem .6rem; }
+}
+@media (max-height: 520px) and (orientation: landscape) { .sn-tay-meo { display: none; } .sn-dia { width: 104px; height: 104px; } }
+@media (max-width: 345px) { .sn-dia { width: 104px; height: 104px; } .sn-tay-meo { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sn-num { transition: none; } }
+
 /* ── Sân trường 3D (js/arena/san3d): canvas nằm dưới, nút và nhãn do xep3() đặt lên đúng chỗ ── */
 .sn-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .sn.is-3d .sn-khung { touch-action: pan-y; background: #b9c8cf; }
@@ -321,6 +354,8 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .sn.is-3d .sn-than { width: 100%; transform: none !important; }
 .sn.is-3d .sn-cho:hover { outline: 2px solid rgba(255, 255, 255, .55); outline-offset: 0; }
 .sn-dung { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; margin: 0; background: #b9c8cf; color: #24343c; font: 600 16px/1.4 Inter, system-ui, sans-serif; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; pointer-events: none; }
+.sn.is-3d .sn-khung.is-toi, .sn-khung.is-toi .sn-dung { background: #17233a; color: #e8edf3; } /* buổi tối: nền chờ cũng tối, không loé trắng */
+.sn-dat .is-doi::after { display: none; } /* Bản đồ hẹp: nhãn dời xuống dưới thì bỏ mũi nhọn, khỏi chỉ sai chỗ */
 .sn.is-cho3d .sn-dung { opacity: 1; visibility: visible; transition: none; }
 .sn.is-cho3d .sn-dat { visibility: hidden; }
 
@@ -390,7 +425,7 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .sn-di-nhom + .sn-di-nhom { padding-left: 1.2rem; border-left: 1px solid var(--border, rgba(127, 140, 160, .35)); }
 @media (max-width: 700px) { .sn-di-nhom + .sn-di-nhom { padding-left: .8rem; } }
 /* Bản đồ lúc tối (12/2026): nhìn từ trên xuống gần như đen kịt → sáng hẳn lên cho dễ tìm chỗ (chỉ khi mở Bản đồ) */
-.is-ban .sn-khung.is-toi canvas { filter: brightness(1.75) saturate(1.1); }
+/* làm trong s3-may.js (mayQuay): sáng dần theo máy quay, không loé; đỡ một lượt lọc màu cho điện thoại */
 /* Nhà thể chất: lối sang Phòng thay đồ (12/2026) */
 .ntc-thay { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin: .9rem 0 0; padding: .7rem .9rem; border: 1px solid var(--line, #d8dee6); border-radius: 10px; color: var(--muted); font-size: .95rem; }
 /* Phòng thay đồ: góc phòng vẽ phẳng sau người mẫu (12/2026) */

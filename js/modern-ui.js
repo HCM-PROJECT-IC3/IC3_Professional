@@ -3,7 +3,7 @@
    • Cài lên màn hình chính: bắt sự kiện beforeinstallprompt của trình duyệt, hiện nút "Cài đặt"; bấm × thì 14 ngày sau mới hỏi lại.
    • Đấu trường (máy chiếu): khi phòng cả lớp (#arRoom) hoặc ván chơi (#arGame) mở → gỡ nút cài đặt, giữ màn hình
      không tự tắt (Screen Wake Lock), tự xin lại khi quay lại tab. Trình duyệt không hỗ trợ thì bỏ qua, không báo lỗi.
-   Không gọi mạng, không đụng Firebase. Không hiện nút cài đặt khi học sinh đang làm bài / đang chơi (#exam hiện, #arGame hoặc #arRoom không hidden). */
+   Không gọi mạng, không đụng Firebase. Không hiện nút cài đặt khi học sinh đang làm bài / đang chơi (#exam hiện, #arGame hoặc #arRoom không hidden), hay đang ở Sân trường trên điện thoại. */
 (function (global) {
   'use strict';
   var doc = global.document;
@@ -16,7 +16,10 @@
   function busy() {
     var exam = doc.getElementById('exam');
     if (exam && global.getComputedStyle(exam).display !== 'none') return true;
-    return shown('arGame') || shown('arRoom');
+    if (shown('arGame') || shown('arRoom')) return true;
+    /* Điện thoại đang ở Sân trường: viên thuốc che hàng nút Bản đồ dưới khung sân. Trang chủ vẫn hỏi cài. */
+    var home = doc.getElementById('arHome');
+    return !!(home && !home.hidden && home.dataset.role === 'san' && global.innerWidth <= 700);
   }
   function shown(id) {
     var el = doc.getElementById(id);

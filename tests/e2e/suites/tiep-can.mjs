@@ -42,9 +42,9 @@ export default async function ({ base, root, page, check, sleep }) {
       await p.evaluate(() => Promise.race([Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished)), new Promise((r) => setTimeout(r, 3000))]));
       await p.evaluate(AXE);
         const doLoi = () => p.evaluate(async (l, bo) => (await axe.run({ include: [document], exclude: bo }, { runOnly: l, resultTypes: ['violations'] })).violations.map((x) => `${x.id}: ${x.nodes.slice(0, 15).map((n) => `${n.target.join(' ')} (${((n.any[0] || n.all[0] || n.none[0])?.message || '').slice(0, 130)})`).join(' | ')}`), LUAT, NGOAI_LE);
-        // Sân trường có người đi lại, có lúc đứng trước một nút: chỉ tính lỗi còn nguyên luật đó sau 2 lần đo lại, cách nhau 3 giây
+        // Sân trường có người đi lại, có lúc đứng trước một nút: chỉ tính nút còn nguyên lỗi đó sau 2 lần đo lại, cách nhau 3 giây
         let loi = await doLoi();
-        for (let k = 0; k < 2 && loi.length && v.ten === 'arena.html'; k++) { await sleep(3000); const sau = new Set((await doLoi()).map((x) => x.split(':')[0])); loi = loi.filter((x) => sau.has(x.split(':')[0])); }
+        for (let k = 0; k < 2 && loi.length && v.ten === 'arena.html'; k++) { await sleep(3000); const sau = await doLoi(), nut = (x) => x.slice(x.indexOf(': ') + 2).split(' | ').map((n) => n.split(' (')[0]); loi = loi.filter((x) => { const y = sau.find((z) => z.split(':')[0] === x.split(':')[0]), co = new Set(y ? nut(y) : []); return nut(x).some((n) => co.has(n)); }); }
         if (loi.length) hong.push([[v.ten, v.w, v.nen, v.them].filter(Boolean).join(' '), ...loi]);
       } catch (e) { hong.push([v.ten, v.w, 'không đo được: ' + e.message.slice(0, 120)]); }
       await p.closeAll();

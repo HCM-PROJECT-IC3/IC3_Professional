@@ -191,6 +191,8 @@
 
   /** Mức vẽ máy này chịu được (0 đủ nét, 1, 2 nhẹ nhất). Nhớ 3 ngày để lần sau vào là êm ngay, khỏi giật vài giây rồi mới giảm; hết hạn thì thử lại mức đủ nét. */
   const KMUC = 'arena_muc_3d', HAN_MUC = 3 * 864e5;
+  /** Điện thoại, máy tính bảng nhỏ: màn cảm ứng, cạnh ngắn dưới 820px. */
+  S3.dienThoai = (() => { let k = null; return () => { if (k === null) { try { k = global.matchMedia('(pointer: coarse)').matches && Math.min(global.screen.width, global.screen.height) < 820; } catch (e) { k = false; } } return k; }; })();
   S3.mucNho = (v) => {
     try {
       if (v !== undefined) { localStorage.setItem(KMUC, JSON.stringify([v, Date.now()])); return v; }

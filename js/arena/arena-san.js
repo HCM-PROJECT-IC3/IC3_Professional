@@ -34,7 +34,7 @@
   // Đi mượt: tốc độ tối đa (đơn vị tranh/giây), gia tốc khi bắt đầu đi và hãm khi dừng (đơn vị/giây²), độ dài một nhịp bước
   const VMAX = 300, VCHAY = 480, TANG = 2600, HAM = 1900, BUOC = 23;
   // Camera góc nhìn thứ ba: phóng quanh em (máy tính / điện thoại), em đứng thấp trong khung để còn thấy mái ngói, ngọn cây, bầu trời
-  const ZOOM_PC = 1.2, ZOOM_DT = 1.15, MAT = .9;
+  const ZOOM_PC = 1.2, ZOOM_DT = 1, MAT = .9;
   // Lớp xa (trời, làng) trôi chậm hơn sân, lớp cận (cành lá sát mắt) trôi nhanh hơn: đi ngang là thấy chiều sâu
   const TROI_XA = .78, TROI_CAN = 1.4;
   let banMo = false; // đang mở Bản đồ (toàn cảnh)
@@ -135,6 +135,7 @@
   const dung3 = (x, y) => { const E = global.EduSan3D; return MB().diDuoc(E.X(x), E.Z(y), S.mo); };
   /** 3D: bước từ chỗ cũ (ox, oy) tới (nx, ny); vướng tường thì trượt dọc tường, không đi xuyên. */
   const buoc3 = (ox, oy, nx, ny) => (dung3(nx, ny) ? [nx, ny] : dung3(nx, oy) ? [nx, oy] : dung3(ox, ny) ? [ox, ny] : [ox, oy]);
+  const buocLach = (ox, oy, nx, ny) => (MB() ? buoc3(ox, oy, nx, ny) : [ghim(nx, 24, W - 24), ghim(ny, Y0, Y1)]);
   /** Nạp các phần 3D (tên file s3-*.js), dùng chung cho Tham quan phòng, Tủ đồ, sân trên màn chiếu. */
   const tai3D = (ds) => global.EduLazyLoad.loadScripts([TEP3[0]].concat(ds.flatMap((x) => (x === 'nguoi' ? ['dau', x] : [x])).map((x) => `js/arena/san3d/s3-${x}.js`))).then(() => global.EduSan3D);
   const TEP_ANH = ['nen', 'nguoi', 'anh'], GOC_PHONG = { w: 1600, h: 720, mat: [0, 8, 19], nhin: [0, 0, 5.1], goc: 34, net: .82 };
@@ -178,13 +179,14 @@
     const me = S;
     try {
       M3.S = S; S.ba = true;
-      M3.dat(S.khung, canh3());
+      M3.dat(S.khung, canh3()); if (!M3.C.daVe) box.classList.add('is-cho3d'); /* chờ khung hình đầu rồi mới hiện, không để lộ nền trống */
       M3.tien = M3.tienDich = 0; M3.tuDong = !/[?&]3d=1/.test(location.search); if (!M3.tuDong && M3.muc) { M3.muc = 0; M3.co(); } /* ?3d=1: luôn đủ nét */
     } catch (e) { console.warn('[Sân trường 3D]', e && e.message); bo3(); return; }
     S.xep = [...S.dat.querySelectorAll('.sn-cho, .sn-bien, .sn-nguoi')].map((el) => {
       const ai = el.querySelector('[data-ai]'), c = el.dataset.cho && S.cho.find((x) => x.id === el.dataset.cho);
       return { el, than: el.querySelector('.sn-than'), c: c || null, bien: el.classList.contains('sn-bien'), em: el.classList.contains('sn-em'), id: ai ? ai.dataset.ai : '' };
     }).filter((x) => x.c || x.em || x.id);
+    if (M3.C.daVe) { co(); box.classList.remove('is-cho3d'); M3.bat(); M3.veNgay(); return; } /* cảnh đã vẽ rồi (đổi đồ, nhận việc, về lại sân): hiện luôn */
     M3.san().then(() => { if (S !== me || tt3 !== 'co') return; co(); M3.bien(() => { box.classList.remove('is-cho3d'); setTimeout(luuEm, 3000); if (S === me && S.khu === 'san' && !daTq()) thamTruong(); }); M3.bat(); }, () => bo3());
   }
   /** Khối của từng chỗ bấm trong cảnh 3D: [x1, x2, y1, y2, z] (mét). */
@@ -214,34 +216,52 @@
       if (on) S.bb.forEach((o) => { const q = M3.chieu(E.X(PH[o.id].x), 3.2, -2.4), k = `${q.x.toFixed(1)} ${q.y.toFixed(1)}`; if (o.k !== k) { o.k = k; o.el.style.left = q.x.toFixed(1) + 'px'; o.el.style.top = q.y.toFixed(1) + 'px'; } });
     }
     // đọc trước (bố cục khung trước còn sẵn, đọc không tốn), ghi sau: tránh bắt trình duyệt dàn trang giữa khung hình
-    const mieng = [...S.dat.querySelectorAll('.sn-mieng')], lech = mieng.map(doMieng);
+    const mieng = M3.nheMay && (S.luot || 0) % 4 ? [] : [...S.dat.querySelectorAll('.sn-mieng')], lech = mieng.map(doMieng); /* khung nhỏ: 4 khung hình đo một lần */
     if (S.loi && !S.loi.hidden) datLoi();
     mieng.forEach((b, i) => ghiMieng(b, lech[i]));
-    for (const o of S.xep) {
+    const luot = S.luot = (S.luot || 0) + 1, thua = M3.nheMay && !S.ban;
+    S.xep.forEach((o, i) => { /* khung nhỏ: vùng bấm trong suốt không cần theo từng khung hình, 5 khung cập nhật một lần; cái đang có chữ thì vẫn theo sát */
+      if (thua && !o.em && (luot + i) % 5 && !o.el.querySelector('.sn-mieng, .sn-hoi') && !o.el.classList.contains('is-gan') && !o.el.classList.contains('is-dich') && !(S.loiAi && o.id === S.loiAi)) return;
       const st = o.el.style;
       if (o.c && !o.bien) {
         const b = khoi3(o.c), p = M3.chieu(b[0], b[3], b[4]), q = M3.chieu(b[1], b[2], b[4]), r = M3.chieu(b[0], b[2], b[4]), s = M3.chieu(b[1], b[3], b[4]);
-        const sau = p.sau || q.sau || r.sau || s.sau, l = Math.min(p.x, r.x), t = Math.max(0, Math.min(p.y, s.y)), w = Math.max(q.x, s.x) - l, h = Math.max(q.y, r.y) - t;
-        const an = sau || l > W3 || l + w < 0 || h < 8; if (o.an !== an) { o.an = an; st.display = an ? 'none' : ''; } if (an) continue;
+        const sau = p.sau || q.sau || r.sau || s.sau, l = Math.min(p.x, r.x), t0 = Math.min(p.y, s.y), t = Math.max(0, t0 - (S.hep && !S.ban && Math.max(q.y, r.y) - t0 < 90 ? 18 : 0)) /* khung hẹp, chỗ thấp (Bảng tin): nới lên trên đầu người đứng trước để vẫn chạm trúng */, w = Math.max(q.x, s.x) - l, h = Math.max(q.y, r.y) - t;
+        const an = sau || l > W3 || l + w < 0 || h < (S.ban ? 1 : 8); /* Bản đồ nhìn từ trên xuống: khối thấp chỉ còn vài điểm ảnh, vẫn phải hiện nhãn */ if (o.an !== an) { o.an = an; st.display = an ? 'none' : ''; } if (an) return;
         const ph = o.c.phong && o.c.phong !== 'bt', cx = M3.chieu(ph ? E.X(PH[o.c.phong].x) + 1 : (b[0] + b[1]) / 2, ph ? 1.62 : b[3] * .62, ph ? -2.3 : b[4]);
-        const kh = `${l.toFixed(1)} ${t.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} ${cx.x.toFixed(1)} ${cx.y.toFixed(1)} ${W3}`; if (o.kh === kh) continue; o.kh = kh; // camera đứng yên: không ghi gì
+        const kh = `${l.toFixed(1)} ${t.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} ${cx.x.toFixed(1)} ${cx.y.toFixed(1)} ${W3}`; if (o.kh === kh) return; o.kh = kh; // camera đứng yên: không ghi gì
         st.left = l.toFixed(1) + 'px'; st.top = t.toFixed(1) + 'px'; st.width = w.toFixed(1) + 'px'; st.height = h.toFixed(1) + 'px';
         st.setProperty('--cx', (cx.x - l - 30).toFixed(1) + 'px'); st.setProperty('--cw', '60px'); st.setProperty('--cy', Math.max(4, cx.y - t).toFixed(1) + 'px'); st.setProperty('--ch', '0px');
-        const d = o.den === undefined ? (o.den = o.el.querySelector('.sn-den')) : o.den; if (d) { d.style.left = ghim(cx.x, 46, W3 - 46) - l + 'px'; d.style.top = Math.max(cx.y, 44) - t + 'px'; }
+        const d = o.den === undefined ? (o.den = o.el.querySelector('.sn-den')) : o.den; if (d) { d.style.left = ghim(cx.x, 60, W3 - 60) - l + 'px'; d.style.top = Math.max(cx.y, 44) - t + 'px'; }
         const nh = o.nh === undefined ? (o.nh = o.el.querySelector('.sn-nhan')) : o.nh; if (nh) nh.style.left = (ghim(l + w / 2, 72, W3 - 72) - l).toFixed(1) + 'px'; /* nhãn sát mép: kéo vào trong khung, không bị cắt chữ */
-        continue;
+        return;
       }
       let X, Y, Z, cao = 0;
-      if (o.bien && o.c.trong) { const an = M3.phong !== o.c.trong || !!S.bay; if (o.an !== an) { o.an = an; st.display = an ? 'none' : ''; } if (an) continue; X = E.X(o.c.bx); Z = E.Z(o.c.vy); Y = o.c.vcao; }
+      if (o.bien && o.c.trong) { const an = M3.phong !== o.c.trong || !!S.bay; if (o.an !== an) { o.an = an; st.display = an ? 'none' : ''; } if (an) return; X = E.X(o.c.bx); Z = E.Z(o.c.vy); Y = o.c.vcao; }
       else if (o.bien) { X = E.X(o.c.bx || o.c.x); Z = o.c.xay ? E.Z(o.c.y) : Math.min(E.Z(o.c.y), E.Z(S.y) + 2); Y = .75; }
-      else { const n = o.em ? M3.emNv : M3.nv[o.id]; if (!n) continue; const g = n.goc.position; X = g.x; Y = g.y; Z = g.z; cao = n.cao + (n.yy || 0) * n.ti + .04; }
-      const p = M3.chieu(X, Y, Z), an = p.sau || p.x < -90 || p.x > W3 + 90 || p.y > H3 + 260; if (o.an !== an) { o.an = an; st.display = an ? 'none' : ''; } if (an) continue;
-      if (o.bien) { const kh = p.x.toFixed(1) + ' ' + Math.min(H3 - 12, p.y).toFixed(1); if (o.kh !== kh) { o.kh = kh; st.left = p.x.toFixed(1) + 'px'; st.top = Math.min(H3 - 12, p.y).toFixed(1) + 'px'; } continue; }
-      const dau = M3.chieu(X, Y + cao, Z), h = Math.max(12, p.y - dau.y), w = h * .42;
+      else { const n = o.em ? M3.emNv : M3.nv[o.id]; if (!n) return; const g = n.goc.position; X = g.x; Y = g.y; Z = g.z; cao = n.cao + (n.yy || 0) * n.ti + .04; }
+      const p = M3.chieu(X, Y, Z), an = p.sau || p.x < -90 || p.x > W3 + 90 || p.y > H3 + 260; if (o.an !== an) { o.an = an; st.display = an ? 'none' : ''; } if (an) return;
+      if (o.bien) { const kh = p.x.toFixed(1) + ' ' + Math.min(H3 - 12, p.y).toFixed(1); if (o.kh !== kh) { o.kh = kh; st.left = p.x.toFixed(1) + 'px'; st.top = Math.min(H3 - 12, p.y).toFixed(1) + 'px'; } return; }
+      const dau = M3.chieu(X, Y + cao, Z), h = Math.max(12, p.y - dau.y), w = Math.max(S.hep && !S.ban ? 32 : 0, h * .42); /* khung hẹp: người trông nhỏ nhưng vùng chạm vẫn đủ cho ngón tay */
       const css = `left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;width:${w.toFixed(1)}px;margin-left:${(-w / 2).toFixed(1)}px;z-index:${Math.round(600 - p.d * 12)};--s:1;--do-y:${Math.min(0, H3 - 44 - dau.y).toFixed(0)}px`; /* --do-y: người sát đáy khung thì nút Đố bạn nhích lên cho đủ chữ */
       if (o.css !== css) { o.css = css; st.cssText = css; o.than.style.height = h.toFixed(1) + 'px'; }
-    }
+    });
+    if (S.hep) gianNhan();
     S.dat.querySelectorAll('.sn-tieng').forEach((d) => { if (!d._w) return; const p = M3.chieu(...d._w); d.style.left = p.x + 'px'; d.style.top = Math.max(64, p.y) + 'px'; });
+  }
+
+  /** Bản đồ trên khung hẹp: nhãn nào đè nhau thì dời sang hàng trống gần nhất (trên hoặc dưới), sát mép thì kéo vào. Chỉ tính lại khi máy quay đã đứng yên hoặc đổi cỡ. */
+  function gianNhan() {
+    const on = !!S.ban && !S.bay && S.hep && M3.b > .97, k = on ? M3.w + 'x' + M3.h + (M3.b > .999 ? '' : 'x') : '';
+    if (S.gianK === k) return; S.gianK = k;
+    const ds = [...S.dat.querySelectorAll('.sn-den, .sn-nhan, .sn-bien')]; ds.forEach((e) => { e.style.translate = ''; e.classList.remove('is-doi'); });
+    if (!on) return;
+    const kh = S.khung.getBoundingClientRect(), o = ds.map((e) => ({ e, r: e.getBoundingClientRect() })).filter((x) => x.r.width && x.r.right > kh.left && x.r.left < kh.right).sort((a, b) => b.r.bottom - a.r.bottom), xong = [];
+    o.forEach((x) => {
+      const w = x.r.width, h = x.r.height, l = ghim(x.r.left, kh.left + 6, kh.right - w - 6); const de = (t) => xong.some((y) => l < y.l + y.w + 4 && y.l < l + w + 4 && t < y.t + y.h + 5 && y.t < t + h + 5); let t = x.r.top;
+      for (let i = 0; i < 80 && de(t); i++) t = x.r.top + (i % 2 ? 1 : -1) * 4 * ((i >> 1) + 1);
+      xong.push({ l, t, w, h }); x.dx = l - x.r.left; x.dy = t - x.r.top;
+    });
+    o.forEach((x) => { x.e.style.translate = `${x.dx.toFixed(1)}px ${x.dy.toFixed(1)}px`; x.e.classList.toggle('is-doi', x.dy > 4); });
   }
 
   const tiLe = (y) => 0.82 + (y - 300) / 118 * 0.3; // xa thì nhỏ, gần thì to
@@ -358,7 +378,7 @@
   /** Ống kính tiến về điểm (x, y) của tranh rồi mờ đi (qua cổng, vào phòng); xong() chạy khi đã mờ. */
   function tienVao(x, y, xong) {
     if (reduced() || !S || !S.sc) { xong(); return; }
-    if (ba()) { if (M3C()) M3.tienDich = 1; box.classList.add('is-sang'); setTimeout(xong, 300); return; }
+    if (ba()) { if (M3C()) M3.tienDich = 1; if (!S.hep) box.classList.add('is-sang'); setTimeout(xong, 300); return; } /* điện thoại: chỉ tiến tới, không loé nền trang */
     const px = x * S.sc + (S.tx || 0), py = y * S.sc + (S.lech || 0);
     box.style.setProperty('--zt', `${(-px * .14).toFixed(1)}px ${(-py * .14).toFixed(1)}px`);
     box.classList.add('is-sang');
@@ -519,7 +539,7 @@
         <svg class="sn-duong" viewBox="0 0 1280 430" aria-hidden="true"><path/></svg>
         ${choHtml}${aiHtml}${nguoi(emSvg(), 'Em', 'sn-em', S.x, S.y)}${id === 'san' && !ba() ? (reduced() ? '' : `<i class="sn-bong" style="visibility:hidden">${global.EduArenaDoiSong ? global.EduArenaDoiSong.CAU_SVG : ''}</i>`) + seHtml() : ''}
       </div><svg class="sn-lop sn-can" viewBox="-60 0 1400 430" aria-hidden="true">${lop.can}</svg>${!reduced() && !ba() && ART.hat ? ART.hat(cn) : ''}${ba() ? '<p class="sn-dung">Đang dựng sân trường</p>' : ''}${cn ? `<span class="sn-mua">${esc(cn.ten)}</span>` : ''}${ba() && id === 'san' ? '<div class="sn-dangphong" hidden></div><div class="sn-laban" hidden aria-hidden="true"><i></i><span></span></div>' : ''}<div class="sn-loi" role="dialog" aria-live="polite" hidden></div></div>
-      <div class="sn-duoi"><p class="sn-nv" role="status" title="${esc(nv.viec)}"><b>${nv.phong ? 'Việc của em' : 'Xong việc'}</b>${buocHtml(nv)} <span>${esc(nv.ngan || nv.viec)}</span></p>
+      ${tayHtml()}<div class="sn-duoi"><p class="sn-nv" role="status" title="${esc(nv.viec)}"><b>${nv.phong ? 'Việc của em' : 'Xong việc'}</b>${buocHtml(nv)} <span>${esc(nv.ngan || nv.viec)}</span></p>
         ${tienHtml(nv)}${nv.phong ? `<button type="button" class="sn-dua" data-dua>Vào ${esc(P[nv.phong].ten)}</button>` : ''}
         <div class="sn-nut"><button type="button" class="sn-bd sn-emten" data-doiten title="Biệt danh: xu và kỷ lục lưu theo tên này trên máy. Bấm để đổi">${esc(tenEm() || 'Đặt biệt danh')}</button>
           <button type="button" class="sn-bd" data-rpg title="Cấp, nhánh kỹ năng và túi đồ của em (phím C)">Nhân vật <kbd>C</kbd></button>
@@ -527,10 +547,11 @@
           <details class="sn-them"><summary class="sn-bd">Thêm</summary><div class="sn-them-o">
             <button type="button" data-cc title="Phím 1. Phím 2: reo mừng">Vẫy tay chào <kbd>1</kbd></button>
             ${id === 'san' ? '<button type="button" data-tq>Tham quan trường</button>' : ''}
+            ${camUng() ? `<button type="button" data-tay-bat>Phím ảo: ${nhoTay() ? 'đang bật, bấm để tắt' : 'đang tắt, bấm để bật'}</button>` : ''}
             ${coGpu() ? `<button type="button" class="sn-3dn" data-3d>Đồ họa: ${ba() ? '3D, đổi sang Tranh vẽ cho nhẹ' : 'Tranh vẽ, đổi sang 3D'}</button>` : ''}
             <button type="button" data-gv>Thầy cô: mở phòng cho cả lớp</button></div></details></div>${diNhanhHtml(id, mo)}</div>`;
     thuGonTen();
-    box.classList.toggle('is-ban', banMo);
+    box.classList.toggle('is-ban', banMo); box.classList.toggle('co-tay', !!box.querySelector('.sn-tay'));
     S.khung = box.querySelector('.sn-khung'); S.dat = box.querySelector('.sn-dat'); S.xaLop = box.querySelector('.sn-xa'); S.canLop = box.querySelector('.sn-can'); S.em = box.querySelector('.sn-em'); S.loi = box.querySelector('.sn-loi'); S.duong = box.querySelector('.sn-duong path');
     S.em.insertAdjacentHTML('beforeend', '<button type="button" class="sn-gan" data-gan hidden></button>'); S.gan = S.em.querySelector('.sn-gan');
     /* Bản đồ kiểu nhà búp bê (3D, khung rộng): mỗi phòng một thẻ giấy dán nổi trên phòng đã nhấc mái; đọc hồ sơ trên máy, 0 Firebase */
@@ -555,19 +576,55 @@
     // Nhiệm vụ mới: thầy cô gần nhất nhắc một lần (lần sau chỉ còn dòng "Việc của em" và vạch chỉ đường)
     if (nv.phong && p.sanNv !== nv.id) { p.sanNv = nv.id; A.save(); setTimeout(() => { if (S && S.khu === id) giaoViec(); }, reduced() ? 0 : 450); }
   }
+  /* ── Phím ảo cho điện thoại: đĩa đi lại bên trái (kéo ngón cái về hướng nào thì em đi hướng đó, kéo hết cỡ thì chạy),
+     nút việc bên phải (đứng gần cửa hay người thì là Vào, Hỏi, Chơi; không thì Vẫy tay). Chạm xuống sân để đi vẫn dùng như cũ.
+     Lựa chọn bật tắt nhớ trên máy (localStorage), 0 mạng. ── */
+  const KHOA_TAY = 'arena_phim_ao', KHOA_TAY_QUEN = 'arena_phim_ao_quen';
+  const camUng = () => { try { return global.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
+  const nhoTay = (v) => { try { if (v === undefined) return localStorage.getItem(KHOA_TAY) !== '0'; localStorage.setItem(KHOA_TAY, v ? '1' : '0'); } catch (e) { /* máy chặn lưu: thôi */ } return v === undefined ? true : v; };
+  const quenTay = (v) => { try { if (v) localStorage.setItem(KHOA_TAY_QUEN, '1'); return localStorage.getItem(KHOA_TAY_QUEN) === '1'; } catch (e) { return true; } };
+  const MUI_TAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4l7 10H3z" fill="currentColor"/></svg>';
+  function tayHtml() {
+    if (!camUng() || !nhoTay()) return '';
+    return `<div class="sn-tay"><div class="sn-dia" data-dia aria-hidden="true">${['len', 'phai', 'xuong', 'trai'].map((x) => `<i class="sn-mui is-${x}">${MUI_TAY}</i>`).join('')}<b class="sn-num"></b></div>${quenTay() ? '' : '<p class="sn-tay-meo">Kéo nút tròn để đi, kéo hết cỡ để chạy</p>'}<button type="button" class="sn-viec" data-tay aria-label="Vẫy tay chào"><span>Vẫy tay</span></button></div>`;
+  }
+  /** Chữ ngắn trên nút việc. */
+  const chuViec = (g) => (!g ? 'Vẫy tay' : g.a ? (g.a.do ? 'Đố' : 'Hỏi') : /^(Đấu|Ném|Đá|Nhảy|Đánh|Kéo|Chạy) /.test(chuGan(g)) ? 'Chơi' : (/^(Vào|Chơi|Xem|Mở|Ra|Xây)(?= )/.exec(chuGan(g)) || ['Vào'])[0]);
+  let tay = null; /* { id, x, y: tâm đĩa, R } khi ngón tay đang giữ đĩa */
+  function tayDi(px, py) {
+    const dia = box.querySelector('[data-dia]'); if (!tay || !dia || !S || !S.em) return;
+    let dx = (px - tay.x) / tay.R, dy = (py - tay.y) / tay.R; const d = Math.hypot(dx, dy), k = d > 1 ? 1 / d : 1;
+    dia.querySelector('.sn-num').style.transform = `translate(${(dx * k * tay.R * .56).toFixed(1)}px, ${(dy * k * tay.R * .56).toFixed(1)}px)`;
+    const di = d > .2, chayNhanh = d > .92; dia.classList.toggle('is-chay', di && chayNhanh);
+    const goc = Math.atan2(dy, dx) * 180 / Math.PI; [['is-phai', 0], ['is-xuong', 90], ['is-trai', 180], ['is-len', -90]].forEach(([c, g]) => dia.querySelector('.sn-mui.' + c).classList.toggle('is-bam', di && Math.abs(((goc - g + 540) % 360) - 180) < 62));
+    if (S.quaCong || S.bay || S.dangVao || !trongSan()) return; /* đang tự đi qua cổng, đang tham quan: chờ xong */
+    if (!di) { S.phim = null; return; }
+    if (M3C()) { const g = M3.goc || 0, c = Math.cos(g), s = Math.sin(g), x = dx * c + dy * s; dy = dy * c - dx * s; dx = x; } /* máy quay đang xoay: hướng trên đĩa là hướng trên màn hình */
+    if (banMo) banDo(false);
+    if (!S.sc && !co()) return;
+    if (!S.phim) { dong(); S.dich = null; S.daDi = true; dauCham(null); }
+    S.dich = null; S.phim = { x: dx, y: dy, chay: chayNhanh, luc: chayNhanh ? 1 : Math.max(.45, Math.min(1, d / .8)) };
+    chay();
+  }
+  function tayTha() {
+    if (!tay) return; tay = null; if (S) S.phim = null;
+    const dia = box.querySelector('[data-dia]'); if (!dia) return;
+    dia.classList.remove('is-giu', 'is-chay'); dia.querySelector('.sn-num').style.transform = ''; dia.querySelectorAll('.is-bam').forEach((e) => e.classList.remove('is-bam'));
+  }
   /** Vừa khung: chiều cao khung theo màn (máy tính chừa đủ chỗ cho thanh "Việc của em", điện thoại cho tranh to). Tỉ lệ gốc sc0 = thấy trọn
       bề ngang (máy tính) hoặc trọn chiều cao (điện thoại); camera phóng thêm quanh em, Bản đồ thì lùi về sc0. */
   function co() {
     if (!S || !S.khung || !S.khung.clientWidth) return false;
     const cw = S.khung.clientWidth, hep = cw < 820;
-    const d = !hep && box.querySelector('.sn-duoi'), chua = d ? d.offsetHeight + 18 : 52;
-    const cao = Math.max(hep ? 270 : (H - 54) * cw / W, Math.min(hep ? 400 : H * cw / W, global.innerHeight - S.khung.getBoundingClientRect().top - global.scrollY - chua));
+    const o = box.querySelector('.sn-duoi'), d = !hep && o, chua = d ? d.offsetHeight + 18 : 52; S.ih = global.innerHeight;
+    const cao = Math.max(hep ? 270 : (H - 54) * cw / W, Math.min(hep ? ghim(cw * .9, 270, 400) : H * cw / W, global.innerHeight - S.khung.getBoundingClientRect().top - global.scrollY - chua));
     if (ba()) { // 3D: khung cao hơn cho thấy trời, mặt sân; không còn bị buộc theo tỉ lệ tranh
-      const c3 = Math.round(Math.max(hep ? 300 : 360, Math.min(hep ? 480 : cw * .58, global.innerHeight - S.khung.getBoundingClientRect().top - global.scrollY - chua)));
-      S.khung.style.height = c3 + 'px'; S.cw = cw; S.cao = c3; S.hep = hep; S.sc0 = S.sc = 1; S.zt = S.z = zoomMuc(); if (M3C()) M3.co(); may(); return true;
+      const con = global.innerHeight - S.khung.getBoundingClientRect().top - global.scrollY; /* điện thoại: khung cao hết phần còn trống trên thanh Việc của em, để thấy nhiều sân hơn */
+      const c3 = Math.round(hep ? Math.max(300, Math.min(480, con - chua), Math.min(660, con - (S.ban ? S.dcao || 150 : (S.dcao = o ? o.offsetHeight : 132)) - 18)) : camUng() && global.innerHeight < 520 ? Math.max(240, con - 10) /* điện thoại xoay ngang: khung vừa trọn màn, không phải cuộn */ : Math.max(360, Math.min(cw * .58, con - chua)));
+      S.khung.style.height = c3 + 'px'; S.cw = cw; S.cao = c3; S.hep = hep; S.sc0 = S.sc = 1; S.zt = S.z = zoomMuc(); if (M3C()) { const cu = M3.cv.width + 'x' + M3.cv.height; M3.co(); if (M3.chay && cu !== M3.cv.width + 'x' + M3.cv.height) M3.veNgay(); } may(); return true;
     }
     S.khung.style.height = cao + 'px';
-    S.sc0 = hep ? cao / H : cw / W; S.cw = cw; S.cao = cao; S.hep = hep;
+    S.sc0 = hep ? cao / H : cw / W; S.khung.style.setProperty('--bu', Math.max(1, hep ? H / cao : 1).toFixed(3)); /* khung hẹp thu tranh nhỏ lại: chữ trên nhãn phóng bù để vẫn đọc được */ S.cw = cw; S.cao = cao; S.hep = hep;
     S.zt = zoomMuc(); S.z = S.zt;
     may();
     return true;
@@ -958,7 +1015,7 @@
     const E = global.EduSan3D; let cham = false;
     for (const [cx, cz, r] of M3.C.D.can) {
       const dx = E.X(p.x) - cx, dz = E.Z(p.y) - cz, d = Math.hypot(dx, dz), R = r + .20 + (them || 0) / 400;
-      if (d < R) { const k = d < .01 ? 0 : R / d; p.x = E.ngX(cx + dx * k); p.y = E.ngY(cz + (d < .01 ? R : dz * k)); cham = true; }
+      if (d < R) { const k = d < .01 ? 0 : R / d; p.x = E.ngX(cx + dx * k); p.y = E.ngY(cz + (d < .01 ? R : dz * k)); cham = true; S.vat = [cx, cz]; }
     }
     if (!MB() && !S.quaCong) p.y = ghim(p.y, Y0, Y1); p.x = ghim(p.x, 24, W - 24);
     return cham;
@@ -983,7 +1040,7 @@
     const me = S;
     if (!Number.isFinite(me.vx) || !Number.isFinite(me.vy)) { me.vx = 0; me.vy = 0; }
     const buoc = (t) => {
-      if (S !== me || !me.khung.isConnected || box.offsetParent === null) { me.raf = 0; return; }
+      if (S !== me || !me.khung.isConnected || A.role() !== 'san' || box.hidden) { me.raf = 0; return; } /* không hỏi offsetParent: bắt trình duyệt dàn trang giữa khung hình */
       // Mốc rAF có thể SỚM hơn performance.now() lúc bắt đầu → dt âm. Âm + đứng đúng đích (xa = 0) từng cho 0/0 = NaN → em bị vẽ ở góc trái trên mái nhà.
       const dt = Math.max(0, Math.min(.05, (t - t0) / 1000)); t0 = Math.max(t0, t);
       const d = me.dich, dangDi = me.em.classList.contains('is-di');
@@ -997,7 +1054,7 @@
         if (xa <= Math.max(.6, v * dt) && !con) toi = true;
         else if (xa > .01) { const muon = Math.min(d.toc || (d.nhanh ? vch : vmx), /* toc: đi cùng nhịp với hàng rồng rắn */ Math.sqrt(2 * HAM * (xa + con))); tx = dx / xa * muon; ty = dy / xa * muon; }
       } else if (me.phim && (me.phim.x || me.phim.y)) {
-        const n = Math.hypot(me.phim.x, me.phim.y), vm = me.phim.chay ? vch : vmx; tx = me.phim.x / n * vm; ty = me.phim.y / n * vm * (ba() ? 1 : .7);
+        const n = Math.hypot(me.phim.x, me.phim.y), vm = (me.phim.chay ? vch : vmx) * (me.phim.luc || 1); tx = me.phim.x / n * vm; ty = me.phim.y / n * vm * (ba() ? 1 : .7);
       }
       if (toi) { me.x = d.x; me.y = d.y; me.vx = 0; me.vy = 0; }
       else if (dangDi) {
@@ -1009,7 +1066,8 @@
         else if (MB()) { const q = buoc3(me.x, me.y, ghim(nx, 24, W - 24), ny); me.x = q[0]; me.y = q[1]; }
         else { me.x = ghim(nx, 24, W - 24); me.y = ghim(ny, Y0, Y1); }
         if (me.x !== nx) me.vx = 0; if (me.y !== ny) me.vy = 0;
-        if (M3C() && !me.quaCong && tranh3(me) && d) { me.x += (me.x < d.x ? 1 : -1) * 60 * dt; me.va = (me.va || 0) + dt; if (me.va > 2.5) { me.x = d.x; me.y = d.y; me.va = 0; } } else if (me.va && !d) me.va = 0; // chạm mép sân thì thôi trượt theo hướng đó
+        if (M3C() && !me.quaCong && tranh3(me) && d) { me.x += (me.x < d.x ? 1 : -1) * 60 * dt; me.va = (me.va || 0) + dt; if (me.va > 2.5) { me.x = d.x; me.y = d.y; me.va = 0; } } else if (me.va && !d) me.va = 0;
+          if (M3C() && !d && me.phim && me.vat) { /* đi bằng phím mà vướng bồn cây, rào: lách sang bên gần hơn rồi đi tiếp, không đứng kẹt */ const E = global.EduSan3D, ngang = Math.abs(me.phim.x) >= Math.abs(me.phim.y); if (ngang) { const q = buocLach(me.x, me.y, me.x, me.y + (E.Z(me.y) >= me.vat[1] ? 1 : -1) * 95 * dt / KY); me.x = q[0]; me.y = q[1]; } else { const q = buocLach(me.x, me.y, me.x + (E.X(me.x) >= me.vat[0] ? 1 : -1) * 95 * dt, me.y); me.x = q[0]; me.y = q[1]; } me.vat = null; } // chạm mép sân thì thôi trượt theo hướng đó
       }
       if (!Number.isFinite(me.x) || !Number.isFinite(me.y)) { me.x = KHU[me.khu].vao[0]; me.y = KHU[me.khu].vao[1]; me.vx = 0; me.vy = 0; } // chốt chặn cuối: không bao giờ vẽ em ngoài sân
       const v = Math.hypot(me.vx, me.vy), dung = toi || (!tx && !ty && v < 4);
@@ -1079,9 +1137,10 @@
     // sát mép tranh thì nút lệch vào trong (mũi nhọn vẫn chỉ đúng đầu em), không bị khung cắt
     const mep = g ? (S.x > W - 140 ? 'phai' : S.x < 140 ? 'trai' : '') : '';
     if (S.gan.dataset.mep !== mep) { S.gan.dataset.mep = mep; S.gan.className = 'sn-gan' + (mep ? ' is-' + mep : ''); }
+    { const b = box.querySelector('[data-tay]'), v = chuViec(g), k = v + chu; if (b && b.dataset.k !== k) { b.dataset.k = k; b.firstElementChild.textContent = v; b.setAttribute('aria-label', chu || 'Vẫy tay chào'); b.classList.toggle('is-co', !!g); } }
     if (S.gan.dataset.chu === chu) return;
     S.gan.dataset.chu = chu;
-    S.gan.hidden = !g;
+    S.gan.hidden = !g; box.classList.toggle('co-gan', !!(g && g.c)); /* nút trên đầu em đã ghi tên chỗ này: cất nhãn của chỗ đó, khỏi hiện hai lần */
     if (g) S.gan.innerHTML = `<kbd>Enter</kbd>${esc(chu)}`;
   }
   function lamGan() {
@@ -1298,6 +1357,8 @@
       if (e.target.closest('[data-rpg]')) { A.sfx('click'); if (global.EduArenaRpg) global.EduArenaRpg.mo(); return; }
       const dn = e.target.closest('[data-di]');
       if (dn) { A.sfx('click'); const [k, id] = dn.dataset.di.split('.'); if (banMo) banDo(false); moThang(k, id); return; }
+      if (e.target.closest('[data-tay]')) { if (!lamGan()) { A.sfx('click'); cuChi('vay'); } return; }
+      if (e.target.closest('[data-tay-bat]')) { A.sfx('click'); tayTha(); nhoTay(!nhoTay()); ve(S.khu, true); return; }
       if (e.target.closest('[data-gan]')) { lamGan(); return; }
       if (e.target.closest('[data-3d]')) { A.sfx('click'); if (ba()) bo3(true); else { nho3('1'); tt3 = M3 ? 'co' : 'cho'; if (M3) M3.giu = true; ve(S.khu, true); } return; }
       if (e.target.closest('[data-bd]')) { A.sfx('click'); banDo(!banMo); return; }
@@ -1315,9 +1376,19 @@
     });
     // Kéo ngang trên cảnh 3D: xoay máy quay quanh em; kéo rồi thả thì không tính là bấm
     let keo = null, vuaKeo = false;
-    box.addEventListener('pointerdown', (e) => { vuaKeo = false; if (M3C() && !(S && S.bay) && e.target.closest('.sn-khung') && !e.target.closest('.sn-loi') && e.isPrimary) keo = { x: e.clientX, g: M3.gocDich }; });
-    global.addEventListener('pointermove', (e) => { if (!keo || !M3) return; const d = e.clientX - keo.x; if (Math.abs(d) > 8) { vuaKeo = M3.keo = true; } if (vuaKeo) M3.gocDich = ghim(keo.g - d * .0042, -.75, .75); });
-    const tha = () => { keo = null; if (M3) M3.keo = false; };
+    box.addEventListener('pointerdown', (e) => { vuaKeo = false; if (M3C() && !(S && S.bay) && e.target.closest('.sn-khung') && !e.target.closest('.sn-loi') && !keo && (e.isPrimary || tay)) keo = { id: e.pointerId, x: e.clientX, g: M3.gocDich }; });
+    // Phím ảo: ngón trái giữ đĩa để đi, ngón phải vẫn kéo cảnh để xoay hoặc bấm nút việc
+    box.addEventListener('pointerdown', (e) => {
+      const dia = e.target.closest('[data-dia]'); if (!dia || tay) return; e.preventDefault();
+      const r = dia.getBoundingClientRect(); tay = { id: e.pointerId, x: r.left + r.width / 2, y: r.top + r.height / 2, R: r.width / 2 };
+      dia.classList.add('is-giu'); const m = box.querySelector('.sn-tay-meo'); if (m) { m.remove(); quenTay(true); } tayDi(e.clientX, e.clientY);
+    });
+    global.addEventListener('pointermove', (e) => { if (tay && e.pointerId === tay.id) tayDi(e.clientX, e.clientY); });
+    ['pointerup', 'pointercancel'].forEach((x) => global.addEventListener(x, (e) => { if (tay && e.pointerId === tay.id) tayTha(); }));
+    global.addEventListener('blur', tayTha); document.addEventListener('visibilitychange', () => { if (document.hidden) tayTha(); });
+    box.addEventListener('contextmenu', (e) => { if (e.target.closest('.sn-tay')) e.preventDefault(); }); /* giữ lâu: không bật bảng chọn của trình duyệt */
+    global.addEventListener('pointermove', (e) => { if (!keo || !M3 || e.pointerId !== keo.id) return; const d = e.clientX - keo.x; if (Math.abs(d) > 8) { vuaKeo = M3.keo = true; } if (vuaKeo) M3.gocDich = ghim(keo.g - d * .0042, -.75, .75); });
+    const tha = (e) => { if (keo && e.pointerId !== keo.id) return; keo = null; if (M3) M3.keo = false; };
     global.addEventListener('pointerup', tha); global.addEventListener('pointercancel', tha);
     box.addEventListener('click', (e) => { if (vuaKeo) { vuaKeo = false; if (e.target.closest('.sn-khung')) { e.stopPropagation(); e.preventDefault(); } } }, true);
     // Mũi tên hoặc W A S D (theo vị trí phím nên bàn phím gõ tiếng Việt vẫn đi được)
@@ -1346,8 +1417,8 @@
     global.addEventListener('blur', () => { giu.clear(); shift = false; if (S) S.phim = null; });
     // Khung đổi cỡ (xoay máy, mở khi đang ẩn) → tính lại tỉ lệ; tránh em bị vẽ lệch ra ngoài sân
     if (global.ResizeObserver) new ResizeObserver(() => { if (S && S.khung && S.khung.clientWidth && S.khung.clientWidth !== S.cw) co(); }).observe(box);
-    global.addEventListener('resize', () => { if (A.role() === 'san') co(); });
-    document.addEventListener('arena:role', () => { veTen(); hien(); });
+    global.addEventListener('resize', () => { if (A.role() !== 'san') return; if (S && S.hep && S.khung && S.khung.clientWidth === S.cw && Math.abs(global.innerHeight - S.ih) < 160) return; /* thanh địa chỉ điện thoại ẩn hiện: giữ nguyên khung, không giật */ co(); });
+    document.addEventListener('arena:role', () => { tayTha(); veTen(); hien(); });
     document.addEventListener('arena:vi', thay);
   }
 

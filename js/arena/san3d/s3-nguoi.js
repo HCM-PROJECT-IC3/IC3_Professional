@@ -508,9 +508,13 @@
     },
     quay(goc, ngay) { this.muon = goc; if (ngay) this.gocQuay = goc; },
     /** Ở xa thì dùng lưới thưa: cùng dáng, cùng màu, khoảng 1/4 số tam giác. */
+    coBong(on) { if (this.coBongDo === on) return; this.coBongDo = on; this.luoi.forEach((l) => { if (l.bong === undefined) l.bong = l.m.castShadow; l.m.castShadow = on && l.bong; }); },
     nhe(on) { on = !!on; if (on === !!this.thua) return; this.thua = on; this.luoi.forEach((l) => { l.m.geometry = on ? l.xa : l.gan; }); },
+    /** Khung nhỏ (điện thoại): bỏ hai lớp viền mực, ở cỡ đó viền mỏng hơn một điểm ảnh mà tốn bằng vẽ thêm một người. */
+    boVien(on) { on = !!on; if (on === !!this.khongVien) return; this.khongVien = on; this.hienLuoi(); },
+    hienLuoi() { this.luoi.forEach((l, i) => { l.m.visible = !this.khuat && !(this.khongVien && i > 1); }); },
     /** Ngoài khung hình thì không vẽ (lưới có xương phải tắt cắt khung của three.js vì khối bao không theo động tác). */
-    khuatDi(on) { on = !!on; if (on === !!this.khuat) return; this.khuat = on; this.luoi.forEach((l) => { l.m.visible = !on; }); this.nm.goc.visible = !on; },
+    khuatDi(on) { on = !!on; if (on === !!this.khuat) return; this.khuat = on; this.hienLuoi(); this.nm.goc.visible = !on; },
     bo() { this.luoi.forEach((l) => { l.gan.dispose(); l.xa.dispose(); }); this.goc.traverse((m) => { if (m.isSkinnedMesh) { m.geometry.dispose(); if (m.material.map) m.material.dispose(); m.skeleton.dispose(); } }); this.tex.dispose(); this.nm.bo(); if (this.goc.parent) this.goc.parent.remove(this.goc); },
   };
   S3.nguoi = nguoi;
