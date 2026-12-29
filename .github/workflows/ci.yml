@@ -74,6 +74,9 @@ jobs:
       - name: Apps Script — menu "Sắp xếp lại file" không đụng dữ liệu
         run: node apps/__tests__/sheet-setup.test.js
 
+      - name: Apps Script — lịch giảng dạy trên Sheet (đọc, ghi, quyền, chép từ Firestore)
+        run: node apps/__tests__/teaching-store.test.js
+
       - name: MOS — tiêu chí chấm không "đạt sẵn" trên tệp đề gốc
         run: node mos/tools/test-rubrics.js
 

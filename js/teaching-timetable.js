@@ -115,7 +115,7 @@
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
   function friendlyError(err) {
-    if (err && err.code === 'permission-denied') {
+    if (err && err.code === 'permission-denied' && err.source !== 'apps-script') {
       return 'Chưa có quyền — kiểm tra Firestore Rules đã publish đủ collection teaching_timetable* chưa.';
     }
     return err && err.message ? err.message : String(err);

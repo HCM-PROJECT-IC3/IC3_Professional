@@ -117,7 +117,7 @@
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
   function friendlyError(err) {
-    if (err && err.code === 'permission-denied') {
+    if (err && err.code === 'permission-denied' && err.source !== 'apps-script') {
       return 'Chưa có quyền ghi dữ liệu — kiểm tra Firestore Rules đã publish đủ 3 collection teaching_* chưa.';
     }
     return err && err.message ? err.message : String(err);
@@ -240,8 +240,33 @@
       document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target)) d.open = false; });
     });
   }
+  /** Admin: chép lịch từ Firebase sang Google Sheet (teaching-sheet-store.js) rồi đối chiếu từng bản ghi. */
+  function setupCopyToSheet() {
+    const btn = document.getElementById('copySheetBtn');
+    if (!btn || state.role !== 'admin' || !window.EduTeachingStore) return;
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      if (!window.confirm('Chép toàn bộ lịch giảng dạy, TKB lớp và giờ tiết từ Firebase sang Google Sheet?\n\n'
+        + 'Dữ liệu ở Firebase giữ nguyên. Mỗi bản ghi tốn 1 lượt đọc Firebase, nên chỉ bấm khi cần. Giữ trang mở tới khi báo xong.')) return;
+      const label = btn.innerHTML;
+      btn.disabled = true;
+      try {
+        const r = await window.EduTeachingStore.copyFromFirestore((t) => { btn.textContent = t; toast(t); });
+        console.info('[Lịch giảng dạy] Chép sang Google Sheet:', r);
+        window.alert(r.diff.length
+          ? `Đã chép ${r.written} bản ghi, nhưng ${r.diff.length}/${r.total} bản ghi CHƯA khớp:\n${r.diff.slice(0, 8).join('\n')}\n\nBấm chép lại. Vẫn còn thì chụp màn hình này gửi người phụ trách.`
+          : `Đã chép xong và khớp ${r.same}/${r.total} bản ghi${r.newer ? ` (${r.newer} bản ghi đã được sửa trên Google Sheet, giữ bản mới)` : ''}.`);
+      } catch (err) {
+        window.alert(err.code === 'not-found' ? 'Apps Script đang chạy bản cũ. Dán apps/Code.gs mới và Deploy trước, rồi bấm lại.' : 'Chưa chép xong: ' + friendlyError(err) + '\n\nBấm lại để chép tiếp, phần đã chép không bị lặp.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = label;
+      }
+    });
+  }
   function applyRoleUI() {
     const hide = (id) => { const el = document.getElementById(id); if (el) el.classList.add('force-hide'); };
+    setupCopyToSheet();
     if (!isTeacherRole()) return;
     // Giáo viên tự nhập ĐÚNG lịch của mình từ file Excel tổ (xem isSelfImport()).
     const importBtn = document.getElementById('importExcelBtn');
@@ -1929,9 +1954,10 @@
       // Đọc đúng doc này trước khi ghi (1 lượt — thay lượt đọc lại SAU khi ghi trước đây): 2 người cùng sửa lịch 1 giáo
       // viên thì người lưu sau từng ghi đè mất phần của người trước mà không ai biết.
       const server = await window.EduRepositories.teachingSchedule.getById(docId);
-      const opened = schedModalSavedJson || JSON.stringify(M.emptyDays());
-      const serverJson = JSON.stringify((server && server.days) || M.emptyDays());
-      if (serverJson !== opened && serverJson !== JSON.stringify(draft)) {
+      // So không phụ thuộc thứ tự trường (Firestore và Google Sheet trả về thứ tự khác nhau → từng báo nhầm)
+      const opened = stableJson(schedModalSavedJson ? JSON.parse(schedModalSavedJson) : M.emptyDays());
+      const serverJson = stableJson((server && server.days) || M.emptyDays());
+      if (serverJson !== opened && serverJson !== stableJson(draft)) {
         if (!window.confirm(`Lịch tuần này của ${t ? t.name : code} vừa được sửa ở máy khác sau khi bạn mở.\n\n` +
           'OK = vẫn lưu bản của bạn (ghi đè bản kia)\nHuỷ = giữ bản kia, đóng hộp sửa và xem lại')) {
           if (server && weekKey === state.currentWeekKey) state.schedulesByTeacher[code] = server;

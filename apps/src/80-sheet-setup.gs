@@ -24,6 +24,8 @@ function sheetTabs_() {
     { ten: SHEET_ROSTER_CODES, nhom: 'lop', viec: 'Mã lớp và danh sách học sinh từng lớp', ghi: 'Web, trang Quản lý lớp', rong: [100, 240, 80, 100, 300, 150], anCot: [5], ngay: [6] },
     { ten: SHEET_CLASS_BOOKS, nhom: 'lop', viec: 'Sổ lớp dùng chung của từng trường', ghi: 'Web, trang Điểm danh', rong: [120, 150, 240, 260, 160, 160, 150], anCot: [1, 2], an: 'trong' },
     { ten: SHEET_LESSON_PROGRESS, nhom: 'lop', viec: 'Lớp đang học tới tiết, bài nào', ghi: 'Web, tự cập nhật', rong: [180, 80, 70, 100, 340, 150], an: 'trong' },
+    { ten: SHEET_TEACHING, nhom: 'lop', viec: 'Lịch giảng dạy, TKB lớp, giờ tiết của giáo viên. Sửa ở web, đừng sửa ở đây', ghi: 'Web, trang Lịch giảng dạy',
+      rong: [230, 110, 100, 220, 170, 150, 120, 300], anCot: [1, 7, 8], ngay: [6], an: 'trong', loc: true },
     { ten: SHEET_SUBMISSION_LOG, nhom: 'bai', viec: 'Bài IC3 học sinh đã nộp', ghi: 'Web, mỗi bài một dòng', giu: 2, loc: true,
       rong: [120, 190, 70, 210, 360, 70, 90, 100, 110, 90, 170, 150, 220, 90, 120, 120], anCot: [1, 10, 15, 16], diem: 6, trangThai: 11, nhieuTab: 9 },
     { ten: SHEET_MOS_LOG, nhom: 'bai', viec: 'Bài MOS học sinh đã nộp', ghi: 'Web, mỗi bài một dòng', loc: true, an: 'trong', diem: 7, anCot: [1] },

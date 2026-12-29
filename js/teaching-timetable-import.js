@@ -50,7 +50,7 @@
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
   function friendlyError(err) {
-    if (err && err.code === 'permission-denied') return 'Chưa có quyền ghi — kiểm tra Firestore Rules.';
+    if (err && err.code === 'permission-denied' && err.source !== 'apps-script') return 'Chưa có quyền ghi — kiểm tra Firestore Rules.';
     return err && err.message ? err.message : String(err);
   }
   function normalizeVi(s) {
@@ -315,33 +315,25 @@
     btn.disabled = true;
     btn.textContent = 'Đang nhập...';
     try {
-      const db = window.EduFirebase.db;
-      const ptCol = window.EduRepositories.teachingPeriodTimes.col();
-      const ttCol = window.EduRepositories.teachingTimetable.col();
-      let batch = db.batch();
-      let ops = 0;
-      const flushIfNeeded = async () => { if (ops >= 400) { await batch.commit(); batch = db.batch(); ops = 0; } };
+      const { teachingPeriodTimes: PT, teachingTimetable: TT } = window.EduRepositories;
+      const writes = [];
 
       // Dùng ĐÚNG `pt`/`days` đã tính sẵn ở bước kiểm duyệt (crossCheckAndFinalize)
       // — không đọc lại Firestore lần 2, tránh lệch dữ liệu giữa lúc xem trước
       // (đã cảnh báo giờ/trường) và lúc thực sự ghi.
       for (const [code, entry] of pendingImport.byTeacher.entries()) {
         const { rows, pt, days } = entry;
-        batch.set(ptCol.doc(code), { morning: pt.morning, afternoon: pt.afternoon });
-        ops++; await flushIfNeeded();
-
-        const docId = M.docId(code, ctx.weekKey);
-        batch.set(ttCol.doc(docId), {
+        writes.push({ repo: PT, id: code, data: { morning: pt.morning, afternoon: pt.afternoon } });
+        writes.push({ repo: TT, id: M.docId(code, ctx.weekKey), data: {
           teacherCode: code,
           teacherName: rows[0].teacherName,
           weekKey: ctx.weekKey,
           weekLabel: ctx.weekLabel || ctx.weekKey,
           days,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        });
-        ops++; await flushIfNeeded();
+          updatedAt: window.EduModels.SERVER_TIME,
+        } });
       }
-      if (ops > 0) await batch.commit();
+      await window.EduBaseRepository.commitBatch(writes); // tự chia lô
 
       toast(`Đã nhập ${pendingImport.rowCount} dòng cho ${pendingImport.byTeacher.size} giáo viên.`);
       closeImportModal();

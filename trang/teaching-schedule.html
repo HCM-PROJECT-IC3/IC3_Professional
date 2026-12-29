@@ -92,6 +92,7 @@
               <div class="act-list">
                 <button type="button" class="btn btn-ghost" id="importExcelBtn"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Từ file Excel</button>
                 <button type="button" class="btn btn-ghost" id="syncSharePointBtn" title="Tải file Excel mới nhất từ SharePoint (đăng nhập Microsoft)"><i class="fa-solid fa-link" aria-hidden="true"></i> Từ SharePoint</button>
+                <button type="button" class="btn btn-ghost" id="copySheetBtn" title="Admin: chép lịch từ Firebase sang Google Sheet rồi đối chiếu" hidden><i class="fa-solid fa-table" aria-hidden="true"></i> Chép lịch sang Google Sheet</button>
               </div>
             </details>
             <details class="act-menu">
@@ -710,6 +711,7 @@
 <script src="js/backend-config.js"></script>
 <script src="js/services/backend-version-check.js"></script>
 <script src="js/services/apps-script-client.js"></script>
+<script src="js/repositories/teaching-sheet-store.js"></script>
 <script src="js/services/apps-script-map-distance.js"></script>
 
 <!-- Đọc file Excel (.xlsx/.xls) ngay trên trình duyệt bằng SheetJS (js/vendor, dùng chung mọi trang). -->

@@ -23,6 +23,19 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 29/12/2026 — Lịch giảng dạy có thể lưu trên Google Sheet
+
+- Tuần, Lịch tuần, TKB lớp, Giờ tiết lưu được ở tab `LichGiangDay` qua Apps Script, không đọc hay ghi Firestore.
+  Hồ sơ giáo viên và khoảng cách xăng xe vẫn ở Firebase. **Mặc định chưa bật**: `teachingStore: 'firestore'`.
+- Admin: menu Nhập lịch có thêm "Chép lịch sang Google Sheet". Chép xong tự đối chiếu từng bản ghi. Dữ liệu ở Firebase giữ nguyên.
+- Quyền như cũ: giáo viên chỉ sửa lịch của mình, điều phối giáo viên chỉ xem.
+- Sửa lỗi: có lúc báo nhầm "lịch vừa được sửa ở máy khác" dù không ai sửa.
+- **Thứ tự bật:**
+  1. Dán `apps/Code.gs` (bản 2026-12-29) vào Apps Script, Deploy → New version.
+  2. Lịch giảng dạy → Nhập lịch → Chép lịch sang Google Sheet, chờ báo khớp hết.
+  3. Xem thử `teaching-schedule.html?lich=sheet` (chỉ xem).
+  4. Đổi `teachingStore` thành `'sheet'` trong `js/backend-config.js`, đẩy web, rồi bấm Chép thêm một lần.
+- Đã sửa lịch trên Sheet mà đổi lại `'firestore'` thì web hiện lịch cũ ở Firebase, phần sửa sau chỉ còn trên Sheet.
 ## 29/12/2026 — Lịch giảng dạy: tuần 28.12 - 2.1.2027 không còn hiện hai lần
 
 - Tuần này được lưu bằng hai mã: bản nhập Excel trước 26/12 ghi nhầm năm 2027, bản nhập sau ghi đúng 2026.

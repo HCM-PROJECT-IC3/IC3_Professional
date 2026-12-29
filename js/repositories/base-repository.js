@@ -224,7 +224,16 @@
      * Ghi nhiều tài liệu (có thể thuộc nhiều repository) theo lô ≤ 450 thao tác — trang giao diện
      * KHÔNG tự dựng db.batch(). items: [{ repo, id, data, merge? }]. Trả số tài liệu đã ghi.
      */
-    static async commitBatch(items) {
+    static async commitBatch(all) {
+      // Repository tự lưu nơi khác (teaching-sheet-store.js) có commitItems(): gửi riêng, sau phần Firestore
+      const elsewhere = new Map(), items = [];
+      all.forEach((w) => { if (!w.repo.commitItems) items.push(w); else elsewhere.set(w.repo, (elsewhere.get(w.repo) || []).concat(w)); });
+      if (items.length) await BaseRepository._commitFirestore(items);
+      for (const [repo, list] of elsewhere) await repo.commitItems(list);
+      return all.length;
+    }
+
+    static async _commitFirestore(items) {
       const db = global.EduFirebase && global.EduFirebase.db;
       if (!db) throw new Error('[EduRepository] Firestore chưa sẵn sàng (thiếu firebase-config.js).');
       const touched = new Set(items.map((w) => w.repo.collectionName));
@@ -238,7 +247,6 @@
           await batch.commit();
         }
       } finally { touched.forEach((c) => bumpVer(c)); }
-      return items.length;
     }
 
     async remove(id) {

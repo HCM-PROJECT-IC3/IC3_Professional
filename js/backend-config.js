@@ -22,7 +22,14 @@
     // Bản Apps Script web này cần = BACKEND_VERSION trong apps/src/00-config.gs (đổi CẢ 2 chỗ —
     // test backend-consistency báo đỏ nếu lệch). Admin thấy thanh cảnh báo khi bản đang chạy thật
     // cũ hơn (js/services/backend-version-check.js).
-    expectedBackendVersion: '2026-12-28b',
+    expectedBackendVersion: '2026-12-29',
+
+    // ── Lịch giảng dạy (tuần, Lịch tuần, TKB lớp, Giờ tiết) lưu ở đâu? (29/12/2026) ──
+    //   'firestore' : như trước.
+    //   'sheet'     : tab LichGiangDay qua Apps Script (apps/src/53-teaching-store.gs), 0 lượt Firestore.
+    // Thứ tự bật: Apps Script ≥ 2026-12-29 → Admin bấm Nhập lịch → "Chép lịch sang Google Sheet" (báo khớp hết) → xem thử
+    // teaching-schedule.html?lich=sheet → đổi dòng dưới thành 'sheet' → bấm Chép lần nữa (lấy phần sửa trong lúc chờ).
+    teachingStore: 'firestore',
 
     // ── Danh sách học sinh (students_roster) ở trang quản trị: chỉ đọc phần THAY ĐỔI (29/10/2026) ──
     //   true  : bản đệm quá hạn chỉ hỏi học sinh có updatedAt mới hơn (~1 lượt thay vì ~2.800);

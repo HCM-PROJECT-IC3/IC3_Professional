@@ -43,8 +43,10 @@
     }
     return TTL_MS;
   }
-  const PREFIX = 'schedule-read:';
-  const KEYS_INDEX = PREFIX + '__keys';
+  let PREFIX = 'schedule-read:';
+  let KEYS_INDEX = PREFIX + '__keys';
+  /** Bản đệm riêng cho nguồn khác (xem thử lịch trên Google Sheet): không lẫn dữ liệu 2 nơi. */
+  function setSource(name) { PREFIX = 'schedule-read:' + name + ':'; KEYS_INDEX = PREFIX + '__keys'; }
 
   function cache() { return global.EduDataCache || null; }
   // Xoá IndexedDB là bất đồng bộ: khoá tab vừa ghi thì từ đó luôn đọc thẳng máy chủ (không
@@ -131,6 +133,9 @@
     gone.forEach((k) => C.clear(k, true));
     try { localStorage.setItem(KEYS_INDEX, JSON.stringify(keys.filter((k) => !gone.includes(k)))); } catch (e) { /* ignore */ }
   }
+
+  /** Vừa ghi document `path` ở nơi không phải Firestore (teaching-sheet-store.js) — như móc ghi bên dưới. */
+  function wrote(path) { invalidate(affected(path)); }
 
   /** Ghi thẳng giá trị ĐÚNG (trang tự dựng từ dữ liệu đang có + phần vừa lưu) vào khoá — 0 lượt đọc lại.
    *  Gọi SAU khi lệnh ghi Firestore xong (móc ghi đã bỏ khoá này). */
@@ -262,5 +267,5 @@
   }
 
   installWriteHooks();
-  global.EduScheduleReadCache = { read, put, peek, invalidate, ttlFor, TTL_MS, readDelta, mergeDelta, teachers, DELTA_FRESH_MS, DELTA_FULL_MS };
+  global.EduScheduleReadCache = { read, put, peek, invalidate, wrote, setSource, ttlFor, TTL_MS, readDelta, mergeDelta, teachers, DELTA_FRESH_MS, DELTA_FULL_MS };
 })(window);

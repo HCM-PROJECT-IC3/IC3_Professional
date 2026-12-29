@@ -46,7 +46,6 @@ const BASELINE = {
   'js/roster-manager.js': 11,
   'js/admin-users.js': 7,
   'js/dashboard.js': 3,
-  'js/teaching-timetable-import.js': 3,
   'js/teaching-timetable.js': 2,
   'js/admin-users-import.js': 1,
   'js/teaching-schedule.js': 1, // chỉ còn nhánh dự phòng đọc gvlab_profiles khi trang thiếu EduProfileCache

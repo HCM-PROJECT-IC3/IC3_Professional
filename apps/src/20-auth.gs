@@ -7,14 +7,14 @@
 // Lưu ý: nếu bật Enforce App Check cho Firestore, lượt đọc REST này bị chặn.
 
 /**
- * @returns {{uid:string, role:string, approved:boolean, schools:(string[]|null)}}
+ * @returns {{uid:string, role:string, approved:boolean, schools:(string[]|null), teacherCode:string}}
  *   schools = null: xem mọi trường (admin).
  */
 function authenticate_(idToken) {
   if (!idToken || typeof idToken !== 'string') throw appError_('unauthenticated', 'Chưa đăng nhập.');
   const cache = CacheService.getScriptCache();
-  // auth3: hồ sơ thêm schoolIds (02/11/2026) — bản đệm auth2 cũ không có, bỏ qua.
-  const key = 'auth3:' + Utilities.base64EncodeWebSafe(
+  // auth4: hồ sơ thêm teacherCode (29/12/2026) — bản đệm auth3 cũ không có, bỏ qua.
+  const key = 'auth4:' + Utilities.base64EncodeWebSafe(
     Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, idToken));
   const hit = cache.get(key);
   if (hit) return JSON.parse(hit);
@@ -51,6 +51,7 @@ function authenticate_(idToken) {
     approved: !!(f.approved && f.approved.booleanValue),
     schools: role === 'admin' ? null : schools,
     schoolIds: role === 'admin' ? null : schoolIds,
+    teacherCode: (f.teacherCode && f.teacherCode.stringValue) || '', // Admin gán; giáo viên chỉ sửa lịch mang mã này
   };
 
   const ttl = Math.min(3600, Math.floor(expSec - Date.now() / 1000) - 60);

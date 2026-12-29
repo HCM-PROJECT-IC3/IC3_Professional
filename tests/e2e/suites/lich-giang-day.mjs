@@ -42,7 +42,7 @@ const DATA = {
     5: { morning: [], afternoon: [cell('6A2', MKH), cell('6A3', MKH)] },
   } } },
 };
-const FAKE_SDK = `(function(){
+export const FAKE_SDK = `(function(){
   const DATA = ${JSON.stringify(DATA)};
   window.__reads = []; window.__writes = [];
   const ts = { toMillis: () => Date.now(), toDate: () => new Date(), seconds: Math.floor(Date.now() / 1000) };
@@ -75,7 +75,7 @@ const FAKE_SDK = `(function(){
   fs.setLogLevel = () => {};
   window.firebase = { apps: [1], initializeApp() {}, firestore: fs, auth: () => ({ onAuthStateChanged() {}, currentUser: null, signOut: () => Promise.resolve() }) };
 })();`;
-const AUTH = `window.EduAuth = { ROLE_LABEL: { admin: 'Quản trị viên' }, logoutUser: async () => {},
+export const AUTH = `window.EduAuth = { ROLE_LABEL: { admin: 'Quản trị viên' }, logoutUser: async () => {},
   onAuthReady(cb) { setTimeout(() => cb({ uid: 'u1', email: 'gv@example.test' }, { uid: 'u1', role: 'admin', approved: true, name: 'Trần Thị Thử', teacherCode: 'GV0001' }), 50); } };`;
 
 export default async function ({ base, page, check, sleep, shot }) {

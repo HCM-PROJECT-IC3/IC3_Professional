@@ -20,7 +20,7 @@ import { startServer } from './server.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // E2E_ROOT=../../dist-hosting: chạy cả bộ trên bản rút gọn cho Firebase Hosting (scripts/build-hosting.mjs).
 const ROOT = process.env.E2E_ROOT ? path.resolve(process.env.E2E_ROOT) : path.resolve(HERE, '..', '..');
-const SUITES = ['foundation', 'kpi', 'offline', 'student', 'learning', 'deeplink', 'plain-text', 'play', 'minigames', 'firebase-reads', 'lich-giang-day', 'arena-room', 'arena-solo', 'arena-home', 'arena-viet', 'arena-kinds', 'arena-san', 'arena-cau', 'arena-the-thao', 'kham-pha', 'so-dau-bai-diem-danh', 'tai-lieu', 'soan-de', 'select-picker', 'giao-vien-truong', 'ma-truong', 'su-kien', 'trang-chu', 'lam-bai', 'doi-song', 'pages', 'teacher', 'coordinator', 'admin', 'quan-ly', 'techrealm', 'responsive', 'khung-hinh'];
+const SUITES = ['foundation', 'kpi', 'offline', 'student', 'learning', 'deeplink', 'plain-text', 'play', 'minigames', 'firebase-reads', 'lich-giang-day', 'lich-google-sheet', 'arena-room', 'arena-solo', 'arena-home', 'arena-viet', 'arena-kinds', 'arena-san', 'arena-cau', 'arena-the-thao', 'kham-pha', 'so-dau-bai-diem-danh', 'tai-lieu', 'soan-de', 'select-picker', 'giao-vien-truong', 'ma-truong', 'su-kien', 'trang-chu', 'lam-bai', 'doi-song', 'pages', 'teacher', 'coordinator', 'admin', 'quan-ly', 'techrealm', 'responsive', 'khung-hinh'];
 
 function findChrome() {
   const c = [
@@ -42,7 +42,7 @@ let run = (only.length ? SUITES.filter((s) => only.includes(s)) : SUITES).filter
 // (SECS: đo trên máy có card hình 26/12/2026; bộ mới chưa có số coi như 30s): bộ nặng nhất đặt trước vào máy đang nhẹ nhất.
 const SECS = {
   foundation: 5, kpi: 13, offline: 14, student: 7, learning: 8, deeplink: 37, 'plain-text': 4, play: 54, minigames: 83,
-  'firebase-reads': 5, 'lich-giang-day': 13, 'arena-room': 139, 'arena-solo': 152, 'arena-home': 67, 'arena-viet': 133,
+  'firebase-reads': 5, 'lich-giang-day': 13, 'lich-google-sheet': 15, 'arena-room': 139, 'arena-solo': 152, 'arena-home': 67, 'arena-viet': 133,
   'arena-kinds': 86, 'arena-san': 206, 'arena-cau': 109, 'arena-the-thao': 469, 'kham-pha': 56, 'so-dau-bai-diem-danh': 65,
   'tai-lieu': 3, 'soan-de': 3, 'select-picker': 2, 'giao-vien-truong': 3, 'ma-truong': 61, 'su-kien': 76, 'trang-chu': 46,
   'lam-bai': 51, 'doi-song': 150, pages: 127, teacher: 51, coordinator: 22, admin: 12, 'quan-ly': 14, techrealm: 39, responsive: 2053, 'khung-hinh': 2094,

@@ -9,6 +9,7 @@ const ROLES_MANAGE = ['admin', 'coordinator', 'school_admin'];         // xoá b
 const ROLES_MAPS = ['admin', 'teaching_coordinator', 'teacher', 'coordinator', 'school_admin'];
 const ROLES_ADMIN = ['admin'];
 const ROLES_STAFF = ['admin', 'coordinator', 'school_admin', 'teaching_coordinator', 'teacher']; // mọi tài khoản quản trị
+const ROLES_TIMETABLE = ['admin', 'teaching_coordinator', 'teacher']; // lịch giảng dạy (điều phối GV chỉ xem)
 const ROLES_TEACH = ['admin', 'teacher'];                              // trang Điểm danh (sổ lớp điều phối)
 
 // Hàm (không phải hằng) để không phụ thuộc thứ tự nạp file khi dán thành nhiều file .gs.
@@ -45,6 +46,8 @@ function routes_() {
     examSetGet:       { roles: ROLES_TEACH, handler: function (p, who) { return examSetGet_(p, who); } },
     examSetSave:      { roles: ROLES_TEACH, handler: examSetSave_ },
     examSetRemove:    { roles: ROLES_TEACH, handler: examSetRemove_ },
+    teachingRead:     { roles: ROLES_TIMETABLE, handler: teachingRead_ },  // 53-teaching-store.gs — lịch giảng dạy, TKB lớp, giờ tiết
+    teachingWrite:    { roles: ROLES_TIMETABLE, handler: teachingWrite_ }, // giáo viên: chỉ lịch của mình
     classSheetRead:   { roles: ROLES_TEACH, handler: classSheetRead_ },  // sổ đã tắt link công khai
     classSheetInfo:   { roles: ROLES_TEACH, handler: classSheetInfo_ },
     aiAsk:         { roles: null,          handler: aiAsk_ },        // 78-ai.gs — công khai: giải thích câu sai, câu hỏi nhanh (có trần lượt)
