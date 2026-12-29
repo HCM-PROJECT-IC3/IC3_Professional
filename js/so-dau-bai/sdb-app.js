@@ -1275,7 +1275,7 @@ function viewReport(root) {
     ${UI.wkLink ? `<button type="button" class="btn lg" id="rSync" title="Đọc lại tab tuần của trường (link ở Điền bảng tuần): tiết, vắng, nhận xét, tên ký">${ic('download')}Lấy từ bảng tuần</button>` : ''}
     <span class="faint" id="rSyncInfo"></span>
   </div>
-  <div class="paper">${printHTML(UI.week)}</div>
+  <div class="paper" tabindex="0" role="region" aria-label="Bản in sổ đầu bài, cuộn ngang được">${printHTML(UI.week)}</div>
   <div class="panel noprint" style="margin-top:24px"><div class="panel-h"><h2>Thống kê cả năm theo lớp</h2></div>
     ${stats.length ? `<div class="tw"><table class="t"><thead><tr><th>Lớp</th>${mp ? '<th>Chương trình</th>' : ''}<th class="n">Số tiết đã dạy</th><th class="n">Tiết nghỉ</th><th class="n">Tiết PPCT gần nhất</th><th class="n">Lượt vắng P</th><th class="n">Lượt vắng K</th></tr></thead><tbody>
     ${stats.map(o => `<tr><td>${clsBadge(o.cls, true)}</td>${mp ? `<td>${esc(progName(o.prog))}</td>` : ''}<td class="n">${o.n}</td><td class="n">${o.off || '<span class="faint">–</span>'}</td><td class="n">${lastPPCT(o.prog, o.cls) || '–'}</td><td class="n">${o.P}</td><td class="n">${o.K}</td></tr>`).join('')}</tbody></table></div>`

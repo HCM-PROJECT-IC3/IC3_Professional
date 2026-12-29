@@ -23,8 +23,8 @@
 .ti-note { margin: 10px 0 0; font-size: max(12px, .74rem); color: var(--muted); line-height: 1.45; }
 .ti-empty { color: var(--muted); font-size: .86rem; list-style: none; padding: 6px 0; }
 .ti-empty a { color: var(--purple-ink); font-weight: 700; }
-.t-red { color: var(--red); } .t-green { color: var(--green); } .t-yellow { color: var(--yellow); }
-.t-gioi { color: var(--green); font-style: normal; } .t-kha { color: var(--blue); font-style: normal; } .t-tb { color: #b7791f; font-style: normal; } .t-yeu { color: var(--red); font-style: normal; }
+.t-red { color: var(--red-ink); } .t-green { color: var(--green-ink); } .t-yellow { color: var(--yellow-ink); }
+.t-gioi { color: var(--green-ink); font-style: normal; } .t-kha { color: var(--blue-ink); font-style: normal; } .t-tb { color: var(--yellow-ink); font-style: normal; } .t-yeu { color: var(--red-ink); font-style: normal; }
 
 /* Thống kê lớp */
 .ti-bubbles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; text-align: center; }
@@ -32,9 +32,9 @@
 .ti-bubble small { display: block; font-size: max(12px, .76rem); color: var(--muted); }
 .ti-bub-ic { width: 76px; height: 76px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center; font-size: 1.8rem; position: relative; }
 .ti-bub-ic::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px dashed currentColor; opacity: .18; }
-.ti-bub-ic.is-blue { background: var(--blue-lt); color: var(--blue); }
-.ti-bub-ic.is-orange { background: var(--orange-lt); color: var(--orange); }
-.ti-bub-ic.is-green { background: var(--green-lt); color: var(--green); }
+.ti-bub-ic.is-blue { background: var(--blue-lt); color: var(--blue-ink); }
+.ti-bub-ic.is-orange { background: var(--orange-lt); color: var(--orange-ink); }
+.ti-bub-ic.is-green { background: var(--green-lt); color: var(--green-ink); }
 .ti-progress { margin-top: 16px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: var(--card2, var(--bg)); }
 .ti-prog-ic { width: 52px; height: 52px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--purple-lt); color: var(--purple-ink); font-size: 1.4rem; }
 .ti-prog-body { flex: 1; min-width: 0; }
@@ -62,19 +62,19 @@
 .ti-person:hover { background: var(--card2, var(--bg)); }
 .ti-ava { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; color: #fff; background: var(--muted); }
 /* 11/2026: màu phẳng theo xếp loại (trước: gradient 135° kiểu giao diện mẫu) */
-.ti-ava.b-gioi { background: var(--green); }
-.ti-ava.b-kha { background: var(--blue); }
-.ti-ava.b-tb { background: #c98a00; }
-.ti-ava.b-yeu { background: var(--red); }
+.ti-ava.b-gioi { background: #17703f; }
+.ti-ava.b-kha { background: #1a5fb4; }
+.ti-ava.b-tb { background: #855600; }
+.ti-ava.b-yeu { background: #b42318; }
 .ti-pname { flex: 1; min-width: 0; }
 .ti-pname b { display: block; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ti-pname small { font-size: max(12px, .74rem); color: var(--muted); }
 .ti-pill { flex: none; padding: 4px 12px; border-radius: 999px; font-size: max(12px, .74rem); font-weight: 700; white-space: nowrap; }
-.ti-pill.is-up { background: var(--green-lt); color: var(--green); }
-.ti-pill.is-down { background: var(--orange-lt); color: var(--orange); }
-.ti-pill.is-ok { background: var(--blue-lt); color: var(--blue); }
+.ti-pill.is-up { background: var(--green-lt); color: var(--green-ink); }
+.ti-pill.is-down { background: var(--orange-lt); color: var(--orange-ink); }
+.ti-pill.is-ok { background: var(--blue-lt); color: var(--blue-ink); }
 .ti-pill.is-top { background: var(--purple-lt); color: var(--purple-ink); }
-.ti-view { flex: none; padding: 5px 16px; border-radius: 999px; border: 1.5px solid var(--blue); background: transparent; color: var(--blue); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.ti-view { flex: none; padding: 5px 16px; border-radius: 999px; border: 1.5px solid var(--blue); background: transparent; color: var(--blue-ink); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .ti-view:hover { background: var(--blue); color: #fff; }
 .ti-view:focus-visible, .ti-mini:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
 
@@ -82,11 +82,11 @@
 .ti-gauge-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .ti-gauge { width: 190px; height: 95px; border-radius: 190px 190px 0 0; position: relative; flex: none; overflow: hidden; }
 .ti-gauge span { position: absolute; left: 34px; right: 34px; bottom: 0; height: 61px; border-radius: 120px 120px 0 0; background: var(--card);
-  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: 1.55rem; font-weight: 800; color: var(--green); line-height: 1; }
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: 1.55rem; font-weight: 800; color: var(--green-ink); line-height: 1; }
 .ti-level { flex: 1; min-width: 160px; position: relative; padding: 16px 64px 16px 18px; border-radius: 14px; background: var(--card2, var(--bg)); }
 .ti-level b { display: block; font-size: 1.1rem; color: var(--text); }
 .ti-level small { font-size: max(12px, .76rem); color: var(--muted); }
-.ti-level i { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 2rem; color: var(--yellow); }
+.ti-level i { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 2rem; color: var(--yellow-ink); }
 .ti-gauge-legend { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .ti-gauge-legend b { display: block; font-size: .92rem; }
 .ti-gauge-legend small { font-size: max(12px, .74rem); color: var(--muted); }
@@ -114,7 +114,7 @@
 .ti-mini { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: max(12px, .76rem); font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 .ti-mini:hover:not(:disabled) { border-color: var(--purple); color: var(--purple-ink); }
 .ti-mini:disabled { opacity: .5; cursor: default; }
-.ti-mini.is-danger { color: var(--red); }
+.ti-mini.is-danger { color: var(--red-ink); }
 .ti-rounds-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ti-rounds-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 2px 0 12px; }
 .ti-rounds-sum > div { padding: 8px 10px; border-radius: 12px; background: var(--card2, var(--bg)); }
@@ -126,10 +126,10 @@
 .ti-dbar { display: flex; flex-direction: column; gap: 3px; }
 .ti-dbar i { display: block; height: 7px; border-radius: 999px; min-width: 2px; transition: width .6s ease; }
 .ti-delta { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; font-size: max(12px, .72rem); font-weight: 800; background: var(--border); color: var(--text); }
-.ti-delta.is-up { background: var(--green-lt); color: var(--green); }
-.ti-delta.is-down { background: var(--red-lt); color: var(--red); }
+.ti-delta.is-up { background: var(--green-lt); color: var(--green-ink); }
+.ti-delta.is-down { background: var(--red-lt); color: var(--red-ink); }
 .ti-watch { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
-.ti-watch em { font-style: normal; font-size: max(12px, .72rem); padding: 2px 8px; border-radius: 999px; background: var(--red-lt); color: var(--red); font-weight: 600; }
+.ti-watch em { font-style: normal; font-size: max(12px, .72rem); padding: 2px 8px; border-radius: 999px; background: var(--red-lt); color: var(--red-ink); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) { .ti-bar i, .ti-dbar i { transition: none; } }
 @media print { .ti-assign-form, .ti-assign-acts, .ti-view { display: none !important; } .ti-card { box-shadow: none; break-inside: avoid; } }
@@ -159,7 +159,7 @@
 .ti-cm-who { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
 .ti-cm-who b { font-size: .92rem; overflow-wrap: anywhere; }
 .ti-cm-who small { font-size: max(12px, .78rem); color: var(--muted); }
-.ti-cm-who small.t-red { color: var(--red); }
+.ti-cm-who small.t-red { color: var(--red-ink); }
 .ti-cms textarea { width: 100%; box-sizing: border-box; resize: vertical; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--card); color: var(--text); font: inherit; font-size: .88rem; line-height: 1.5; }
 .ti-cms textarea:focus-visible, .ti-cm-bar select:focus-visible { outline: 2px solid var(--purple); outline-offset: 1px; }
 @media (max-width: 640px) { .ti-cms li { grid-template-columns: minmax(0, 1fr); } }

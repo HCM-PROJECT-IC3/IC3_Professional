@@ -20,7 +20,7 @@ import { startServer } from './server.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // E2E_ROOT=../../dist-hosting: chạy cả bộ trên bản rút gọn cho Firebase Hosting (scripts/build-hosting.mjs).
 const ROOT = process.env.E2E_ROOT ? path.resolve(process.env.E2E_ROOT) : path.resolve(HERE, '..', '..');
-const SUITES = ['foundation', 'kpi', 'offline', 'student', 'learning', 'deeplink', 'plain-text', 'play', 'minigames', 'firebase-reads', 'lich-giang-day', 'lich-day-thay', 'lich-google-sheet', 'lich-excel-sharepoint', 'arena-room', 'arena-solo', 'arena-home', 'arena-viet', 'arena-kinds', 'arena-san', 'arena-cau', 'arena-the-thao', 'kham-pha', 'so-dau-bai-diem-danh', 'tai-lieu', 'soan-de', 'select-picker', 'giao-vien-truong', 'ma-truong', 'su-kien', 'trang-chu', 'lam-bai', 'tu-hoc', 'tu-hoc-toan', 'tiep-can', 'doi-song', 'pages', 'teacher', 'coordinator', 'admin', 'quan-ly', 'quan-tri', 'techrealm', 'responsive', 'khung-hinh'];
+const SUITES = ['foundation', 'kpi', 'offline', 'student', 'learning', 'deeplink', 'plain-text', 'play', 'minigames', 'firebase-reads', 'lich-giang-day', 'lich-day-thay', 'lich-google-sheet', 'lich-excel-sharepoint', 'arena-room', 'arena-solo', 'arena-home', 'arena-viet', 'arena-kinds', 'arena-san', 'arena-cau', 'arena-the-thao', 'kham-pha', 'so-dau-bai-diem-danh', 'tai-lieu', 'soan-de', 'select-picker', 'giao-vien-truong', 'ma-truong', 'su-kien', 'trang-chu', 'lam-bai', 'tu-hoc', 'tu-hoc-toan', 'tiep-can', 'tiep-can-quan-tri', 'doi-song', 'pages', 'teacher', 'coordinator', 'admin', 'quan-ly', 'quan-tri', 'techrealm', 'responsive', 'khung-hinh'];
 
 function findChrome() {
   const c = [
@@ -45,7 +45,7 @@ const SECS = {
   'firebase-reads': 5, 'lich-giang-day': 13, 'lich-day-thay': 12, 'lich-google-sheet': 15, 'lich-excel-sharepoint': 25, 'arena-room': 139, 'arena-solo': 152, 'arena-home': 67, 'arena-viet': 133,
   'arena-kinds': 86, 'arena-san': 206, 'arena-cau': 109, 'arena-the-thao': 469, 'kham-pha': 56, 'so-dau-bai-diem-danh': 65,
   'tai-lieu': 3, 'soan-de': 3, 'select-picker': 2, 'giao-vien-truong': 3, 'ma-truong': 61, 'su-kien': 76, 'trang-chu': 46,
-  'lam-bai': 51, 'tu-hoc': 6, 'tu-hoc-toan': 15, 'tiep-can': 90, 'doi-song': 150, pages: 127, teacher: 51, coordinator: 22, admin: 12, 'quan-ly': 14, 'quan-tri': 15, techrealm: 39, responsive: 2053, 'khung-hinh': 2094,
+  'lam-bai': 51, 'tu-hoc': 6, 'tu-hoc-toan': 15, 'tiep-can': 90, 'tiep-can-quan-tri': 120, 'doi-song': 150, pages: 127, teacher: 51, coordinator: 22, admin: 12, 'quan-ly': 14, 'quan-tri': 15, techrealm: 39, responsive: 2053, 'khung-hinh': 2094,
 };
 if (process.env.E2E_SHARD) {
   const [k, n] = process.env.E2E_SHARD.split('/').map(Number);

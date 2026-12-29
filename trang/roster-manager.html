@@ -58,6 +58,12 @@
 
   <!-- ============ TAB: CLASSES ============ -->
   <section class="tab-panel" id="panel-classes">
+    <div class="st-filters cl-filters">
+      <label class="st-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" id="classSearch" placeholder="Tìm lớp, trường hoặc giáo viên" autocomplete="off" aria-label="Tìm lớp"></label>
+      <select id="classSchoolFilter" aria-label="Lọc lớp theo trường"><option value="">Tất cả trường</option></select>
+      <select id="classStateFilter" aria-label="Lọc lớp cần xử lý"><option value="">Mọi lớp</option><option value="no-teacher">Chưa có giáo viên</option><option value="no-student">Chưa có học sinh</option></select>
+    </div>
     <div class="panel-toolbar">
       <div class="panel-toolbar-info"><span id="classCount">0</span> lớp học</div>
       <button type="button" class="btn btn-primary" id="addClassBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm lớp học</button>
@@ -85,6 +91,7 @@
       <div class="panel-toolbar-info"><b id="studentCount">0</b> học sinh <span class="data-age" id="rosterDataAge"></span></div>
       <span class="st-spacer"></span>
       <button type="button" class="btn btn-ghost" id="reloadRosterBtn" title="Đọc lại dữ liệu mới nhất từ máy chủ — chỉ cần khi người khác vừa sửa trên máy khác (tốn lượt đọc Firebase)"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Tải lại</button>
+      <button type="button" class="btn btn-secondary" id="exportStudentsXlsxBtn" title="Xuất đúng danh sách đang lọc"><i class="fa-solid fa-download" aria-hidden="true"></i> Xuất Excel</button>
       <button type="button" class="btn btn-secondary" id="exportRosterJsonBtn"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Xuất JSON</button>
       <button type="button" class="btn btn-secondary" id="importExcelBtn"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Nạp từ Excel</button>
       <input type="file" id="importExcelInput" accept=".xlsx,.xls" hidden>

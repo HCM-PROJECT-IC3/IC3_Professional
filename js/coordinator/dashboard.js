@@ -327,7 +327,7 @@
       <li class="watchlist-item">
         <span class="name">${esc(e.studentName)}</span>
         <span class="meta">${esc(e.studentClass || '—')}</span>
-        <span class="score-chip" style="background:var(--red-lt);color:var(--red)">${e.avgScore}%</span>
+        <span class="score-chip" style="background:var(--red-lt);color:var(--red-ink)">${e.avgScore}%</span>
       </li>`).join('');
     document.getElementById('needsSupportMore').textContent =
       list.length > WATCHLIST_LIMIT ? `+ ${list.length - WATCHLIST_LIMIT} học sinh khác` : '';
@@ -345,7 +345,7 @@
       <li class="watchlist-item">
         <span class="name">${esc(e.studentName)}</span>
         <span class="meta">${esc(e.studentClass || '—')}</span>
-        <span class="score-chip" style="background:var(--green-lt);color:var(--green)">${e.avgScore}%</span>
+        <span class="score-chip" style="background:var(--green-lt);color:var(--green-ink)">${e.avgScore}%</span>
       </li>`).join('');
     document.getElementById('topStudentsMore').textContent =
       list.length > WATCHLIST_LIMIT ? `+ ${list.length - WATCHLIST_LIMIT} học sinh khác` : '';

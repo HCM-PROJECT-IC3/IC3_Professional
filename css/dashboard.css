@@ -1452,7 +1452,7 @@ tr:hover td { background: var(--sidebar-active-bg); }
 }
 .settings-row:has(.settings-val) label { flex-shrink: 0; }
 .settings-val { font-size: 13px; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
-.settings-val.is-bad { color: var(--red); }
+.settings-val.is-bad { color: var(--red-ink); }
 .settings-actions { flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
 .btn-settings {
   padding: 8px 14px; background: var(--accent-purple-light); color: var(--purple-ink);
@@ -1468,7 +1468,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   scroll-behavior: auto !important;
 }
 .btn-danger-outline {
-  padding: 8px 16px; background: var(--red-lt); color: var(--red);
+  padding: 8px 16px; background: var(--red-lt); color: var(--red-ink);
   border: 2px solid rgba(240,72,62,.4); border-radius: 8px;
   font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13px; cursor: pointer;
 }

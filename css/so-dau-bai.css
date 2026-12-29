@@ -5,7 +5,7 @@
   --bg:#f3f5fc; --surface:#fff; --surface-2:#f8f9fd; --sunk:#eef0f9;
   --ink:#1b2036; --ink-2:#4a5368; --ink-3:#626b80;
   --line:#e1e6f4; --line-2:#c5cce3;
-  --brand:#2f40b2; --brand-ink:#fff; --brand-soft:#eef0f9; --brand-hover:#26359a;
+  --brand:#2f40b2; --brand-text:#2f40b2; --brand-ink:#fff; --brand-soft:#eef0f9; --brand-hover:#26359a;
   --amber:#a14f05; --amber-soft:#fff6e3; --red:#c4271d; --red-soft:#fde8e7; --green:#147a48; --green-soft:#e4faee;
   --g3:#0f6b5c; --g3s:#dcefea; --g4:#b4540a; --g4s:#fbebd8; --g5:#2f40b2; --g5s:#e6e9fa; --g0:#4b5563; --g0s:#eceff3;
   --shadow:none;
@@ -16,7 +16,7 @@
 :root[data-theme="dark"]{
   --bg:#0d0f1a; --surface:#161929; --surface-2:#1e2236; --sunk:#252840;
   --ink:#e8eaf6; --ink-2:#b4bbdd; --ink-3:#8892c8; --line:#2e3358; --line-2:#3c4270;
-  --brand:#5b6cf0; --brand-ink:#fff; --brand-soft:rgba(91,108,240,.2); --brand-hover:#7483f5;
+  --brand:#5162e6; --brand-text:#aab4ff; --brand-ink:#fff; --brand-soft:rgba(91,108,240,.2); --brand-hover:#7483f5;
   --amber:#f0a64e; --amber-soft:#382913; --red:#ff8b7b; --red-soft:#3b1d19; --green:#5fd0a0; --green-soft:#153126;
   --g3:#4fc1a8; --g3s:#16302a; --g4:#f0a64e; --g4s:#382913; --g5:#aab4ff; --g5s:#262b55; --g0:#a7b0bd; --g0s:#252a30;
   --shadow:none; --shadow-lg:0 16px 40px -12px rgba(0,0,0,.6); color-scheme:dark;
@@ -47,7 +47,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav button{display:flex;align-items:center;gap:12px;border:0;background:none;padding:11px 12px;border-radius:10px;cursor:pointer;color:var(--ink-2);font-weight:500;text-align:left;font-size:15px}
 .nav button:hover{background:var(--surface-2);color:var(--ink)}
-.nav button.on{background:var(--brand-soft);color:var(--brand)}
+.nav button.on{background:var(--brand-soft);color:var(--brand-text)}
 .nav .badge{margin-left:auto}
 .nav-h{padding:14px 12px 4px;font-size:12px;font-weight:600;color:var(--ink-3)}
 .nav-h:first-child{padding-top:0}
@@ -110,7 +110,7 @@ textarea.inp{resize:vertical;line-height:1.5}
 .tag.ok{background:var(--green-soft);color:var(--green)}
 .tag.warn{background:var(--amber-soft);color:var(--amber)}
 .tag.bad{background:var(--red-soft);color:var(--red)}
-.tag.brand{background:var(--brand-soft);color:var(--brand)}
+.tag.brand{background:var(--brand-soft);color:var(--brand-text)}
 .badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
 .cls{display:inline-flex;align-items:center;justify-content:center;font-weight:600;border-radius:10px;background:var(--g0s);color:var(--g0);min-width:54px;height:44px;font-size:18px;padding:0 8px;letter-spacing:-.01em}
 .cls.sm{min-width:40px;height:28px;font-size:13px;border-radius:7px}
@@ -125,7 +125,7 @@ textarea.inp{resize:vertical;line-height:1.5}
 .day .dot{display:block;width:6px;height:6px;border-radius:50%;margin:3px auto 0;background:transparent}
 .day.done .dot{background:var(--green)} .day.miss .dot{background:var(--amber)} .day.future .dot{background:var(--line-2)}
 .day.on{border-color:var(--brand);background:var(--brand-soft)}
-.day.on .dw,.day.on .dn{color:var(--brand)}
+.day.on .dw,.day.on .dn{color:var(--brand-text)}
 .day.today .dn::after{content:"";display:block;width:16px;height:2px;background:currentColor;margin:1px auto 0;border-radius:2px}
 
 /* ===== Lesson cards ===== */
@@ -175,7 +175,7 @@ table.t th,table.t td{padding:11px 14px;text-align:left;border-bottom:1px solid 
 table.t th{font-size:12px;font-weight:500;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;background:var(--surface-2)}
 table.t tr:last-child td{border-bottom:0}
 table.t .n{text-align:center;font-variant-numeric:tabular-nums}
-table.t tr.topic td{background:var(--surface-2);font-weight:600;font-size:13px;color:var(--brand)}
+table.t tr.topic td{background:var(--surface-2);font-weight:600;font-size:13px;color:var(--brand-text)}
 
 /* ===== Segmented & chips ===== */
 .seg{display:inline-flex;background:var(--sunk);border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}
@@ -183,7 +183,7 @@ table.t tr.topic td{background:var(--surface-2);font-weight:600;font-size:13px;c
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--ink-2);text-align:left}
-.chip:hover{border-color:var(--brand);color:var(--brand)}
+.chip:hover{border-color:var(--brand);color:var(--brand-text)}
 .chip.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .cls-tiles{display:flex;flex-wrap:wrap;gap:8px}
 .cls-tile{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 14px 8px 8px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
@@ -294,7 +294,7 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line-2);border-bottom-wid
   .lesson.click .act{display:none}
   .lesson.click .when::after{content:"✓ Đã ghi";margin-left:auto;color:var(--green);font-size:13px;font-weight:500}
   .bottomnav button{flex:1;min-width:50px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--ink-3);padding:6px 2px;border-radius:10px;cursor:pointer}
-  .bottomnav button.on{color:var(--brand)}
+  .bottomnav button.on{color:var(--brand-text)}
   .lesson{grid-template-columns:auto minmax(0,1fr);gap:10px 12px}
   .lesson .when{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}
   .lesson .when b{display:inline}
@@ -358,10 +358,10 @@ table.wk-gen td,table.wk-gen th{padding:8px 10px;font-size:13px}
 .cu-day{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
 .cu-day:first-child{border-top:0;padding-top:0}
 .cu-date{border:0;background:none;padding:4px 0;text-align:left;font:inherit;font-weight:600;font-size:13px;color:var(--ink);cursor:pointer}
-.cu-date:hover{color:var(--brand)}
+.cu-date:hover{color:var(--brand-text)}
 .cu-list{display:flex;flex-wrap:wrap;gap:6px}
 .cu-it{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:inherit;font-size:12px;color:var(--ink-2);cursor:pointer}
-.cu-it:hover{border-color:var(--brand);color:var(--brand)}
+.cu-it:hover{border-color:var(--brand);color:var(--brand-text)}
 /* Cột phải dính dưới thanh trên khi cuộn */
 @media (min-width:1101px){ .home-side{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:thin} }
 /* Màn rộng: nội dung không dồn về trái để lại mảng trống bên phải */

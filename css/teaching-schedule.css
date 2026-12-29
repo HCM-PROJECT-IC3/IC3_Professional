@@ -483,7 +483,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 }
 .teacher-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); z-index: 1 }
 .teacher-card.missing { border-color: var(--yellow) }
-.tc-missing-tag { color: #a97a00; font-weight: 800 }
+.tc-missing-tag { color: var(--yellow-ink); font-weight: 800 }
 
 .teacher-card-header { display: flex; align-items: center; gap: .8rem }
 .teacher-avatar {
@@ -518,22 +518,23 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   font-size: .85rem; font-weight: 700; line-height: 1.4;
 }
 .tc-chip { color: #fff }
-.tc-chip b { font-size: max(12px, .68rem); font-weight: 800; text-transform: uppercase; opacity: .9 }
+.tc-chip b { font-size: max(12px, .68rem); font-weight: 800; text-transform: uppercase }
 /* Cấu trúc nhiều dòng bên trong chip — GIỐNG HỆT ô trong tab "TKB lớp"
    (Mã lớp đậm/Trường nhạt xếp dưới) để nhìn 1 lần là nhận ra ngay 2 nơi
    cùng 1 kiểu trình bày, không cần đối chiếu qua lại. */
-.tc-chip-title { font-size: max(12px, .68rem); font-weight: 800; text-transform: uppercase; opacity: .9 }
+.tc-chip-title { font-size: max(12px, .68rem); font-weight: 800; text-transform: uppercase }
 .tc-chip-lop { font-size: .88rem; font-weight: 800; line-height: 1.25 }
-.tc-chip-truong { font-size: max(12px, .7rem); font-weight: 500; opacity: .85; line-height: 1.25 }
-.tc-chip.main    { background: var(--teal) }
+.tc-chip-truong { font-size: max(12px, .7rem); font-weight: 500; line-height: 1.25 }
+/* Cùng sắc với Tổng quan nhưng đậm hơn: thẻ có nhiều chữ trắng nhỏ, cần ≥ 4,5:1 (29/12/2026) */
+.tc-chip.main    { background: #0b6e64 }
 .tc-chip.sub     { background: var(--purple) }
-.tc-chip.online  { background: var(--green) }
-.tc-chip.review  { background: var(--blue) }
-.tc-chip.assist  { background: var(--pink) }
-.tc-chip.demo    { background: var(--orange) }
+.tc-chip.online  { background: #17703f }
+.tc-chip.review  { background: #1a5fb4 }
+.tc-chip.assist  { background: #a82a75 }
+.tc-chip.demo    { background: #a84d00 }
 .tc-chip.prep    { background: var(--yellow); color: #4a3600 }
-.tc-chip.onsite, .tc-chip.health { background: var(--red) }
-.tc-chip.remote  { background: var(--red) }
+.tc-chip.onsite, .tc-chip.health { background: #b42318 }
+.tc-chip.remote  { background: #b42318 }
 .tc-chip.leave   { background: var(--text); color: var(--bg) }
 .tc-chip.holiday { background: #8a5a2b; color: #fff } /* Nghỉ lễ (12/2026, tách khỏi Nghỉ phép) */
 /* Ô trống trong 1 hàng có buổi kia bận — mờ, viền đứt, phân biệt rõ với
@@ -698,9 +699,9 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
   display: block; font-family: 'Baloo 2', sans-serif; font-weight: 700;
   font-size: 1.15rem; color: var(--text); line-height: 1.2;
 }
-.dash-matrix-stat-card span { font-size: max(12px, .68rem); font-weight: 700; color: var(--muted) }
+.dash-matrix-stat-card span { font-size: max(12px, .68rem); font-weight: 700; color: var(--text) }
 .dash-matrix-stat-card.stat-main { background: var(--teal-lt) }
-.dash-matrix-stat-card.stat-main b { color: var(--teal) }
+.dash-matrix-stat-card.stat-main b { color: var(--teal-ink) }
 .dash-matrix-stat-card.stat-sub { background: var(--purple-lt) }
 .dash-matrix-stat-card.stat-sub b { color: var(--purple-ink) }
 /* Cột "Buổi" — chữ cam (Sáng)/xanh lá đậm (Chiều) ĐÚNG màu chữ "SÁNG"/
@@ -709,8 +710,9 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
    ở đầu file) để nhất quán màu giữa cột "Buổi" và các ô Thứ trong CÙNG 1
    hàng, tránh 2 nơi khai báo nền dễ lệch màu nhau. */
 .dash-matrix-buoi-cell { font-weight: 800; font-size: max(12px, .74rem); white-space: nowrap }
-.dash-matrix-buoi-cell.dash-sess-morning   { color: #ED7D31 }
+.dash-matrix-buoi-cell.dash-sess-morning   { color: #a84d00 }
 .dash-matrix-buoi-cell.dash-sess-afternoon { color: #375623 }
+[data-theme="dark"] .dash-row-missing .dash-matrix-buoi-cell { color: var(--text) }
 /* min-width TĂNG (158→186px) — chip giờ hiện NGUYÊN VĂN tên loại hình đầy
    đủ (vd "Làm việc tại cty · 5/2") thay vì viết tắt, cần chỗ rộng hơn để
    không bị bóp chữ quá chật. */
@@ -1518,7 +1520,7 @@ body.role-teaching-coordinator [data-del-teacher] { display: none !important; }
 .dv-name small { font-weight: 600; color: var(--muted) }
 .dv-edit { padding: .35rem .6rem }
 .tc-chip.dv-sess { font-size: .95rem; gap: .1rem }
-.dv-when { font-size: .85rem; font-weight: 800; text-transform: uppercase; opacity: .9 }
+.dv-when { font-size: .85rem; font-weight: 800; text-transform: uppercase }
 .dv-type { font-weight: 800 }
 .dv-lop { font-size: 1rem; font-weight: 800; overflow-wrap: anywhere }
 .dv-school { font-size: .9rem; font-weight: 500; overflow-wrap: anywhere }

@@ -580,9 +580,9 @@ function renderCard(item) {
 
   const optionsHtml = options.map((opt, i) => `
     <div class="opt-row" data-opt-idx="${i}">
-      <input type="${q.type === 'multi' ? 'checkbox' : 'radio'}" class="optCorrect" name="correct-${docId}" ${correct.includes(opt) ? 'checked' : ''}>
+      <input type="${q.type === 'multi' ? 'checkbox' : 'radio'}" class="optCorrect" name="correct-${docId}" ${correct.includes(opt) ? 'checked' : ''} aria-label="Lựa chọn ${i + 1} là đáp án đúng">
       <input type="text" class="optText" value="${escAttr(opt)}" placeholder="Nội dung lựa chọn ${i + 1}">
-      <button type="button" class="removeOptBtn" title="Xoá lựa chọn">✕</button>
+      <button type="button" class="removeOptBtn" title="Xoá lựa chọn" aria-label="Xoá lựa chọn">✕</button>
     </div>`).join('');
 
   const extraObj = extraFieldsOf(q);
@@ -601,7 +601,7 @@ function renderCard(item) {
         <input class="metaInput" data-field="minitestName" value="${escAttr(q.minitestName || '')}" placeholder="Minitest">
       </div>
       <textarea class="questionInput" placeholder="Nội dung câu hỏi...">${esc(q.question || '')}</textarea>
-      <select class="typeSelect">${typeOptionsHtml(q.type)}</select>
+      <select class="typeSelect" aria-label="Loại câu hỏi">${typeOptionsHtml(q.type)}</select>
 
       <div class="optionsEditor" style="${isStructured ? '' : 'display:none'}">
         ${optionsHtml}
@@ -610,7 +610,7 @@ function renderCard(item) {
 
       <button type="button" class="advToggle">${isStructured ? '<i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Sửa dữ liệu nâng cao (JSON)' : '<i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Sửa dữ liệu (JSON) — loại câu hỏi này chỉnh qua đây'}</button>
       <div class="advBox ${isStructured ? '' : 'open'}">
-        <textarea class="advTextarea" spellcheck="false">${advJson}</textarea>
+        <textarea class="advTextarea" spellcheck="false" aria-label="Dữ liệu câu hỏi (JSON)">${advJson}</textarea>
       </div>
 
       <div class="qbreadcrumb"><span>Câu ${esc(q.id ?? '?')}</span><span>${esc(q.uid || '')}</span>${changedIds.has(docId) ? '<span class="qtag need"><i class="fa-solid fa-pen" aria-hidden="true"></i> Chưa đẩy</span>' : ''}</div>
@@ -693,9 +693,9 @@ function wireCard(item) {
     row.className = 'opt-row';
     const type = card.querySelector('.typeSelect').value;
     row.innerHTML = `
-      <input type="${type === 'multi' ? 'checkbox' : 'radio'}" class="optCorrect" name="correct-${docId}">
+      <input type="${type === 'multi' ? 'checkbox' : 'radio'}" class="optCorrect" name="correct-${docId}" aria-label="Lựa chọn mới là đáp án đúng">
       <input type="text" class="optText" placeholder="Nội dung lựa chọn mới">
-      <button type="button" class="removeOptBtn" title="Xoá lựa chọn">✕</button>`;
+      <button type="button" class="removeOptBtn" title="Xoá lựa chọn" aria-label="Xoá lựa chọn">✕</button>`;
     optionsEditor.insertBefore(row, card.querySelector('.addOptBtn'));
     wireOptRow(row, card);
   });

@@ -612,15 +612,34 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
   // RENDER: LỚP HỌC (classes)
   // ============================================================
   function renderClasses() {
-    document.getElementById('classCount').textContent = state.classes.length;
+    // Đếm sĩ số một lượt cho mọi lớp (trước: mỗi lớp quét lại cả danh sách học sinh)
+    const size = new Map();
+    state.students.forEach((s) => size.set(s.classId, (size.get(s.classId) || 0) + 1));
+    const sel = document.getElementById('classSchoolFilter'), cur = sel.value;
+    const schools = [...new Set(state.classes.map((c) => c.school).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+    sel.innerHTML = '<option value="">Tất cả trường</option>' + schools.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    sel.value = schools.includes(cur) ? cur : '';
+    const words = foldVi(document.getElementById('classSearch').value).split(/\s+/).filter(Boolean), need = document.getElementById('classStateFilter').value;
+    const rows = state.classes.filter((c) => {
+      if (sel.value && c.school !== sel.value) return false;
+      if (need === 'no-teacher' && (c.teacherId || c.teacherName)) return false;
+      if (need === 'no-student' && size.get(c.id)) return false;
+      const hay = foldVi(`${c.name} ${c.school || ''} ${c.teacherName || ''}`);
+      return words.every((x) => hay.includes(x));
+    });
+    document.getElementById('classCount').textContent = rows.length === state.classes.length ? rows.length : `${rows.length} / ${state.classes.length}`;
     const tbody = document.getElementById('classRows');
     if (!state.classes.length) {
       tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Chưa có lớp học nào.</td></tr>';
       return;
     }
-    tbody.innerHTML = state.classes.map((cl) => {
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Không có lớp nào khớp. Bỏ bớt chữ tìm hoặc chọn "Mọi lớp".</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((cl) => {
       const course = state.courses.find((c) => c.id === cl.courseId);
-      const studentCount = state.students.filter((s) => s.classId === cl.id).length;
+      const studentCount = size.get(cl.id) || 0;
       return `<tr data-id="${esc(cl.id)}">
         <td>${esc(cl.name)}</td>
         <td>${esc(cl.school || '—')}</td>
@@ -628,8 +647,8 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
         <td>${esc(cl.teacherName || '—')}</td>
         <td>${studentCount}</td>
         <td>
-          <button type="button" class="btn-edit-text" data-edit-class="${cl.id}">Sửa</button>
-          <button type="button" class="btn-danger-text" data-del-class="${cl.id}">Xoá</button>
+          <button type="button" class="btn-edit-text" data-edit-class="${cl.id}" aria-label="Sửa lớp ${esc(cl.name)}">Sửa</button>
+          <button type="button" class="btn-danger-text" data-del-class="${cl.id}" aria-label="Xoá lớp ${esc(cl.name)}">Xoá</button>
         </td>
       </tr>`;
     }).join('');
@@ -638,6 +657,9 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
     tbody.querySelectorAll('[data-del-class]').forEach((b) => b.addEventListener('click', () => deleteClass(b.dataset.delClass)));
   }
 
+  let classSearchT = 0;
+  document.getElementById('classSearch').addEventListener('input', () => { clearTimeout(classSearchT); classSearchT = setTimeout(renderClasses, 160); });
+  ['classSchoolFilter', 'classStateFilter'].forEach((id) => document.getElementById(id).addEventListener('change', renderClasses));
   document.getElementById('addClassBtn').addEventListener('click', () => openClassModal(null));
 
   function openClassModal(id) {
@@ -824,16 +846,35 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
   const STUDENT_PAGE = 200;
   let studentShown = STUDENT_PAGE;
   const foldVi = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
-  function renderStudents(keepShown) {
-    if (!keepShown) studentShown = STUDENT_PAGE;
+  function filteredStudents() {
     const q = foldVi(document.getElementById('studentSearch').value.trim());
     const st = document.getElementById('studentStatusFilter') ? document.getElementById('studentStatusFilter').value : '';
-    const filtered = studentsForFilterOptions().filter((s) => {
+    return studentsForFilterOptions().filter((s) => {
       if (st && (s.status === 'active' ? 'active' : 'inactive') !== st) return false;
       if (q && !foldVi(`${s.name} ${s.mssv} ${s.school || ''}`).includes(q)) return false; // gõ không dấu cũng tìm được
       return true;
     });
+  }
+  /** Xuất danh sách ĐANG LỌC ra Excel từ dữ liệu đã tải (0 lượt đọc). Cột trùng tên với mẫu "Nạp từ Excel" để nạp lại được. */
+  function exportStudentsXlsx() {
+    const rows = filteredStudents();
+    if (!rows.length) { toast('Không có học sinh nào để xuất.'); return; }
+    if (!window.XLSX) { toast('Chưa tải xong phần xuất Excel, thử lại sau vài giây.'); return; }
+    const by = (a, b) => String(a || '').localeCompare(String(b || ''), 'vi', { numeric: true });
+    const data = rows.slice().sort((a, b) => by(a.school, b.school) || by(a.className, b.className) || by(a.name, b.name))
+      .map((s) => [s.mssv || '', s.name || '', s.school || '', s.className || '', s.teacherName || '', s.status === 'active' ? 'Đang học' : 'Ngừng học']);
+    const ws = XLSX.utils.aoa_to_sheet([['MSSV', 'Họ và tên', 'Trường', 'Lớp', 'GV phụ trách', 'Trạng thái']].concat(data));
+    ws['!cols'] = [14, 28, 30, 10, 24, 12].map((wch) => ({ wch }));
+    const wb = XLSX.utils.book_new(), d = new Date(), p = (n) => String(n).padStart(2, '0');
+    XLSX.utils.book_append_sheet(wb, ws, 'HocSinh');
+    XLSX.writeFile(wb, `hoc-sinh-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.xlsx`);
+    toast(`Đã xuất ${data.length} học sinh`);
+  }
+  document.getElementById('exportStudentsXlsxBtn').addEventListener('click', exportStudentsXlsx);
 
+  function renderStudents(keepShown) {
+    if (!keepShown) studentShown = STUDENT_PAGE;
+    const filtered = filteredStudents();
     document.getElementById('studentCount').textContent = filtered.length === state.students.length ? `${filtered.length}` : `${filtered.length} / ${state.students.length}`;
     const tbody = document.getElementById('studentRows');
     const more = document.getElementById('studentMore');

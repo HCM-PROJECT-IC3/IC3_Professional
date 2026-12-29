@@ -573,9 +573,9 @@
           <button type="button" class="eb-btn eb-btn-danger" data-act="img-remove"><i class="fa-solid fa-trash"></i> Bỏ ảnh</button>
         </div></div>`;
     }
-    return `<div class="eb-media" data-act="img-upload" tabindex="0" role="button" aria-label="Thêm ảnh minh hoạ">
+    return `<div class="eb-media" data-act="img-upload">
       <i class="fa-regular fa-image"></i>
-      <b>Thêm ảnh minh hoạ</b>
+      <button type="button" class="eb-btn eb-btn-ghost" data-act="img-upload">Thêm ảnh minh hoạ</button>
       <span>Bấm để chọn ảnh, kéo thả hoặc dán (Ctrl+V) — ảnh được nén gọn tự động</span>
       <input type="url" class="eb-input eb-img-url" data-f="imgurl" placeholder="…hoặc dán link ảnh https://" aria-label="Link ảnh">
     </div>`;
@@ -2346,7 +2346,6 @@ Nhiễu: FTP; SMTP        (mở đầu "[KÉO]" nếu muốn kéo-thả)</pre>
     });
     stage.addEventListener('keydown', (e) => {
       if (e.target.dataset.f === 'imgurl' && e.key === 'Enter') { e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true })); }
-      if (e.target.closest('.eb-media') && !e.target.dataset.f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickImage(); }
     });
     stage.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');

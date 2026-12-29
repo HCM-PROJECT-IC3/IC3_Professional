@@ -220,13 +220,13 @@
     <div class="student-table-header">
       <h2><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Danh sách học sinh <span class="watchlist-count" id="studentTableCount"></span></h2>
       <div class="student-table-toolbar">
-        <input type="search" id="studentSearchInput" placeholder="Tìm theo tên hoặc MSSV…" autocomplete="off">
-        <select id="studentStatusFilter">
+        <input type="search" id="studentSearchInput" aria-label="Tìm học sinh" placeholder="Tìm theo tên hoặc MSSV…" autocomplete="off">
+        <select id="studentStatusFilter" aria-label="Lọc theo trạng thái">
           <option value="">Tất cả trạng thái</option>
           <option value="active">Đang học</option>
           <option value="inactive">Ngừng học</option>
         </select>
-        <select id="studentPageSize">
+        <select id="studentPageSize" aria-label="Số dòng mỗi trang">
           <option value="10">10 / trang</option>
           <option value="25">25 / trang</option>
           <option value="50">50 / trang</option>

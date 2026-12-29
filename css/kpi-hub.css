@@ -22,7 +22,7 @@ table.kh-year th:first-child,table.kh-year td:first-child{text-align:left;min-wi
 .kh-year td.miss{background:var(--amber-soft);color:var(--amber)}
 .kh-year td.sel,.kh-year th.sel{box-shadow:inset 1px 0 var(--brand),inset -1px 0 var(--brand)}
 .kh-year button{border:0;background:none;cursor:pointer;font:inherit;color:inherit;padding:2px 4px;border-radius:5px}
-.kh-year button:hover{color:var(--brand)}
+.kh-year button:hover{color:var(--brand-text)}
 .kh-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .kh-tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
 .kh-tile b{display:block;font-size:26px;font-weight:600;line-height:1.2}

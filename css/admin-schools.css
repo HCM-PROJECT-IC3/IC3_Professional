@@ -27,8 +27,7 @@
 .schools-table td.school-name { font-weight: 800 }
 .schools-table td.num { text-align: right; font-variant-numeric: tabular-nums }
 .schools-table code { font-size: max(12px, .75rem); color: var(--muted) }
-.schools-table tr.is-inactive td { opacity: .6 }
-.schools-table tr.is-inactive td:last-child, .schools-table tr.is-inactive td:nth-child(4) { opacity: 1 }
+.schools-table tr.is-inactive .school-name { color: var(--muted); font-weight: 600 }
 
 .infoInput {
   width: 100%;

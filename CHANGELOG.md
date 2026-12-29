@@ -23,6 +23,14 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 29/12/2026 — Chữ rõ hơn ở mọi trang sau đăng nhập
+
+- Đo từng màn sau đăng nhập (tài khoản, trường, học sinh, kết quả, điều phối, Lịch giảng dạy, Sổ đầu bài, KPI Hub, Soạn đề, câu hỏi và hình ảnh, Gọi tên), nền sáng và tối, máy tính và điện thoại. Chữ đỏ, xanh, vàng, cam trước đây nhạt nay đủ đậm để đọc. Các ô chọn có tên cho máy đọc màn hình.
+- Lịch giảng dạy: thẻ lịch của giáo viên có nền đậm hơn, chữ trắng dễ đọc trên điện thoại.
+- Danh sách học sinh: tab Lớp học có ô tìm, lọc theo trường, lọc lớp chưa có giáo viên hoặc chưa có học sinh. Tab Học sinh có **Xuất Excel** cho danh sách đang lọc. Trang không còn kéo ngang trên điện thoại.
+- Soạn đề: câu đã có ảnh, bấm Enter ở nút "Bỏ ảnh" thì bỏ ảnh, không mở hộp chọn ảnh nữa.
+- Không thêm lượt đọc Firestore hay lần gọi Apps Script.
+
 ## 29/12/2026 — Trang quản trị và giáo viên: tìm nhanh hơn, tên biểu đồ đúng
 
 - Kết quả lớp của tôi: sửa tên bốn biểu đồ không khớp với hình (vd ghi "Tỷ lệ Đạt / Chưa đạt" nhưng hình là phân bố điểm).

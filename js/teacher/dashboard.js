@@ -248,12 +248,12 @@
 
     renderList('needsSupport', scoped._needsSupport || [], (e) =>
       `<span class="name">${esc(e.studentName)}</span><span class="meta">${esc(e.studentClass || '—')}</span>` +
-      `<span class="score-chip" style="background:var(--red-lt);color:var(--red)">${e.avgScore}%</span>`,
+      `<span class="score-chip" style="background:var(--red-lt);color:var(--red-ink)">${e.avgScore}%</span>`,
       'Không có học sinh nào dưới ngưỡng 60%.');
 
     renderList('topStudents', window.EduAnalytics.topStudents(scoped.examHistories, 20), (e) =>
       `<span class="name">${esc(e.studentName)}</span><span class="meta">${esc(e.studentClass || '—')}</span>` +
-      `<span class="score-chip" style="background:var(--green-lt);color:var(--green)">${e.avgScore}%</span>`,
+      `<span class="score-chip" style="background:var(--green-lt);color:var(--green-ink)">${e.avgScore}%</span>`,
       'Chưa có dữ liệu.');
 
     renderClassRace(scoped);
@@ -275,7 +275,7 @@
     const { improving, declining } = window.EduAnalytics.progressTrends(scoped.filteredResults);
     const trendRow = (e, color) =>
       `<span class="name">${esc(e.studentName)}</span><span class="meta">${esc(e.studentClass || '—')} · ${e.before}% → ${e.recent}% · ${e.attempts} bài</span>` +
-      `<span class="score-chip" style="background:var(--${color}-lt);color:var(--${color})">${e.delta > 0 ? '+' : '−'}${Math.abs(e.delta)}</span>`;
+      `<span class="score-chip" style="background:var(--${color}-lt);color:var(--${color}-ink)">${e.delta > 0 ? '+' : '−'}${Math.abs(e.delta)}</span>`;
     renderList('improving', improving, (e) => trendRow(e, 'green'), 'Chưa thấy em nào tăng rõ (cần từ 3 bài trở lên).');
     renderList('declining', declining, (e) => trendRow(e, 'red'), 'Không có em nào giảm điểm rõ.');
     renderList('reviewFlags', window.EduAnalytics.reviewFlags(scoped.filteredResults), ({ result: r, reasons }) =>
@@ -380,10 +380,13 @@
     document.getElementById(`${prefix}Count`).textContent = `(${list.length})`;
     const ul = document.getElementById(`${prefix}List`);
     if (!list.length) {
+      ul.removeAttribute('role');
       ul.innerHTML = `<li class="watchlist-empty">${emptyMsg}</li>`;
       document.getElementById(`${prefix}More`).textContent = '';
       return;
     }
+    // Dòng bấm được mang role=button nên khung là nhóm, không phải danh sách
+    ul.setAttribute('role', 'group');
     ul.innerHTML = list.slice(0, WATCHLIST_LIMIT).map((item) => {
       const w = whoOf(item);
       return w.name

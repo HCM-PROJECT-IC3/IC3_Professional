@@ -5,7 +5,7 @@
    ============================================================ */
 :root {
   --np-bg: #f3efe4; --np-paper: #fffdf7; --np-ink: #2d2416; --np-muted: #6f6450;
-  --np-accent: #d9472b; --np-accent-ink: #fff; --np-leaf: #437a32; --np-line: #e2d8c2; --np-gold: #f2b632;
+  --np-accent: #c43d22; --np-accent-ink: #fff; --np-leaf: #437a32; --np-line: #e2d8c2; --np-gold: #f2b632;
   --np-display: 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
   --np-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }

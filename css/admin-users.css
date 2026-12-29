@@ -88,17 +88,17 @@ select {
 }
 
 .badge { display: inline-flex; padding: .25rem .65rem; border-radius: 999px; font-size: max(12px, .68rem); font-weight: 800; white-space: nowrap }
-.badge.admin   { background: #ffe5b0; color: #a97a00 }
+.badge.admin   { background: #ffe5b0; color: #6b4500 }
 .badge.teacher { background: var(--purple-lt); color: var(--purple-ink) }
-.badge.student { background: var(--teal-lt);   color: var(--teal) }
-.badge.coordinator { background: var(--blue-lt); color: var(--blue) }
-.badge.teaching_coordinator { background: var(--orange-lt); color: var(--orange) }
-.badge.school_admin { background: var(--blue-lt); color: var(--blue) }
-.badge.pending { background: var(--yellow-lt); color: #a97a00; margin-left: .3rem }
+.badge.student { background: var(--teal-lt);   color: var(--teal-ink) }
+.badge.coordinator { background: var(--blue-lt); color: var(--blue-ink) }
+.badge.teaching_coordinator { background: var(--orange-lt); color: var(--orange-ink) }
+.badge.school_admin { background: var(--blue-lt); color: var(--blue-ink) }
+.badge.pending { background: var(--yellow-lt); color: var(--yellow-ink); margin-left: .3rem }
 
 .approveBtn {
   background: var(--teal-lt);
-  color: var(--teal);
+  color: var(--teal-ink);
   border: none;
   border-radius: 999px;
   padding: .35rem .75rem;
@@ -160,7 +160,7 @@ select {
   width: 30px; height: 30px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
   transition: var(--transition);
 }
-.modal-close:hover { background: var(--red-lt); color: var(--red) }
+.modal-close:hover { background: var(--red-lt); color: var(--red-ink) }
 .modal-body { padding: 1.2rem 1.4rem; overflow-y: auto; display: flex; flex-direction: column; gap: .9rem }
 .modal-footer { display: flex; justify-content: flex-end; gap: .7rem; padding: 1rem 1.4rem; border-top: 1px solid var(--border) }
 
@@ -183,17 +183,17 @@ select {
 .import-stat b { display: block; font-size: 1.3rem; font-weight: 800; color: var(--text) }
 .import-stat span { font-size: max(12px, .68rem); color: var(--muted); font-weight: 700 }
 .import-stat.ok   { background: var(--green-lt); border-color: rgba(33,179,107,.3) }
-.import-stat.ok b { color: var(--green) }
+.import-stat.ok b { color: var(--green-ink) }
 .import-stat.warn { background: var(--yellow-lt); border-color: rgba(246,167,35,.35) }
-.import-stat.warn b { color: var(--yellow) }
+.import-stat.warn b { color: var(--yellow-ink) }
 .import-stat.err  { background: var(--red-lt); border-color: rgba(240,72,62,.3) }
-.import-stat.err b { color: var(--red) }
+.import-stat.err b { color: var(--red-ink) }
 
 #importPreviewTable .row-skip td { color: var(--muted); text-decoration: line-through; opacity: .7 }
-#importPreviewTable .row-status-ok   { color: var(--green); font-weight: 800 }
+#importPreviewTable .row-status-ok   { color: var(--green-ink); font-weight: 800 }
 #importPreviewTable .row-status-skip { color: var(--muted); font-weight: 700 }
-#importPreviewTable .row-status-exists { color: var(--yellow); font-weight: 800 }
-#importPreviewTable .row-status-err  { color: var(--red); font-weight: 800 }
+#importPreviewTable .row-status-exists { color: var(--yellow-ink); font-weight: 800 }
+#importPreviewTable .row-status-err  { color: var(--red-ink); font-weight: 800 }
 
 /* ══ Bảng tài khoản gọn + bảng sửa 1 người (10/11/2026) ══
    Trước: mỗi dòng 2 ô chọn nhiều (giữ Ctrl) chứa mọi trường/lớp. Nay dòng chỉ tóm tắt, sửa trong bảng trượt bên phải. */
@@ -316,7 +316,7 @@ body.au-locked { overflow: hidden }
 .au-opt input { accent-color: var(--purple); width: 15px; height: 15px; flex: none; margin: 0 }
 .au-opt:has(input:checked) { background: var(--purple-lt) }
 .au-opt:has(input:focus-visible) { outline: 2px solid var(--purple); outline-offset: -2px }
-.au-opt em { display: block; font-style: normal; font-size: max(12px, .68rem); color: var(--orange) }
+.au-opt em { display: block; font-style: normal; font-size: max(12px, .68rem); color: var(--orange-ink) }
 .au-grp + .au-grp { margin-top: .25rem }
 .au-gh { position: sticky; top: -.25rem; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: .5rem; background: var(--card); padding: .35rem .5rem .2rem; font-size: max(12px, .72rem); font-weight: 800; color: var(--muted) }
 .au-gh b { color: var(--purple-ink); font-size: max(12px, .7rem) }

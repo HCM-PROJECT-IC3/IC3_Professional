@@ -967,7 +967,7 @@ function openManageModal(id, event) {
   // ngân hàng (set.builder, xem js/exam-builder.js) mở lại được trong "Soạn đề".
   const isCustom = !QUIZ_SETS.some(s => s.id === id);
   document.getElementById('modal-footer').innerHTML = `
-    ${isCustom ? `<button class="btn-cancel" style="margin-right:auto;color:var(--red);white-space:nowrap" onclick="deleteCustomSet('${id}')"><i class="fa-solid fa-trash"></i> Xoá</button>` : ''}
+    ${isCustom ? `<button class="btn-cancel" style="margin-right:auto;color:var(--red-ink);white-space:nowrap" onclick="deleteCustomSet('${id}')"><i class="fa-solid fa-trash"></i> Xoá</button>` : ''}
     ${set.builder ? `<button class="btn-cancel" style="white-space:nowrap" title="Sao chép link làm bài cho học sinh" onclick="EduExamBuilder.copySetLink('${id}')"><i class="fa-solid fa-link"></i> Link</button>
       <button class="btn-save" style="white-space:nowrap" onclick="closeModal();openExamBuilder({ editSetId: '${id}' })"><i class="fa-solid fa-pen"></i> Sửa đề</button>` : ''}
     <button class="btn-cancel" onclick="closeModal()">Đóng</button>`;

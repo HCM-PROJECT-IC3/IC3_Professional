@@ -35,8 +35,8 @@ a{color:inherit}
 /* Neumorphism — nổi khối mềm thay vì nền phẳng + viền cứng. */
 .btn-ghost{background:var(--neu-surface);color:var(--text);border:none;box-shadow:var(--shadow-neu-flat)}
 .btn-ghost:active{box-shadow:var(--shadow-neu-pressed)}
-.btn-danger{background:var(--red-lt);color:var(--red)}
-.btn-green{background:var(--green-lt);color:var(--green)}
+.btn-danger{background:var(--red-lt);color: var(--red-ink)}
+.btn-green{background:var(--green-lt);color: var(--green-ink)}
 .btn-sm{padding:.4rem .8rem;font-size:max(12px, .75rem)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 
@@ -51,8 +51,8 @@ a{color:inherit}
 .stat-card .l{font-size:max(12px, .75rem);color:var(--muted);font-weight:700}
 .stat-card.need .n{color:#a16207}
 .stat-card.have .n{color:#15803d}
-[data-theme="dark"] .stat-card.need .n{color:var(--yellow)}
-[data-theme="dark"] .stat-card.have .n{color:var(--green)} /* 11/2026: sáng dùng sắc đậm cho đủ tương phản (≥ 4,5:1) */
+[data-theme="dark"] .stat-card.need .n{color: var(--yellow-ink)}
+[data-theme="dark"] .stat-card.have .n{color: var(--green-ink)} /* 11/2026: sáng dùng sắc đậm cho đủ tương phản (≥ 4,5:1) */
 .stat-card.skip .n{color:var(--muted)}
 
 .filters{
@@ -140,8 +140,8 @@ a{color:inherit}
   display:inline-flex;align-items:center;gap:.3rem;font-size:max(12px, .68rem);font-weight:800;
   padding:.2rem .6rem;border-radius:999px;width:fit-content;
 }
-.qtag.need{background:var(--yellow-lt);color:#a97a00}
-.qtag.have{background:var(--green-lt);color:var(--green)}
+.qtag.need{background:var(--yellow-lt);color:var(--yellow-ink)}
+.qtag.have{background:var(--green-lt);color: var(--green-ink)}
 .qtag.skip{background:var(--card2);color:var(--muted)}
 
 .qactions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.3rem}
@@ -213,7 +213,7 @@ a{color:inherit}
   border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);min-width:0;
 }
 .opt-row .removeOptBtn{
-  background:var(--red-lt);color:var(--red);border:none;border-radius:8px;
+  background:var(--red-lt);color: var(--red-ink);border:none;border-radius:8px;
   width:26px;height:26px;font-size:.8rem;cursor:pointer;flex-shrink:0;
 }
 .addOptBtn{
@@ -257,7 +257,7 @@ a{color:inherit}
 @media (prefers-reduced-motion: reduce) { .btn-pulse { animation: none; outline: 2px solid #fbbf24; } }
 /* Câu dùng ở nhiều bộ (chủ đề + Ôn tập/Kiểm tra theo tiết + Ôn tập cuối khóa) — xem rebuildGroups() */
 .qsets{font-size:max(12px, .74rem);color:var(--muted);margin:.35rem 0}
-.qsets summary{cursor:pointer;font-weight:700;color:var(--purple,#6c5ce7)}
+.qsets summary{cursor:pointer;font-weight:700;color:var(--purple-ink)}
 .qsets ul{margin:.3rem 0 0 1.1rem;padding:0;line-height:1.55}
 /* Ảnh nằm trong từng ô của câu (phân loại có hình) — xem embeddedImages() */
 .qimg-embedded{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem;padding:.4rem;width:100%}

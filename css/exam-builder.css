@@ -32,7 +32,7 @@
 .eb-btn-ghost:not(:disabled):hover { border-color: var(--accent-purple); color: var(--purple-ink); }
 .eb-btn-soft { background: var(--accent-purple-light); color: var(--purple-ink); }
 .eb-btn-soft:not(:disabled):hover { filter: brightness(.96); }
-.eb-btn-danger { background: transparent; border-color: var(--border-color); color: var(--red); }
+.eb-btn-danger { background: transparent; border-color: var(--border-color); color: var(--red-ink); }
 .eb-btn-danger:not(:disabled):hover { background: var(--red-lt); }
 .eb-icon-btn { width: 38px; height: 38px; padding: 0; flex-shrink: 0; }
 .eb-block { width: 100%; }
@@ -73,7 +73,7 @@
 .eb-identity:hover .eb-identity-pen { opacity: 1; }
 .eb-status { flex-shrink: 0; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--input-bg); color: var(--text-secondary); }
 .eb-status.is-dirty { background: var(--yellow-lt); color: #a86400; }
-.eb-status.is-saved { background: var(--green-lt); color: var(--green); }
+.eb-status.is-saved { background: var(--green-lt); color: var(--green-ink); }
 .eb-top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 /* Menu thả xuống */
@@ -122,7 +122,7 @@
 .eb-slide.is-over .eb-slide-card { border-style: dashed; border-color: var(--accent-purple); }
 .eb-slide-type { font-size: 12px; font-weight: 800; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
 .eb-slide-type i:first-child { color: var(--purple-ink); }
-.eb-err-dot { color: var(--red); margin-left: auto; }
+.eb-err-dot { color: var(--red-ink); margin-left: auto; }
 .eb-slide-text { font-size: 12px; font-weight: 700; line-height: 1.35; color: var(--text-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .eb-slide-text.is-empty { color: var(--text-muted); font-style: italic; font-weight: 600; }
 .eb-slide-img { position: absolute; right: 8px; bottom: 7px; font-size: 12px; color: var(--text-muted); }
@@ -134,7 +134,7 @@
 .eb-slide:hover .eb-err-dot { visibility: hidden; }
 .eb-slide-actions button { width: 24px; height: 22px; border: none; border-radius: 6px; background: var(--bg-card); color: var(--text-secondary); cursor: pointer; font-size: 12px; box-shadow: var(--shadow); }
 .eb-slide-actions button:hover { color: var(--purple-ink); }
-.eb-slide-actions button[data-rail="del"]:hover { color: var(--red); }
+.eb-slide-actions button[data-rail="del"]:hover { color: var(--red-ink); }
 .eb-rail-foot { padding: 10px; border-top: 1.5px solid var(--border-color); display: flex; flex-direction: column; gap: 8px; }
 .eb-rail-foot-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .eb-rail-foot-row .eb-btn { padding: 8px 6px; font-size: 12px; }
@@ -205,7 +205,7 @@
   cursor: pointer; font-size: 12px; opacity: 0; transition: opacity .15s;
 }
 .eb-tile:hover .eb-tile-del, .eb-tile:focus-within .eb-tile-del { opacity: 1; }
-.eb-tile-del:hover { color: var(--red); }
+.eb-tile-del:hover { color: var(--red-ink); }
 .eb-tile-add {
   min-height: 74px; border-radius: 14px; border: 2px dashed var(--border-color); background: transparent;
   color: var(--text-secondary); font: 800 14px 'Nunito', sans-serif; cursor: pointer; transition: var(--transition);
@@ -224,7 +224,7 @@
 .eb-row .eb-input:focus, .eb-pair .eb-input:focus { border-color: var(--accent-purple); background: var(--input-bg); }
 .eb-row button, .eb-pair button { flex-shrink: 0; width: 28px; height: 28px; border: none; border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
 .eb-row button:hover:not(:disabled), .eb-pair button:hover { background: var(--input-bg); color: var(--purple-ink); }
-.eb-row button.is-danger:hover, .eb-pair button.is-danger:hover { color: var(--red); }
+.eb-row button.is-danger:hover, .eb-pair button.is-danger:hover { color: var(--red-ink); }
 .eb-row button:disabled { opacity: .3; cursor: default; }
 .eb-pairs { display: flex; flex-direction: column; gap: 8px; }
 .eb-pair-link { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--tc); color: #fff; font-size: 12px; }
@@ -232,11 +232,11 @@
 
 .eb-expl-row { display: flex; flex-direction: column; gap: 6px; background: var(--bg-card); border: 1.5px solid var(--border-color); border-radius: 14px; padding: 10px 12px; }
 .eb-expl-row > span { font-size: 13px; font-weight: 800; color: var(--text-primary); }
-.eb-expl-row > span i { color: var(--yellow); }
+.eb-expl-row > span i { color: var(--yellow-ink); }
 .eb-expl-row small { font-weight: 600; color: var(--text-secondary); }
 .eb-expl-row textarea { resize: vertical; min-height: 44px; }
 .eb-stage-errors { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.eb-stage-errors span { font-size: 12px; font-weight: 800; color: var(--red); background: var(--red-lt); padding: 4px 10px; border-radius: 999px; }
+.eb-stage-errors span { font-size: 12px; font-weight: 800; color: var(--red-ink); background: var(--red-lt); padding: 4px 10px; border-radius: 999px; }
 
 .eb-canvas-empty { align-items: center; justify-content: center; text-align: center; min-height: 60vh; color: var(--text-secondary); }
 .eb-canvas-empty > i { font-size: 44px; color: var(--purple-ink); opacity: .6; }
@@ -271,8 +271,8 @@
 .eb-type-btn.is-active { border-color: var(--accent-purple); background: var(--accent-purple-light); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-purple) 25%, transparent); }
 .eb-type-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .eb-health-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
-.eb-health-row.is-ok > i { color: var(--green); }
-.eb-health-row.is-bad > i { color: var(--red); }
+.eb-health-row.is-ok > i { color: var(--green-ink); }
+.eb-health-row.is-bad > i { color: var(--red-ink); }
 .eb-health-row.is-muted > i { color: var(--text-muted); }
 .eb-health-row .eb-link { margin-left: auto; }
 .eb-health-row.is-warn > i { color: #a86400; }
@@ -330,7 +330,7 @@
 .eb-mt.is-active { background: var(--accent-purple-light); border-color: var(--accent-purple); color: var(--purple-ink); }
 .eb-mt-name { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .eb-mt-count { flex-shrink: 0; font-size: 12px; color: var(--text-muted); font-weight: 800; }
-.eb-mt-count b { color: var(--green); }
+.eb-mt-count b { color: var(--green-ink); }
 .eb-bank-head { display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; border-bottom: 1.5px solid var(--border-color); }
 .eb-bank-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .eb-bank-title b { font: 800 16px 'Nunito', sans-serif; color: var(--text-primary); }
@@ -356,9 +356,9 @@
 .eb-q.is-added .eb-add:hover i::before { content: "\f00d"; }
 .eb-q .eb-q-detail { padding: 0 14px 12px 46px; font-size: 13px; color: var(--text-primary); }
 .eb-type { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--accent-purple-light); color: var(--purple-ink); white-space: nowrap; }
-.eb-type-multi { background: var(--blue-lt); color: var(--blue); }
-.eb-type-truefalse, .eb-type-list, .eb-type-selectfill { background: var(--teal-lt); color: var(--teal); }
-.eb-type-matching, .eb-type-classify, .eb-type-dragfill, .eb-type-ordering { background: var(--orange-lt); color: var(--orange); }
+.eb-type-multi { background: var(--blue-lt); color: var(--blue-ink); }
+.eb-type-truefalse, .eb-type-list, .eb-type-selectfill { background: var(--teal-lt); color: var(--teal-ink); }
+.eb-type-matching, .eb-type-classify, .eb-type-dragfill, .eb-type-ordering { background: var(--orange-lt); color: var(--orange-ink); }
 .eb-type-hotspot { background: var(--yellow-lt); color: #a86400; }
 .eb-tag { font-size: 12px; font-weight: 800; color: var(--text-muted); }
 
@@ -366,7 +366,7 @@
 .eb-opts { margin: 4px 0 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
 ol[type="a"].eb-opts { list-style: lower-alpha; padding-left: 20px; }
 .eb-opts li { padding: 3px 8px; border-radius: 8px; }
-.eb-q-detail .is-correct, .eb-pv-static .is-correct { background: var(--green-lt); color: var(--green); font-weight: 800; }
+.eb-q-detail .is-correct, .eb-pv-static .is-correct { background: var(--green-lt); color: var(--green-ink); font-weight: 800; }
 .eb-tf { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 12.5px; }
 .eb-tf th, .eb-tf td { border: 1px solid var(--border-color); padding: 4px 8px; text-align: left; }
 .eb-tf td + td, .eb-tf th + th { width: 48px; text-align: center; }
@@ -375,10 +375,10 @@ ol[type="a"].eb-opts { list-style: lower-alpha; padding-left: 20px; }
 .eb-pill { display: inline-block; padding: 1px 8px; margin: 2px 2px 2px 0; border-radius: 7px; border: 1px solid var(--border-color); font-size: 12px; }
 .eb-blank { display: inline-block; min-width: 40px; padding: 0 6px; border-bottom: 1.5px solid var(--text-secondary); }
 .eb-line, .eb-answer, .eb-fill { margin-top: 6px; line-height: 1.6; }
-.eb-answer { color: var(--green); }
+.eb-answer { color: var(--green-ink); }
 .eb-muted { color: var(--text-secondary); font-style: italic; }
 .eb-expl { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--yellow-lt); color: var(--text-primary); font-size: 12.5px; line-height: 1.5; }
-.eb-expl i { color: var(--yellow); }
+.eb-expl i { color: var(--yellow-ink); }
 .eb-qimg { display: block; max-width: min(100%, 420px); max-height: 240px; border-radius: 10px; margin: 4px auto 8px; border: 1px solid var(--border-color); }
 .eb-empty { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
 .eb-empty i { font-size: 38px; color: var(--purple-ink); opacity: .55; }
@@ -398,7 +398,7 @@ ol[type="a"].eb-opts { list-style: lower-alpha; padding-left: 20px; }
 .modal.eb-set-modal { max-width: 560px; }
 .eb-set-modal .modal-body { gap: 4px; }
 .eb-set-modal .eb-field { margin-bottom: 8px; }
-.eb-field > span em { font-style: normal; font-weight: 700; text-transform: none; letter-spacing: 0; opacity: .8; }
+.eb-field > span em { font-style: normal; font-weight: 700; text-transform: none; letter-spacing: 0; }
 .eb-set-preview { flex-shrink: 0; width: 104px; display: grid; justify-items: center; gap: 6px; }
 .eb-set-ptitle { font-size: 12px; font-weight: 800; color: var(--text-primary); text-align: center; line-height: 1.3; max-width: 104px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
 .eb-set-hint.is-warn { color: #d97706; }
@@ -601,23 +601,23 @@ ol[type="a"].eb-opts { list-style: lower-alpha; padding-left: 20px; }
 /* ── Nguồn dữ liệu câu ngân hàng: All Key · Theo bài (Quiz Drive) · Ngoài All Key ── */
 .eb-src-note { margin-top: 12px; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; line-height: 1.45; background: var(--input-bg); color: var(--text-secondary); border-left: 3px solid var(--border-color); }
 .eb-src-note.is-ak { border-left-color: var(--green); color: var(--text-primary); }
-.eb-src-note.is-ak i { color: var(--green); }
+.eb-src-note.is-ak i { color: var(--green-ink); }
 .eb-src-note.is-bai { border-left-color: var(--accent-purple); }
 .eb-src-note.is-bai i { color: var(--purple-ink); }
 .eb-swap-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .eb-swap-row .eb-btn { padding: 7px 12px; font-size: 12.5px; }
 .eb-insp-src { margin: 6px 0 0; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--text-secondary); }
-.eb-insp-src.is-ak i { color: var(--green); }
+.eb-insp-src.is-ak i { color: var(--green-ink); }
 .eb-insp-src.is-bai i { color: var(--purple-ink); }
 .eb-src-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 9px; }
 .eb-src-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--text-secondary); background: var(--input-bg); border: 1px solid var(--border-color); }
 .eb-src-chip b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.eb-src-chip.is-ak i { color: var(--green); }
+.eb-src-chip.is-ak i { color: var(--green-ink); }
 .eb-src-chip.is-bai i { color: var(--purple-ink); }
 .eb-src-fix { width: 100%; justify-content: center; margin: -2px 0 10px; padding: 7px 10px; font-size: 12px; }
-.eb-tag-ak { color: var(--green); }
+.eb-tag-ak { color: var(--green-ink); }
 .eb-matrix-ak { margin: 4px 0 10px; }
-.eb-matrix-ak i { color: var(--green); }
+.eb-matrix-ak i { color: var(--green-ink); }
 
 /* ── 3 dạng câu mới: Đúng/Sai nhiều ý · Phân loại · Điền chỗ trống (js/exam-builder.js) ── */
 .eb-seg { display: inline-flex; flex-shrink: 0; border: 1.5px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--bg-card); }
@@ -631,7 +631,7 @@ ol[type="a"].eb-opts { list-style: lower-alpha; padding-left: 20px; }
 .eb-zone { display: flex; align-items: center; gap: 4px; flex: 1 1 160px; min-width: 0; background: var(--bg-card); border: 2px solid var(--tc, var(--border-color)); border-radius: 12px; padding: 4px 6px; }
 .eb-zone .eb-input { background: transparent; border-color: transparent; font-weight: 800; min-width: 0; }
 .eb-zone button { flex-shrink: 0; width: 26px; height: 26px; border: none; border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
-.eb-zone button.is-danger:hover { color: var(--red); }
+.eb-zone button.is-danger:hover { color: var(--red-ink); }
 .eb-zone-pick { flex: 0 0 190px; max-width: 45%; font-weight: 700; }
 .eb-fill-ta { width: 100%; resize: vertical; line-height: 1.6; font-size: 15px; }
 .eb-fill-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }

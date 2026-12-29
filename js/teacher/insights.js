@@ -112,7 +112,7 @@
           <div class="ti-level"><b>${level}</b><small>Mức chung của lớp</small><i class="fa-solid fa-medal" aria-hidden="true"></i></div>
         </div>
         <ul class="ti-gauge-legend">${[['notStarted', 'Chưa làm'], ['below', 'Chưa đạt'], ['pass', 'Đạt'], ['excel', 'Vượt trội']].map(([k, label]) =>
-          `<li><b style="color:${k === 'notStarted' ? 'var(--muted)' : COLORS[k]}">${label}</b><small>${gauge[k]} em · ${gauge.total ? Math.round((gauge[k] / gauge.total) * 100) : 0}%</small></li>`).join('')}</ul>
+          `<li><b style="color:${k === 'notStarted' ? 'var(--muted)' : COLORS[k].replace(')', '-ink)')}">${label}</b><small>${gauge[k]} em · ${gauge.total ? Math.round((gauge[k] / gauge.total) * 100) : 0}%</small></li>`).join('')}</ul>
         <p class="ti-note">Chưa đạt &lt; ${T.PASS}% · Đạt ${T.PASS}–${T.EXCEL - 1}% · Vượt trội ≥ ${T.EXCEL}% (điểm TB từng em trong phạm vi lọc)</p>
       </div>
       </div>`;
