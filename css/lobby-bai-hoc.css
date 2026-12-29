@@ -20,7 +20,7 @@
 .lt-tiet > i { display: block; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--ic-blue, #1f78c8) 20%, transparent); overflow: hidden; } .lt-tiet > i > i { display: block; height: 100%; background: var(--ic-blue, #1f78c8); }
 .lt-the:hover { background: color-mix(in srgb, var(--m) 17%, var(--sky-1, #eef4f8)); }
 .lt-the[aria-pressed="true"] { z-index: 1; min-height: 3.5rem; margin-bottom: -1px; background: var(--giay); }
-.lt-the[aria-pressed="true"] b { color: var(--m); }
+.lt-the[aria-pressed="true"] b { color: color-mix(in srgb, var(--m) 70%, #000); }
 [data-theme="dark"] .lt-the b { color: #b4c2d0; }
 [data-theme="dark"] .lt-the[aria-pressed="true"] b { color: color-mix(in srgb, var(--m) 62%, #fff); }
 
@@ -84,7 +84,7 @@
 .tg-gui { flex: none; display: flex; gap: .5rem; margin: 0; }
 .tg-gui input { flex: 1; min-width: 0; min-height: 2.7rem; box-sizing: border-box; padding: .4rem .8rem; border: 1.5px solid var(--ke, var(--border)); border-radius: 10px; background: var(--sky-1, var(--bg)); color: inherit; font: inherit; font-size: max(16px, 1rem); }
 [data-theme="dark"] .tg-gui input { border-color: rgba(255, 255, 255, .18); }
-.tg-gui button { flex: none; min-width: 4rem; padding: 0 1rem; border: 0; border-radius: 10px; background: var(--ic-blue, #1f6fb4); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.tg-gui button { flex: none; min-width: 4rem; padding: 0 1rem; border: 0; border-radius: 10px; background: #1a70a8; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 [data-theme="dark"] .tg-gui button { background: #235f92; }
 .tg :is(button, input):focus-visible, .lt-the:focus-visible, .tg-log:focus-visible { outline: 3px solid color-mix(in srgb, var(--ic-blue, #1f78c8) 65%, #fff); outline-offset: 2px; }
 .tg-chi { outline: 4px solid var(--ic-orange, #e07b1a) !important; outline-offset: 4px; }
@@ -199,7 +199,7 @@ body.needs-school-code #lobbyHoi { display: none; }
 /* ══ Thanh trái: thoáng hơn, mở menu thầy cô thì phần của học sinh nhường chỗ (không cuộn, không cắt) ══ */
 @media (min-width: 1100px) {
   #lobby .lobby-right > .lobby-card { margin-block: 0; padding-block: 0; }
-  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { gap: .5rem; padding-inline: .2rem; }
+  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) { gap: .5rem; padding-inline: .2rem; }
   #lobby .lobby-side .lobby-me { margin-top: .7rem; padding: .9rem 0 0; }
   #lobby .lobby-side .lobby-me :is(h2, h3) { padding-left: .2rem; }
   #lobby .lobby-side .lobby-me h3 { margin-top: 1rem; }
@@ -232,3 +232,10 @@ body.needs-school-code #lobbyHoi { display: none; }
 @media (max-width: 700px) {
   .tg-bai { left: 0; right: 0; bottom: 0; width: auto; height: auto; max-height: 62vh; border-radius: 16px 16px 0 0; border-width: 1px 0 0; }
 }
+
+/* Luyện thêm có 5 ô (thêm Tự học, 29/12/2026): màn thấp thu mỗi dòng để "Dành cho thầy cô" vẫn thấy; lưới 2 cột thì ô Thêm trải hết hàng */
+@media (min-width: 1100px) and (max-height: 720px) {
+  #lobby .lobby-side-hoc .lobby-extras { gap: .1rem; }
+  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) { min-height: 2.15rem; padding-block: .15rem; }
+}
+@media (min-width: 601px) and (max-width: 1099px) { #lobby .lobby-card .lobby-col-more > .lobby-extras > #lobbyMoreBtn { grid-column: 1 / -1; } }

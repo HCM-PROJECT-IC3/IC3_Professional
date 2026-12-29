@@ -14,3 +14,10 @@ window.addEventListener('pagereveal', function (e) {
     if (vt[k] && vt[k].catch) vt[k].catch(function () { /* huỷ hiệu ứng: vô hại */ });
   });
 });
+/* Trang Tự học (tu-hoc*.html) không dùng css/theme.css nên không nhận hiệu ứng: bỏ từ trang đi, khỏi báo lỗi huỷ */
+window.addEventListener('pageswap', function (e) {
+  var den = e.activation && e.activation.entry && e.activation.entry.url;
+  if (!e.viewTransition || !/\/tu-hoc[\w-]*(\.html)?([?#]|$)/.test(den || '')) return;
+  ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) { if (e.viewTransition[k]) e.viewTransition[k].catch(function () { /* đã chủ động bỏ */ }); });
+  e.viewTransition.skipTransition();
+});

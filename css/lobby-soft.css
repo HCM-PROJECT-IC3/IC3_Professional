@@ -84,13 +84,13 @@
   #lobby .lobby-col-more .ls-canh { width: 210px; height: 80px; border-radius: 10px; }
   #lobby .lobby-col-more .ls-chu b { font-size: 1.1rem; }
   #lobby .lobby-col-more > .lobby-extras { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin-top: .9rem; }
-  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) {
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) {
     min-height: 3.8rem; padding: .55rem .85rem; gap: .7rem; border: 0 !important; border-radius: 12px;
     box-shadow: 3px 4px 10px var(--soft-lo), -3px -3px 9px var(--soft-hi) !important;
   }
   #lobby .lobby-card .lobby-col-more > .lobby-extras > #dailyChallengeBtn { padding-left: .85rem; }
   #lobby .lobby-card .lobby-col-more > .lobby-extras > #lobbyMoreBtn[aria-expanded="true"] { box-shadow: var(--soft-press) !important; }
-  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::before { width: 34px; height: 34px; border-radius: 9px; background-size: 20px, auto; }
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn)::before { width: 34px; height: 34px; border-radius: 9px; background-size: 20px, auto; }
   /* Tên ô luôn 1 dòng (đủ chỗ: 4 ô từ 1280px, 2×2 hẹp hơn) */
   #lobby .lobby-col-more :is(.ls-t b, .dc-open-text b) { white-space: nowrap; }
 
@@ -178,7 +178,7 @@
   #lobby .lobby-card .btn-start { min-height: 4.2rem; font-size: 1.5rem; }
   #lobby .lobby-col-more .ls-canh { width: 250px; height: 95px; }
   #lobby .lobby-col-more .ls-chu b { font-size: 1.25rem; }
-  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { min-height: 4.4rem; }
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) { min-height: 4.4rem; }
   #lobby .lobby-col-more :is(.ls-t b, .dc-open-text b) { font-size: 1.02rem; }
 }
 /* Màn rộng nhưng thấp (phòng máy 1366×768): tranh Sân trường + ô nhỏ lại, vẫn vừa 1 màn */
@@ -186,7 +186,7 @@
   #lobby .lobby-col-more .ls-canh { width: 150px; height: 57px; }
   #lobby .lobby-col-more .ls-san { padding-bottom: .6rem; }
   #lobby .lobby-col-more > .lobby-extras { gap: .6rem; margin-top: .6rem; }
-  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { min-height: 3rem; padding-top: .35rem; padding-bottom: .35rem; }
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) { min-height: 3rem; padding-top: .35rem; padding-bottom: .35rem; }
 }
 @media (prefers-reduced-motion: reduce) { #lobby .lobby-card .btn-start:not(:disabled):active { box-shadow: none; } }
 

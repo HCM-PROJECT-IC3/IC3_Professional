@@ -178,19 +178,20 @@
 .ls-di { flex: none; color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
 .ls-di::after { content: " ›"; }
 #lobby .lobby-col-more > .lobby-extras { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: .55rem; }
-#lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) {
+#lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) {
   display: flex; flex-wrap: nowrap; flex-direction: row; align-items: center; justify-content: flex-start; gap: .65rem;
   min-height: 3.2rem; margin: 0; padding: .45rem .75rem; text-align: left; text-decoration: none;
   background: none !important; border: 0 !important; border-left: 1px solid var(--glass-line) !important; border-radius: 6px; box-shadow: none !important; color: var(--sky-ink);
 }
 #lobby .lobby-card .lobby-col-more > .lobby-extras > #dailyChallengeBtn { border-left: 0 !important; padding-left: .2rem; }
-#lobby .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { grid-column: auto; }
+#lobby .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) { grid-column: auto; }
 #lobby .lobby-col-more > .lobby-extras > :is(#examCountdown, #examMission) { grid-column: 1 / -1; }
-#lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn):hover { background: var(--sky-1) !important; }
-#lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::before { content: ''; flex: none; width: 30px; height: 30px; border-radius: 5px; background: var(--i) center / 19px no-repeat, var(--m); }
+#lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn):hover { background: var(--sky-1) !important; }
+#lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn)::before { content: ''; flex: none; width: 30px; height: 30px; border-radius: 5px; background: var(--i) center / 19px no-repeat, var(--m); }
 #arenaBtn { --m: #2f7fc4; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='2' y='3' width='16' height='11' rx='1.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M10 14v3M6 17.5h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
 #learningHubBtn { --m: #3f9a62; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 5Q6 2.5 2 4v12q4-1.5 8 1 4-2.5 8-1V4q-4-1.5-8 1zM10 5v12' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .lobby-extras > .dc-open-btn { --m: #c98a1c; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='11.5' r='6.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M10 11.5V8M8 2.5h4M10 2.5V5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+#tuHocBtn { --m: #23808a; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1.5 8 10 4l8.5 4-8.5 4zM5 10v4.5q5 3 10 0V10' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 #lobbyMoreBtn { --m: #6b7785; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 6h12M4 10h12M4 14h12' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
 #lobby .lobby-extras > .dc-open-btn :is(.dc-open-bolt, .dc-open-streak), #lobby #learningHubBtn :is(.lh-badge, .lh-open-goal, .fa-seedling) { display: none !important; }
 .ls-t, #lobby .dc-open-text { display: grid; min-width: 0; line-height: 1.25; }
@@ -207,9 +208,9 @@
   .ls-san { gap: .6rem; flex-wrap: wrap; } .ls-di { display: none; }
   .ls-canh { width: 100%; height: auto; aspect-ratio: 200 / 76; max-height: 130px; }
   #lobby .lobby-col-more > .lobby-extras { grid-template-columns: 1fr; margin-top: 0; }
-  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { border-left: 0 !important; border-bottom: 1px solid var(--glass-line) !important; border-radius: 0; padding-left: .2rem; }
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) { border-left: 0 !important; border-bottom: 1px solid var(--glass-line) !important; border-radius: 0; padding-left: .2rem; }
   #lobby .lobby-card .lobby-col-more > .lobby-extras > #lobbyMoreBtn { border-bottom: 0 !important; }
-  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::after { content: "›"; margin-left: auto; font-size: 1.3rem; color: var(--sky-sub); }
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn)::after { content: "›"; margin-left: auto; font-size: 1.3rem; color: var(--sky-sub); }
 }
 
 /* ══ Ba khung bước dùng kiểu biển phòng của Sân trường ══

@@ -22,7 +22,7 @@ import { startServer } from './server.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 const PAGES = [
-  'index.html', 'login.html', 'arena.html', 'quiz-shelf.html', 'portfolio.html', 'thi-dua.html', 'goi-ten.html',
+  'index.html', 'login.html', 'arena.html', 'quiz-shelf.html', 'portfolio.html', 'thi-dua.html', 'goi-ten.html', 'tu-hoc.html', 'tu-hoc-toan.html',
   'battle-quiz.html', 'memory-game.html', 'cyber-detective.html', 'computer-simulator.html', 'mario-flappy.html',
   'pz-defense.html', 'live-quiz.html', 'teacher-dashboard.html', 'coordinator-dashboard.html', 'ic3-dashboard.html',
   'diem-danh.html', 'so-dau-bai.html', 'kpi-hub.html', 'teaching-schedule.html', 'tai-lieu-nam-hoc.html', 'roster-manager.html',

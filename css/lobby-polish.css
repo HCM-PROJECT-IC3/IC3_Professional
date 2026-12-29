@@ -64,18 +64,18 @@
 
 /* ── 3. Bốn ô dưới cùng (màn rộng; điện thoại giữ kiểu danh sách) ── */
 @media (min-width: 601px) {
-  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) {
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) {
     background: var(--glass) !important; border: 1px solid var(--glass-line) !important; border-radius: 12px; transition: border-color .15s ease, transform .15s ease;
   }
-  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::after {
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn)::after {
     content: "\203A"; margin-left: auto; padding-left: .5rem; font-size: 1.5rem; line-height: 1; color: var(--sky-sub);
   }
-  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn):hover {
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn):hover {
     border-color: color-mix(in srgb, var(--accent) 60%, var(--glass-line)); transform: translateY(-1px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn):hover { transform: none; }
+  #lobby .lobby-card .lobby-col-more > .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn):hover { transform: none; }
 }
 
 /* ── 4. "Dành cho thầy cô" ở đầu thanh trái (trên Trang chủ): nút rộng bằng thanh, menu mở xuống, nổi trên thanh, không đẩy gì ── */

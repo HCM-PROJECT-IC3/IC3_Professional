@@ -104,12 +104,12 @@
 .lobby-side-hoc { margin: .35rem 0 .2rem; padding-top: .55rem; border-top: 1px solid var(--glass-line, rgba(0, 0, 0, .1)); }
 .lobby-side-hoc::before { content: 'Luyện thêm'; display: block; margin: 0 .2rem .3rem; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--sky-sub, #6b7785); }
 #lobby .lobby-side-hoc .lobby-extras { display: grid; grid-template-columns: 1fr; gap: .15rem; margin: 0; }
-#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) {
+#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) {
   display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 2.9rem; margin: 0; padding: .35rem .45rem; box-sizing: border-box; text-align: left; text-decoration: none;
   background: none !important; border: 0 !important; border-radius: 10px; box-shadow: none !important; color: var(--sky-ink); transform: none; }
-#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn):hover { background: color-mix(in srgb, var(--ic-blue, #1f78c8) 10%, transparent) !important; }
-#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::before { content: ''; flex: none; width: 28px; height: 28px; border-radius: 7px; background: var(--i) center / 17px no-repeat, var(--m); }
-#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::after { display: none; }
+#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn):hover { background: color-mix(in srgb, var(--ic-blue, #1f78c8) 10%, transparent) !important; }
+#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn)::before { content: ''; flex: none; width: 28px; height: 28px; border-radius: 7px; background: var(--i) center / 17px no-repeat, var(--m); }
+#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn)::after { display: none; }
 #lobby .lobby-side-hoc .ls-t b, #lobby .lobby-side-hoc .dc-open-text b { font-size: max(14px, .9rem); font-weight: 700; }
 #lobby .lobby-side-hoc .ls-t small, #lobby .lobby-side-hoc .dc-open-sub { font-size: max(12px, .76rem); }
 #lobby .lobby-side-hoc .lobby-extras > :is(#examCountdown, #examMission) { margin: .2rem 0; }
@@ -127,7 +127,7 @@ body.hoc-o-ben #lobby .lobby-card > .lobby-col-more { display: none !important; 
   #lobby .lobby-card.is-nhanh { grid-template-areas: "c3 c3 c1" "t t t"; grid-template-rows: auto auto; }
   #lobby .lobby-card.is-nhanh.is-chon { grid-template-areas: "c3 c3 c1" "c2 c2 c2" "t t t"; grid-template-rows: auto auto auto; }
 }
-#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { flex-direction: row !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: center !important; text-align: left !important; }
+#lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) { flex-direction: row !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: center !important; text-align: left !important; }
 #lobby .lobby-side-hoc .lobby-extras > * > :is(.ls-t, .dc-open-text) { flex: 1; min-width: 0; text-align: left; }
 #lobby .lobby-side-hoc .ls-t small, #lobby .lobby-side-hoc .dc-open-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #lobby .lobby-side-hoc .ls-t b, #lobby .lobby-side-hoc .dc-open-text b { white-space: nowrap; }
@@ -145,7 +145,7 @@ body.hoc-o-ben #lobby .lobby-card > .lobby-col-more { display: none !important; 
   #lobby .lobby-side > .lobby-nav { display: none !important; }
   #lobby .lobby-side-hoc .lobby-more-panel .lobby-narrow-only { display: flex !important; }
   #lobby .lobby-side-hoc .ls-t small, #lobby .lobby-side-hoc .dc-open-sub { display: none !important; }
-  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { min-height: 2.6rem; }
+  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) { min-height: 2.6rem; }
   #lobby .lobby-side-hoc { margin-top: .2rem; padding-top: .5rem; }
   #lobby .lobby-side-hoc .ls-t b, #lobby .lobby-side-hoc .dc-open-text b { overflow: hidden; text-overflow: ellipsis; }
   /* Kết quả của em: 3 số trên 1 hàng (số to, nhãn ngắn bên dưới) */
@@ -157,8 +157,8 @@ body.hoc-o-ben #lobby .lobby-card > .lobby-col-more { display: none !important; 
 }
 @media (min-width: 1100px) { #lobby .lobby-side-hoc .ls-t b, #lobby .lobby-side-hoc .dc-open-text b { font-size: 14px; } }
 @media (min-width: 1100px) and (max-width: 1279px) {
-  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn) { gap: .45rem; padding: .3rem .3rem; }
-  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, .dc-open-btn, #lobbyMoreBtn)::before { width: 24px; height: 24px; background-size: 15px; }
+  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn) { gap: .45rem; padding: .3rem .3rem; }
+  #lobby .lobby-side-hoc .lobby-extras > :is(#arenaBtn, #learningHubBtn, #tuHocBtn, .dc-open-btn, #lobbyMoreBtn)::before { width: 24px; height: 24px; background-size: 15px; }
   #lobby .lobby-side-hoc .ls-t b, #lobby .lobby-side-hoc .dc-open-text b { font-size: 13.5px; letter-spacing: -.01em; }
 }
 /* Chưa biết em là ai: không hiện Luyện thêm (thanh trái ở màn rộng, cuối trang ở điện thoại) */
