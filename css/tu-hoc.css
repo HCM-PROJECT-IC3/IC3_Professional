@@ -1,10 +1,11 @@
 /* css/tu-hoc.css — trang Tự học Tin (tu-hoc.html). Màu phẳng, viền đậm, chữ to.
    Lớp 3–5 (data-nhom="nho"): vàng, chữ 22px. Lớp 6–8 ("lon"): xanh, chữ 19px. Đúng luôn có dấu ✓, không chỉ dựa vào màu. */
-:root{--muc:#14263B;--phu:#46586C;--vien:#6E7F91;--xanh:#0B5CAD;--troi:#E8F3FC;--nhat:#CFE5F8;--vang:#FFD24A;--dung:#1E6B3C;--dung-nen:#DDF1E3;--xem:#9A3A0C;--xem-nen:#FFE8D8;--co:20px;--nhom:var(--xanh);--nhom-chu:#fff;font-variant-emoji:text;color-scheme:light}
+:root{--muc:#14263B;--phu:#46586C;--vien:#6E7F91;--xanh:#0B5CAD;--troi:#E8F3FC;--nhat:#CFE5F8;--vang:#FFD24A;--dung:#1E6B3C;--dung-nen:#DDF1E3;--xem:#9A3A0C;--xem-nen:#FFE8D8;--co:20px;--nhom:var(--xanh);--nhom-chu:#fff;color-scheme:light}
 [data-nhom="nho"]{--co:22px;--nhom:var(--vang);--nhom-chu:var(--muc)}
 [data-nhom="be"]{--co:26px;--nhom:var(--vang);--nhom-chu:var(--muc)}
 [data-nhom="lon"]{--co:19px;--nhom:var(--xanh);--nhom-chu:#fff}
 *{box-sizing:border-box;min-width:0}
+*,*::before,*::after{font-variant-emoji:text!important} /* khai báo font: ... đặt lại thuộc tính này nên phải ép ở mọi chỗ */
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--troi);color:var(--muc);font:400 var(--co)/1.55 Inter,"Segoe UI",Arial,sans-serif}
