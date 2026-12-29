@@ -20,6 +20,8 @@ const cell = (maLop, truong) => ({ maLop, truong });
 // Tuần 28.12 - 2.1.2027 như đang lưu thật (nhập Excel trước bản sửa 26/12/2026): id SAI NĂM "2027-12-28".
 // Trước bản sửa: Phiếu công tác tuần 21.12 không gộp được 28–31/12 (phải xuất 2 file), phiếu riêng thì ghi "năm 2027".
 const WK2 = '2027-12-28', WK2_LABEL = '28.12 - 2.1.2027';
+// 29/12/2026: nhập lại sau bản sửa thì có thêm mã đúng → từng hiện 2 dòng "28.12 - 2.1.2027". Nay gộp 1 dòng mang mã đúng.
+const WK2_DUNG = '2026-12-28';
 const DAYS2 = {
   2: { morning: sess('Soạn bài', '', []), afternoon: sess('Dạy chính', PP2, ['4.3', '4.3', '5.4']) },
   3: { morning: sess('Dạy chính', PP2, ['4.4', '4.4', '', '3.5']), afternoon: sess('Dạy chính', PP2, ['3.6', '', '3.4']) },
@@ -30,7 +32,7 @@ const DAYS2 = {
 };
 const DATA = {
   teaching_teachers: { GV0001: { code: 'GV0001', name: 'Trần Thị Thử', active: true } },
-  teaching_weeks: { '2026-12-21': { label: '21.12 - 26.12.2026' }, [WK2]: { label: WK2_LABEL } },
+  teaching_weeks: { '2026-12-21': { label: '21.12 - 26.12.2026' }, [WK2_DUNG]: { label: WK2_LABEL }, [WK2]: { label: WK2_LABEL } },
   teaching_schedule: {
     'GV0001__2026-12-21': { teacherCode: 'GV0001', teacherName: 'Trần Thị Thử', weekKey: '2026-12-21', weekLabel: '21.12 - 26.12.2026', days: DAYS },
     [`GV0001__${WK2}`]: { teacherCode: 'GV0001', teacherName: 'Trần Thị Thử', weekKey: WK2, weekLabel: WK2_LABEL, days: DAYS2 },
@@ -47,7 +49,7 @@ const FAKE_SDK = `(function(){
   const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
   const merge = (a, b) => { const o = Object.assign({}, a); Object.keys(b || {}).forEach((k) => { o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a && typeof a[k] === 'object' ? merge(a[k], b[k]) : b[k]; }); return o; };
   function docSnap(col, id) { const d = (DATA[col] || {})[id]; return { id, exists: !!d, data: () => clone(d), metadata: { fromCache: false } }; }
-  function qSnap(col, f) { const docs = Object.keys(DATA[col] || {}).filter((id) => (f || []).every(([k, v]) => DATA[col][id][k] === v)).map((id) => docSnap(col, id)); return { empty: !docs.length, docs, size: docs.length, forEach: (f) => docs.forEach(f), metadata: { fromCache: false }, docChanges: () => [] }; }
+  function qSnap(col, f) { const docs = Object.keys(DATA[col] || {}).filter((id) => (f || []).every(([k, v]) => [].concat(v).includes(DATA[col][id][k]))).map((id) => docSnap(col, id)); return { empty: !docs.length, docs, size: docs.length, forEach: (f) => docs.forEach(f), metadata: { fromCache: false }, docChanges: () => [] }; }
   function docRef(col, id) {
     return { id,
       get: () => { window.__reads.push(col + '/' + id); return Promise.resolve(docSnap(col, id)); },
@@ -59,7 +61,7 @@ const FAKE_SDK = `(function(){
   }
   function coll(col) {
     const f = []; // where('field', '==', v): lọc thật (có 2 tuần thì listByWeek chỉ trả đúng tuần)
-    const q = { where: (k, op, v) => { if (op === '==') f.push([k, v]); return q; }, orderBy: () => q, limit: () => q, startAfter: () => q, endBefore: () => q,
+    const q = { where: (k, op, v) => { if (op === '==' || op === 'in') f.push([k, v]); return q; }, orderBy: () => q, limit: () => q, startAfter: () => q, endBefore: () => q,
       get: () => { window.__reads.push(col); return Promise.resolve(qSnap(col, f)); },
       onSnapshot: (n) => { setTimeout(() => n(qSnap(col, f)), 0); return () => {}; },
       doc: (id) => docRef(col, id || 'auto' + Math.random().toString(36).slice(2)) };
@@ -236,7 +238,7 @@ export default async function ({ base, page, check, sleep, shot }) {
     gop.files.length >= 1 && ['28', '29', '30', '31'].every((d) => phieu.includes(`ngày ${d} tháng 12 năm 2026`)) && phieu.includes('ngày 21 tháng 12 năm 2026') && !/năm 2027/.test(phieu), ngay);
   check('Phiếu công tác: liệt kê đủ 2 trường của 2 tuần', phieu.includes(PP2) && phieu.includes(MKH), phieu.slice(0, 400));
   check('Lịch giảng dạy: 1 file có thêm trang minh chứng tuần 28.12 - 31.12.2026', gop.files.length >= 2 && /28\.12 - 31\.12\.2026/.test(lich), lich.slice(0, 300));
-  check('Ô chọn tuần: tuần lưu sai năm đứng ngay sau tuần 21.12 (không nhảy xuống cuối)', gop.weeks.indexOf(WK2) === gop.weeks.indexOf('2026-12-21') + 1, gop.weeks);
+  check('Ô chọn tuần: tuần 28.12 lưu 2 mã chỉ hiện 1 dòng, ngay sau tuần 21.12', gop.weeks.join() === '2026-12-21,' + WK2_DUNG, gop.weeks);
 
   // 8. Soát trước khi xuất: buổi Dạy chính chưa ghi trường → hộp báo; "Quay lại sửa" không xuất, "Vẫn xuất PDF" thì xuất
   const soat = await p.evaluate(async () => {
@@ -285,7 +287,7 @@ export default async function ({ base, page, check, sleep, shot }) {
     r.docThem = window.__reads.length - r0;
     return r;
   });
-  check('Nhắc tuần mới: "Tuần 4.1 - 9.1.2027 chưa được tạo", Tạo tuần này điền 2027-01-04, chép từ tuần 28.12', /4\.1 - 9\.1\.2027 chưa được tạo/.test(nhac.tuanMoi) && nhac.ngay === '2027-01-04' && nhac.chep === WK2, nhac);
+  check('Nhắc tuần mới: "Tuần 4.1 - 9.1.2027 chưa được tạo", Tạo tuần này điền 2027-01-04, chép từ tuần 28.12', /4\.1 - 9\.1\.2027 chưa được tạo/.test(nhac.tuanMoi) && nhac.ngay === '2027-01-04' && nhac.chep === WK2_DUNG, nhac);
   check('Nhắc tuần mới: nêu tên GV chưa nhập lịch, bấm ✕ thì ẩn, 0 lượt đọc thêm', /1 giáo viên chưa có lịch tuần này: Lê Văn Mẫu/.test(nhac.thieu) && nhac.anDi && nhac.docThem === 0, nhac);
 
   // Công tác phí theo tháng: tuần lưu sai năm thuộc Tháng 12/2026, không sinh "Tháng 12/2027" giả

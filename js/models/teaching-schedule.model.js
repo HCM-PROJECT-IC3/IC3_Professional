@@ -291,6 +291,48 @@
     return k.slice(5) === id.slice(5) ? k : id;
   }
 
+  // ── Tuần vắt qua năm mới lưu 2 mã (29/12/2026) ──
+  // Nhập Excel trước 26/12/2026 lưu tuần "28.12 - 2.1.2027" thành "2027-12-28"; nhập lại sau bản sửa thành "2026-12-28"
+  // → ô chọn tuần hiện 2 dòng giống hệt, lịch nằm rải ở 2 nơi. Tầng repository đọc cả 2 mã, trả về 1 tuần mang mã đúng.
+  // Chỉ tuần có Thứ 2 từ 27 đến 31/12 mới có mã sai được (mỗi năm nhiều nhất 1 tuần) — tuần khác không đọc thêm gì.
+  /** Mã sai năm có thể có của tuần `id` (Thứ 2, 27–31/12) → "năm+1-12-dd"; tuần khác → null. */
+  function wrongYearKey(id) {
+    const m = /^(\d{4})-12-(2[7-9]|3[01])$/.exec(id || '');
+    return m && new Date(+m[1], 11, +m[2]).getDay() === 1 ? `${+m[1] + 1}-12-${m[2]}` : null;
+  }
+  /** Mã đúng của tuần: "2027-12-28" (không phải Thứ 2, năm trước mới là Thứ 2) → "2026-12-28"; còn lại giữ nguyên. */
+  function rightYearKey(id) {
+    const m = /^(\d{4})(-12-\d{2})$/.exec(id || '');
+    const k = m && `${+m[1] - 1}${m[2]}`;
+    return k && wrongYearKey(k) === id ? k : id;
+  }
+  const hasText = (v) => (typeof v === 'string' ? !!v.trim() : v === true || (!!v && typeof v === 'object' && Object.values(v).some(hasText)));
+  const stampMs = (v) => (v && typeof v.seconds === 'number' ? v.seconds * 1e3 + (Number(v.nanoseconds) || 0) / 1e6 : 0);
+  /** Document lịch/TKB đọc được ở cả 2 mã → mỗi giáo viên/tuần 1 document mang mã đúng. Bản có nội dung thắng bản trống
+   * (không để bản trống che lịch đã nhập); cả hai có nội dung thì bản sửa sau thắng. fromWrongKey: bản lấy từ mã sai. */
+  function foldWrongYearRows(rows) {
+    const pos = new Map(), out = [];
+    (rows || []).forEach((r) => {
+      const wk = rightYearKey(r.weekKey);
+      const row = wk === r.weekKey ? r : Object.assign({}, r, { id: scheduleDocId(r.teacherCode, wk), weekKey: wk, fromWrongKey: true });
+      const k = row.weekKey && row.teacherCode ? scheduleDocId(row.teacherCode, row.weekKey) : row.id;
+      if (!pos.has(k)) { pos.set(k, out.length); out.push(row); return; }
+      const old = out[pos.get(k)], a = hasText(row.days), b = hasText(old.days);
+      const ta = stampMs(row.updatedAt), tb = stampMs(old.updatedAt);
+      if (a !== b ? a : ta !== tb ? ta > tb : !row.fromWrongKey) out[pos.get(k)] = row;
+    });
+    return out;
+  }
+  /** Danh sách tuần → mỗi tuần thật 1 dòng, mang mã đúng. */
+  function foldWrongYearWeeks(weeks) {
+    const byId = new Map();
+    (weeks || []).forEach((w) => {
+      const id = rightYearKey(w.id);
+      if (id === w.id || !byId.has(id)) byId.set(id, id === w.id ? w : Object.assign({}, w, { id }));
+    });
+    return [...byId.values()];
+  }
+
   /** weekKey (Thứ 2 đầu tuần, "YYYY-MM-DD") của TUẦN HIỆN TẠI theo giờ máy
    * người dùng — dùng để mỗi lần mở trang đều tự nhảy đúng vào tuần đang
    * diễn ra (thay vì luôn dừng ở tuần cuối danh sách), xem renderWeekSelect()
@@ -414,6 +456,10 @@
     labelFromMonday,
     weekKeyFromLabel,
     mondayOfWeek,
+    wrongYearKey,
+    rightYearKey,
+    foldWrongYearRows,
+    foldWrongYearWeeks,
     todayWeekKey,
     hasAnySchedule,
     WEEK_ALL,

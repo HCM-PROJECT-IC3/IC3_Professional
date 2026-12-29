@@ -23,6 +23,14 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 29/12/2026 — Lịch giảng dạy: tuần 28.12 - 2.1.2027 không còn hiện hai lần
+
+- Tuần này được lưu bằng hai mã: bản nhập Excel trước 26/12 ghi nhầm năm 2027, bản nhập sau ghi đúng 2026.
+  Nay hai bản gộp thành một dòng, lịch ở cả hai bản đều hiện. Mỗi giáo viên lấy bản có lịch; cả hai có lịch thì lấy bản sửa sau.
+- Áp dụng cho Lịch tuần, TKB lớp, Báo cáo, Công tác phí và Điểm danh. Không xoá bản ghi nào.
+- Firestore: các tuần khác không đọc thêm. Riêng tuần vắt năm đọc thêm phần đang nằm ở mã cũ.
+- Máy đang mở sẵn trang có thể còn thấy hai dòng tối đa 30 phút (bản đệm danh sách tuần).
+
 ## 29/12/2026 — Gốc repo gọn, trang tải nhẹ hơn
 
 - Người dùng: mọi địa chỉ trang giữ nguyên. JS và CSS được rút gọn trước khi phát nên học sinh tải ít hơn.

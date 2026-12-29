@@ -75,6 +75,15 @@ assertEq('id đúng giữ nguyên', M.mondayOfWeek('2026-12-21', '21.12 - 26.12.
 assertEq('nhãn khác ngày (đặt tay) → giữ id', M.mondayOfWeek('2026-12-21', 'Tuần ôn thi'), '2026-12-21');
 assertEq('id dạng sheet-… giữ nguyên', M.mondayOfWeek('sheet-t52', '28.12 - 2.1.2027'), 'sheet-t52');
 
+// Lỗi 29/12/2026: ô chọn tuần hiện 2 dòng "28.12 - 2.1.2027" (mã đúng 2026-12-28 + mã sai năm 2027-12-28)
+assertEq('mã sai năm có thể có của tuần vắt năm', M.wrongYearKey('2026-12-28'), '2027-12-28');
+assertEq('tuần thường không có mã sai năm', [M.wrongYearKey('2026-12-21'), M.wrongYearKey('2027-12-28'), M.wrongYearKey('sheet-t52')], [null, null, null]);
+assertEq('mã sai năm → mã đúng; mã đúng giữ nguyên', ['2027-12-28', '2026-12-28', '2027-12-27', '2026-12-21', 'sheet-1', undefined].map(M.rightYearKey),
+  ['2026-12-28', '2026-12-28', '2027-12-27', '2026-12-21', 'sheet-1', undefined]);
+assertEq('danh sách tuần: 2 mã → 1 dòng', M.foldWrongYearWeeks([{ id: '2026-12-21' }, { id: '2027-12-28', label: 'cũ' }, { id: '2026-12-28', label: 'mới' }]),
+  [{ id: '2026-12-21' }, { id: '2026-12-28', label: 'mới' }]);
+assertEq('danh sách tuần: chỉ có mã sai → vẫn hiện, mang mã đúng', M.foldWrongYearWeeks([{ id: '2027-12-28', label: 'x' }]), [{ id: '2026-12-28', label: 'x' }]);
+
 // Soát lỗi trước khi xuất PDF (exportIssues) — tuần 21.12.2026
 (function () {
   var days = M.emptyDays();

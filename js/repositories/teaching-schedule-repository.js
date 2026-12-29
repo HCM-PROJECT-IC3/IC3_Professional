@@ -26,16 +26,52 @@
     async listAll() {
       // id (weekKey) dạng "YYYY-MM-DD" → sắp theo id cũng chính là sắp theo
       // thời gian, không cần field ngày riêng.
-      const rows = await this.list();
+      // Tuần vắt năm lưu cả mã đúng lẫn mã sai năm → 1 dòng (M.foldWrongYearWeeks).
+      const rows = M.foldWrongYearWeeks(await this.list());
       return rows.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     }
   }
 
-  class TeachingScheduleRepository extends global.EduBaseRepository {
-    constructor() { super(M.SCHEDULE_COLLECTION); }
+  /** Document "<mã NV>__<weekKey>" (Lịch tuần, TKB lớp). Tuần vắt qua năm mới có thể nằm ở 2 mã (xem M.wrongYearKey):
+   * đọc cả hai và gộp, ghi luôn vào mã đúng. Bản ghi cũ không bị xoá. Tuần khác: đúng 1 truy vấn / 1 lượt như trước. */
+  class TeachingWeekDocRepository extends global.EduBaseRepository {
+    async list(options) { return M.foldWrongYearRows(await super.list(options)); }
     async listByWeek(weekKey) {
-      return this.list({ where: [['weekKey', '==', weekKey]] });
+      const wk = M.rightYearKey(weekKey), alt = M.wrongYearKey(wk);
+      return this.list({ where: [alt ? ['weekKey', 'in', [wk, alt]] : ['weekKey', '==', wk]] });
     }
+    async getById(id) {
+      const [code, week] = String(id).split('__');
+      const wk = M.rightYearKey(week), alt = M.wrongYearKey(wk);
+      if (!alt) return super.getById(id);
+      const docs = await Promise.all([wk, alt].map((k) => super.getById(M.scheduleDocId(code, k))));
+      return M.foldWrongYearRows(docs.filter(Boolean))[0] || null;
+    }
+    /** Lưu một phần (vd chỉ địa điểm của 1 buổi) khi lịch còn nằm ở mã sai năm → chép cả lịch sang mã đúng kèm phần sửa,
+     * không để mã đúng chỉ có vài buổi rồi che mất phần còn lại. Chỉ tuần vắt năm mới đọc thêm (2 lượt). */
+    async upsert(id, data) {
+      const [code, week] = String(id).split('__');
+      const wk = M.rightYearKey(week);
+      if (!M.wrongYearKey(wk)) return super.upsert(id, data);
+      const old = await this.getById(id);
+      const days = Object.assign({}, data.days);
+      if (old && old.fromWrongKey) {
+        Object.keys(old.days || {}).forEach((d) => {
+          const day = Object.assign({}, old.days[d]);
+          Object.keys(days[d] || {}).forEach((s) => {
+            const v = days[d][s];
+            day[s] = Array.isArray(v) || !v || typeof v !== 'object' ? v : Object.assign({}, day[s], v);
+          });
+          days[d] = day;
+        });
+      }
+      return super.upsert(M.scheduleDocId(code, wk), Object.assign({}, data, { weekKey: wk }, data.days ? { days } : {}));
+    }
+  }
+  global.EduTeachingWeekDocRepository = TeachingWeekDocRepository;
+
+  class TeachingScheduleRepository extends TeachingWeekDocRepository {
+    constructor() { super(M.SCHEDULE_COLLECTION); }
     async listByTeacher(teacherCode) {
       return this.list({ where: [['teacherCode', '==', teacherCode]], orderBy: 'weekKey' });
     }
