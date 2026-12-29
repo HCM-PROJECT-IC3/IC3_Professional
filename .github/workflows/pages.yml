@@ -1,0 +1,45 @@
+# Đưa trang lên GitHub Pages: dựng dist-hosting/ (scripts/build-hosting.mjs, JS/CSS rút gọn) rồi phát thư mục đó.
+# Cần một lần: Settings → Pages → Source = "GitHub Actions". Repo public: phút chạy miễn phí.
+# Quay lại bản cũ: git revert rồi đẩy main, hoặc mở lần chạy cũ ở tab Actions và bấm "Re-run all jobs".
+name: Đưa lên GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Đẩy liên tiếp: bản đang đưa lên thì cho xong, chỉ giữ bản mới nhất trong hàng chờ.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.dua.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Cài esbuild (nằm trong thư viện của web/)
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+      - name: Dựng trang
+        run: node scripts/build-hosting.mjs --strict --goc=/${{ github.event.repository.name }}/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-hosting
+      - id: dua
+        uses: actions/deploy-pages@v4

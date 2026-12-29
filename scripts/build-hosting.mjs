@@ -62,7 +62,7 @@ function loadEsbuild() {
   }
 }
 
-export function build({ quiet = false } = {}) {
+export function build({ quiet = false, goc = '/' } = {}) {
   const esbuild = loadEsbuild();
   const fb = JSON.parse(fs.readFileSync(path.join(ROOT, 'firebase.json'), 'utf8'));
   // LUÔN bỏ (dù firebase.json thiếu "hosting"): dotfile/thư mục chấm (.git = lịch sử repo, .env…), node_modules, chính dist.
@@ -112,7 +112,8 @@ export function build({ quiet = false } = {}) {
   st.pages = b.pages; st.tagsBefore = b.tagsBefore; st.tagsAfter = b.tagsAfter;
   fs.writeFileSync(path.join(out, '_headers'), CLOUDFLARE_HEADERS);
   fs.writeFileSync(path.join(out, '_redirects'), cloudflareRedirects(out));
-  if (!fs.existsSync(path.join(out, '404.html'))) fs.writeFileSync(path.join(out, '404.html'), NOT_FOUND_HTML);
+  // --goc=/IC3_Professional/ (GitHub Pages): trang nằm trong thư mục con, link ở trang 404 phải theo
+  if (!fs.existsSync(path.join(out, '404.html'))) fs.writeFileSync(path.join(out, '404.html'), NOT_FOUND_HTML.replaceAll('href="/', 'href="' + goc));
   const lim = checkLimits(out);
   st.failed.push(...lim.problems);
   if (!quiet) {
@@ -407,7 +408,7 @@ export function applyStaging(out, stagingUrl) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const st = build();
+  const st = build({ goc: process.argv.find((a) => a.startsWith('--goc='))?.slice(6) || '/' });
   // --staging=<URL /exec thử nghiệm> (hoặc biến STAGING_APPS_SCRIPT_URL): bản thử nghiệm, xem applyStaging.
   const stArg = process.argv.find((a) => a.startsWith('--staging'));
   if (stArg) {
