@@ -91,6 +91,7 @@
 
   async function logoutUser() {
     clearStoredProfiles();
+    clearMicrosoftSession();
     await auth().signOut();
   }
 
@@ -143,6 +144,16 @@
     const entry = JSON.stringify({ at: Date.now(), profile });
     try { sessionStorage.setItem(PROFILE_SS_PREFIX + uid, entry); } catch (e) { /* ignore */ }
     try { if (personalDevice() && settled(profile)) localStorage.setItem(PROFILE_SS_PREFIX + uid, entry); } catch (e) { /* ignore */ }
+  }
+
+  /** Phiên Microsoft của phần đọc Excel SharePoint (js/services/sharepoint-sync.js) cũng hết khi đăng xuất / để yên quá lâu. */
+  function clearMicrosoftSession() {
+    [() => sessionStorage, () => localStorage].forEach((get) => {
+      try {
+        const store = get();
+        Object.keys(store).filter((k) => /^msal\.|login\.(windows|microsoftonline)\./.test(k)).forEach((k) => store.removeItem(k));
+      } catch (e) { /* ignore */ }
+    });
   }
 
   function clearStoredProfiles() {

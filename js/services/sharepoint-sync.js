@@ -46,6 +46,7 @@
     shareUrl: 'https://iigvietnamedu.sharepoint.com/:x:/s/PhngDnTP.HCM/IQAZ_cGq41Z3QZgIgD0JF1myAVKf80z5MKPpNUifjN8kh0U?e=yuBUsd',
   };
 
+  const personalDevice = () => { try { return localStorage.getItem('edu_idle_remember') === '1'; } catch (e) { return false; } };
   let msalInstancePromise = null;
   function getMsalInstance() {
     if (msalInstancePromise) return msalInstancePromise;
@@ -60,7 +61,9 @@
         authority: `https://login.microsoftonline.com/${cfg.tenantId}`,
         redirectUri: window.location.origin + window.location.pathname,
       },
-      cache: { cacheLocation: 'sessionStorage' },
+      // Máy cá nhân (đã tích "Ghi nhớ đăng nhập"): nhớ phiên Microsoft để web tự kiểm tra Excel, đăng xuất là xoá (js/auth.js).
+      // Máy dùng chung: chỉ trong tab đang mở, như trước.
+      cache: { cacheLocation: personalDevice() ? 'localStorage' : 'sessionStorage' },
     });
     // MSAL.js v3+ bắt buộc phải initialize() (bất đồng bộ) trước khi gọi
     // bất kỳ API nào khác (loginPopup/getAllAccounts/...), nếu không sẽ báo
@@ -71,15 +74,18 @@
 
   const GRAPH_SCOPES = ['Files.Read.All'];
 
-  async function getAccessToken() {
+  /** interactive = false: không bao giờ mở cửa sổ hay khung ẩn; chưa có phiên thì trả null. */
+  async function getAccessToken(interactive) {
     const msalApp = await getMsalInstance();
     const accounts = msalApp.getAllAccounts();
     if (accounts.length) {
       try {
-        const res = await msalApp.acquireTokenSilent({ scopes: GRAPH_SCOPES, account: accounts[0] });
+        const res = await msalApp.acquireTokenSilent({ scopes: GRAPH_SCOPES, account: accounts[0],
+          cacheLookupPolicy: interactive ? undefined : (msal.CacheLookupPolicy || {}).AccessTokenAndRefreshToken });
         return res.accessToken;
       } catch (_) { /* rơi xuống đăng nhập lại bằng popup bên dưới */ }
     }
+    if (!interactive) return null;
     const res = await msalApp.loginPopup({ scopes: GRAPH_SCOPES, prompt: accounts.length ? undefined : 'select_account' });
     const res2 = await msalApp.acquireTokenSilent({ scopes: GRAPH_SCOPES, account: res.account });
     return res2.accessToken;
@@ -97,10 +103,11 @@
   /** Tải nội dung file Excel mới nhất từ SharePoint qua Graph API, trả về
    * ArrayBuffer y hệt FileReader.readAsArrayBuffer() — nơi gọi feed thẳng
    * vào XLSX.read() sẵn có, không cần tải file về máy/upload thủ công. */
-  async function fetchLatestWorkbookArrayBuffer() {
+  async function fetchLatestWorkbookArrayBuffer({ interactive = true } = {}) {
     const cfg = window.EDU_SHAREPOINT_CONFIG;
     if (!cfg.shareUrl) throw new Error('Chưa cấu hình shareUrl trong window.EDU_SHAREPOINT_CONFIG.');
-    const token = await getAccessToken();
+    const token = await getAccessToken(interactive);
+    if (!token) throw new Error('Phiên đăng nhập Microsoft đã hết.');
     const shareId = encodeShareUrl(cfg.shareUrl);
     const res = await fetch(`https://graph.microsoft.com/v1.0/shares/${shareId}/driveItem/content`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -111,5 +118,17 @@
     return res.arrayBuffer();
   }
 
-  window.EduSharePointSync = { fetchLatestWorkbookArrayBuffer };
+  /** Mã bản + giờ sửa của file, không tải nội dung. → { tag, modifiedAt } | null khi chưa đăng nhập Microsoft. */
+  async function fileInfo({ interactive = false } = {}) {
+    const token = await getAccessToken(interactive);
+    if (!token) return null;
+    const res = await fetch(`https://graph.microsoft.com/v1.0/shares/${encodeShareUrl(window.EDU_SHAREPOINT_CONFIG.shareUrl)}/driveItem?$select=cTag,eTag,lastModifiedDateTime`, {
+      headers: { Authorization: `Bearer ${token}` }, cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`SharePoint trả lỗi ${res.status}. Kiểm tra tài khoản có quyền xem file.`);
+    const j = await res.json();
+    return { tag: j.cTag || j.eTag || j.lastModifiedDateTime, modifiedAt: j.lastModifiedDateTime };
+  }
+
+  window.EduSharePointSync = { fetchLatestWorkbookArrayBuffer, fileInfo };
 })();

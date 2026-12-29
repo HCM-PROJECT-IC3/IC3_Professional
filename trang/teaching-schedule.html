@@ -52,6 +52,9 @@
         <button type="button" class="tab-btn" data-tab="leave" role="tab"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> Nghỉ phép</button>
     </div>
 
+    <!-- Admin: Excel trên SharePoint có bản mới (js/teaching-schedule-excel-sync.js) -->
+    <div class="excel-watch" id="excelWatch" role="status" hidden></div>
+
     <!-- Thanh trên: chế độ xem, tuần/lọc, hành động. Khối chính: ma trận hoặc thẻ. -->
     <div class="weekly-layout" id="weeklyLayout">
       <div class="weekly-sidebar" id="weeklySidebar">
@@ -443,6 +446,24 @@
   </div>
 </div>
 
+<!-- ============ MODAL: EXCEL TRÊN SHAREPOINT VỪA ĐỔI ============ -->
+<div class="modal-overlay" id="excelDiffOverlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Excel khác lịch trên web</h3>
+      <button type="button" class="modal-close" id="excelDiffCloseBtn" aria-label="Đóng">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="import-hint" id="excelDiffHint"></div>
+      <div id="excelDiffList"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" id="excelDiffCancelBtn">Đóng</button>
+      <button type="button" class="btn btn-primary" id="excelDiffSaveBtn">Cập nhật</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ MODAL: NHẬP TỪ EXCEL ============ -->
 <div class="modal-overlay" id="importModalOverlay">
   <div class="modal-box">
@@ -719,7 +740,9 @@
 
 <!-- MSAL.js cho nút Đồng bộ SharePoint (Microsoft Graph) — cấu hình ở đầu js/services/sharepoint-sync.js. -->
 <script src="js/vendor/msal-browser.min.js"></script>
-<script src="js/services/sharepoint-sync.js?v=2"></script>
+<script src="js/services/sharepoint-sync.js?v=3"></script>
+<script src="js/models/teaching-excel-diff.model.js"></script>
+<script src="js/teaching-schedule-excel-sync.js"></script>
 
 <!-- Xuất PDF lịch tuần từng giáo viên — TÁI DÙNG đúng 2 thư viện đã có sẵn
      trong project (js/vendor/*) cho tính năng xuất PDF báo cáo học sinh,

@@ -23,6 +23,13 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 29/12/2026 — Web tự kiểm tra file Excel lịch giảng dạy
+
+- Admin mở trang Lịch giảng dạy, web tự hỏi SharePoint xem file Excel có bản mới không. Có thì báo số buổi khác, bấm **Xem và cập nhật** để chọn mục cần lấy. Không bao giờ tự ghi.
+- Buổi chỉ sửa trên web được giữ nguyên. Buổi hai bên cùng sửa thì có báo, không chọn sẵn.
+- Cần đăng nhập Microsoft một lần. Máy cá nhân (có tích Ghi nhớ đăng nhập) nhớ phiên này, đăng xuất web là xoá. Máy dùng chung chỉ nhớ trong tab đang mở.
+- 0 lượt Firestore để kiểm tra. File chưa đổi thì chỉ 1 lượt hỏi Microsoft, không tải file. Mỗi lịch cập nhật vẫn ghi 1 bản dự phòng sang Firestore như khi sửa tay.
+
 ## 29/12/2026 — Lịch giảng dạy chuyển sang Google Sheet
 
 - Đã bật `teachingStore: 'sheet'`: tuần, Lịch tuần, TKB lớp, Giờ tiết đọc và ghi ở tab `LichGiangDay`, 0 lượt Firestore.

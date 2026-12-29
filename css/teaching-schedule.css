@@ -302,6 +302,25 @@ tr:last-child td { border-bottom: none }
 
 /* ---- Modal nhập Excel: thống kê tóm tắt ---- */
 #importModalOverlay .modal-box { max-width: 560px }
+
+/* Excel trên SharePoint vừa đổi (Admin) */
+.excel-watch {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-bottom: .8rem; padding: .6rem .9rem;
+  background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: .875rem; color: var(--text);
+}
+.excel-watch[hidden] { display: none }
+.excel-watch > span { flex: 1; min-width: 220px }
+#excelDiffOverlay .modal-box { max-width: 680px }
+#excelDiffOverlay .import-hint { font-size: .875rem }
+#excelDiffList h4 { margin: .9rem 0 .3rem; font-size: .9rem; color: var(--text) }
+.excel-diff-item {
+  display: flex; gap: .6rem; padding: .55rem .2rem; cursor: pointer;
+  border-top: 1px solid var(--border); font-size: .875rem; line-height: 1.5; color: var(--text);
+}
+.excel-diff-item input { margin-top: .25rem; flex: none }
+.excel-diff-item s { color: var(--muted) }
+.excel-diff-item ins { text-decoration: none; font-weight: 700 }
+.excel-diff-item em { font-style: normal; font-weight: 700; color: var(--red) }
 .import-hint {
   font-size: .8rem; line-height: 1.6; color: var(--muted);
   background: var(--card2); border: 1.5px solid var(--border);

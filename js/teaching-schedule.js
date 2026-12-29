@@ -141,7 +141,7 @@
     tidyMenus();
     initWhoamiAvatar(user.uid, profile.name || user.email);
     initScheduleAvatars();
-    loadEverything();
+    loadEverything().then(startExcelSync);
   });
 
   /** Ảnh đại diện của CHÍNH tài khoản đang đăng nhập ở khung "whoami" trên
@@ -264,6 +264,12 @@
         btn.innerHTML = label;
       }
     });
+  }
+  /** Admin: web tự kiểm tra Excel trên SharePoint (js/teaching-schedule-excel-sync.js). */
+  function startExcelSync() {
+    if (state.role !== 'admin' || !window.EduExcelSync) return;
+    window.EduExcelSync.start({ state, toast, errorText: friendlyError, cellsOf: sessionToTimetableCells, commit: commitImportWrites, applyLocal: applyImportToLocalState,
+      readWeeks: (buf) => ({ weeks: uniqueWeeksOf(readWorkbookWeeks(buf).weeks) }) });
   }
   function applyRoleUI() {
     const hide = (id) => { const el = document.getElementById(id); if (el) el.classList.add('force-hide'); };
@@ -2307,8 +2313,8 @@
    * (syncSharePointBtn, xem js/services/sharepoint-sync.js) để không lặp
    * lại logic đọc/parse Excel. Bước này KHÔNG đọc Firestore — chỉ đọc khi
    * bấm "Nhập dữ liệu", và chỉ đúng các tuần được tick. */
-  function parseWorkbookArrayBufferAndOpenImport(arrayBuffer) {
-    if (!window.XLSX) { toast('Chưa tải được thư viện đọc Excel, kiểm tra mạng rồi thử lại.'); return; }
+  function readWorkbookWeeks(arrayBuffer) {
+    if (!window.XLSX) throw new Error('Chưa tải được thư viện đọc Excel, kiểm tra mạng rồi thử lại.');
     const workbook = XLSX.read(arrayBuffer, { type: 'array', cellStyles: false, cellHTML: false, cellFormula: false });
     const weeks = [];
     const skippedSheets = [];
@@ -2319,6 +2325,16 @@
       if (parsed && parsed.teachers && parsed.teachers.length) weeks.push(parsed);
       else skippedSheets.push({ name: sheetName, reason: (parsed && parsed.reason) || 'no-header' });
     });
+    return { weeks, skippedSheets };
+  }
+  /** 2 sheet cùng 1 tuần (vd sheet chép tay) → giữ sheet ĐỨNG SAU trong file. Xếp theo thời gian. */
+  function uniqueWeeksOf(weeks) {
+    const byKey = new Map();
+    weeks.forEach((w) => byKey.set(w.weekKey, w));
+    return [...byKey.values()].sort((a, b) => (a.weekKey < b.weekKey ? -1 : a.weekKey > b.weekKey ? 1 : 0));
+  }
+  function parseWorkbookArrayBufferAndOpenImport(arrayBuffer) {
+    const { weeks, skippedSheets } = readWorkbookWeeks(arrayBuffer);
     if (!weeks.length) { toast('Không tìm thấy sheet lịch tuần hợp lệ nào trong file (thiếu cột "MÃ NV").'); return; }
 
     if (isSelfImport()) {
@@ -2344,11 +2360,7 @@
       weeks.push(...mine);
     }
 
-    // 2 sheet cùng 1 tuần (vd sheet chép tay) → giữ sheet ĐỨNG SAU trong
-    // file, tránh ghi 2 lần vào cùng document trong 1 batch.
-    const byKey = new Map();
-    weeks.forEach((w) => byKey.set(w.weekKey, w));
-    const uniqueWeeks = [...byKey.values()].sort((a, b) => (a.weekKey < b.weekKey ? -1 : a.weekKey > b.weekKey ? 1 : 0));
+    const uniqueWeeks = uniqueWeeksOf(weeks);
 
     // Mặc định CHỈ tick tuần chưa có trên hệ thống + tuần hiện tại/tương
     // lai — tuần cũ đã nhập rồi thường không đổi, đọc/ghi lại chỉ tốn
