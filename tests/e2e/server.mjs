@@ -3,6 +3,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import duongDan from '../../scripts/duong-dan.js';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -13,23 +14,25 @@ const TYPES = {
   '.docx': 'application/octet-stream', '.pptx': 'application/octet-stream', '.pdf': 'application/pdf',
 };
 
-export function startServer(root) {
+/** goSri: gỡ mã băm của Firebase SDK vì bộ kiểm thử thay bằng bản giả. Xem thử (scripts/xem-thu.mjs) thì giữ. */
+export function startServer(root, { cong = 0, goSri = true } = {}) {
   const ROOT = path.resolve(root);
   const server = http.createServer((req, res) => {
     let rel;
     try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
-    let file = path.join(ROOT, rel);
-    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    if (rel.endsWith('/')) rel += 'index.html';
+    if (!path.join(ROOT, rel).startsWith(ROOT) || rel.split('/').some((x) => x.startsWith('.'))) { res.writeHead(403).end(); return; }
+    let file = duongDan.tep(ROOT, rel);
     fs.stat(file, (err, st) => {
       if (!err && st.isDirectory()) { file = path.join(file, 'index.html'); }
       fs.readFile(file, (e, buf) => {
         if (e) { res.writeHead(404, { 'content-type': 'text/plain' }).end('404'); return; }
         // Bộ kiểm thử thay Firebase SDK bằng bản giả nên mã băm (SRI) không khớp: gỡ ở đây. scripts/check-architecture.js (R4) kiểm SRI trong mã nguồn.
-        if (path.extname(file).toLowerCase() === '.html') buf = Buffer.from(buf.toString('utf8').replace(/ integrity="sha384-[^"]+" crossorigin="anonymous"/g, ''));
+        if (goSri && path.extname(file).toLowerCase() === '.html') buf = Buffer.from(buf.toString('utf8').replace(/ integrity="sha384-[^"]+" crossorigin="anonymous"/g, ''));
         res.writeHead(200, { 'content-type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
         res.end(buf);
       });
     });
   });
-  return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok({ server, base: `http://127.0.0.1:${server.address().port}/` })));
+  return new Promise((ok, hong) => server.once('error', hong).listen(cong, '127.0.0.1', () => ok({ server, base: `http://127.0.0.1:${server.address().port}/` })));
 }

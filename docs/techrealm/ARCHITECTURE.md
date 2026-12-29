@@ -1,6 +1,6 @@
 # TechRealm 2.0 — Kiến trúc hệ thống
 
-> 16/11/2026 · Trạng thái: **bản đề xuất, chưa triển khai**. Dựa trên [AUDIT-TECHREALM-2.0.md](AUDIT-TECHREALM-2.0.md).
+> 16/11/2026 · Trạng thái: **bản đề xuất, chưa triển khai**. Dựa trên [AUDIT-TECHREALM-2.0.md](../luu-tru/AUDIT-TECHREALM-2.0.md).
 > Bộ tài liệu: **ARCHITECTURE** · [DATABASE_SCHEMA](DATABASE_SCHEMA.md) · [FIREBASE_SECURITY](FIREBASE_SECURITY.md) ·
 > [MODULE_DEPENDENCIES](MODULE_DEPENDENCIES.md) · [MIGRATION_PLAN](MIGRATION_PLAN.md)
 

@@ -11,6 +11,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { tep, cacTrang } = require('./duong-dan.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const files = ['style.css', ...fs.readdirSync(path.join(ROOT, 'css')).filter((f) => f.endsWith('.css')).map((f) => 'css/' + f), 'mos/css/mos.css'];
@@ -55,7 +56,7 @@ function glow(value) {
 
 let bad = 0;
 for (const f of files) {
-  const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const text = fs.readFileSync(tep(ROOT, f), 'utf8');
   const lines = text.split('\n');
   // Bỏ chú thích nhưng giữ số dòng
   const clean = text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
@@ -75,7 +76,7 @@ for (const f of files) {
 const jsFiles = [];
 (function walk(d) { for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) { const r = d + '/' + f.name; if (f.isDirectory()) { if (!/__tests__|vendor|node_modules/.test(f.name)) walk(r); } else if (f.name.endsWith('.js')) jsFiles.push(r); } })('js');
 for (const f of jsFiles) {
-  const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const text = fs.readFileSync(tep(ROOT, f), 'utf8');
   const lines = text.split('\n');
   const re2 = /(background(?:-image)?|box-shadow|text-shadow)\s*:\s*([^;'"`{}]*)/g;
   let m;
@@ -94,12 +95,12 @@ for (const f of jsFiles) {
 // ── Emoji: mọi trang phải vẽ emoji dạng nét một màu (font-variant-emoji: text) — emoji màu trên Windows là hình 3D bóng.
 //    Emoji còn nằm trong JS (thông báo trò chơi, dữ liệu Linh vật…) nhờ vậy vẫn phẳng. Đấu trường thêm bộ đổi emoji → tranh tự vẽ (arena-lv.js).
 let emo = 0;
-const pages = [...fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')), 'mos/index.html'];
+const pages = [...cacTrang(ROOT), 'mos/index.html'];
 for (const h of pages) {
-  const html = fs.readFileSync(path.join(ROOT, h), 'utf8');
+  const html = fs.readFileSync(tep(ROOT, h), 'utf8');
   if (/http-equiv="refresh"/i.test(html)) continue; // trang cũ chỉ chuyển hướng
   const css = [...html.matchAll(/href="([^"]+\.css)"/g)].map((m) => path.posix.join(path.posix.dirname(h), m[1])).filter((c) => !/^(lib\/|https?:)/.test(c));
-  const co = /font-variant-emoji:\s*text/.test(html) || css.some((c) => { try { return /font-variant-emoji:\s*text/.test(fs.readFileSync(path.join(ROOT, c), 'utf8')); } catch (e) { return false; } });
+  const co = /font-variant-emoji:\s*text/.test(html) || css.some((c) => { try { return /font-variant-emoji:\s*text/.test(fs.readFileSync(tep(ROOT, c), 'utf8')); } catch (e) { return false; } });
   if (!co) { emo++; console.log(`  ${h}: thiếu "font-variant-emoji: text" (emoji sẽ hiện thành hình 3D bóng)`); }
   if (h === 'arena.html' && !/js\/arena\/arena-lv\.js/.test(html)) { emo++; console.log('  arena.html: thiếu bộ đổi emoji → tranh tự vẽ (js/arena/arena-lv.js)'); }
 }

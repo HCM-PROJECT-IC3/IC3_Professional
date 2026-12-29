@@ -30,15 +30,15 @@ Trang của giáo viên, điều phối và admin cần đăng nhập ở `login
 
 ## Chạy thử trên máy
 
-Cần Python hoặc Node. Trang cũ không phải build, chỉ cần một máy chủ tệp tĩnh:
+Cần Node 20 trở lên, không phải cài gói nào:
 
 ```bash
 git clone --depth 1 https://github.com/HCM-PROJECT-IC3/IC3_Professional.git
 cd IC3_Professional
-python -m http.server 5000
+node scripts/xem-thu.mjs
 ```
 
-Mở <http://localhost:5000/index.html>. `--depth 1` bỏ qua lịch sử cũ nên tải nhanh hơn.
+Mở <http://localhost:5000/>. Sửa file rồi tải lại trang là thấy. `--depth 1` bỏ qua lịch sử cũ nên tải nhanh hơn.
 
 Bản chạy thử dùng chung Firebase và Apps Script với trang thật: bài nộp thử sẽ vào dữ liệu thật.
 
@@ -60,17 +60,20 @@ Mọi thứ chạy trên gói miễn phí nên mỗi lượt đọc, ghi đều 
 
 | Thư mục | Chứa gì |
 |---|---|
-| `*.html`, `js/`, `css/` | Trang đang dùng: HTML, CSS, JavaScript thuần |
+| `trang/` | Các trang HTML, `style.css`, `sw.js`, biểu tượng. Trên web nằm ở gốc: `trang/arena.html` → `/arena.html` |
+| `js/`, `css/`, `img/`, `lib/` | Mã, kiểu dáng, hình, phông chữ của các trang đó |
 | `js/arena/` | Đấu trường (2D và 3D) |
 | `web/` → `app/` | Bản React 2.0: mã nguồn → bản build đã commit. Không sửa tay `app/` |
 | `mos/` | Ôn luyện MOS ([hướng dẫn riêng](mos/README.md)) |
 | `data/` | Ngân hàng câu hỏi, chương trình học (JSON) |
 | `apps/` | Apps Script. Sửa `apps/src/`, `apps/Code.gs` là bản gộp tự sinh |
-| `server/` | Máy chủ trường chạy Docker, tuỳ chọn ([hướng dẫn](docs/DOCKER.md)) |
+| `server/`, `docker/` | Máy chủ trường chạy Docker, tuỳ chọn ([hướng dẫn](docs/DOCKER.md)) |
+| `firebase/` | Luật và chỉ mục Firestore |
 | `scripts/`, `tests/` | Công cụ kiểm tra, dựng dữ liệu; kiểm thử trình duyệt và luật Firestore |
 | `docs/` | Tài liệu ([mục lục](docs/README.md)) |
 
-Các trang HTML nằm ở gốc vì link đã phát cho học sinh. Không chuyển hay đổi tên chúng.
+Link các trang đã phát cho học sinh, nên không đổi tên file trong `trang/`. Trong trang viết `js/...`, `css/...` như thể trang nằm ở gốc.
+Mỗi lần đẩy `main`, GitHub Actions ghép các thư mục trên thành trang web rồi phát lên Pages.
 
 ## Sửa mã
 

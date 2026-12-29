@@ -13,7 +13,7 @@ Chỉ bản đang chạy trên nhánh `main`. Máy chủ trường (Docker) cầ
 
 ## Không phải lỗ hổng
 
-- Khoá web Firebase trong `js/firebase-config.js`: khoá này công khai theo thiết kế, quyền nằm ở `firestore.rules`.
+- Khoá web Firebase trong `js/firebase-config.js`: khoá này công khai theo thiết kế, quyền nằm ở `firebase/firestore.rules`.
 - Học sinh tự sửa được điểm trò chơi trên máy mình: điểm này không dùng làm điểm thi.
 
 Người quản lý repo: xem [docs/BAO-MAT.md](../docs/BAO-MAT.md).

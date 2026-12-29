@@ -5,7 +5,7 @@ Làm theo thứ tự; mỗi bước có cách kiểm tra đã xong.
 
 ## 1. Publish Firestore Rules + Indexes (BẮT BUỘC, làm trước tiên)
 
-Đợt tối ưu hạn mức 10/2026 đổi cả `firestore.rules` lẫn `firestore.indexes.json` — **phải
+Đợt tối ưu hạn mức 10/2026 đổi cả `firestore.rules` lẫn `firestore.indexes.json` (trong `firebase/`) — **phải
 publish cùng lúc với lúc deploy code** (code mới ghi thêm field `phaseAt`, `nextQuestion`,
 `expiresAt` mà rules cũ từ chối; rules mới bắt buộc mọi query danh sách có `limit()` mà code
 cũ ở vài trang chưa có).
@@ -29,7 +29,7 @@ trên Google Sheet và không truy vấn nào cần các index đó. Chỉ cần
 → Indexes → Composite, hoặc deploy bản copy của file đã bỏ `fieldOverrides`. Chỉ cần rules: `--only firestore:rules`.
 
 **Cách thủ công (không dùng CLI):**
-1. Mở `firestore.rules` → sao chép toàn bộ → Firebase Console → Firestore Database → **Rules** →
+1. Mở `firebase/firestore.rules` → sao chép toàn bộ → Firebase Console → Firestore Database → **Rules** →
    dán → **Publish**.
 2. Làm tay mục 4 (TTL) và mục 4b (tắt index) trong Console.
 

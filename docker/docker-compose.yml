@@ -1,8 +1,12 @@
-# Máy chủ trường: docker compose up -d --build   →  http://<IP máy chủ>:8080   (MOS: /mos/)
+# Máy chủ trường (chạy trong thư mục docker/): docker compose up -d --build   →  http://<IP máy chủ>:8080   (MOS: /mos/)
 # Cấu hình bằng tệp .env cạnh tệp này (chép từ .env.example). Hướng dẫn: docs/DOCKER.md.
+# Tên cố định = tên cũ khi tệp này còn ở gốc repo: giữ đúng volume đang chứa hàng đợi bài nộp. Đừng đổi.
+name: ic3_professional
 services:
   web:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     # Trường không clone repo: đặt SCHOOL_IMAGE=ghcr.io/hcm-project-ic3/ic3_professional/school-server:latest
     # trong .env rồi `docker compose pull && docker compose up -d --no-build` (docs/DOCKER.md §6).
     image: ${SCHOOL_IMAGE:-ic3-school-server}
@@ -24,7 +28,7 @@ services:
       # trường thay cho 0.peerjs.com → học sinh trong LAN nối thẳng, ít phải đi đường dự phòng Firestore.
       PEER_PUBLIC_PORT: ${PEER_PUBLIC_PORT:-}
     volumes:
-      - ./mos/files:/app/mos/files:ro
+      - ${MOS_FILES:-../mos/files}:/app/mos/files:ro
       - school-data:/data
     restart: unless-stopped
 

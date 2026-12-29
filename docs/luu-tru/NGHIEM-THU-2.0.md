@@ -1,7 +1,7 @@
 # Nghiệm thu IC3 Professional 2.0 (Phase 7)
 
 Nhánh `react-2.0`. App 2.0 chạy ở `<site>/app/` song song với giao diện cũ, nên mọi trang cũ vẫn giữ nguyên đường dẫn.
-Đọc cùng: [AUDIT-2.0.md](AUDIT-2.0.md), [../../web/README.md](../../web/README.md), [../../tests/e2e/README.md](../../tests/e2e/README.md).
+Đọc cùng: [AUDIT-2.0.md](../architecture/AUDIT-2.0.md), [../../web/README.md](../../web/README.md), [../../tests/e2e/README.md](../../tests/e2e/README.md).
 
 ## 1. Máy đã tự kiểm (CI chạy mỗi lần push)
 

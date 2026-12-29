@@ -29,7 +29,7 @@ const db = (uid) => (uid ? env.authenticatedContext(uid).firestore() : env.unaut
 before(async () => {
   env = await initializeTestEnvironment({
     projectId: 'demo-ic3',
-    firestore: { rules: readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8') },
+    firestore: { rules: readFileSync(new URL('../../firebase/firestore.rules', import.meta.url), 'utf8') },
   });
 });
 

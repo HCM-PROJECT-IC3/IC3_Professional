@@ -1,5 +1,6 @@
 # Máy chủ trường cho cả dự án (server/server.js): phát trang qua LAN, MOS ở /mos/, hàng đợi bài nộp
 # gửi Apps Script theo lô. Chỉ dùng Node có sẵn — không cài gói npm nào. Hướng dẫn: docs/DOCKER.md.
+# Dựng từ gốc repo: docker build -f docker/Dockerfile .
 FROM node:22-alpine
 WORKDIR /app
 COPY --chown=node:node . .

@@ -145,8 +145,9 @@ function fakeGas(mode) {
   process.env.MOS_WORK = tmp();
   process.env.PEER_PUBLIC_PORT = '9000';
   process.env.SITE_SYNC_REPO = ''; // không gọi GitHub thật
-  fs.mkdirSync(path.join(process.env.DATA_DIR, 'site'), { recursive: true });
-  fs.writeFileSync(path.join(process.env.DATA_DIR, 'site', 'robots.txt'), 'bản từ GitHub');
+  fs.mkdirSync(path.join(process.env.DATA_DIR, 'site', 'trang'), { recursive: true });
+  fs.writeFileSync(path.join(process.env.DATA_DIR, 'site', 'trang', 'robots.txt'), 'bản từ GitHub');
+  fs.writeFileSync(path.join(process.env.DATA_DIR, 'site', 'login.html'), 'bản phủ từ trước ngày chuyển vào trang/');
   const { server } = require('../server');
   await new Promise((res) => server.listen(0, '127.0.0.1', res));
   const port = server.address().port;
@@ -176,13 +177,14 @@ function fakeGas(mode) {
   eq('MOS: /mos/api/info báo có máy chủ phòng máy', JSON.parse((await get('/mos/api/info')).text).server, 'mos');
   eq('/mos → /mos/', (await get('/mos')).status, 301);
   eq('không phát mã Apps Script / công cụ / mã máy chủ / .git',
-    await Promise.all(['/apps/Code.gs', '/scripts/check-js.js', '/server/relay.js', '/.git/config', '/mos/server.js', '/firestore.rules', '/js/services/__tests__/roster-cache.test.js'].map(async (p) => (await get(p)).status)),
-    [404, 404, 404, 404, 404, 404, 404]);
+    await Promise.all(['/apps/Code.gs', '/scripts/check-js.js', '/server/relay.js', '/.git/config', '/mos/server.js', '/firebase/firestore.rules', '/docker/Dockerfile', '/trang/index.html', '/js/services/__tests__/roster-cache.test.js'].map(async (p) => (await get(p)).status)),
+    [404, 404, 404, 404, 404, 404, 404, 404, 404]);
   eq('không ra ngoài thư mục web', (await get('/..%2f..%2fetc/passwd')).status >= 400, true);
   const posted = await get('/api/gas', { 'content-type': 'text/plain' }, 'POST', sub('ffffff01'));
   eq('POST /api/gas nhận bài', [posted.status, JSON.parse(posted.text).ok], [200, true]);
   eq('/api/gas/status đếm bài chờ gửi', JSON.parse((await get('/api/gas/status')).text).pending, 1);
   eq('tệp trong thư mục phủ (GitHub mới hơn) được phát trước tệp trong ảnh', (await get('/robots.txt')).text, 'bản từ GitHub');
+  eq('trang cũ còn sót ở thư mục phủ không che trang mới', /<html/i.test((await get('/login.html')).text), true);
   const st = JSON.parse((await get('/api/status')).text);
   eq('/api/status: hàng đợi + đồng bộ', [st.submissions.pending, st.siteSync.enabled], [1, false]);
   eq('MOS: trang tĩnh phát qua máy chủ chung (gzip)', (await get('/mos/js/app.js', { 'accept-encoding': 'gzip' })).headers['content-encoding'], 'gzip');

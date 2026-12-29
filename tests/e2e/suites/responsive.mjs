@@ -1,7 +1,7 @@
 // Máy tính bảng + màn hình lớn (Prompt 08 §3). Các bộ khác đã đo 1280–1366 px và 375 px; bộ này đo thêm
 // 768×1024 (tablet dọc), 1024×768 (tablet ngang), 1920×1080 cho MỌI trang .html ở gốc + mọi route app/TechRealm:
 // không tràn ngang, không lỗi JavaScript, không console.error, không gọi Firestore / Firebase Auth.
-import fs from 'node:fs';
+import duongDan from '../../../scripts/duong-dan.js';
 import { firebaseHosts, gotoSettled } from './_helpers.mjs';
 
 const VIEWPORTS = [[768, 1024, 'tablet dọc'], [1024, 768, 'tablet ngang'], [1920, 1080, 'màn hình lớn']];
@@ -13,7 +13,7 @@ const APP = ['', 'lo-trinh', 'so-tay', 'tro-choi', 'thanh-tich', 'giao-vien',
 const NOISE = /Failed to load resource|ERR_|net::/;
 
 export default async function ({ base, root, page, check }) {
-  const html = fs.readdirSync(root).filter((f) => f.endsWith('.html')).sort();
+  const html = duongDan.cacTrang(root);
   const vp = (process.env.RS_VP || '').split(',').filter(Boolean); // RS_VP=768,1920: chỉ vài màn (CI chia mỗi màn 1 máy)
   for (const [w, h, label] of VIEWPORTS.filter(([w]) => !vp.length || vp.includes(String(w)))) {
     const p = await page({ width: w, height: h });

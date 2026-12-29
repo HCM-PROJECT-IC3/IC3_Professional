@@ -17,7 +17,7 @@ var ROOT = path.join(__dirname, '..', '..', '..');
 globalThis.window = globalThis;
 require(path.join(ROOT, 'js', 'backend-config.js'));
 var mode = globalThis.EduBackend.quizResults.firestore;
-var rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
+var rules = fs.readFileSync(path.join(ROOT, 'firebase', 'firestore.rules'), 'utf8');
 var m = rules.match(/function\s+quizResultsOpen\(\)\s*\{\s*return\s+(true|false)\s*;/);
 
 assertEq('firestore.rules có công tắc quizResultsOpen()', !!m, true);
@@ -33,7 +33,7 @@ var upBlock = rules.slice(rules.indexOf('match /up/{uid}'), rules.indexOf('match
 assertEq('arena_relay/up: giãn cách lần ghi (at == request.time, > 0,5 giây)',
   /request\.resource\.data\.at == request\.time/.test(upBlock) && /resource\.data\.at \+ duration\.value\(500, 'ms'\)/.test(upBlock), true);
 assertEq('arena_relay/up: chỉ ghi vào phòng đang mở', /get\(\/databases\/\$\(database\)\/documents\/arena_relay\/\$\(code\)\)\.data\.exp > request\.time/.test(upBlock), true);
-var ttl = JSON.parse(fs.readFileSync(path.join(ROOT, 'firestore.indexes.json'), 'utf8')).fieldOverrides
+var ttl = JSON.parse(fs.readFileSync(path.join(ROOT, 'firebase', 'firestore.indexes.json'), 'utf8')).fieldOverrides
   .filter(function (f) { return f.ttl; }).map(function (f) { return f.collectionGroup + '.' + f.fieldPath; });
 var mosBlock = rules.slice(rules.indexOf('match /mos_submissions/'), rules.indexOf('match /arena_relay/'));
 assertEq('mos_submissions (web đã bỏ, MOS gửi Apps Script) đóng ghi công khai',

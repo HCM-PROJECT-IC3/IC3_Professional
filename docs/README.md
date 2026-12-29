@@ -21,7 +21,7 @@
 | [CLEAN-ARCHITECTURE.md](architecture/CLEAN-ARCHITECTURE.md) | Các tầng mã, CI kiểm tra những gì |
 | [SCALING-SPARK.md](architecture/SCALING-SPARK.md) | Chịu tải mùa thi trên gói miễn phí |
 | [SERVER-GRADING.md](architecture/SERVER-GRADING.md) | Chấm điểm phía máy chủ |
-| [AUDIT-2.0.md](architecture/AUDIT-2.0.md), [NGHIEM-THU-2.0.md](architecture/NGHIEM-THU-2.0.md) | Hồ sơ đợt làm bản 2.0 (11/2026) |
+| [AUDIT-2.0.md](architecture/AUDIT-2.0.md) | Khảo sát trước khi làm bản 2.0 (11/2026), mã nguồn còn dẫn tới |
 
 ## TechRealm (`techrealm/`)
 
@@ -32,12 +32,12 @@
 | Giao diện | [UI_DESIGN_SYSTEM](techrealm/UI_DESIGN_SYSTEM.md), [COMPONENT_GUIDE](techrealm/COMPONENT_GUIDE.md) |
 | Kỹ thuật | [ARCHITECTURE](techrealm/ARCHITECTURE.md), [DATABASE_SCHEMA](techrealm/DATABASE_SCHEMA.md), [MODULE_DEPENDENCIES](techrealm/MODULE_DEPENDENCIES.md), [DEPLOYMENT_GUIDE](techrealm/DEPLOYMENT_GUIDE.md), [MIGRATION_PLAN](techrealm/MIGRATION_PLAN.md) |
 | Bảo mật, kiểm thử | [FIREBASE_SECURITY](techrealm/FIREBASE_SECURITY.md), [SECURITY_REPORT](techrealm/SECURITY_REPORT.md), [QA_REPORT](techrealm/QA_REPORT.md) |
-| Hồ sơ | [AUDIT-TECHREALM-2.0](techrealm/AUDIT-TECHREALM-2.0.md) |
 
 Một số tài liệu kỹ thuật là bản đề xuất tháng 11/2026. Dòng "Trạng thái" ở đầu file cho biết phần nào đã làm.
 
 ## Lưu trữ và tham khảo
 
-- [CHANGELOG-LUU-TRU.md](CHANGELOG-LUU-TRU.md): thay đổi từ 18/12/2026 trở về trước.
+- [luu-tru/CHANGELOG-LUU-TRU.md](luu-tru/CHANGELOG-LUU-TRU.md): thay đổi từ 18/12/2026 trở về trước.
+- [luu-tru/NGHIEM-THU-2.0.md](luu-tru/NGHIEM-THU-2.0.md), [luu-tru/AUDIT-TECHREALM-2.0.md](luu-tru/AUDIT-TECHREALM-2.0.md): hồ sơ các đợt đã xong (11/2026). Đường dẫn file ghi trong đó là theo lúc viết.
 - [PROMPT-NANG-CAP-3D-RPG.md](PROMPT-NANG-CAP-3D-RPG.md): kế hoạch trường 3D, các mốc G1–G7 mà mã nguồn nhắc tới.
 - [GIAY-PHEP-BEN-THU-BA.md](GIAY-PHEP-BEN-THU-BA.md): giấy phép mã của bên thứ ba.

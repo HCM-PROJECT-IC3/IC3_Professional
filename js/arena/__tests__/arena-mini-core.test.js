@@ -23,7 +23,7 @@ var DAY = '2026-10-30';
   M.GAMES.forEach(function (g) {
     var up = g.ladder.every(function (v, i) { return i === 0 || v > g.ladder[i - 1]; });
     assertEq(g.id + ': 5 mốc tăng dần + 5 đối thủ', [g.ladder.length, up, g.rivals.length], [5, true, 5]);
-    var html = fs.readFileSync(path.join(root, g.page), 'utf8');
+    var html = fs.readFileSync(path.join(root, 'trang', g.page), 'utf8');
     assertEq(g.id + ': trang nạp cầu nối Đấu trường', html.indexOf('js/minigame-arena-bridge.js') >= 0, true);
   });
 })();

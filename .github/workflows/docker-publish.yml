@@ -24,7 +24,7 @@ jobs:
       - name: Build + đẩy
         run: |
           IMG="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')/school-server"
-          docker build --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+          docker build -f docker/Dockerfile --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
             --label "org.opencontainers.image.revision=${{ github.sha }}" -t "$IMG:latest" .
           docker push "$IMG:latest"
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then

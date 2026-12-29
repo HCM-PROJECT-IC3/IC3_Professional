@@ -1,6 +1,6 @@
 # Nhật ký thay đổi — lưu trữ
 
-Phần cũ của [CHANGELOG.md](../CHANGELOG.md) (từ 18/12/2026 trở về trước), giữ nguyên nội dung.
+Phần cũ của [CHANGELOG.md](../../CHANGELOG.md) (từ 18/12/2026 trở về trước), giữ nguyên nội dung.
 
 ## 18/12/2026 (3) — Khám phá máy tính: giống máy thật hơn, cấu trúc phân tầng, tháo lắp PC và laptop bằng ảnh thật
 
@@ -1925,7 +1925,7 @@ Không cần deploy Apps Script/rules/index. Học sinh không có field `status
   - Nối 2 cột: ô phải đã nối có màu "đã nối" (trước đây trông như bị khoá), đường nối dày và rõ cả ở nền tối.
     Trên điện thoại, cột mô tả rộng hơn cột đáp án.
   - Không thêm lệnh Firebase/Apps Script nào. Chỉ thêm 1 file CSS (~33 KB, chưa nén), không thêm ảnh hay font.
-- **Máy chủ trường bằng Docker** (`Dockerfile`, `docker-compose.yml`, `server/`). Hướng dẫn ở [docs/DOCKER.md](DOCKER.md).
+- **Máy chủ trường bằng Docker** (`Dockerfile`, `docker-compose.yml`, `server/`). Hướng dẫn ở [docs/DOCKER.md](../DOCKER.md).
   - Một container phát cả dự án qua LAN. MOS chạy ở `/mos/`.
   - Bài nộp được ghi vào hàng đợi trên đĩa rồi gửi Apps Script theo lô.
   - Trên GitHub Pages trang vẫn chạy như cũ.

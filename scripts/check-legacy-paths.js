@@ -2,7 +2,7 @@
 /* ============================================================
    scripts/check-legacy-paths.js — chốt chặn khi chuyển dần sang React (2.0).
 
-   1. Mọi trang cũ ở thư mục gốc vẫn còn đúng tên: link đề đã phát cho học sinh,
+   1. Mọi trang cũ (để trong trang/, trên web nằm ở gốc) vẫn còn đúng tên: link đề đã phát cho học sinh,
       bookmark, sw.js và manifest.webmanifest đều dựa vào các đường dẫn này.
       Muốn bỏ 1 trang → để lại trang chuyển hướng cùng tên, KHÔNG xoá.
    2. PWA giữ nguyên: manifest start_url/scope, sw.js ở gốc.
@@ -15,10 +15,11 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { tep } = require('./duong-dan.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const errors = [];
-const exists = (p) => fs.existsSync(path.join(ROOT, p));
+const exists = (p) => fs.existsSync(tep(ROOT, p));
 
 const LEGACY_PAGES = [
   'admin-schools.html', 'admin-users.html', 'arena.html', 'battle-quiz.html',
@@ -31,7 +32,7 @@ const LEGACY_PAGES = [
   'thi-dua.html', 'mos/index.html',
 ];
 const CORE_FILES = [
-  'sw.js', 'manifest.webmanifest', 'firestore.rules', 'firestore.indexes.json',
+  'sw.js', 'manifest.webmanifest', 'firebase/firestore.rules', 'firebase/firestore.indexes.json',
   'js/firebase-config.js', 'js/backend-config.js', 'js/core/rbac.js', 'js/core/grading.js',
 ];
 
@@ -40,7 +41,7 @@ for (const p of [...LEGACY_PAGES, ...CORE_FILES]) {
 }
 
 try {
-  const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
+  const m = JSON.parse(fs.readFileSync(tep(ROOT, 'manifest.webmanifest'), 'utf8'));
   if (m.start_url !== './index.html') errors.push(`manifest.webmanifest: start_url đổi thành "${m.start_url}" (phải là "./index.html")`);
   if (m.scope !== './') errors.push(`manifest.webmanifest: scope đổi thành "${m.scope}" (phải là "./")`);
 } catch (e) {

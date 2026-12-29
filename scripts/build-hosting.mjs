@@ -24,6 +24,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const TRANG = path.join(ROOT, 'trang'); // trang HTML, style.css, sw.js...: chép ra GỐC bản dựng (scripts/duong-dan.js)
 export const OUT_DIR = 'dist-hosting';
 
 /** Glob kiểu Firebase (**, *, ?, @(a|b), {a,b}) → RegExp, so với đường dẫn tương đối (có hoặc không "/" đầu). */
@@ -73,14 +74,15 @@ export function build({ quiet = false, goc = '/' } = {}) {
   fs.rmSync(out, { recursive: true, force: true });
 
   const st = { files: 0, minified: 0, before: 0, after: 0, failed: [] };
-  const walk = (dir) => {
+  const walk = (dir, goc0 = ROOT) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const abs = path.join(dir, e.name);
-      const rel = path.relative(ROOT, abs).split(path.sep).join('/');
+      if (abs === TRANG) continue; // chép riêng, bên dưới
+      const rel = path.relative(goc0, abs).split(path.sep).join('/');
       if (e.isDirectory()) {
         // thư mục bị bỏ cả cây (vd "tests/**") → khỏi đi vào
         if (isIgnored(ignore, rel + '/x')) continue;
-        walk(abs);
+        walk(abs, goc0);
         continue;
       }
       if (isIgnored(ignore, rel)) continue;
@@ -108,6 +110,7 @@ export function build({ quiet = false, goc = '/' } = {}) {
     }
   };
   walk(ROOT);
+  walk(TRANG, TRANG);
   const b = bundlePages(out);
   st.pages = b.pages; st.tagsBefore = b.tagsBefore; st.tagsAfter = b.tagsAfter;
   fs.writeFileSync(path.join(out, '_headers'), CLOUDFLARE_HEADERS);
@@ -237,7 +240,7 @@ function dynamicRefs() {
     const abs = path.join(ROOT, d);
     if (fs.existsSync(abs)) (fs.statSync(abs).isDirectory() ? scanDir : scanFile)(abs);
   }
-  for (const f of fs.readdirSync(ROOT)) if (/\.(js|html)$/.test(f)) scanFile(path.join(ROOT, f));
+  for (const f of fs.readdirSync(TRANG)) scanFile(path.join(TRANG, f));
   return set;
 }
 
