@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import logoUrl from '../../../../favicon.svg';
+import logoUrl from '../../../../trang/favicon.svg';
 import { navFor, type NavItem } from '@/app/navigation';
 import { useViewer } from '@/app/providers/ViewerProvider';
 import { LegacyLink } from '@/features/legacy/LegacyLink';

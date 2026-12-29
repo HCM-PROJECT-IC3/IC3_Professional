@@ -1,7 +1,7 @@
 // Mở thẳng MỌI trang cũ (học sinh, game, mô phỏng, trang nhân sự khi CHƯA đăng nhập):
 // không lỗi JavaScript, không gọi Firestore / Firebase Auth, không file cùng nguồn nào lỗi (404 = gõ sai tên/xoá nhầm file),
 // thu về 375px (điện thoại) không tràn ngang. Trang nhân sự chưa đăng nhập chỉ hiện màn chờ / mời đăng nhập.
-import fs from 'node:fs';
+import duongDan from '../../../scripts/duong-dan.js';
 import { firebaseHosts, gotoSettled } from './_helpers.mjs';
 import { portfolioPause } from './_portfolio-pause.mjs';
 
@@ -18,7 +18,7 @@ const PAGES = [
 export default async function ({ base, root, page, check }) {
   // Trang .html mới thêm ở gốc mà quên khai ở trên vẫn được mở (15/11/2026: 11 trang chưa từng được kiểm).
   const listed = new Set(PAGES.map(([p]) => p.split('?')[0]));
-  fs.readdirSync(root).filter((f) => f.endsWith('.html') && !listed.has(f)).sort().forEach((f) => PAGES.push([f, []]));
+  duongDan.cacTrang(root).filter((f) => !listed.has(f)).forEach((f) => PAGES.push([f, []]));
 
   for (const [path, globals] of PAGES) {
     const p = await page({ width: 1280, height: 800 });

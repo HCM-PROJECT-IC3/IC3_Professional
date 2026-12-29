@@ -4,7 +4,7 @@
 > **Chưa viết code.** Tài liệu này kế thừa các audit trước, không thay thế chúng:
 > [docs/architecture/AUDIT-2.0.md](../architecture/AUDIT-2.0.md) (02/11), [BACKEND-MAP.md](../architecture/BACKEND-MAP.md),
 > [CLEAN-ARCHITECTURE.md](../architecture/CLEAN-ARCHITECTURE.md), [SCALING-SPARK.md](../architecture/SCALING-SPARK.md),
-> [SERVER-GRADING.md](../architecture/SERVER-GRADING.md), [NGHIEM-THU-2.0.md](../architecture/NGHIEM-THU-2.0.md),
+> [SERVER-GRADING.md](../architecture/SERVER-GRADING.md), [NGHIEM-THU-2.0.md](NGHIEM-THU-2.0.md),
 > [docs/ROADMAP-PHAT-TRIEN.md](../ROADMAP-PHAT-TRIEN.md).
 
 ## 0. Tóm tắt cho người quyết định

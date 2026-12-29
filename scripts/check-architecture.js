@@ -15,6 +15,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { tep, cacTrang } = require('./duong-dan.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const rel = (f) => path.relative(ROOT, f).split(path.sep).join('/');
@@ -97,8 +98,8 @@ const ghiBam = (url, sha, o) => {
   if (bam[url] && bam[url] !== sha) errors.push(`R4 ${o} — mã băm của ${url} khác với trang khác`);
   bam[url] = bam[url] || sha;
 };
-fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).forEach((f) => {
-  const src = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
+cacTrang(ROOT).forEach((f) => {
+  const src = fs.readFileSync(tep(ROOT, f), 'utf8').replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
   for (const m of src.matchAll(/<script\b[^>]*\bsrc\s*=\s*["'](?:https?:)?\/\/[^>]*>/gi)) {
     const url = /src\s*=\s*["']([^"']+)/i.exec(m[0])[1], sha = (/integrity="(sha\d+-[^"]+)"/i.exec(m[0]) || [])[1];
     if (!sha || !/crossorigin/i.test(m[0])) errors.push(`R4 ${f}:${lineOf(src, m.index)} — script từ máy chủ khác thiếu integrity/crossorigin: ${url}. Để file vào js/vendor/ hoặc thêm mã băm (docs/BAO-MAT.md).`);

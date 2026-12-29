@@ -114,7 +114,7 @@ assertEq('withSchoolId: field tên khác', S.withSchoolId({ studentSchool: 'THCS
   assertEq('setStatus: từ chối trạng thái lạ', !!bad, true);
 
   // 3. firestore.rules — kiểm tra tĩnh (máy dev/CI không có emulator)
-  var rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
+  var rules = fs.readFileSync(path.join(ROOT, 'firebase', 'firestore.rules'), 'utf8');
   var block = rules.slice(rules.indexOf('match /schools/{schoolId}'), rules.indexOf('match /questions/'));
   assertEq('rules có match /schools', block.length > 0, true);
   assertEq('schools: Quản trị trường chỉ sửa field liên hệ (không đổi name/status)',

@@ -1,6 +1,6 @@
 /* Máy chủ trường (Docker) cho cả dự án — chỉ dùng Node có sẵn, không cần cài gói.
      node server/server.js                 (cổng 8080)
-     docker compose up -d --build          (xem docker-compose.yml ở thư mục gốc)
+     docker compose up -d --build          (trong docker/, xem docker/docker-compose.yml)
 
    - Phát toàn bộ trang web (như GitHub Pages) qua mạng LAN của trường, có nén gzip:
      học sinh trong trường không tốn băng thông GitHub Pages.
@@ -13,7 +13,7 @@
    - Khi phát js/backend-config.js và mos/js/config.js, nối thêm vài dòng cho trang biết đang chạy
      trên máy chủ trường (gửi bài qua /api/gas, PeerServer riêng cho Phòng cả lớp nếu có).
      Trên GitHub Pages các tệp đó giữ nguyên → trang chạy y như cũ.
-   Biến môi trường: xem docker-compose.yml. */
+   Biến môi trường: xem docker/docker-compose.yml. */
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -49,7 +49,7 @@ const TYPES = {
 };
 const COMPRESS = /^(text\/|application\/(json|javascript|manifest\+json|xml)|image\/svg)/;
 // Mã máy chủ, mã Apps Script, công cụ, dữ liệu hàng đợi: không phát ra ngoài.
-const PRIVATE = /^\/(\.|server\/|server-data\/|apps\/|scripts\/|docs\/|node_modules\/|Dockerfile|docker-compose|firestore\.|firebase\.json|mos\/(server\.js|tools\/|work\/|Dockerfile|docker-compose))|\/__tests__\/|\/\./;
+const PRIVATE = /^\/(\.|server\/|server-data\/|apps\/|scripts\/|docs\/|docker\/|firebase\/|node_modules\/|Dockerfile|docker-compose|firestore\.|firebase\.json|mos\/(server\.js|tools\/|work\/|Dockerfile|docker-compose))|\/__tests__\/|\/\./;
 
 const sync = createSync({
   repo: process.env.SITE_SYNC_REPO || '',
@@ -95,9 +95,13 @@ function readBody(req, limit) {
 const statFile = f => { try { const st = fs.statSync(f); return st.isFile() ? st : null; } catch (e) { return null; } };
 const isDir = f => { try { return fs.statSync(f).isDirectory(); } catch (e) { return false; } };
 
+// Trang HTML, style.css, sw.js... nằm trong trang/ nhưng phát ở gốc (scripts/duong-dan.js). trang/ xét trước cả hai nơi:
+// bản phủ tải từ trước ngày chuyển (29/12/2026) còn arena.html cũ ở gốc, không được che bản mới.
+const NOI = [path.join(OVERLAY, 'trang'), path.join(ROOT, 'trang'), OVERLAY, ROOT];
 /** Tệp cần phát cho đường dẫn: bản phủ (GitHub mới hơn) trước, rồi bản trong ảnh. */
 function locate(rel) {
-  for (const base of [OVERLAY, ROOT]) {
+  if (/^\/trang(\/|$)/.test(rel)) return {}; // chỉ mở ở địa chỉ gốc
+  for (const base of NOI) {
     const file = path.join(base, rel);
     const r = path.relative(base, file);
     if (r.startsWith('..') || path.isAbsolute(r)) return { forbidden: true };

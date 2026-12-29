@@ -2,17 +2,19 @@
 
 Web ôn luyện IC3 / MOS cho trường học: trang tĩnh (GitHub Pages, Cloudflare Pages), dữ liệu trên Firebase Firestore và Google Apps Script, máy chủ trường tuỳ chọn trong `server/` (Docker). Repo public.
 
-- Trang cũ: `*.html` ở gốc + `js/`, `css/`. Đấu trường 3D: `arena.html` + `js/arena/`.
-- React 2.0: mã nguồn `web/`, bản build commit sẵn vào `app/` (Pages không có bước build). Học sinh không đăng nhập.
+- Trang cũ: `trang/*.html` + `js/`, `css/`. Trên web `trang/` nằm ở gốc (`trang/arena.html` → `/arena.html`), nên trong trang viết `js/...`, không viết `../js/...`. Trang mới để trong `trang/`. Đấu trường 3D: `trang/arena.html` + `js/arena/`.
+- Script cần tìm file của trang thì dùng `scripts/duong-dan.js`. Đẩy `main` là `.github/workflows/pages.yml` dựng và phát lên Pages.
+- React 2.0: mã nguồn `web/`, bản build commit sẵn vào `app/` (CI không dựng lại React). Học sinh không đăng nhập.
 - Apps Script: sửa `apps/src/*.gs`, rồi `node scripts/build-apps-script.js` để sinh `apps/Code.gs`.
 - Người dùng thấy gì khác thì ghi vào `CHANGELOG.md` (mục mới trên cùng, ghi ngày). Việc phải làm tay khi triển khai thì ghi vào "Khi triển khai bản mới".
 - Tài liệu mới để trong `docs/` và thêm vào mục lục `docs/README.md`. Gốc repo chỉ giữ trang web và file cấu hình.
 
 ## Lệnh
 
+- `node scripts/xem-thu.mjs`: xem trang tại máy, http://localhost:5000/. Không mở thẳng file HTML.
 - `/check` hoặc `node scripts/check-all.mjs`: chạy đúng các bước CI. Chạy trước khi báo xong việc.
 - `node scripts/check-all.mjs --e2e`: thêm kiểm thử Chrome thật + `ui-audit` (giao diện phẳng).
-- `cd web && npm run typecheck` khi sửa `web/`. `cd tests/firestore-rules && npm test` khi sửa `firestore.rules`.
+- `cd web && npm run typecheck` khi sửa `web/`. `cd tests/firestore-rules && npm test` khi sửa `firebase/firestore.rules`.
 - CI: `.github/workflows/ci.yml`, GitHub tự chạy mỗi lần đẩy lên `main` và mỗi PR. Đẩy file trong `.github/workflows/` cần token có quyền `workflow`.
 
 ## Luật

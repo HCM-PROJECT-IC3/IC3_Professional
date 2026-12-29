@@ -2,7 +2,7 @@
 // người dùng thấy được: chữ bị cắt cụt, ảnh/nhân vật bị ép méo, chữ quá nhỏ, phần tử lòi ra ngoài màn hình.
 // Màn: điện thoại dọc 360×640, điện thoại ngang 740×360, máy phòng tin 1366×768, màn rộng 1920×1080.
 // Chạy riêng: npm test -- khung-hinh  ·  KH_VP=740,1366 (chỉ vài màn)   ·   KH_ONLY=arena,index npm test -- khung-hinh   ·   KH_VERBOSE=1 để in hết.
-import fs from 'node:fs';
+import duongDan from '../../../scripts/duong-dan.js';
 import { gotoSettled } from './_helpers.mjs';
 
 const VIEWPORTS = [[360, 640, 'điện thoại dọc'], [740, 360, 'điện thoại ngang'], [1366, 768, 'máy phòng tin'], [1920, 1080, 'màn rộng']];
@@ -63,7 +63,7 @@ export function probe() {
 
 export default async function ({ base, root, page, check }) {
   const only = (process.env.KH_ONLY || '').split(',').filter(Boolean);
-  let urls = [...fs.readdirSync(root).filter((f) => f.endsWith('.html')).sort(), ...APP.map((r) => 'app/#/' + r)];
+  let urls = [...duongDan.cacTrang(root), ...APP.map((r) => 'app/#/' + r)];
   if (only.length) urls = urls.filter((u) => only.some((o) => u.includes(o)));
   const verbose = !!process.env.KH_VERBOSE;
   const vp = (process.env.KH_VP || '').split(',').filter(Boolean);

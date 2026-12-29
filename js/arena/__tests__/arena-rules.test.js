@@ -14,7 +14,7 @@ var ROOT = path.join(__dirname, '..', '..', '..');
 require(path.join(__dirname, '..', 'arena-core.js'));
 require(path.join(__dirname, '..', 'arena-rules.js'));
 var C = globalThis.EduArenaCore, R = globalThis.EduArenaRules;
-var html = fs.readFileSync(path.join(ROOT, 'arena.html'), 'utf8');
+var html = fs.readFileSync(path.join(ROOT, 'trang', 'arena.html'), 'utf8');
 var modes = []; html.replace(/data-mode="([a-z]+)"/g, function (_, m) { if (modes.indexOf(m) < 0) modes.push(m); });
 
 assertEq('arena.html có 13 chế độ', modes.length, 13);

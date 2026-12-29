@@ -2,7 +2,7 @@
 .git
 .github
 .vscode
-.env
+**/.env
 **/__tests__
 tests
 **/__pycache__
@@ -19,9 +19,7 @@ mos/tools
 mos/Dockerfile
 mos/docker-compose.yml
 *.md
-firestore.rules
-firestore.indexes.json
+firebase
 firebase.json
-Dockerfile
-docker-compose.yml
+docker
 dist-hosting

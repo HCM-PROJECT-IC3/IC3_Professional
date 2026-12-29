@@ -80,7 +80,7 @@ jobs:
       - name: Máy chủ trường (server/) — hàng đợi bài nộp + phát trang
         run: node server/__tests__/server.test.js
 
-  # firestore.rules chạy THẬT trên Firestore emulator (project giả demo-ic3, không đụng Firebase thật):
+  # firebase/firestore.rules chạy THẬT trên Firestore emulator (project giả demo-ic3, không đụng Firebase thật):
   # cách ly giữa các trường, không tự nâng quyền, Quản trị trường, các collection đã đóng ghi.
   # Job riêng: cần Java + tải firebase-tools (~1 phút); job "check" ở trên không phải chờ.
   rules:
@@ -211,7 +211,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build ảnh
-        run: docker build -t ic3-school-server .
+        run: docker build -f docker/Dockerfile -t ic3-school-server .
       - name: Chạy thử container
         run: |
           docker run -d --name ic3 -p 8080:8080 -e GAS_FLUSH_SEC=3600 -e SITE_SYNC_MIN=0 ic3-school-server  # không gọi Google/GitHub

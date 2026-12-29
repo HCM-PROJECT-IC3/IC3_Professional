@@ -20,7 +20,7 @@ function walk(dir) {
 }
 // Web (js/, sw.js) + MOS + máy chủ trường + script build/test chạy bằng Node.
 ['js', 'mos/js', 'mos/tools', 'server', 'scripts', 'apps/__tests__'].forEach((d) => walk(path.join(ROOT, d)));
-files.push(path.join(ROOT, 'sw.js'), path.join(ROOT, 'mos', 'server.js'));
+files.push(path.join(ROOT, 'trang', 'sw.js'), path.join(ROOT, 'mos', 'server.js'));
 
 let bad = 0;
 for (const f of files) {

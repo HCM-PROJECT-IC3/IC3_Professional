@@ -4,11 +4,18 @@ Một container phát **toàn bộ dự án** (EduQuiz + Đấu trường + Ôn 
 GitHub Pages vẫn chạy song song như cũ cho học sinh ở nhà. Tệp nào cũng chỉ dùng Node có sẵn, không cài gói npm.
 
 ```
+cd docker
 cp .env.example .env          # điền GAS_RELAY_TOKEN (xem §2)
 docker compose up -d --build  # → http://<IP máy chủ>:8080      MOS: http://<IP máy chủ>:8080/mos/
 ```
 
-Không có Docker: `node server/server.js` (cần Node ≥ 18), cùng các biến môi trường như trong `docker-compose.yml`.
+Không có Docker: `node server/server.js` (cần Node ≥ 18), cùng các biến môi trường như trong `docker/docker-compose.yml`.
+
+Các lệnh `docker compose` trong tài liệu này chạy ở thư mục `docker/`.
+
+**Máy chủ đã chạy từ trước 29/12/2026:** các trang vừa chuyển vào `trang/`, bản máy chủ cũ không biết chỗ mới nên sẽ phát trang cũ.
+Lấy bản mới (`git pull`), chuyển `.env` từ gốc repo vào `docker/`, rồi vào `docker/` chạy `docker compose up -d --build`.
+Bài chưa gửi vẫn còn nếu thư mục repo tên `IC3_Professional`. Đặt tên khác thì xem `docker volume ls` và sửa dòng `name:` trong `docker-compose.yml` cho khớp phần đầu tên volume `..._school-data`.
 
 ## 1. Bớt được gì
 
@@ -86,7 +93,7 @@ Lần chạy đầu cần Internet để tải gói `peer@1.0.2`.
 Workflow `.github/workflows/docker-publish.yml` đẩy ảnh lên `ghcr.io/hcm-project-ic3/ic3_professional/school-server`.
 Workflow chỉ chạy khi gắn tag `server-v*` hoặc bấm Run workflow. Lần đầu cần vào Packages và đặt gói **Public**.
 
-Ở trường khác chỉ cần 2 tệp `docker-compose.yml` và `.env` (có `SCHOOL_IMAGE=ghcr.io/hcm-project-ic3/ic3_professional/school-server:latest`), cùng thư mục `mos/files` nếu dùng MOS:
+Ở trường khác chỉ cần 2 tệp `docker-compose.yml` và `.env` (có `SCHOOL_IMAGE=ghcr.io/hcm-project-ic3/ic3_professional/school-server:latest`), đặt chung một thư mục. Dùng MOS thì ghi đường dẫn thư mục tệp đề vào `MOS_FILES` trong `.env`:
 
 ```
 docker compose pull && docker compose up -d --no-build

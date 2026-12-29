@@ -5,7 +5,7 @@ Chi tiết kỹ thuật từng đợt: xem lịch sử git của file này và c
 
 ## Khi triển khai bản mới
 
-Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
+Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 
 1. `node scripts/check-deployed-backend.js` — Apps Script đang chạy phải khớp `BACKEND_VERSION`.
    Lệch thì dán `apps/Code.gs`, chạy `kiemTraSauDeploy`, Deploy → New version.
@@ -22,6 +22,14 @@ Thứ tự: Apps Script → `firestore.rules`/index → đẩy web.
    - F12 → Console, lọc "lượt đọc Firestore": danh sách học sinh chỉ vài lượt mỗi lần mở.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
+
+## 29/12/2026 — Gốc repo gọn, trang tải nhẹ hơn
+
+- Người dùng: mọi địa chỉ trang giữ nguyên. JS và CSS được rút gọn trước khi phát nên học sinh tải ít hơn.
+- Các trang HTML vào `trang/`, tệp Docker vào `docker/`, luật Firestore vào `firebase/`. Xem tại máy: `node scripts/xem-thu.mjs`.
+- **Phải làm một lần, trước khi đẩy:** Settings → Pages → Source → **GitHub Actions**.
+- Máy chủ trường (Docker) đang chạy: phải dựng lại một lần, xem đầu `docs/DOCKER.md`. Chưa dựng lại thì máy chủ phát trang cũ.
+- 0 lượt Firestore, 0 lượt gọi Apps Script thêm. Không phải dán lại Apps Script.
 
 ## 29/12/2026 — Trang chủ hết giật, trang nhân sự chặn mã lạ
 
@@ -890,4 +898,4 @@ Lấy ý từ trò Birdie Bash (cầu lông 3D, canh vòng tròn để đánh), 
 
 ---
 
-Các đợt từ 18/12/2026 trở về trước: [docs/CHANGELOG-LUU-TRU.md](docs/CHANGELOG-LUU-TRU.md).
+Các đợt từ 18/12/2026 trở về trước: [docs/luu-tru/CHANGELOG-LUU-TRU.md](docs/CHANGELOG-LUU-TRU.md).
