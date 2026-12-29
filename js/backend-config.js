@@ -29,7 +29,8 @@
     //   'sheet'     : tab LichGiangDay qua Apps Script (apps/src/53-teaching-store.gs), 0 lượt Firestore.
     // Thứ tự bật: Apps Script ≥ 2026-12-29 → Admin bấm Nhập lịch → "Chép lịch sang Google Sheet" (báo khớp hết) → xem thử
     // teaching-schedule.html?lich=sheet → đổi dòng dưới thành 'sheet' → bấm Chép lần nữa (lấy phần sửa trong lúc chờ).
-    teachingStore: 'firestore',
+    // Đang 'sheet' mà đổi lại 'firestore': web hiện lịch cũ ở Firebase, phần sửa sau ngày bật chỉ còn trên Sheet.
+    teachingStore: 'sheet',
 
     // ── Danh sách học sinh (students_roster) ở trang quản trị: chỉ đọc phần THAY ĐỔI (29/10/2026) ──
     //   true  : bản đệm quá hạn chỉ hỏi học sinh có updatedAt mới hơn (~1 lượt thay vì ~2.800);

@@ -22,7 +22,7 @@ export default async function ({ base, page, check, sleep, shot }) {
       if (/gstatic\.com\/firebasejs\/.*firebase-app-compat/.test(u)) return js(FAKE_SDK.replace('currentUser: null', `currentUser: { getIdToken: () => Promise.resolve('${gs.token(vai === 'teacher' ? 'u2' : 'u1')}') }`));
       if (/gstatic\.com\/firebasejs\//.test(u)) return js('');
       if (u === base + 'js/auth.js') return js(vai === 'teacher' ? AUTH.replace("role: 'admin'", "role: 'teacher'") : AUTH);
-      if (u === base + 'js/backend-config.js') return fetch(u).then((x) => x.text()).then((t) => js(t.replace(/(teachingStore:\s*)(['"])firestore\2/, `$1'${cheDo}'`)));
+      if (u === base + 'js/backend-config.js') return fetch(u).then((x) => x.text()).then((t) => js(t.replace(/(teachingStore:\s*)(['"])\w+\2/, `$1'${cheDo}'`)));
       if (!u.startsWith(base)) return r.abort();
       r.continue();
     });

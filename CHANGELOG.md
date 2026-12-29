@@ -23,6 +23,12 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 29/12/2026 — Lịch giảng dạy chuyển sang Google Sheet
+
+- Đã bật `teachingStore: 'sheet'`: tuần, Lịch tuần, TKB lớp, Giờ tiết đọc và ghi ở tab `LichGiangDay`, 0 lượt Firestore.
+- Sau khi web lên bản này, Admin bấm Nhập lịch → Chép lịch sang Google Sheet thêm một lần, để lấy phần sửa ở máy còn mở trang cũ.
+- Lịch ở Firebase giữ nguyên làm bản dự phòng, không cập nhật nữa.
+
 ## 29/12/2026 — Lịch giảng dạy có thể lưu trên Google Sheet
 
 - Tuần, Lịch tuần, TKB lớp, Giờ tiết lưu được ở tab `LichGiangDay` qua Apps Script, không đọc hay ghi Firestore.

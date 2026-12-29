@@ -78,6 +78,9 @@ export const FAKE_SDK = `(function(){
 export const AUTH = `window.EduAuth = { ROLE_LABEL: { admin: 'Quản trị viên' }, logoutUser: async () => {},
   onAuthReady(cb) { setTimeout(() => cb({ uid: 'u1', email: 'gv@example.test' }, { uid: 'u1', role: 'admin', approved: true, name: 'Trần Thị Thử', teacherCode: 'GV0001' }), 50); } };`;
 
+/** Bộ này thử đường lùi về Firestore (teachingStore: 'firestore'); chế độ Sheet ở lich-google-sheet.mjs. */
+const epFirestore = (r, u) => fetch(u).then((x) => x.text()).then((js) => r.respond({ status: 200, contentType: 'text/javascript', body: js.replace(/(teachingStore:\s*)'\w+'/, "$1'firestore'") }));
+
 export default async function ({ base, page, check, sleep, shot }) {
   const p = await page({ width: 1600, height: 900 });
   await p.setBypassServiceWorker(true);
@@ -88,6 +91,7 @@ export default async function ({ base, page, check, sleep, shot }) {
     if (/gstatic\.com\/firebasejs\/.*firebase-app-compat/.test(u)) return r.respond({ status: 200, contentType: 'text/javascript', body: FAKE_SDK });
     if (/gstatic\.com\/firebasejs\//.test(u)) return r.respond({ status: 200, contentType: 'text/javascript', body: '' });
     if (u === base + 'js/auth.js') return r.respond({ status: 200, contentType: 'text/javascript', body: AUTH });
+    if (u === base + 'js/backend-config.js') return void epFirestore(r, u);
     if (!u.startsWith(base)) return r.abort();
     r.continue();
   });
@@ -311,6 +315,7 @@ export default async function ({ base, page, check, sleep, shot }) {
     if (/gstatic\.com\/firebasejs\/.*firebase-app-compat/.test(u)) return r.respond({ status: 200, contentType: 'text/javascript', body: FAKE_SDK });
     if (/gstatic\.com\/firebasejs\//.test(u)) return r.respond({ status: 200, contentType: 'text/javascript', body: '' });
     if (u === base + 'js/auth.js') return r.respond({ status: 200, contentType: 'text/javascript', body: AUTH.replace("role: 'admin'", "role: 'teacher'") });
+    if (u === base + 'js/backend-config.js') return void epFirestore(r, u);
     if (!u.startsWith(base)) return r.abort();
     r.continue();
   });
@@ -349,6 +354,7 @@ export default async function ({ base, page, check, sleep, shot }) {
     if (/gstatic\.com\/firebasejs\/.*firebase-app-compat/.test(u)) return r.respond({ status: 200, contentType: 'text/javascript', body: FAKE_SDK });
     if (/gstatic\.com\/firebasejs\//.test(u)) return r.respond({ status: 200, contentType: 'text/javascript', body: '' });
     if (u === base + 'js/auth.js') return r.respond({ status: 200, contentType: 'text/javascript', body: AUTH.replace("role: 'admin'", "role: 'teacher'") });
+    if (u === base + 'js/backend-config.js') return void epFirestore(r, u);
     if (!u.startsWith(base)) return r.abort();
     r.continue();
   });
