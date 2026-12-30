@@ -129,7 +129,7 @@
       float lx=max(0.,p.x-17.), mi=max(p.y-tren-day,tren-.35-p.y); mi=max(mi,max(-14.3-p.x,p.x-het)); mi=max(mi,-(p.y-(tren-.35)-.22*lx*uKb.z*(1.-nham)));
       vec2 e1=vec2(3.0,2.0), w1=p-vec2(13.6,tren+day*.55); float h1=clamp(dot(w1,e1)/dot(e1,e1),0.,1.), s1=length(w1-e1*h1)-.85*(1.-.85*h1);
       if(uKb.z>.6&&nham<.5) mi=min(mi,s1);
-      { /* từng sợi mi, dài dần ra khoé ngoài */ float sh=mix(-.55,1.05,k), xs=p.x-(p.y-tren)*sh, o1=floor(xs/2.1), fx=(fract(xs/2.1)-.5+(nh(vec2(o1,3.))-.5)*.35)*2.1, hh=p.y-tren-day*.4, Lm=(1.5+3.5*k)*uRc.y*(.65+.6*nh(vec2(o1,9.))); if(hh>0.&&hh<Lm&&xs>-12.&&xs<20.) de(o,vec3(.10,.065,.06),phu(abs(fx)-.50*(1.-hh/Lm))*.80*(1.-nham)*smoothstep(1.4,.5,px1)); }
+      { /* từng sợi mi, dài dần ra khoé ngoài */ float sh=mix(-.55,1.05,k), xs=p.x-(p.y-tren)*sh, o1=floor(xs/2.1), fx=(fract(xs/2.1)-.5+(nh(vec2(o1,3.))-.5)*.35)*2.1, hh=p.y-tren-day*.4, Lm=(1.1+2.1*k)*uRc.y*(.65+.6*nh(vec2(o1,9.))); if(hh>0.&&hh<Lm&&xs>-12.&&xs<20.) de(o,vec3(.10,.065,.06),phu(abs(fx)-.34*(1.-hh/Lm))*.62*(1.-nham)*smoothstep(1.4,.5,px1)); }
       de(o,mix(vec3(.115,.070,.068),vec3(.32,.15,.11),smoothstep(12.,23.,p.x)*.7),phu(mi));
       { /* mi dưới: hàng sợi rất mảnh ở nửa ngoài */ float xs=p.x+(p.y-duoi)*.7, o1=floor(xs/2.3), fx=(fract(xs/2.3)-.5)*2.3, hh=duoi-p.y, Lm=(1.0+1.3*k)*uRc.y; if(hh>.2&&hh<Lm&&p.x>2.&&p.x<17.) de(o,vec3(.20,.12,.10),phu(abs(fx)-.26*(1.-hh/Lm))*.55*(1.-nham)*smoothstep(1.,.4,px1)); }
       if(uKb.z>9.){ vec2 a=vec2(10.4,khoe-24.4*cao*.44), w=p-a, e=vec2(1.3,-1.8); float h=clamp(dot(w,e)/dot(e,e),0.,1.); float m2=length(w-e*h)-.55*(1.-.7*h); w=p-(a+vec2(3.2,1.9)); h=clamp(dot(w,e)/dot(e,e),0.,1.); m2=min(m2,length(w-e*h)-.5*(1.-.7*h)); de(o,vec3(.2,.11,.10),phu(m2)*(1.-nham)*.85*(1.-xa)); }
@@ -186,7 +186,7 @@
     vl.onBeforeCompile = (s) => { DINH(s, '1.'); Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vM; varying vec3 vNh;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvM=uv; vNh=normalize((inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-vec3(0.,${DY.toFixed(3)},0.));`);
       s.fragmentShader = '#define MAT_MAT\n' + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uMy, uMn;' + NET_MAT).replace('#include <map_fragment>', 'vec4 netV=netMat(); if(netV.a<.004) discard; diffuseColor=vec4(pow(max(netV.rgb,vec3(0.)),vec3(2.2)),netV.a);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*.08;'); };
-    vl.customProgramCacheKey = () => 's3net6';
+    vl.customProgramCacheKey = () => 's3net7';
     const goc = new T.Group(), mg = manhMat(!!o.lon, G), m = new T.Mesh(mg, vl); m.renderOrder = 2; m.receiveShadow = true; goc.add(m);
     return { goc, sup, chop: (k) => { u.uNet.value.x = Math.max(k, sup); }, net: u.uNet.value, liec: u.uLiec.value, bo: () => { vl.dispose(); mg.dispose(); } };
   }
@@ -262,7 +262,7 @@
     /** Lọn đi từ (az0, pol0) tới (az1, pol1) (độ), ngọn vểnh ra venh. */
     const vuot = (a0, p0, a1, p1, w, d, venh, day) => { if (Math.abs(a1) < 62 && p1 > 78) p1 = 78 + (p1 - 78) * .45; const l = q(), uon = (l - .5) * 9, D = (t) => [lat * (a0 + (a1 - a0) * (t * t * .45 + t * .55) + uon * Math.sin(t * PI * 1.25) * t) * rad, (p0 + (p1 - p0) * t) * rad]; lonToc((t) => { const e = D(t); return tren(e[0], e[1], (day === undefined ? K0[3] : day) + venh * t * t * t); }, (t) => huong(...D(t)), w, d, B.dau, l); };
     /** Chỏm tóc con mọc ở đỉnh đầu (x, z): vươn lên rồi cong ngọn sang một bên (ng), cao h. */
-    const chom = (x, z, ng, h, w) => { x *= lat; ng *= lat; const y0 = DY + .1115, l = q(); lonToc((t) => [x + Math.sin(ng) * h * (t * .55 + t * t * .75), y0 + h * (t * 1.15 - .62 * t * t), z - .012 * t * t - .004 * t], () => [.12, .1, 1], w, w * .55, B.dau, l, 9, .9); };
+    const chom = (x, z, ng, h, w) => { h *= .42; ng *= 1.6; /* 31/12/2026: vài sợi con nằm rạp ở xoáy, không vểnh như tranh truyện */ x *= lat; ng *= lat; const y0 = DY + .1115, l = q(); lonToc((t) => [x + Math.sin(ng) * h * (t * .55 + t * t * .75), y0 + h * (t * 1.15 - .62 * t * t), z - .012 * t * t - .004 * t], () => [.12, .1, 1], w, w * .55, B.dau, l, 9, .9); };
     const xoay = non ? 0 : 1;
     if (xoay) {
       if (!lon && (k === 'ngan' || k === 're')) { chom(-.004, -.020, -.45, .038, .0072); chom(.007, -.024, .50, .032, .0062); chom(.000, -.030, .05, .024, .0050); } /* chỏm tóc vểnh ở xoáy: nghịch ngợm, hết tròn vo như mũ */
@@ -313,15 +313,5 @@
     g.loai = 0; return treo;
   }
 
-  /* viền người giấy: vỏ lộn ngược đẩy ra theo pháp tuyến, nét dày gần như đều trên màn hình (xa thì đẩy nhiều hơn), màu là màu chỗ đó pha sẫm như nét bút chì màu */
-  let mVien = null;
-  function vlVien() {
-    if (!mVien) {
-      mVien = new T.MeshBasicMaterial({ vertexColors: true, color: '#7d6250', side: T.BackSide });
-      mVien.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float chat;').replace('#include <project_vertex>', '#include <project_vertex>\n  { vec3 nV = normalize(normalMatrix * objectNormal); mvPosition.xyz += nV * (clamp(-mvPosition.z * .0014 / projectionMatrix[1][1], .0004, .0015)); gl_Position = chat > 1.5 ? vec4(2., 2., 2., 1.) : projectionMatrix * mvPosition; }'); }; /* tóc (chat 2) và gọng kính (chat 3) không vẽ viền: không bị nét đen chen khe hay cục đen ở ngọn tóc, kính không thành vòng dày. 26/12/2026: nét mảnh còn ~một nửa, gọn như hoạt hình 3D hiện nay */
-      mVien.customProgramCacheKey = () => 's3vien5';
-    }
-    return mVien;
-  }
-  S3.Dau = { DY, MY, MAI, guong, KIEU_MAT, em, tronMau, docMau, huong, matDau, veMat, doiMat, toc, vlNguoi, vlMat, vlVien };
+  S3.Dau = { DY, MY, MAI, guong, KIEU_MAT, em, tronMau, docMau, huong, matDau, veMat, doiMat, toc, vlNguoi, vlMat };
 })(window);
