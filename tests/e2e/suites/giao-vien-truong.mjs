@@ -88,6 +88,23 @@ export default async function ({ base, page, check, shot, sleep }) {
   check('Apps Script: danh sách đề 1 lượt, sổ lớp 1 lượt, mã trường 1 lượt (không hỏi lặp)', calls.filter((a) => a === 'examSets').length === 1 && calls.filter((a) => a === 'classBooks').length === 1 && calls.filter((a) => a === 'mySchoolCodes').length === 1, calls);
   check('Trang giáo viên: không lỗi JS', !p.errors.length, p.errors);
 
+  // Tên bộ đề (đồng nghiệp chia sẻ, file sao lưu) và tên học sinh có mã HTML: chỉ hiện thành chữ, không chạy
+  const doc = '<img src=x onerror="window.__doc=1">';
+  await p.evaluate((d) => {
+    window.__doc = 0;
+    localStorage.setItem('ic3_custom_sets', JSON.stringify([
+      { id: 'exam_doc', title: 'Đề ' + d, icon: d, iconColor: 'red" onmouseover="window.__doc=1', coverGradient: '"><img src=x onerror="window.__doc=1">', questions: d, type: 'middle', link: 'index.html?de=2jx' },
+      { id: "x');window.__doc=1;('", title: 'Mã lạ', questions: 1, type: 'middle', link: '#' }]));
+    localStorage.setItem('ic3_sessions', JSON.stringify([{ id: 's1', setId: 'exam_doc', studentName: 'Em ' + d, startTime: d, status: 'Hoàn thành', score: 80 }]));
+    allSets = loadSets(); renderCards(); openManageModal('exam_doc');
+  }, doc);
+  await sleep(500);
+  const xss = await p.evaluate(() => ({ chay: window.__doc, the: [...document.querySelectorAll('#carouselTrack .card-title')].map((e) => e.textContent), ten: document.querySelector('#modal-body .progress-name')?.textContent,
+    la: document.querySelectorAll('#carouselTrack img[onerror], #modal-body img[onerror], #carouselTrack [onmouseover]').length }));
+  await p.evaluate(() => openStartModal('exam_doc')); await sleep(300);
+  xss.chay2 = await p.evaluate(() => window.__doc);
+  check('Tên bộ đề, tên học sinh có mã HTML: hiện nguyên chữ, không chạy; bộ đề có mã lạ bị bỏ qua', !xss.chay && !xss.chay2 && !xss.la && xss.the.length === 1 && xss.the[0] === 'Đề ' + doc && xss.ten === 'Em ' + doc, xss);
+
   // Khung "Apps Script chưa cập nhật" (chỉ Admin): gọn ở đầu trang, không thành cột đẩy nội dung ra ngoài
   for (const [trang, w, h] of [['ic3-dashboard.html', 1366, 768], ['ic3-dashboard.html', 375, 740], ['teacher-dashboard.html', 1366, 768]]) {
     const q = await page({ width: w, height: h });

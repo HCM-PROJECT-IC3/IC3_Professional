@@ -5404,11 +5404,11 @@ function renderRecords() {
         ${records.map((r, i) => `
           <tr>
             <td style="color:var(--muted)">${i + 1}</td>
-            <td><strong>${r.studentName}</strong></td>
-            <td style="font-size:.85rem">${r.studentClass || '–'}</td>
-            <td style="font-size:.8rem">${r.studentSchool || '–'}</td>
-            <td style="font-size:.8rem">${r.minitest}<br>
-                <span style="color:var(--muted)">${r.level}</span></td>
+            <td><strong>${_acEscapeHtml(r.studentName)}</strong></td>
+            <td style="font-size:.85rem">${_acEscapeHtml(r.studentClass || '–')}</td>
+            <td style="font-size:.8rem">${_acEscapeHtml(r.studentSchool || '–')}</td>
+            <td style="font-size:.8rem">${_acEscapeHtml(r.minitest)}<br>
+                <span style="color:var(--muted)">${_acEscapeHtml(r.level)}</span></td>
             <td style="font-size:.8rem">${r.examMode === 'practice' ? '<i class="fa-solid fa-dove"></i> Ôn luyện' : '<i class="fa-solid fa-stopwatch"></i> Kiểm tra'}</td>
             <td class="${r.score >= 70 ? 'pass' : 'fail'}">${r.score}%</td>
             <td>${r.correct}/${r.total}</td>
@@ -5417,9 +5417,9 @@ function renderRecords() {
             <td>${r.clicks ?? '–'}</td>
             <td style="font-size:.72rem;white-space:nowrap">${_acFmtViolationBadges(r)}</td>
             <td class="${r.integrityOk ? 'pass' : 'warn'}">
-              ${r.integrityOk ? '<i class="fa-solid fa-circle-check"></i> Hợp lệ' : '<i class="fa-solid fa-triangle-exclamation"></i> ' + (r.flags?.[0] || 'Nghi vấn')}
+              ${r.integrityOk ? '<i class="fa-solid fa-circle-check"></i> Hợp lệ' : '<i class="fa-solid fa-triangle-exclamation"></i> ' + _acEscapeHtml(r.flags?.[0] || 'Nghi vấn')}
             </td>
-            <td style="font-size:.75rem;color:var(--muted)">${r.date}</td>
+            <td style="font-size:.75rem;color:var(--muted)">${_acEscapeHtml(r.date)}</td>
           </tr>`).join('')}
       </tbody>
     </table>`;

@@ -27,7 +27,8 @@ function loadSets() {
   if (saved) {
     try {
       const extra = JSON.parse(saved);
-      return [...QUIZ_SETS, ...extra];
+      // id nằm trong onclick của thẻ đề: chỉ nhận chữ, số, _ và - (bản sao lưu nhập từ file ngoài có thể chứa mã lạ).
+      return [...QUIZ_SETS, ...extra.filter((s) => s && /^[\w-]{1,80}$/.test(String(s.id)))];
     } catch(e) {}
   }
   return [...QUIZ_SETS];
@@ -45,17 +46,17 @@ let currentSearch = '';
 /** Màu bìa hiển thị: màu đầu của coverGradient đã lưu (bìa phẳng 1 màu). Chỉ đổi cách vẽ — dữ liệu bộ đề giữ nguyên. */
 function coverColor(g) {
   const m = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/i.exec(String(g || ''));
-  return m ? m[0] : (g || '#e8ecff');
+  return m ? m[0] : '#e8ecff'; // chuỗi lạ thì dùng màu nền, không đưa thẳng vào thuộc tính style
 }
 function renderDeckIcon(set) {
   const icon = set.icon || '🎯';
   if (/\.(png|jpg|jpeg|webp|svg)$/i.test(icon)) {
-    return `<img src="${icon}" alt="${set.title}" loading="lazy">`;
+    return `<img src="${escHtml(icon)}" alt="${escHtml(set.title)}" loading="lazy">`;
   }
   // Emoji đã lưu → vẽ thành biểu tượng nét phẳng (emoji màu trên Windows là hình 3D bóng)
   const FA = { '📝': 'fa-pen-to-square', '💻': 'fa-laptop', '🧠': 'fa-brain', '🚀': 'fa-rocket', '🎯': 'fa-bullseye', '🔐': 'fa-lock', '🌐': 'fa-globe', '📚': 'fa-book', '🧩': 'fa-puzzle-piece', '⭐': 'fa-star', '🏆': 'fa-trophy', '🎨': 'fa-palette', '📊': 'fa-chart-column', '🔬': 'fa-magnifying-glass', '💡': 'fa-lightbulb', '🎮': 'fa-gamepad' };
   if (FA[icon]) return `<span class="cover-icon-emoji"><i class="fa-solid ${FA[icon]}" aria-hidden="true"></i></span>`;
-  return `<span class="cover-icon-emoji">${icon}</span>`;
+  return `<span class="cover-icon-emoji">${escHtml(icon)}</span>`;
 }
 
 /* Số "lượt" hiển thị trên thẻ = số phiên làm bài THẬT được ghi nhận
@@ -108,18 +109,18 @@ function renderCards() {
       <div class="quiz-card" data-id="${set.id}" data-type="${set.type}">
         <div class="card-cover">
           <div class="cover-front" style="background:${coverColor(set.coverGradient)};">
-            <div class="cover-icon-wrap" style="color:${set.iconColor || '#5B8DEF'};">${renderDeckIcon(set)}</div>
+            <div class="cover-icon-wrap" style="color:${coverColor(set.iconColor || '#5B8DEF')};">${renderDeckIcon(set)}</div>
           </div>
         </div>
         <div class="card-body">
           <div class="card-header">
-            <div class="card-title">${set.title}</div>
+            <div class="card-title">${escHtml(set.title)}</div>
             <span class="badge ${set.type === 'elementary' ? 'badge-elementary' : 'badge-middle'}">
               ${set.type === 'elementary' ? '<i class="fa-solid fa-seedling"></i> Tiểu học' : '<i class="fa-solid fa-graduation-cap"></i> THCS'}
             </span>
           </div>
           <div class="card-stats">
-            <div class="stat-item stat-qcount"><span><i class="fa-solid fa-file-lines"></i></span><span>${set.questions} câu hỏi</span></div>
+            <div class="stat-item stat-qcount"><span><i class="fa-solid fa-file-lines"></i></span><span>${escHtml(set.questions)} câu hỏi</span></div>
             <div class="stat-item"><span><i class="fa-solid fa-users"></i></span><span>${getAttemptCount(set.id)} lượt</span></div>
           </div>
           <div class="card-actions">
@@ -132,7 +133,7 @@ function renderCards() {
   `).join('');
 
   if (dotsWrap) {
-    dotsWrap.innerHTML = sets.map((set, i) => `<button type="button" class="carousel-dot" data-index="${i}" aria-label="Đi tới ${set.title}" onclick="carouselGoTo(${i})"></button>`).join('');
+    dotsWrap.innerHTML = sets.map((set, i) => `<button type="button" class="carousel-dot" data-index="${i}" aria-label="Đi tới ${escHtml(set.title)}" onclick="carouselGoTo(${i})"></button>`).join('');
   }
 
   // Bấm THẲNG vào thẻ 2 bên (chưa phải thẻ chính giữa) để đưa nó vào giữa
@@ -394,7 +395,7 @@ function openStartModal(id, event) {
   const set = allSets.find(s => s.id === id);
   if (!set) return;
 
-  document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-play"></i> Bắt đầu – ${set.title}`;
+  document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-play"></i> Bắt đầu – ${escHtml(set.title)}`;
   document.getElementById('modal-footer').innerHTML = `
     <button class="btn-cancel" onclick="closeModal()">Huỷ bỏ</button>
     <button class="btn-save" onclick="confirmStartQuiz('${id}')"><i class="fa-solid fa-play"></i> Mở bài làm</button>
@@ -1011,12 +1012,12 @@ function openManageModal(id, event) {
         return `<div class="progress-item">
           <div class="progress-avatar" style="background:${colors[i%colors.length]}22;color:${colors[i%colors.length]}"><i class="fa-solid ${icons[i%icons.length]}"></i></div>
           <div class="progress-info">
-            <div class="progress-name">${s.studentName}</div>
-            <div class="progress-meta">${s.startTime}</div>
+            <div class="progress-name">${escHtml(s.studentName)}</div>
+            <div class="progress-meta">${escHtml(s.startTime)}</div>
           </div>
           ${s.score !== null
-            ? `<div class="progress-score" style="color:#6366f1">${s.score}%</div>`
-            : `<form class="progress-score-form" onsubmit="event.preventDefault();recordScore('${s.id}', this.querySelector('input').value)">
+            ? `<div class="progress-score" style="color:#6366f1">${escHtml(s.score)}%</div>`
+            : `<form class="progress-score-form" onsubmit="event.preventDefault();recordScore('${String(s.id).replace(/[^\w-]/g, '')}', this.querySelector('input').value)">
                  <input type="number" min="0" max="100" placeholder="%" required>
                  <button type="submit" title="Lưu điểm học sinh này"><i class="fa-solid fa-check"></i> Lưu</button>
                </form>`}
@@ -1034,7 +1035,7 @@ function openManageModal(id, event) {
         <div style="font-size:11px;font-weight:700;color:var(--text-muted)">Hoàn thành</div>
       </div>
       <div style="background:var(--input-bg);border-radius:10px;padding:12px 18px;flex:1;text-align:center;">
-        <div style="font-size:22px;font-weight:900;font-family:'Baloo 2',cursive;">${set.questions}</div>
+        <div style="font-size:22px;font-weight:900;font-family:'Baloo 2',cursive;">${escHtml(set.questions)}</div>
         <div style="font-size:11px;font-weight:700;color:var(--text-muted)">Câu hỏi</div>
       </div>
     </div>

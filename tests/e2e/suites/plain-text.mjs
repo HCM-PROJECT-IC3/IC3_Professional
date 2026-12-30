@@ -42,5 +42,16 @@ export default async function ({ base, page, check }) {
     check(`${f}: nội dung độc không chạy`, r && !r.error && r.executed === 0, r);
     check(`${f}: chữ ra giống hệt cách cũ`, r && !r.error && r.diff === 0, r);
   }
+  // Bảng "Bài đã làm" trên máy dùng chung: tên / lớp / trường do học sinh gõ chỉ hiện thành chữ
+  const b = await page();
+  await b.goto(base + 'robots.txt');
+  await b.evaluate(() => { const d = '<img src=x onerror="window.__doc=1">'; localStorage.setItem('eduquiz_records', JSON.stringify([{ studentName: d, studentClass: d, studentSchool: d, minitest: d, level: d, date: d, flags: [d], score: 50, correct: 1, total: 2, elapsedSec: 5, tabSwitches: 0 }])); });
+  await b.goto(base + 'index.html', { waitUntil: 'load' });
+  await b.waitForFunction(() => typeof showRecords === 'function');
+  await b.evaluate(() => showRecords());
+  await new Promise((r) => setTimeout(r, 500));
+  const bang = await b.evaluate(() => ({ chay: !!window.__doc, anh: document.querySelectorAll('#recordsContent img').length, ten: document.querySelector('#recordsContent td strong')?.textContent }));
+  check('Bài đã làm: tên học sinh có mã HTML không chạy, hiện nguyên chữ', !bang.chay && bang.anh === 0 && bang.ten.startsWith('<img'), bang);
+  await b.closeAll();
   await p.closeAll();
 }
