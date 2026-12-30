@@ -205,6 +205,11 @@
     if (c.id === 'hop') return [X(1004) - 2.3, X(1004) + 2.3, 0, 3.4, .1];
     const x = X(c.x), z = global.EduSan3D.Z(c.y); return [x - .9, x + .9, 0, .5, z];
   }
+  /** Cỡ hộp chạm: chỉ ghi khi lệch hơn 1 điểm ảnh so với lần trước (ghi cỡ là trình duyệt phải dàn trang lại). */
+  function co3(o, sw, sh, w, h) {
+    if (!(Math.abs(w - o.w0) <= 1)) { o.w0 = w; sw.width = w.toFixed(1) + 'px'; }
+    if (!(Math.abs(h - o.h0) <= 1)) { o.h0 = h; sh.height = h.toFixed(1) + 'px'; }
+  }
   /** Sau mỗi lần máy quay đặt xong: đưa nút, nhãn, bong bóng chữ về đúng chỗ trên cảnh. */
   function xep3() {
     if (!S || !S.xep || !M3) return;
@@ -229,10 +234,12 @@
         const an = sau || l > W3 || l + w < 0 || h < (S.ban ? 1 : 8); /* Bản đồ nhìn từ trên xuống: khối thấp chỉ còn vài điểm ảnh, vẫn phải hiện nhãn */ if (o.an !== an) { o.an = an; st.display = an ? 'none' : ''; } if (an) return;
         const ph = o.c.phong && o.c.phong !== 'bt', cx = M3.chieu(ph ? E.X(PH[o.c.phong].x) + 1 : (b[0] + b[1]) / 2, ph ? 1.62 : b[3] * .62, ph ? -2.3 : b[4]);
         const kh = `${l.toFixed(1)} ${t.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} ${cx.x.toFixed(1)} ${cx.y.toFixed(1)} ${W3}`; if (o.kh === kh) return; o.kh = kh; // camera đứng yên: không ghi gì
-        st.left = l.toFixed(1) + 'px'; st.top = t.toFixed(1) + 'px'; st.width = w.toFixed(1) + 'px'; st.height = h.toFixed(1) + 'px';
-        st.setProperty('--cx', (cx.x - l - 30).toFixed(1) + 'px'); st.setProperty('--cw', '60px'); st.setProperty('--cy', Math.max(4, cx.y - t).toFixed(1) + 'px'); st.setProperty('--ch', '0px');
-        const d = o.den === undefined ? (o.den = o.el.querySelector('.sn-den')) : o.den; if (d) { d.style.left = ghim(cx.x, 60, W3 - 60) - l + 'px'; d.style.top = Math.max(cx.y, 44) - t + 'px'; }
-        const nh = o.nh === undefined ? (o.nh = o.el.querySelector('.sn-nhan')) : o.nh; if (nh) nh.style.left = (ghim(l + w / 2, 72, W3 - 72) - l).toFixed(1) + 'px'; /* nhãn sát mép: kéo vào trong khung, không bị cắt chữ */
+        if (!o.goc0) { o.goc0 = true; st.left = st.top = '0'; st.setProperty('--cw', '60px'); st.setProperty('--ch', '0px'); }
+        st.translate = `${l.toFixed(1)}px ${t.toFixed(1)}px`; /* dời bằng translate, cỡ chỉ ghi khi lệch hơn 1 điểm ảnh: trình duyệt không phải dàn trang mỗi khung */
+        co3(o, st, st, w, h);
+        const cxl = Math.round(cx.x - l - 30), cyt = Math.round(Math.max(4, cx.y - t)); if (o.cxl !== cxl) { o.cxl = cxl; st.setProperty('--cx', cxl + 'px'); } if (o.cyt !== cyt) { o.cyt = cyt; st.setProperty('--cy', cyt + 'px'); }
+        const d = o.den === undefined ? (o.den = o.el.querySelector('.sn-den')) : o.den; if (d) { const dx = Math.round(ghim(cx.x, 60, W3 - 60) - l), dy = Math.round(Math.max(cx.y, 44) - t); if (o.dx !== dx) { o.dx = dx; d.style.left = dx + 'px'; } if (o.dy !== dy) { o.dy = dy; d.style.top = dy + 'px'; } }
+        const nh = o.nh === undefined ? (o.nh = o.el.querySelector('.sn-nhan')) : o.nh; if (nh) { const nx = Math.round(ghim(l + w / 2, 72, W3 - 72) - l); if (o.nx !== nx) { o.nx = nx; nh.style.left = nx + 'px'; } } /* nhãn sát mép: kéo vào trong khung, không bị cắt chữ */
         return;
       }
       let X, Y, Z, cao = 0;
@@ -242,8 +249,12 @@
       const p = M3.chieu(X, Y, Z), an = p.sau || p.x < -90 || p.x > W3 + 90 || p.y > H3 + 260; if (o.an !== an) { o.an = an; st.display = an ? 'none' : ''; } if (an) return;
       if (o.bien) { const kh = p.x.toFixed(1) + ' ' + Math.min(H3 - 12, p.y).toFixed(1); if (o.kh !== kh) { o.kh = kh; st.left = p.x.toFixed(1) + 'px'; st.top = Math.min(H3 - 12, p.y).toFixed(1) + 'px'; } return; }
       const dau = M3.chieu(X, Y + cao, Z), h = Math.max(12, p.y - dau.y), w = Math.max(S.hep && !S.ban ? 32 : 0, h * .42); /* khung hẹp: người trông nhỏ nhưng vùng chạm vẫn đủ cho ngón tay */
-      const css = `left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;width:${w.toFixed(1)}px;margin-left:${(-w / 2).toFixed(1)}px;z-index:${Math.round(600 - p.d * 12)};--s:1;--do-y:${Math.min(0, H3 - 44 - dau.y).toFixed(0)}px`; /* --do-y: người sát đáy khung thì nút Đố bạn nhích lên cho đủ chữ */
-      if (o.css !== css) { o.css = css; st.cssText = css; o.than.style.height = h.toFixed(1) + 'px'; }
+      if (!o.goc0) { o.goc0 = true; st.cssText = 'left:0;top:0;margin-left:0;--s:1'; }
+      co3(o, st, o.than.style, w, h);
+      const css = `${(p.x - o.w0 / 2).toFixed(1)}px ${p.y.toFixed(1)}px`, lop = Math.round(600 - p.d * 12), doY = Math.round(Math.min(0, H3 - 44 - dau.y)); /* --do-y: người sát đáy khung thì nút Đố bạn nhích lên cho đủ chữ */
+      if (o.css !== css) { o.css = css; st.translate = css; }
+      if (o.lop !== lop) { o.lop = lop; st.zIndex = lop; }
+      if (o.doY !== doY) { o.doY = doY; st.setProperty('--do-y', doY + 'px'); }
     });
     if (S.hep) gianNhan();
     S.dat.querySelectorAll('.sn-tieng').forEach((d) => { if (!d._w) return; const p = M3.chieu(...d._w); d.style.left = p.x + 'px'; d.style.top = Math.max(64, p.y) + 'px'; });
@@ -790,10 +801,9 @@
     const E = global.EduSan3D, ex = E.X(S.x), ez = E.Z(S.y), t = ds.find((d, i) => i && Math.hypot(d[0] - ex, d[1] - ez) > 1.2) || ds[ds.length - 1];
     const f = M3.cam.getWorldDirection(new global.THREE.Vector3()), tx = t[0] - ex, tz = t[1] - ez;
     const g = Math.round(Math.atan2(f.x * tz - f.z * tx, f.x * tx + f.z * tz) * 180 / Math.PI), m = Math.round(ds.reduce((s2, d, i) => s2 + (i ? Math.hypot(d[0] - ds[i - 1][0], d[1] - ds[i - 1][1]) : 0), 0));
-    const k = g + '|' + m + '|' + c.id;
-    if (el._k === k) return; el._k = k;
-    el.querySelector('i').style.transform = `rotate(${g}deg)`;
-    el.querySelector('span').textContent = `${(P[c.phong] && P[c.phong].ten) || c.nhan || ''} · ${m} m`;
+    const lk = el._lk || (el._lk = { kim: el.querySelector('i'), chu: el.querySelector('span').appendChild(document.createTextNode('')) }), nay = performance.now();
+    if (lk.g === undefined || Math.abs(((g - lk.g + 540) % 360) - 180) >= 4) { lk.g = g; lk.kim.style.transform = `rotate(${g}deg)`; } /* kim có transition .25s: lệch dưới 4 độ thì chưa quay */
+    if (lk.id !== c.id || (lk.m !== m && nay - lk.luc > 400)) { lk.id = c.id; lk.m = m; lk.luc = nay; lk.chu.data = `${(P[c.phong] && P[c.phong].ten) || c.nhan || ''} · ${m} m`; } /* đổi chữ là phải dàn trang: nhiều nhất 2–3 lần mỗi giây */
   }
   const ghim = (v, a, b) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : (a + b) / 2);
   function dat() { if (!Number.isFinite(S.x) || !Number.isFinite(S.y)) { S.x = KHU[S.khu].vao[0]; S.y = KHU[S.khu].vao[1]; } if (!ba()) S.em.style.cssText = choEm(S.x, S.y); may(); ganDay(); }

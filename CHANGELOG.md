@@ -25,8 +25,9 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 
 ## 30/12/2026 (4) — Sân trường mượt hơn khi đi, ảnh đại diện được lọc, Góc giáo viên tải ít hơn
 
-- Sân trường 3D: em đi thì hình mượt hơn. Máy tính, đo xen kẽ bản cũ và mới 4 lượt khi giả máy chậm 4 lần: trung bình từ 34 lên 40 khung hình mỗi giây. Điện thoại không đổi. Hình vẽ giữ nguyên. Máy yếu: tay chân người đứng xa cử động thưa hơn.
+- Sân trường 3D: em đi thì hình mượt hơn. Làm hai bước, mỗi bước đo xen kẽ bản trước và bản sau 4 lượt khi giả máy chậm 4 lần. Bước 1: máy tính từ 34 lên 40 khung hình mỗi giây, khung hình cỡ điện thoại không đổi. Bước 2: máy tính từ 41 lên 46, cỡ điện thoại từ 54 lên 59. Chưa đo trên điện thoại thật. Hình vẽ giữ nguyên. Máy yếu: tay chân người đứng xa cử động thưa hơn.
 - Bảo mật: ảnh đại diện, ảnh bài đăng được lọc trước khi hiện. Trước đây một tài khoản giáo viên có thể cài mã vào ảnh, chạy trên máy người xem.
+- Bảo mật: tên bộ đề (đồng nghiệp chia sẻ, file sao lưu) và tên học sinh trong Bộ đề, bảng Bài đã làm chỉ hiện thành chữ. Trước đây tên có mã HTML thì mã chạy được trên máy người xem.
 - Góc giáo viên: bài đã đăng chỉ sửa được chú thích và lượt thích. Không ai đổi được tên tác giả, ảnh, số thích tuỳ ý.
 - Góc giáo viên: khối nào cuộn tới mới tải. Mở trang mà chưa cuộn thì bớt tới 24 lượt đọc Firestore và phần ảnh đi kèm. Đóng khung bình luận, ẩn tab lâu là ngừng đọc hẳn.
 - Trang của học sinh: không thêm lượt Firestore hay lần gọi Apps Script nào.
