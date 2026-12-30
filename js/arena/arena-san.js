@@ -216,12 +216,12 @@
       if (on) S.bb.forEach((o) => { const q = M3.chieu(E.X(PH[o.id].x), 3.2, -2.4), k = `${q.x.toFixed(1)} ${q.y.toFixed(1)}`; if (o.k !== k) { o.k = k; o.el.style.left = q.x.toFixed(1) + 'px'; o.el.style.top = q.y.toFixed(1) + 'px'; } });
     }
     // đọc trước (bố cục khung trước còn sẵn, đọc không tốn), ghi sau: tránh bắt trình duyệt dàn trang giữa khung hình
-    const mieng = M3.nheMay && (S.luot || 0) % 4 ? [] : [...S.dat.querySelectorAll('.sn-mieng')], lech = mieng.map(doMieng); /* khung nhỏ: 4 khung hình đo một lần */
+    const mieng = (S.luot || 0) % (M3.nheMay ? 4 : 3) ? [] : [...S.dat.querySelectorAll('.sn-mieng')], lech = mieng.map(doMieng); /* đo bóng chữ 3–4 khung hình một lần: mỗi lần đo là trình duyệt phải tính lại kiểu dáng giữa khung */
     if (S.loi && !S.loi.hidden) datLoi();
     mieng.forEach((b, i) => ghiMieng(b, lech[i]));
-    const luot = S.luot = (S.luot || 0) + 1, thua = M3.nheMay && !S.ban;
-    S.xep.forEach((o, i) => { /* khung nhỏ: vùng bấm trong suốt không cần theo từng khung hình, 5 khung cập nhật một lần; cái đang có chữ thì vẫn theo sát */
-      if (thua && !o.em && (luot + i) % 5 && !o.el.querySelector('.sn-mieng, .sn-hoi') && !o.el.classList.contains('is-gan') && !o.el.classList.contains('is-dich') && !(S.loiAi && o.id === S.loiAi)) return;
+    const luot = S.luot = (S.luot || 0) + 1, nhip = S.ban || S.bay ? 1 : M3.nheMay ? 5 : 4, coChu = nhip > 1 ? new Set([...S.dat.querySelectorAll('.sn-mieng, .sn-hoi')].map((e) => e.closest('.sn-cho, .sn-bien, .sn-nguoi'))) : null;
+    S.xep.forEach((o, i) => { /* vùng bấm trong suốt không cần theo từng khung hình: 4 khung (khung nhỏ: 5) cập nhật một lần, so le nhau; cái đang có chữ thì vẫn theo sát */
+      if (nhip > 1 && (luot + i) % nhip && !o.em && (o.kh || o.css || o.an) && !coChu.has(o.el) && !o.el.classList.contains('is-gan') && !o.el.classList.contains('is-dich') && !(S.loiAi && o.id === S.loiAi)) return;
       const st = o.el.style;
       if (o.c && !o.bien) {
         const b = khoi3(o.c), p = M3.chieu(b[0], b[3], b[4]), q = M3.chieu(b[1], b[2], b[4]), r = M3.chieu(b[0], b[2], b[4]), s = M3.chieu(b[1], b[3], b[4]);
