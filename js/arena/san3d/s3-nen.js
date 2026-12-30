@@ -41,6 +41,14 @@
     cat: `float n=s3f(vWp.xz*.35), m=s3f(vWp.xz*2.1+5.), h=s3n(vWp.xz*34.), k=s3h(floor(vWp.xz*70.)); diffuseColor.rgb*=mix(.74,1.18,n)*mix(.86,1.10,m)*mix(.90,1.08,h)*mix(.93,1.05,k);
       diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.66,.60),smoothstep(.58,.78,s3f(vWp.xz*.9+11.))*.5);`, // đất nện, cát
     tuoi: `float n=s3f(vWp.xz*.22), m=s3f(vWp.xz*1.3+4.); diffuseColor.rgb*=mix(.72,1.18,n)*mix(.86,1.10,m); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.02,.70),smoothstep(.52,.80,s3f(vWp.xz*.5+21.))*.6);`, // cỏ xanh, chỗ úa
+    /* Toà nhà học: gạch bóng 60 × 60, sàn gỗ ván, trần thả 60 × 60, tường sơn lăn */
+    gachN: `vec2 q=vWp.xz/.6; vec2 f=fract(q); float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y)), v=s3h(floor(q)+7.), n=s3f(vWp.xz*1.7+v*31.), h=s3n(vWp.xz*46.), ma=1.-smoothstep(.0025,.0065,e);
+      diffuseColor.rgb*=mix(.965,1.025,v)*mix(.93,1.05,n)*mix(.975,1.015,h); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.60,ma); s3uot=(1.-ma)*mix(.42,.62,n);`,
+    sanGo: `float hg=floor(vWp.z/.13); vec2 q=vec2(vWp.x/1.5+s3h(vec2(hg,3.))*7.,vWp.z/.13); vec2 f=fract(q); float v=s3h(floor(q)+2.), g=s3f(vec2(vWp.x*2.2+v*40.,vWp.z*62.)), b=s3f(vec2(vWp.x*.9+v*17.,vWp.z*9.));
+      float e=min(min(f.x,1.-f.x)*1.5,min(f.y,1.-f.y)*.13), ma=1.-smoothstep(.0008,.0028,e); diffuseColor.rgb*=mix(.80,1.12,v)*mix(.84,1.10,g)*mix(.90,1.07,b); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45,ma); s3uot=(1.-ma)*.30;`,
+    tranN: `vec2 q=vWp.xz/.6; vec2 f=fract(q); float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y)), v=s3h(floor(q)+5.), xa=1.-smoothstep(.010,.05,fwidth(q.x)+fwidth(q.y)), nep=(1.-smoothstep(.014,.020,e))*xa, khe=smoothstep(.018,.024,e)*(1.-smoothstep(.030,.045,e))*xa, lo=xa*smoothstep(.60,.78,s3n(vWp.xz*70.));
+      diffuseColor.rgb*=mix(.985,1.005,v)*(1.-lo*.10*(1.-nep)); diffuseColor.rgb*=1.-khe*.26; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.03,nep);`,
+    sonN: `float n=s3f(vec2(vWp.x+vWp.z,vWp.y)*.7), h=s3n(vec2(vWp.x+vWp.z,vWp.y)*120.); diffuseColor.rgb*=mix(.955,1.02,n)*mix(.975,1.012,h);`,
     '': '',
   };
   function phu(m, vet, o) {
@@ -94,6 +102,10 @@
     else if (ten === 'gach') m = phu(new T.MeshStandardMaterial({ roughness: .62, vertexColors: true }), 'gach'); // gạch men 40 × 40
     else if (ten === 'nhua2') m = new T.MeshStandardMaterial({ roughness: .48, vertexColors: true }); // vỏ máy tính, nhựa cứng
     else if (ten === 'sonT') m = new T.MeshStandardMaterial({ roughness: .92, vertexColors: true, emissive: '#f4efe6', emissiveIntensity: .42 }); // G6: tường, trần trong phòng sơn nước trơn (trường mới), không vân ảnh
+    else if (ten === 'gachN') m = phu(new T.MeshStandardMaterial({ roughness: .55, vertexColors: true }), 'gachN');
+    else if (ten === 'sanGo') m = phu(new T.MeshStandardMaterial({ roughness: .5, vertexColors: true }), 'sanGo');
+    else if (ten === 'tranN') m = phu(new T.MeshStandardMaterial({ roughness: .96, vertexColors: true, emissive: '#fbf8f0', emissiveIntensity: .30 }), 'tranN');
+    else if (ten === 'sonN') m = phu(new T.MeshStandardMaterial({ roughness: .90, vertexColors: true, emissive: '#f4efe6', emissiveIntensity: .12 }), 'sonN');
     else if (ten === 'tron') m = phu(new T.MeshStandardMaterial({ roughness: .8, vertexColors: true, side: T.DoubleSide }), 'son');
     else if (ten === 'dat') m = phu(new T.MeshStandardMaterial({ roughness: .97, vertexColors: true }), 'cat'); // đất nện, bãi cát
     else if (ten === 'sat') m = new T.MeshStandardMaterial({ roughness: .38, metalness: .75, vertexColors: true });

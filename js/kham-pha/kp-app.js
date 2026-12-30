@@ -128,7 +128,7 @@
     li.querySelectorAll('[data-chon]').forEach((x) => { x.disabled = true; if (+x.dataset.chon === K.CAU[i].dung) x.classList.add('is-dap-an'); });
     li.querySelector('.kp-giai').textContent = (kq.dung ? 'Đúng. ' : `Chưa đúng, đáp án là ${kq.dapAn}. `) + kq.giai;
     const xong = document.querySelectorAll('.kp-quiz li.is-xong').length, dung = document.querySelectorAll('.kp-quiz li.is-dung').length;
-    if (xong === K.CAU.length) { document.querySelector('.kp-diem').textContent = `Em đúng ${dung}/${K.CAU.length} câu.`; ghi({ cau: dung, xong: 1 }); }
+    if (xong === K.CAU.length) { document.querySelector('.kp-diem').textContent = `Em đúng ${dung}/${K.CAU.length} câu.`; ghi({ cau: dung, xong: 1, lan: (doc().lan || 0) + 1 }); /* lan: Toà nhà học đếm việc trong ngày (js/ve-phong.js) */ }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', chay); else chay();

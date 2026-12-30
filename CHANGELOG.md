@@ -23,6 +23,21 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 30/12/2026 (7): Đấu trường: một ngày ở trường nối các phòng với bài học, trò chơi; toà nhà vẽ thật hơn
+
+**Các phần nối thành một chuỗi**
+- Mỗi phòng có việc thật để làm, bấm "Làm gì ở phòng này" (phím F). Lớp học mở bài Tin, Toán tiếp theo; Phòng Tin học luyện một trận; Thư viện mở Sổ tay câu sai và kệ sách; các phòng khác mở Khám phá máy tính, Máy tính ảo, Trí nhớ thiết bị, Thám tử mạng, Thế giới khối. Phòng Âm nhạc chơi đàn, trống; Nhà thể thao chọn môn.
+- "Một ngày ở trường": 4 đến 5 việc nối nhau, đổi theo ngày. Góc màn hình ghi việc kế tiếp, bấm "Đưa em tới" là đi. Xong một việc được 5 xu, đủ chuỗi thêm 10 xu.
+- Sang trang khác vẫn còn nút "Về phòng ...". Làm xong thì nút đổi thành "Xong rồi", bấm vào là đứng lại đúng phòng cũ. Nút này không hiện khi em mở trang theo đường khác.
+- Hỏi chuyện bạn và thầy cô trong hành lang, có câu đố thiết bị. Rửa tay ở bồn. Chưa có câu sai nào thì Thư viện báo tại chỗ.
+
+**Hình trong toà nhà**
+- Đồ đạc có bóng đổ, góc tường tối dần, nắng chiếu qua cửa sổ, sàn bóng soi lại căn phòng. Thêm rèm cuốn, cửa lùa gỗ, tường ốp chân, trần ô, đầu báo khói. Buổi tối ngoài cửa sổ tối thật.
+- Máy quay không chui vào tủ khi em đứng sát tường.
+- Mở toà nhà lần đầu nhanh hơn (đo trên một máy: 5,4 giây còn 3,3 giây), lên tầng đỡ khựng (0,33 giây còn 0,13 giây). Máy yếu tự bớt bóng và độ nét.
+
+Chi phí: thêm 0 lượt đọc, ghi Firestore, 0 lần gọi Apps Script. Mọi thứ lưu trên máy của em.
+
 ## 30/12/2026 (6): Đấu trường: không đi xuyên tường, bấm đâu tự đi vòng tới đó
 
 - Trong sân và bốn phòng dãy trước, Phòng Mạng, Phòng Điều tra: vai và cặp sách không còn lấn vào tường, tủ, bàn ghế.

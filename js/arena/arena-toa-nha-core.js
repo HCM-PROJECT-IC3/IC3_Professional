@@ -100,7 +100,7 @@
     bangTin: ['Bảng chỉ dẫn điện tử', 'Thiết bị vào và ra', 'Chạm vào tên phòng để xem đường đi.', 'Mở sơ đồ'],
     diemDanh: ['Cổng điểm danh', 'Thiết bị vào', 'Chạm thẻ học sinh, máy ghi giờ em tới trường.'],
     mayNuoc: ['Máy nước uống', 'Thiết bị điện', 'Đặt bình vào là nước chảy, đầy thì tự dừng. Mang bình riêng để đỡ rác nhựa.'],
-    bonRua: ['Vòi nước cảm ứng', 'Cảm biến', 'Rửa tay 20 giây với xà phòng. Rút tay ra là nước ngừng.'],
+    bonRua: ['Vòi nước cảm ứng', 'Cảm biến', 'Rửa tay 20 giây với xà phòng. Rút tay ra là nước ngừng.', 'Rửa tay'],
     cup: ['Tủ cúp', 'Phòng truyền thống', 'Cúp và cờ thi đua các năm của trường.'],
     trongDoi: ['Trống đội', 'Đoàn Đội', 'Đánh lúc chào cờ sáng thứ Hai.', 'Đánh thử'],
     roBong: ['Cột bóng rổ', 'Nhà thể thao', 'Vành cao 2,6 mét cho học sinh tiểu học, người lớn chơi vành 3,05 mét.'],

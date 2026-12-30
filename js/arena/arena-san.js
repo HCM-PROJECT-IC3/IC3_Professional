@@ -1234,7 +1234,7 @@
   function giaoViec() {
     const nv = S.nv, a = KHU[S.khu].ai.find((x) => x.giao);
     if (!a) return;
-    if (!nv.phong) { noi(a.id, nv.viec + (nhacXay() || dipSapToi())); return; }
+    if (!nv.phong) { noi(a.id, nv.viec + (nhacXay() || dipSapToi()), S.khu === 'san' ? [['Vào Toà nhà học', () => { dong(); moToaNha('sanh'); }], ['Ở lại sân', dong]] : null); return; }
     const chu = S.khu === 'cong' ? `Chào cháu. ${nv.viec}` : `Chào em. ${nv.viec} Bấm nút dưới đây là vào phòng luôn, hoặc em tự đi theo ${MB() ? 'vệt chân trên sân, la bàn ở góc chỉ hướng' : 'vạch chấm vàng'}.`;
     noi(a.id, chu, [[`Vào ${P[nv.phong].ten}`, () => moThang('san', nv.phong)], ['Để em tự đi', dong]]);
   }
@@ -1269,18 +1269,21 @@
     noi(a.id, chu, a.id === 'mia' ? null : a.do ? [['Đố mình đi', () => { dong(); openDo(a.ten); }], a.id === 'lan' && DS ? ['Chơi ô ăn quan', () => DS.moOaq()] : null, ['Để sau', dong]].filter(Boolean) : a.cau ? [['Vào sân', () => { dong(); moCau(); }], ['Để sau', dong]] : a.tt ? [[{ ro: 'Ném bóng rổ', day: 'Nhảy dây', sut: 'Đá phạt đền', chay: 'Chạy cùng' }[a.tt], () => { dong(); moTT(a.tt); }], ['Để sau', dong]] : null);
   }
   /** Sân cầu lông 3D (js/arena/arena-cau.js); xong thì về lại chỗ cũ, xu và phòng mới mở hiện ra. */
-  const veLai = () => { if (A.role() !== 'san' || !S || !S.khung) return; ve(S.khu, true); S.khung.focus({ preventScroll: true }); };
+  const veLai = () => { if (vePhongTN()) return; if (A.role() !== 'san' || !S || !S.khung) return; ve(S.khu, true); S.khung.focus({ preventScroll: true }); };
   function moCau() { const SC = global.EduArenaCau; if (SC) SC.mo({ xong: veLai }); }
   /** Bóng rổ, nhảy dây, sút phạt đền, chạy vượt rào (js/arena/arena-the-thao.js). */
   /** Toà nhà học 4 tầng (arena-toa-nha.js): nạp khi mở lần đầu, về lại đúng chỗ đang đứng. ph: mã phòng muốn tới, vd '3a'. */
   let tnTai = null;
-  function moToaNha(ph) {
+  /** Em rời một phòng của toà nhà để làm việc ở đây (js/ve-phong.js), xong thì quay lại đúng phòng đó. */
+  function choTN() { try { const x = JSON.parse(sessionStorage.getItem('ve_phong')); return x && Date.now() - x.luc < 3 * 3600e3 && /^[a-z0-9]{2,12}$/.test(x.id) ? x : null; } catch (e) { return null; } }
+  function vePhongTN() { const x = choTN(); if (!x) return false; if (A.role() !== 'san') { A.setRole('san', true); } moToaNha(x.id, true); return true; }
+  function moToaNha(ph, tiep) {
     if (!global.EduLazyLoad) return;
     if (!tnTai) {
       A.toast('Đang mở toà nhà'); if (!document.querySelector('link[href^="css/arena-toa-nha.css"]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="css/arena-toa-nha.css">');
-      tnTai = global.EduLazyLoad.loadScripts(['js/arena/arena-toa-nha-core.js', 'js/arena/arena-toa-nha.js']);
+      tnTai = global.EduLazyLoad.loadScripts(['js/ve-phong.js', 'js/arena/arena-mach-core.js', 'js/arena/arena-toa-nha-core.js', 'js/arena/arena-toa-nha.js']);
     }
-    tnTai.then(() => { if (document.querySelector('#arToaNha[open]')) return; global.EduArenaToaNha.mo({ phong: ph, xong: veLai }); }).catch((e) => { tnTai = null; console.warn('[Toà nhà]', e && e.message); A.toast('Chưa tải được toà nhà. Em kiểm tra mạng rồi bấm lại.'); });
+    tnTai.then(() => { if (document.querySelector('#arToaNha[open]')) return; global.EduArenaToaNha.mo({ phong: ph, tiep, xong: veLai }); }).catch((e) => { tnTai = null; console.warn('[Toà nhà]', e && e.message); A.toast('Chưa tải được toà nhà. Em kiểm tra mạng rồi bấm lại.'); });
   }
   function moTT(mon) { const TT = global.EduArenaTT; if (TT) TT.mo({ mon, xong: veLai }); }
 
@@ -1334,7 +1337,7 @@
 
   const trongSan = () => A.role() === 'san' && !$('arHome').hidden && !document.querySelector('dialog[open]');
   /** Vào lại sân (về từ một phòng): vẽ lại để phòng mới mở, nhiệm vụ mới hiện ra; em đứng ở chỗ cũ. */
-  function hien() { if (A.role() !== 'san') return; if (!S || !S.khung) ve('san'); else ve(S.khu, true); }
+  function hien() { if (A.role() !== 'san') return; try { sessionStorage.removeItem('ve_phong'); } catch (e) { /* máy chặn lưu */ } if (!S || !S.khung) ve('san'); else ve(S.khu, true); }
   /** Đổi đồ, đổi biệt danh → vẽ lại em; hết lượt đố thì đổi chữ trên nút. */
   function thay() {
     if (S && S.em && ba()) { if (M3C()) M3.em(myLook()); }
@@ -1350,6 +1353,7 @@
   function veTen() {
     const r = A.role(), t = $('arVeTen'); if (t) t.textContent = TEN_VAI[r] || '';
     const b = $('arVeTq'), id = PHONG_VAI[r]; if (b) b.hidden = !(TQ && id && TQ.co(id));
+    const n = $('arVeTN'), tn = r !== 'san' && choTN(); if (n) { n.hidden = !tn; if (tn) n.textContent = `Về ${tn.ten}`; }
     const o = $('arVeNv'); if (!o) return;
     if (!id || id === 'lop' || $('arHome').classList.contains('is-invite')) { o.hidden = true; return; }
     const nv = nvNay(), day = nv.phong === id || (nv.cung || []).includes(id), ten = nv.phong && P[nv.phong] ? P[nv.phong].ten : '';
@@ -1481,10 +1485,10 @@
   let doGan = [];
   function openDo(ten) {
     const p = A.profile(), src = A.deckSource(), con = BC.doLeft(p, A.today());
-    if (!con) { A.toast('Hôm nay em đã trả lời đủ 5 câu. Mai bạn đố tiếp.'); return; }
+    if (!con) { A.toast('Hôm nay em đã trả lời đủ 5 câu. Mai bạn đố tiếp.'); return false; }
     const ds = src.questions ? C.buildDeck(src.questions, A.rng, 0, ['choice']).filter(BC.doHop) : [];
     const q = ds.find((x) => !doGan.includes(x.text)) || ds[0];
-    if (!q) { A.toast(src.questions ? 'Bộ câu này chưa có câu ngắn để đố.' : 'Đang tải câu hỏi, em thử lại sau vài giây.'); return; }
+    if (!q) { A.toast(src.questions ? 'Bộ câu này chưa có câu ngắn để đố.' : 'Đang tải câu hỏi, em thử lại sau vài giây.'); return false; }
     doGan = [q.text].concat(doGan).slice(0, 20);
     const d = hop('arDoBan', 'Bạn đố em');
     $('arDoBanT').textContent = `${ten} đố em`;
@@ -1506,7 +1510,7 @@
       if (t) { t.onclick = () => openDo(ten); t.focus(); } else ruot.querySelector('[data-dong]').focus();
     };
     mo(d);
-    ruot.querySelector('[data-k]').focus();
+    ruot.querySelector('[data-k]').focus(); return true;
   }
 
   // ── Nhà thể chất: phòng chức năng gom 5 môn; bấm môn là vào trận luôn ──
@@ -1529,6 +1533,7 @@
     if (!d.dataset.ok) {
       d.dataset.ok = '1';
       d.querySelector('.sn-ruot').addEventListener('click', (e) => { if (e.target.closest('[data-thay]')) { A.sfx('click'); d.close(); openTu(); return; } const b = e.target.closest('[data-mon-tc]'); if (!b || b.disabled) return; A.sfx('click'); d.close(); if (b.dataset.monTc === 'cau') moCau(); else moTT(b.dataset.monTc); });
+      d.addEventListener('close', () => setTimeout(() => { if (!document.querySelector('dialog[open]')) vePhongTN(); }, 60)); /* từ Nhà thể thao tới mà không chọn môn: về lại đó */
     }
     mo(d); const f = d.querySelector('[data-mon-tc]:not(:disabled)') || d.querySelector('[data-dong]'); if (f) f.focus({ preventScroll: true });
   }
@@ -1588,7 +1593,7 @@
     thu = {};
     if (!d.dataset.ok) {
       d.dataset.ok = '1';
-      d.addEventListener('close', () => { if (song3) song3.dung(); song3 = cv3 = null; thu = {}; luuEm(); });
+      d.addEventListener('close', () => { if (song3) song3.dung(); song3 = cv3 = null; thu = {}; luuEm(); setTimeout(() => { if (!document.querySelector('dialog[open]')) vePhongTN(); }, 60); });
       d.querySelector('.sn-ruot').addEventListener('click', (e) => {
         const p = A.profile(), n = e.target.closest('[data-ngan]'), m = e.target.closest('[data-mon]'), giu = d.querySelector('.tu-o') && d.querySelector('.tu-o').scrollTop, x = (k) => e.target.closest(`[data-${k}]`);
         let f = '', am = 'click';
@@ -1643,11 +1648,12 @@
     return `<div class="sn-phong" style="--cot:${cot};--hang:${Math.max(1, Math.ceil(n / cot))};background:${ART.matDat(canhNay())}"><svg class="sn-nen" viewBox="0 40 1280 390" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${ART.bg('san', null, canhNay())}</svg>${nen3 ? `<img class="sn-nen3" src="${nen3}" alt="">` : ''}<div class="sn-hang">${list.map((x) =>
       `<button type="button" class="sn-hs${x.off ? ' is-off' : ''}${x.moi ? ' is-moi' : ''}" data-who="${esc(x.id)}" title="${esc(x.name)}${x.off ? ' (mất kết nối)' : ''}, bấm để sửa tên hoặc mời ra"><span class="sn-hinh" aria-hidden="true"${x.hinh ? '' : ` data-anh3="${BC.valid(x.ban) ? x.ban : BC.pack(BC.ofName(x.name))}"`}>${x.hinh || B.svg(BC.valid(x.ban) ? x.ban : BC.ofName(x.name))}</span><span class="sn-ten">${esc(goi(x.name))}</span></button>`).join('')}</div></div>`;
   }
-  global.EduArenaSan = { ve, roomYard, openDo, thamQuan, state: () => S, KHU, tai3D, co3D: ba, canhNay, anh3, moCau, moTT, moToaNha, moNhaTC, moThang, may3: () => M3C(), doiSong: () => DS };
+  global.EduArenaSan = { ve, roomYard, openDo, thamQuan, state: () => S, KHU, tai3D, co3D: ba, canhNay, anh3, moCau, moTT, moToaNha, moNhaTC, soOn, moTu: () => { openTu(); return $('arTuDo'); }, moThang, may3: () => M3C(), doiSong: () => DS };
   const veNv = $('arVeNv');
   if (veNv) veNv.addEventListener('click', (e) => { const b = e.target.closest('[data-ve-di]'); if (b) raSanDiToi(b.dataset.veDi); });
   document.addEventListener('arena:vi', veTen); /* xong trận, cộng xu, đổi biệt danh: việc của em có thể đã đổi */
   document.addEventListener('arena:ve-nv', veTen);
+  const veTN = $('arVeTN'); if (veTN) veTN.addEventListener('click', () => { A.sfx('click'); vePhongTN(); });
   const veTq = $('arVeTq');
   if (veTq) veTq.addEventListener('click', () => { const id = PHONG_VAI[A.role()]; if (TQ && id) thamQuan(id, 'xem'); });
   thay();
@@ -1656,7 +1662,7 @@
   // ?thamquan=tin (lop | tin | tv | tt): mở thẳng tham quan phòng đó, vd thầy cô chiếu lên máy chiếu giới thiệu phòng máy
   try {
     const u = new URLSearchParams(location.search), q = u.get('thamquan');
-    if (u.get('vao') === 'toanha') global.addEventListener('load', () => moToaNha(u.get('toi') || ''), { once: true }); /* ?vao=toanha&toi=3a (phong= đã là mã phòng cả lớp): mở thẳng toà nhà, vd thầy cô chiếu cho cả lớp xem đường tới phòng */
+    if (u.get('vao') === 'toanha') global.addEventListener('load', () => moToaNha(u.get('toi') || '', u.get('tiep') === '1'), { once: true }); /* ?vao=toanha&toi=3a (phong= đã là mã phòng cả lớp): mở thẳng toà nhà, vd thầy cô chiếu cho cả lớp xem đường tới phòng */
     if (q && TQ && TQ.co(q) && A.role() === 'san') {
       const p = A.profile(), kieu = BC.daMo(p, q) ? 'vao' : 'khoa';
       setTimeout(() => thamQuan(q, kieu), 0);

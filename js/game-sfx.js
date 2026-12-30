@@ -197,5 +197,7 @@
   }
   function toggleMuted() { setMuted(!muted); return muted; }
 
-  global.EduSFX = { play: play, music: music, isMuted: isMuted, setMuted: setMuted, toggleMuted: toggleMuted };
+  /** Một nốt đàn (Phòng Âm nhạc trong toà nhà học): tiếng gõ rồi ngân. */
+  function not(freq) { try { tone(freq, 0.9, 'triangle', 0.2); tone(freq * 2, 0.35, 'sine', 0.05); } catch (e) { /* như play */ } }
+  global.EduSFX = { play: play, not: not, music: music, isMuted: isMuted, setMuted: setMuted, toggleMuted: toggleMuted };
 })(window);

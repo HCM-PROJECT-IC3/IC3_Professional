@@ -43,7 +43,7 @@ let run = (only.length ? SUITES.filter((s) => only.includes(s)) : SUITES).filter
 const SECS = {
   foundation: 5, kpi: 13, offline: 14, student: 7, learning: 8, deeplink: 37, 'plain-text': 4, play: 54, minigames: 83,
   'firebase-reads': 5, 'lich-giang-day': 13, 'lich-day-thay': 12, 'lich-google-sheet': 15, 'lich-excel-sharepoint': 25, 'arena-room': 139, 'arena-solo': 152, 'arena-home': 67, 'arena-viet': 133,
-  'arena-kinds': 86, 'arena-san': 206, 'arena-cau': 109, 'arena-the-thao': 469, 'toa-nha': 90, 'kham-pha': 56, 'so-dau-bai-diem-danh': 65,
+  'arena-kinds': 86, 'arena-san': 206, 'arena-cau': 109, 'arena-the-thao': 469, 'toa-nha': 110, 'kham-pha': 56, 'so-dau-bai-diem-danh': 65,
   'tai-lieu': 3, 'soan-de': 3, 'select-picker': 2, 'giao-vien-truong': 3, 'ma-truong': 61, 'su-kien': 76, 'trang-chu': 46,
   'lam-bai': 51, 'tu-hoc': 6, 'tu-hoc-toan': 15, 'tiep-can': 90, 'tiep-can-quan-tri': 120, 'doi-song': 150, pages: 127, teacher: 51, coordinator: 22, admin: 12, 'quan-ly': 14, 'quan-tri': 15, techrealm: 39, responsive: 2053, 'khung-hinh': 2094,
 };
