@@ -29,6 +29,7 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 - Hàm, cằm, gò má, mũi, môi, mí mắt, lông mi, tai của từng người khác nhau. Hai bạn cùng kiểu tóc vẫn là hai khuôn mặt.
 - Mắt có vân tròng và khoé mắt, mày và mi vẽ từng sợi, tóc thấy từng sợi, tai có vành. Chú bảo vệ có ria, ông ba có râu và nếp nhăn.
 - Mặt dựng theo số đo người thật: khe mắt và tròng mắt đúng cỡ, có sống mũi, cánh mũi, hốc mắt, cổ; da bớt cam, sáng tối theo hướng nắng.
+- Tóc chia thành lọn mảnh dài ngắn khác nhau, tơi như tóc thật. Bản tranh: mắt đúng tỉ lệ, nét viền mảnh và nhạt.
 - Tỉ lệ gần người thật hơn: đầu, mắt và giày của học sinh nhỏ lại, viền đen quanh người mảnh và nhạt đi.
 - Bóng quả cầu trên sân nhìn rõ và chạy theo đường bay.
 - Bản tranh cho máy yếu dùng chung bảng khuôn mặt với bản 3D.

@@ -25,19 +25,19 @@
   const SAO = (x, y, r) => { let d = ''; for (let k = 0; k < 10; k++) { const a = Math.PI * k / 5 - Math.PI / 2, q = k % 2 ? r * .42 : r; d += (k ? 'L' : 'M') + (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); } return f(d + 'z', '#ffd23f'); };
 
   // ── Nét của người: nhóm ngoài đặt viền một lần (NET), m = mảng có viền, b = mảng bóng không viền, n = nét ──
-  const NET = '#4b3029';
-  const nhom = (v, w) => `<g stroke="${NET}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${v}</g>`;
+  const NET = '#7d5d4e';
+  const nhom = (v, w) => `<g stroke="${NET}" stroke-width="${+(w * .55).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round">${v}</g>`;
   const m = (d, c) => `<path d="${d}" fill="${c}"/>`;
   const b = (d, c) => `<path d="${d}" fill="${c}" stroke="none"/>`;
   const n = (d, w, c) => `<path d="${d}" fill="none"${c ? ` stroke="${c}"` : ''} stroke-width="${w}"/>`;
   const cham = (x, y, r, c, r2) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r2 || r}" fill="${c}" stroke="none"/>`;
-  const nhomToc = (v, t) => `<g stroke="${t[1]}" stroke-width=".85" stroke-linejoin="round" stroke-linecap="round">${v}</g>`;
+  const nhomToc = (v, t) => `<g stroke="${t[1]}" stroke-width=".45" stroke-linejoin="round" stroke-linecap="round">${v}</g>`;
   const lat = (v) => `<g transform="translate(64 0) scale(-1 1)">${v}</g>`;
   /** Màu bóng: pha về tím than, hợp với mọi màu vải. */
   const bong = (c, a) => { const k = a || .2, h = (i, z) => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - k) + z * k).toString(16).padStart(2, '0'); return '#' + h(1, 52) + h(3, 40) + h(5, 92); };
   const mau6 = (c) => (c.length === 4 ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c);
 
-  const DA = { a: ['#fde3cf', '#f1bfa3'], b: ['#f8d2b1', '#e3a985'], c: ['#e5ae82', '#c4875d'], d: ['#b98058', '#93603f'] };
+  const DA = { a: ['#f6dcc8', '#e2b79d'], b: ['#eccaae', '#d3a283'], c: ['#d6a681', '#b58160'], d: ['#ab7a58', '#885c42'] };
   // tóc: [màu chính, phần khuất, vệt sáng]
   const NAU = ['#45291f', '#2c1814', '#8a5842'], DEN = ['#33211d', '#1f1311', '#6f4a3c'], HAT = ['#5a3626', '#3a2119', '#a06a4a'];
   const TOC = { dinh: DEN, ngan: NAU, re: HAT, xoan: DEN, bob: HAT, bim: NAU, duoi: HAT, dai: NAU, kim: ['#e8d5a6', '#bfa676', '#fcf4dc'], khoi: ['#5f7398', '#3c4a6b', '#9db2d3'] };
@@ -124,7 +124,7 @@
   }
   const MAT_TRANG = 'M-5.400.8C-4-3.200-1-4.600 1.600-4.200 4-3.800 5.200-1.600 5.400.8 4.400 3.600 2 4.500-.6 4.300-3 4-4.600 2.700-5.400.8z';
   /** Một mắt. nu = mi cong có đuôi; i = màu tròng; d = màu da (vẽ mí khép xuống một chút: nhìn điềm, có thần). */
-  const mot = (x, y, sx, nu, i, d, ng, mo, mi) => `<g transform="translate(${x} ${y}) rotate(${ng || 0}) scale(${sx} ${+(1.200 * (mo || 1)).toFixed(3)})">${b(MAT_TRANG, '#fffdfb')}${cham(.6, .3, 3.5, i[0], 4.1)}${cham(.6, 2, 2.900, i[1], 2.1)}${b('M-1.200 3.200Q.6 1.900 2.400 3.200 1.600 4.100.6 4.100-.4 4.100-1.200 3.200z', '#ffffff66')}${cham(.6, .5, 1.5, '#1d0f0b', 2)}${b('M-5.400 0Q-2.600-3 1.600-2.900 4.200-2.700 5.400 0 5-6 .4-6-4.400-6-5.400 0z', d[0])}${b('M-4.800-.4Q-2-2.700 1.600-2.600 4-2.400 5.200-.2L5.200.9Q3.800-1.200 1.600-1.400-2-1.500-4.800.9z', '#3a1f1755')}${cham(-.8, -.6, 1.450, '#fff', 1.6)}${cham(2.200, 2.3, .8, '#fff')}${cham(-1.500, 2.3, .4, '#fff')}`
+  const mot = (x, y, sx, nu, i, d, ng, mo, mi) => `<g transform="translate(${x} ${y}) rotate(${ng || 0}) scale(${sx} ${+(.900 * (mo || 1)).toFixed(3)})">${b(MAT_TRANG, '#fffdfb')}${cham(.6, -.1, 2.75, i[0], 3.6)}${cham(.6, .9, 2.2, i[1], 2)}${cham(.6, -.1, 1.15, '#1d0f0b', 1.5)}${b('M-5.400 0Q-2.600-3 1.600-2.900 4.200-2.700 5.400 0 5-6 .4-6-4.400-6-5.400 0z', d[0])}${b('M-4.800-.4Q-2-2.700 1.600-2.600 4-2.400 5.200-.2L5.200.9Q3.800-1.200 1.600-1.400-2-1.500-4.800.9z', '#3a1f1755')}${cham(-.5, -1.2, .8, '#fff', 1)}`
     + b(nu ? 'M-8.800-1.900L-6-.9C-4.200-3.600-1.400-4.500 1.700-4.200 4.600-3.900 5.900-1.700 6.100 1 5-1 3.700-2.300 1.400-2.600-1.400-2.900-3.800-1.700-5.100 1.300-6.400.9-7.900-.2-8.800-1.900z' : 'M-6.600.3C-4.600-3.300-1.400-4.200 1.700-4 4.500-3.700 5.800-1.700 6 .8 5-1.100 3.700-2.200 1.400-2.500-1.400-2.800-3.900-1.600-5.200 1.300z', '#26150f')
     + (mi > .45 ? n(mi > .9 ? 'M-5-4.200Q-1.600-6.900 4.600-4.700' : 'M-3.600-5.200Q-.6-6.300 3-5.500', mi > .9 ? .6 : .45, bong(d[1], .1)) : '') + n(nu ? 'M-3.200 4.300Q0 5.600 3.200 4M-4.600 3.400l-1.200 1' : 'M-1.600 4.700Q1 5.200 3.200 4.200', .55, '#8a5444') + '</g>';
   const NHAM = { vui: 'M-5 1.200Q0-5.800 5 1.200', cui: 'M-5.200-.6Q0 3.600 5.200-.6' };
@@ -147,7 +147,7 @@
     /* tuổi và râu: nếp đuôi mắt, nếp má, chân râu, ria */
     const nep = bong(d[1], .12), tuoi = (G.gan < -.5 || G.tuoi > .3 ? n('M24.400 41.300q3 1.500 6 .5', .45, nep) : '') + (G.tuoi > .3 ? n('M21.600 36.600l-2-.7M21.600 38l-1.900.5M31.600 42.600q-1.400 1.600-1.300 3.400M43 42.200q1.300 1.400 1.200 3', .5, nep) : '') + (G.tuoi > .7 ? n('M26 24.600q6-1.400 13-.2', .45, nep) : '') + (G.go > .6 ? n('M20.800 41.600q1.200 2.400 3.400 3.600', .5, nep) : '')
       + (G.chan > .5 ? b('M22 43.600Q26 48.600 33 48.900 41 48.600 46 43 44.600 48.600 38 49.600 27 50.200 22 43.600z', '#5a4a4422') : '') + (G.rau ? b('M32.600 44.200Q35 42.200 37.400 43.400 40 42 42.400 43.800 40 45 37.600 44.500 35 45.300 32.600 44.200z', may || '#3a2a22') : '') + (G.rau > 1 ? b('M34.600 48.300q2.700 1 5.400-.1-.6 5-2.600 6.200-2.300-1.400-2.800-6.100z', may || '#d8d5cc') : '');
-    const rieng = tuoi + (hd === 'tan' ? [[21.800, 41.600, .42], [24.200, 42.900, .5], [26.500, 41.700, .4], [23, 44.200, .36], [27.600, 43.600, .36], [45.400, 41.400, .4], [47, 42.700, .36], [36.400, 39.200, .32], [40.600, 38.900, .32]].map(([a, c, r]) => cham(a, c, r, d[1] === '#93603f' ? '#6f4126' : '#c5815a')).join('')
+    const rieng = tuoi + (hd === 'tan' ? [[21.800, 41.600, .42], [24.200, 42.900, .5], [26.500, 41.700, .4], [23, 44.200, .36], [27.600, 43.600, .36], [45.400, 41.400, .4], [47, 42.700, .36], [36.400, 39.200, .32], [40.600, 38.900, .32]].map(([a, c, r]) => cham(a, c, r, d[1] === '#885c42' ? '#6f4126' : '#c5815a')).join('')
       : hd === 'ruoi' ? cham(48, 40.800, .5, '#4a2a20') : hd === 'lum' ? n(`M${g(-5.700)} 44.800q-.6.700-.1 1.500M${g(5.600)} 44.200q.5.700.1 1.400`, .65, '#dd9582')
       : hd === 'bang' ? '<g transform="translate(23.200 43.400) rotate(-24)"><rect x="-3.500" y="-1.300" width="7" height="2.600" rx="1.300" fill="#f6d3a4" stroke="#b9835a" stroke-width=".4"/><rect x="-1.200" y="-1.100" width="2.400" height="2.200" fill="#fff3dc" stroke="none"/></g>' : '');
     return hai + may1(22.400, 27.9 + y - k, 27, 24.9 + y - k * .3, 33, 27.6 + y + k * .5, mb) + may1(41.700, 27.2 + y + k * .4, 44.400, 24.8 + y - k * .2, 48.200, 27 + y - k * .8, mb * .85)
@@ -301,7 +301,7 @@
     may: p('M41 57l17-2 2 12-17 2z', '#8fa0b0', 1.4) + f('M43.500 59l13-1.500 1.300 7.800-13 1.500z', '#cfe6f3') + p('M43 69l17-2 3 4-18 2z', '#b8c4cf', 1.3),
     choi: l('M53 40L48 92', 2.6) + l('M53 40L48 92', 1.5, '#c9a05c') + p('M45.500 90h5l6 16q-9 3-16 0z', '#a9793f', 1.3) + l('M46.500 93l-3 12M48.200 93v13M50 93l3.500 12', .9, '#7a5228'),
   };
-  const manh = (v) => v.replace(/stroke="#3a2a1e" stroke-width="([\d.]+)"/g, (x, w) => `stroke="${NET}" stroke-width="${+(w * .74).toFixed(2)}"`);
+  const manh = (v) => v.replace(/stroke="#3a2a1e" stroke-width="([\d.]+)"/g, (x, w) => `stroke="${NET}" stroke-width="${+(w * .45).toFixed(2)}"`);
   /** Dáng tay trái theo từng bạn, dùng ở tủ đồ và thẻ phòng. */
   const DANG_TAY = { dinh: 'chao', xoan: 'chao', bob: 'chao', re: 'hong', duoi: 'hong', kim: 'hong', khoi: 'hong' };
   const doCam = (id) => (TAY[id] ? `<g transform="translate(6 10) scale(.8)">${manh(TAY[id])}</g>` : ''); // vẽ trong khung của tay phải
