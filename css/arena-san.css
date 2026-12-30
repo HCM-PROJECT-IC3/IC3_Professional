@@ -507,7 +507,7 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .sn-dangphong-the { box-sizing: border-box; max-width: min(22rem, 46%); padding: .6rem .85rem .7rem; border: 2px solid #3a2a1e; border-radius: 4px; background: #fffdf6; color: #2b1f12; box-shadow: 3px 3px 0 #3a2a1e; font-size: .95rem; line-height: 1.4; }
 .sn-dangphong-the b { display: block; color: #a53a2b; font: 700 1.2rem/1.25 'Times New Roman', Georgia, serif; } /* tên phòng chữ có chân, như tên căn phòng trong video mẫu; Times New Roman trước Georgia: Georgia thiếu chữ ề (Điều, Truyền) */
 .sn-dangphong-nut { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
-.sn-dangphong-nut .ar-btn { min-height: 40px; font-size: .95rem; }
+.sn-dangphong-nut .ar-btn { min-height: 40px; font-size: .95rem; } .sn-dangphong-nut kbd { margin-left: .3rem; padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font: 600 .8rem/1.45 Inter, system-ui, sans-serif; opacity: .75; } @media (pointer: coarse) { .sn-dangphong-nut kbd { display: none; } }
 .sn-dangphong-day { display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: none; margin: 0 auto; }
 .sn-dangphong-day button { flex: none; min-height: 40px; padding: 0 .75rem; border: 2px solid #3a2a1e; border-radius: 999px; background: #fffdf6; color: #2b1f12; font: 600 .9rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
 .sn-dangphong-day button[aria-current="true"] { background: #f4c84a; }

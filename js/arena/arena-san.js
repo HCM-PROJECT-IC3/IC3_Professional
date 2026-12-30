@@ -51,6 +51,7 @@
       { id: 'chay', x: 858, y: 410, hop: [808, 334, 100, 76], cua: [812, 372, 92, 30], den: [858, 338], chu: 'Đường chạy', nhan: 'Chạy vượt rào', di: () => moTT('chay') },
       { id: 'tu', x: 803, y: Y0, hop: [781, 184, 44, 92], cua: [787, 210, 32, 64], den: [803, 194], chu: 'Phòng thay đồ', nhan: 'Phòng thay đồ', nhanY: 30, /* nhãn hạ thấp: không che câu Hậu học văn */ di: () => openTu() },
       { id: 'oaq', x: 470, y: 388, hop: [386, 384, 104, 40], cua: [424, 392, 66, 22], den: [438, 384], chu: 'Ô ăn quan, trò chơi dân gian', nhan: 'Chơi ô ăn quan', di: () => { if (DS) DS.moOaq(); } },
+      { id: 'toanha', x: 640, y: Y0, hop: [590, 180, 100, 116], cua: [606, 196, 68, 92], den: [640, 184], chu: 'Toà nhà học 4 tầng: lớp học, phòng chức năng, nhà ăn, căng tin, nhà thể thao', nhan: 'Vào Toà nhà 4 tầng', nhanY: 34, di: () => moToaNha() },
       { id: 'ra', x: 640, y: Y1, bx: 548, sat: -1, nhan: 'Ra cổng', chu: 'Ra cổng trường', di: () => sang('cong') },
     ]), ai: [
       { id: 'cn', lon: 'chunhiem', ten: 'Cô chủ nhiệm', x: 62, y: 330, phong: 'lop', noi: 'Thầy cô chiếu mã phòng lên bảng thì em vào Lớp học, nhập họ tên và mã 6 ký tự là vào cùng cả lớp. Mã không có số 0, 1 và chữ O, I, L nên em đừng lo nhầm.' },
@@ -557,6 +558,7 @@
           <button type="button" class="sn-bd" data-bd aria-pressed="${banMo}" title="Xem toàn cảnh trường và vào thẳng phòng (phím M)">Bản đồ <kbd>M</kbd></button>
           <details class="sn-them"><summary class="sn-bd">Thêm</summary><div class="sn-them-o">
             <button type="button" data-cc title="Phím 1. Phím 2: reo mừng">Vẫy tay chào <kbd>1</kbd></button>
+            <button type="button" data-toanha>Vào Toà nhà 4 tầng</button>
             ${id === 'san' ? '<button type="button" data-tq>Tham quan trường</button>' : ''}
             ${camUng() ? `<button type="button" data-tay-bat>Phím ảo: ${nhoTay() ? 'đang bật, bấm để tắt' : 'đang tắt, bấm để bật'}</button>` : ''}
             ${coGpu() ? `<button type="button" class="sn-3dn" data-3d>Đồ họa: ${ba() ? '3D, đổi sang Tranh vẽ cho nhẹ' : 'Tranh vẽ, đổi sang 3D'}</button>` : ''}
@@ -610,13 +612,14 @@
     const goc = Math.atan2(dy, dx) * 180 / Math.PI; [['is-phai', 0], ['is-xuong', 90], ['is-trai', 180], ['is-len', -90]].forEach(([c, g]) => dia.querySelector('.sn-mui.' + c).classList.toggle('is-bam', di && Math.abs(((goc - g + 540) % 360) - 180) < 62));
     if (S.quaCong || S.bay || S.dangVao || !trongSan()) return; /* đang tự đi qua cổng, đang tham quan: chờ xong */
     if (!di) { S.phim = null; return; }
-    if (M3C()) { const g = M3.goc || 0, c = Math.cos(g), s = Math.sin(g), x = dx * c + dy * s; dy = dy * c - dx * s; dx = x; } /* máy quay đang xoay: hướng trên đĩa là hướng trên màn hình */
     if (banMo) banDo(false);
     if (!S.sc && !co()) return;
     if (!S.phim) { dong(); S.dich = null; S.daDi = true; dauCham(null); }
     S.dich = null; S.phim = { x: dx, y: dy, chay: chayNhanh, luc: chayNhanh ? 1 : Math.max(.45, Math.min(1, d / .8)) };
     chay();
   }
+  /** Máy quay đang xoay: hướng trên phím, trên đĩa là hướng trên màn hình (Lên = đi ra xa máy quay). */
+  const huongMay = (h) => { if (!M3C()) return h; const g = M3.goc || 0, c = Math.cos(g), s = Math.sin(g); return { x: h.x * c + h.y * s, y: h.y * c - h.x * s }; };
   function tayTha() {
     if (!tay) return; tay = null; if (S) S.phim = null;
     const dia = box.querySelector('[data-dia]'); if (!dia) return;
@@ -740,7 +743,7 @@
   function khuBang(p) {
     const R = global.EduArenaRpgCore, cs = R && R.chiSo(p).phong;
     if (!cs) return '';
-    return `<aside class="sn-khubang" aria-label="Khu sau trường"><b>Khu sau trường</b>${Object.keys(cs).map((id) => `<${cs[id].mo ? `button type="button" data-kb-sau="${id}"` : 'span'} class="${cs[id].mo ? 'is-mo' : 'is-khoa'}" title="${cs[id].mo ? 'Đã mở' : `Mở khi nhánh ${esc(cs[id].ten)} đạt bậc ${cs[id].can} (phím C xem nhánh)`}">${id === 'mang' ? 'Phòng Mạng' : 'Phòng Điều tra'}<em>${cs[id].mo ? 'đã mở, bấm để tới' : `${esc(cs[id].ten)}, bậc ${cs[id].can}`}</em></${cs[id].mo ? 'button' : 'span'}>`).join('')}</aside>`;
+    return `<aside class="sn-khubang" aria-label="Khu sau trường"><b>Khu sau trường</b><button type="button" data-toanha class="is-mo">Toà nhà 4 tầng</button>${Object.keys(cs).map((id) => `<${cs[id].mo ? `button type="button" data-kb-sau="${id}"` : 'span'} class="${cs[id].mo ? 'is-mo' : 'is-khoa'}" title="${cs[id].mo ? 'Đã mở' : `Mở khi nhánh ${esc(cs[id].ten)} đạt bậc ${cs[id].can} (phím C xem nhánh)`}">${id === 'mang' ? 'Phòng Mạng' : 'Phòng Điều tra'}<em>${cs[id].mo ? 'đã mở, bấm để tới' : `${esc(cs[id].ten)}, bậc ${cs[id].can}`}</em></${cs[id].mo ? 'button' : 'span'}>`).join('')}</aside>`;
   }
   /** G7: từ dải Khu sau trường trên Bản đồ: máy quay hạ xuống, em đứng luôn ở lối đi trong phòng (dịch chuyển nhanh, không mờ màn). */
   function sauVao(ph) {
@@ -994,18 +997,21 @@
       if (dung !== !!w.dung) { w.dung = dung; M3.dungDi(id, dung); if (dung && !S.bay) M3.nhinEm(id); }
     });
   }
+  const NUT_RA = '<button type="button" class="ar-btn ar-btn-ghost" data-ra-san>Ra sân <kbd>R</kbd></button>';
+  /** Ra khỏi phòng đang đứng: em tự đi qua cửa ra sân, máy quay về sau lưng em. */
+  function raSan() { const id = S && S.phongNay; if (!id || S.bay || !M3C()) return false; A.sfx('click'); dong(); S.phim = null; diDuong(SAU_PH[id] ? 'sau' : 'chan_' + id, null); return true; }
   /** Thẻ tên phòng + hàng nút các phòng cùng dãy, hiện khi máy quay đang ở trong phòng (s3-may.js đặt M3.phong). */
   function hudPhong(id) {
     const h = S && S.dat && S.khung.querySelector('.sn-dangphong'); if (!h) return;
     if (id && SAU_PH[id] && !S.bay) { /* G7: phòng khu sau */
       const R = global.EduArenaRpgCore, cs = R ? R.chiSo(A.profile()).phong : {}, M = global.EduMatBang;
-      h.innerHTML = `<div class="sn-dangphong-the"><b>${esc(M.PHONG[id].ten)}</b><span>${esc(SAU_PH[id].muc)}</span><div class="sn-dangphong-nut"><button type="button" class="ar-btn ar-btn-play" data-vao-sau="${id}">${esc(SAU_PH[id].nut)}</button></div></div>
+      h.innerHTML = `<div class="sn-dangphong-the"><b>${esc(M.PHONG[id].ten)}</b><span>${esc(SAU_PH[id].muc)}</span><div class="sn-dangphong-nut"><button type="button" class="ar-btn ar-btn-play" data-vao-sau="${id}">${esc(SAU_PH[id].nut)}</button>${NUT_RA}</div></div>
       <nav class="sn-dangphong-day" aria-label="Các phòng khu sau">${Object.keys(SAU_PH).map((x) => { const mo = cs[x] && cs[x].mo; return `<button type="button" data-sang-sau="${x}"${x === id ? ' aria-current="true"' : ''}${mo ? '' : ` aria-disabled="true" title="Mở khi nhánh ${esc(cs[x] ? cs[x].ten : '')} đạt bậc ${cs[x] ? cs[x].can : ''}"`}>${esc(M.PHONG[x].ten)}${mo ? '' : ' (khoá)'}</button>`; }).join('')}<button type="button" data-sang-phong="tin">Về dãy phòng trước</button></nav>`;
       h.hidden = false; return;
     }
     if (!id || !PH[id] || S.bay) { h.hidden = true; return; }
     const p = A.profile(), TC = global.EduArenaTqCore, vaoChu = TC && TC.PHONG[id] ? TC.PHONG[id].vao : `Vào ${P[id].ten}`;
-    h.innerHTML = `<div class="sn-dangphong-the"><b>${esc(P[id].ten)}</b><span>${esc(hoa(P[id].muc))}.</span><div class="sn-dangphong-nut"><button type="button" class="ar-btn ar-btn-play" data-vao-phong="${id}">${esc(vaoChu)}</button>${TQ && TQ.co(id) ? `<button type="button" class="ar-btn ar-btn-ghost" data-xem-phong="${id}">Nhìn quanh</button>` : ''}</div></div>
+    h.innerHTML = `<div class="sn-dangphong-the"><b>${esc(P[id].ten)}</b><span>${esc(hoa(P[id].muc))}.</span><div class="sn-dangphong-nut"><button type="button" class="ar-btn ar-btn-play" data-vao-phong="${id}">${esc(vaoChu)}</button>${TQ && TQ.co(id) ? `<button type="button" class="ar-btn ar-btn-ghost" data-xem-phong="${id}">Nhìn quanh</button>` : ''}${NUT_RA}</div></div>
       <nav class="sn-dangphong-day" aria-label="Các phòng trong dãy">${['lop', 'tin', 'tv', 'tt'].map((x) => { const mo = BC.daMo(p, x); return `<button type="button" data-sang-phong="${x}"${x === id ? ' aria-current="true"' : ''}${mo ? '' : ` aria-disabled="true" title="Mở khi em luyện đủ ${P[x].mo} trận"`}>${esc(P[x].ten)}${mo ? '' : ' (khoá)'}</button>`; }).join('')}</nav>`;
     h.hidden = false;
   }
@@ -1064,7 +1070,7 @@
         if (xa <= Math.max(.6, v * dt) && !con) toi = true;
         else if (xa > .01) { const muon = Math.min(d.toc || (d.nhanh ? vch : vmx), /* toc: đi cùng nhịp với hàng rồng rắn */ Math.sqrt(2 * HAM * (xa + con))); tx = dx / xa * muon; ty = dy / xa * muon; }
       } else if (me.phim && (me.phim.x || me.phim.y)) {
-        const n = Math.hypot(me.phim.x, me.phim.y), vm = (me.phim.chay ? vch : vmx) * (me.phim.luc || 1); tx = me.phim.x / n * vm; ty = me.phim.y / n * vm * (ba() ? 1 : .7);
+        const h = huongMay(me.phim), n = Math.hypot(h.x, h.y), vm = (me.phim.chay ? vch : vmx) * (me.phim.luc || 1); tx = h.x / n * vm; ty = h.y / n * vm * (ba() ? 1 : .7);
       }
       if (toi) { me.x = d.x; me.y = d.y; me.vx = 0; me.vy = 0; }
       else if (dangDi) {
@@ -1077,7 +1083,7 @@
         else { me.x = ghim(nx, 24, W - 24); me.y = ghim(ny, Y0, Y1); }
         if (me.x !== nx) me.vx = 0; if (me.y !== ny) me.vy = 0;
         if (M3C() && !me.quaCong && tranh3(me) && d) { me.x += (me.x < d.x ? 1 : -1) * 60 * dt; me.va = (me.va || 0) + dt; if (me.va > 2.5) { me.x = d.x; me.y = d.y; me.va = 0; } } else if (me.va && !d) me.va = 0;
-          if (M3C() && !d && me.phim && me.vat) { /* đi bằng phím mà vướng bồn cây, rào: lách sang bên gần hơn rồi đi tiếp, không đứng kẹt */ const E = global.EduSan3D, ngang = Math.abs(me.phim.x) >= Math.abs(me.phim.y); if (ngang) { const q = buocLach(me.x, me.y, me.x, me.y + (E.Z(me.y) >= me.vat[1] ? 1 : -1) * 95 * dt / KY); me.x = q[0]; me.y = q[1]; } else { const q = buocLach(me.x, me.y, me.x + (E.X(me.x) >= me.vat[0] ? 1 : -1) * 95 * dt, me.y); me.x = q[0]; me.y = q[1]; } me.vat = null; } // chạm mép sân thì thôi trượt theo hướng đó
+          if (M3C() && !d && me.phim && me.vat) { /* đi bằng phím mà vướng bồn cây, rào: lách sang bên gần hơn rồi đi tiếp, không đứng kẹt */ const E = global.EduSan3D, h = huongMay(me.phim), ngang = Math.abs(h.x) >= Math.abs(h.y); if (ngang) { const q = buocLach(me.x, me.y, me.x, me.y + (E.Z(me.y) >= me.vat[1] ? 1 : -1) * 95 * dt / KY); me.x = q[0]; me.y = q[1]; } else { const q = buocLach(me.x, me.y, me.x + (E.X(me.x) >= me.vat[0] ? 1 : -1) * 95 * dt, me.y); me.x = q[0]; me.y = q[1]; } me.vat = null; } // chạm mép sân thì thôi trượt theo hướng đó
       }
       if (!Number.isFinite(me.x) || !Number.isFinite(me.y)) { me.x = KHU[me.khu].vao[0]; me.y = KHU[me.khu].vao[1]; me.vx = 0; me.vy = 0; } // chốt chặn cuối: không bao giờ vẽ em ngoài sân
       const v = Math.hypot(me.vx, me.vy), dung = toi || (!tx && !ty && v < 4);
@@ -1256,6 +1262,16 @@
   const veLai = () => { if (A.role() !== 'san' || !S || !S.khung) return; ve(S.khu, true); S.khung.focus({ preventScroll: true }); };
   function moCau() { const SC = global.EduArenaCau; if (SC) SC.mo({ xong: veLai }); }
   /** Bóng rổ, nhảy dây, sút phạt đền, chạy vượt rào (js/arena/arena-the-thao.js). */
+  /** Toà nhà học 4 tầng (arena-toa-nha.js): nạp khi mở lần đầu, về lại đúng chỗ đang đứng. ph: mã phòng muốn tới, vd '3a'. */
+  let tnTai = null;
+  function moToaNha(ph) {
+    if (!global.EduLazyLoad) return;
+    if (!tnTai) {
+      A.toast('Đang mở toà nhà'); if (!document.querySelector('link[href^="css/arena-toa-nha.css"]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="css/arena-toa-nha.css">');
+      tnTai = global.EduLazyLoad.loadScripts(['js/arena/arena-toa-nha-core.js', 'js/arena/arena-toa-nha.js']);
+    }
+    tnTai.then(() => { if (document.querySelector('#arToaNha[open]')) return; global.EduArenaToaNha.mo({ phong: ph, xong: veLai }); }).catch((e) => { tnTai = null; console.warn('[Toà nhà]', e && e.message); A.toast('Chưa tải được toà nhà. Em kiểm tra mạng rồi bấm lại.'); });
+  }
   function moTT(mon) { const TT = global.EduArenaTT; if (TT) TT.mo({ mon, xong: veLai }); }
 
   /** Em đã tới chỗ c. theoDuong: đi theo nút "Đưa em tới" (không hỏi lại). */
@@ -1351,6 +1367,7 @@
       if (tqi) { A.sfx('click'); if (S.chieu) S.chieu.den(+tqi.dataset.tqI); else if (M3C()) M3.denChang(+tqi.dataset.tqI); return; }
       if (S.bay) return; /* đang tham quan: bấm vào cảnh không đi, không mở gì */
       { const v = e.target.closest('[data-vao-phong]'), xp = e.target.closest('[data-xem-phong]'), sp = e.target.closest('[data-sang-phong]');
+        if (e.target.closest('[data-ra-san]')) { raSan(); return; }
         if (v) { A.sfx('click'); raVao(v.dataset.vaoPhong); return; }
         if (xp) { A.sfx('click'); trongTq(xp.dataset.xemPhong); return; }
         const vs = e.target.closest('[data-vao-sau]'), ss = e.target.closest('[data-sang-sau]'), ks = e.target.closest('[data-kb-sau]');
@@ -1360,6 +1377,7 @@
         if (sp) { A.sfx('click'); const id = sp.dataset.sangPhong; if (sp.getAttribute('aria-disabled') === 'true') { const c = S.cho.find((x) => x.id === id); if (c) toi(c); return; } if (id !== S.phongNay) diDuong('trong_' + id, null); return; } }
       const bb = e.target.closest('[data-bb]');
       if (bb) { A.sfx('click'); nhaVao(bb.dataset.bb); return; }
+      if (e.target.closest('[data-toanha]')) { const t = e.target.closest('details'); if (t) t.open = false; A.sfx('click'); if (banMo) banDo(false); moToaNha(); return; }
       if (e.target.closest('[data-tq]')) { const t = e.target.closest('details'); if (t) t.open = false; A.sfx('click'); thamTruong(); return; }
       if (e.target.closest('[data-gv]')) { A.sfx('click'); goMode('teacher'); return; }
       if (e.target.closest('[data-dua]')) { A.sfx('click'); if (S.nv.phong) moThang('san', S.nv.phong); return; }
@@ -1397,7 +1415,7 @@
     ['pointerup', 'pointercancel'].forEach((x) => global.addEventListener(x, (e) => { if (tay && e.pointerId === tay.id) tayTha(); }));
     global.addEventListener('blur', tayTha); document.addEventListener('visibilitychange', () => { if (document.hidden) tayTha(); });
     box.addEventListener('contextmenu', (e) => { if (e.target.closest('.sn-tay')) e.preventDefault(); }); /* giữ lâu: không bật bảng chọn của trình duyệt */
-    global.addEventListener('pointermove', (e) => { if (!keo || !M3 || e.pointerId !== keo.id) return; const d = e.clientX - keo.x; if (Math.abs(d) > 8) { vuaKeo = M3.keo = true; } if (vuaKeo) M3.gocDich = ghim(keo.g - d * .0042, -.75, .75); });
+    global.addEventListener('pointermove', (e) => { if (!keo || !M3 || e.pointerId !== keo.id) return; const d = e.clientX - keo.x; if (Math.abs(d) > 8) { vuaKeo = M3.keo = true; } if (vuaKeo) M3.gocDich = keo.g - d * .0056; /* xoay đủ vòng, trong sân lẫn trong phòng */ });
     const tha = (e) => { if (keo && e.pointerId !== keo.id) return; keo = null; if (M3) M3.keo = false; };
     global.addEventListener('pointerup', tha); global.addEventListener('pointercancel', tha);
     box.addEventListener('click', (e) => { if (vuaKeo) { vuaKeo = false; if (e.target.closest('.sn-khung')) { e.stopPropagation(); e.preventDefault(); } } }, true);
@@ -1415,6 +1433,7 @@
       if (e.key === 'Shift') { shift = true; if (S.phim) tinh(); return; }
       if (e.code === 'KeyC' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && global.EduArenaRpg) { e.preventDefault(); global.EduArenaRpg.mo(); return; }
       if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { e.preventDefault(); banDo(!banMo); return; }
+      if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && raSan()) { e.preventDefault(); return; }
       if (/^(Digit|Numpad)[12]$/.test(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { e.preventDefault(); cuChi(e.code.endsWith('1') ? 'vay' : 'mung'); return; }
       const k = phimOf(e);
       if (!k) return;
@@ -1614,7 +1633,7 @@
     return `<div class="sn-phong" style="--cot:${cot};--hang:${Math.max(1, Math.ceil(n / cot))};background:${ART.matDat(canhNay())}"><svg class="sn-nen" viewBox="0 40 1280 390" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${ART.bg('san', null, canhNay())}</svg>${nen3 ? `<img class="sn-nen3" src="${nen3}" alt="">` : ''}<div class="sn-hang">${list.map((x) =>
       `<button type="button" class="sn-hs${x.off ? ' is-off' : ''}${x.moi ? ' is-moi' : ''}" data-who="${esc(x.id)}" title="${esc(x.name)}${x.off ? ' (mất kết nối)' : ''}, bấm để sửa tên hoặc mời ra"><span class="sn-hinh" aria-hidden="true"${x.hinh ? '' : ` data-anh3="${BC.valid(x.ban) ? x.ban : BC.pack(BC.ofName(x.name))}"`}>${x.hinh || B.svg(BC.valid(x.ban) ? x.ban : BC.ofName(x.name))}</span><span class="sn-ten">${esc(goi(x.name))}</span></button>`).join('')}</div></div>`;
   }
-  global.EduArenaSan = { ve, roomYard, openDo, thamQuan, state: () => S, KHU, tai3D, co3D: ba, canhNay, anh3, moCau, moTT, moNhaTC, moThang, may3: () => M3C(), doiSong: () => DS };
+  global.EduArenaSan = { ve, roomYard, openDo, thamQuan, state: () => S, KHU, tai3D, co3D: ba, canhNay, anh3, moCau, moTT, moToaNha, moNhaTC, moThang, may3: () => M3C(), doiSong: () => DS };
   const veNv = $('arVeNv');
   if (veNv) veNv.addEventListener('click', (e) => { const b = e.target.closest('[data-ve-di]'); if (b) raSanDiToi(b.dataset.veDi); });
   document.addEventListener('arena:vi', veTen); /* xong trận, cộng xu, đổi biệt danh: việc của em có thể đã đổi */
@@ -1626,7 +1645,8 @@
   hien();
   // ?thamquan=tin (lop | tin | tv | tt): mở thẳng tham quan phòng đó, vd thầy cô chiếu lên máy chiếu giới thiệu phòng máy
   try {
-    const q = new URLSearchParams(location.search).get('thamquan');
+    const u = new URLSearchParams(location.search), q = u.get('thamquan');
+    if (u.get('vao') === 'toanha') global.addEventListener('load', () => moToaNha(u.get('toi') || ''), { once: true }); /* ?vao=toanha&toi=3a (phong= đã là mã phòng cả lớp): mở thẳng toà nhà, vd thầy cô chiếu cho cả lớp xem đường tới phòng */
     if (q && TQ && TQ.co(q) && A.role() === 'san') {
       const p = A.profile(), kieu = BC.daMo(p, q) ? 'vao' : 'khoa';
       setTimeout(() => thamQuan(q, kieu), 0);

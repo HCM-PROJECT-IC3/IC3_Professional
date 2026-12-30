@@ -23,6 +23,19 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 30/12/2026 (5) — Toà nhà học 4 tầng, xoay đủ vòng, luôn thấy lối ra
+
+- Sau dãy phòng có **Toà nhà 4 tầng**: 37 phòng, gồm lớp học 3A tới 5C, phòng Tin học, STEM, Khoa học, Ngoại ngữ, thư viện, y tế, nhà ăn, căng tin, hội trường, nhà thể thao đa năng, vườn trên mái. Vào bằng cổng giữa sân, nút **Thêm**, hoặc Bản đồ.
+- Lên xuống bằng thang bộ hoặc thang máy. Em tự đi, hoặc bấm tên phòng để máy đưa tới hay chỉ đường bằng vạch cam. Có chuyến đi một vòng 12 chặng.
+- Mỗi lớp có sơ đồ chỗ ngồi: chọn chỗ của em, đổi 3 kiểu xếp bàn. Bấm vào thiết bị (màn hình tương tác, máy chiếu vật thể, tủ sạc máy tính bảng, máy in 3D, robot) để xem dùng làm gì.
+- Xoay máy quay đủ vòng ở mọi nơi, cả trong các phòng ở Sân trường. Máy quay không xuyên tường.
+- Không bị kẹt trong phòng: có biển **Lối ra** trên cửa, nút **Ra sân** ở Sân trường và **Ra khỏi phòng** trong toà nhà (phím R).
+- Bốn phòng ở Sân trường có thêm đồ: màn hình tương tác, máy tính bảng, máy in 3D, máy tra sách, tủ kính, máy lạnh.
+- Máy yếu (Tranh vẽ) xem toà nhà bằng sơ đồ phẳng, vẫn đủ phòng, chỗ ngồi, thiết bị.
+- Thầy cô mở thẳng tới một phòng: `arena.html?vao=toanha&toi=3a`.
+- Chi phí: 0 lượt Firestore, 0 lần gọi Apps Script. File của toà nhà chỉ tải khi em bấm vào. Chỗ ngồi, kiểu xếp bàn lưu trên máy.
+- Chưa đo trên điện thoại thật.
+
 ## 30/12/2026 (4) — Sân trường mượt hơn khi đi, ảnh đại diện được lọc, Góc giáo viên tải ít hơn
 
 - Sân trường 3D: em đi thì hình mượt hơn. Làm hai bước, mỗi bước đo xen kẽ bản trước và bản sau 4 lượt khi giả máy chậm 4 lần. Bước 1: máy tính từ 34 lên 40 khung hình mỗi giây, khung hình cỡ điện thoại không đổi. Bước 2: máy tính từ 41 lên 46, cỡ điện thoại từ 54 lên 59. Chưa đo trên điện thoại thật. Hình vẽ giữ nguyên. Máy yếu: tay chân người đứng xa cử động thưa hơn.
