@@ -57,6 +57,20 @@ var doan = function (d) { for (var i = 1; i < d.length; i++) for (var u = 0; u <
 assertEq('duongTu: cả đường từ giữa sân vào Phòng Tin học đi được từng bước', doan(M.duongTu(2, 6, 'tin')), null);
 assertEq('duongTu: cả đường từ trong Phòng Tin học sang Lớp học đi được từng bước', doan(ra), null);
 
+// Không đi xuyên tường (12/2026): mọi đường tự tìm, mọi chỗ bấm
+var HET = { lop: true, tin: true, tv: true, tt: true, mang: true, dt: true };
+var hong = [], NU = Object.keys(M.NUT).filter(function (k) { return M.diDuoc(M.NUT[k][0], M.NUT[k][1], HET); });
+NU.forEach(function (a) { NU.forEach(function (b) { var p = M.NUT[a], q = M.NUT[b], d = M.timDuong(p[0], p[1], q[0], q[1], HET, null), u = p; if (!d) { hong.push(a + '>' + b); return; } d.forEach(function (v) { if (!M.thong(u[0], u[1], v[0], v[1], HET, null)) hong.push(a + '>' + b); u = v; }); if (Math.hypot(u[0] - q[0], u[1] - q[1]) > .01) hong.push(a + '>' + b + ' chưa tới'); }); });
+assertEq('timDuong: mọi cặp điểm trong trường đều tới được, không đoạn nào vướng tường, bàn ghế', [NU.length > 30, hong], [true, []]);
+assertEq('diDuoc: chừa bề rộng người ở mặt trong tường, cạnh kệ, trên ghế', [M.diDuoc(M.PHONG.tin.tam + 2, -2.7, HET), M.diDuoc(M.PHONG.tv.tam + 2.4, -5, HET), M.diDuoc(M.PHONG.tin.tam - 1.25, -2.95, HET), M.diDuoc(-1.2, -11.3, HET), M.diDuoc(4, -7.9, HET)], [false, false, false, false, false]);
+var ket = [];
+['lop', 'tin', 'tv', 'tt', 'mang', 'dt'].forEach(function (id) { var h = M.PHONG[id].hop; for (var x = h[0]; x < h[2]; x += .17) for (var z = h[1]; z < h[3]; z += .17) { if (!M.diDuoc(x, z, HET)) continue; var d = M.timDuong(x, z, 0, 3, HET, null), c = d && d[d.length - 1]; if (!c || Math.hypot(c[0], c[1] - 3) > .01) ket.push([id, +(x - M.PHONG[id].tam).toFixed(2), +z.toFixed(2)]); } });
+assertEq('không chỗ nào trong phòng đứng được mà không ra được sân', ket, []);
+var kh = M.timDuong(0, 5, M.PHONG.tv.tam + 1, -4, MO, null);
+assertEq('timDuong: bấm vào phòng còn khoá thì dừng ngoài tường', !!kh && kh[kh.length - 1][1] > -2.4, true);
+assertEq('timDuong: tránh bồn cây', M.timDuong(-3, 5, 3, 5, MO, [[0, 5, 1]]).length > 1, true);
+assertEq('quaTuong: xuyên tường trước, vách giữa hai phòng thì có; qua cửa, đi trong sân thì không', [M.quaTuong(-8, -1, -8, -4), M.quaTuong(9, -5, 11.5, -5), M.quaTuong(M.PHONG.tin.cua.x, -1, M.PHONG.tin.cua.x, -4), M.quaTuong(-3, 2, 4, 6)], [true, true, false, false]);
+
 // Bản vẽ
 var s = M.svg({ dau: ['lop', 'tin'], noi: 'cong', di: mot.nut });
 assertEq('svg: là ảnh SVG có đủ tên phòng, phòng chưa mở ghi còn khoá, có đường đi tô đậm', /^<svg/.test(s) && /Phòng Tin học/.test(s) && /Thư viện/.test(s) && /còn khoá/.test(s) && /stroke-width="3.5"/.test(s), true);

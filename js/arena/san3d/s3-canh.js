@@ -119,6 +119,9 @@
     // G3: đi vào được nên trong phòng phải sạch như trường mới: tường sơn trắng ấm (không vết ố của tường ngoài), sàn gạch men sáng
     const s1 = x - 2.75, s2 = x + 2.75, den = L.dem ? 1 : .86, m = L.dem ? '#f4e6c8' : '#f3efe7';
     lo.tam('sonT', [s1, y, z - 4.2], [5.5, 0, 0], [0, 2.9, 0], m, 3, 3, () => den); lo.tam('sonT', [s1, y, z], [0, 0, -4.2], [0, 2.9, 0], m, 3, 3, () => den * .86); lo.tam('sonT', [s2, y, z - 4.2], [0, 0, 4.2], [0, 2.9, 0], m, 3, 3, () => den * .93); lo.tam('gach', [s1, y + .005, z], [5.5, 0, 0], [0, 0, -4.2], '#ebe7e0', 6, 5, (s, t) => 1 - .1 * t);
+    /* mặt trong của tường trước (tường ngoài chỉ vẽ một mặt): chừa đúng ô cửa sổ và cửa kính của dayPhong, có gờ dày nối ra mặt ngoài */
+    const tr = (a, b, c, d) => lo.tam('sonT', [b, y + c, z], [a - b, 0, 0], [0, d - c, 0], m, 1, 1, () => den * .8), w1 = x - 2.55, w2 = x - .45, c1 = x + .2, c2 = x + 1.8;
+    tr(s1, w1, 0, 2.86); tr(w2, c1, 0, 2.86); tr(c2, s2, 0, 2.86); tr(w1, w2, 0, .08); tr(w1, w2, 2.58, 2.86); tr(c1, c2, 2.58, 2.86);
     // G3: phòng đi vào được nên cần trần: trần thạch cao trắng, hai dải đèn âm trần chạy dọc phòng, chân tường sau ốp gỗ ấm (sàn sáng hơn)
     lo.tam('sonT', [s1, y + 2.86, z], [0, 0, -4.2], [5.5, 0, 0], '#f6f4ef', 2, 2, () => .9);
     [-1.2, 1.2].forEach((d) => lo.hop('sang', x + d, y + 2.835, z - 2.1, .07, .02, 3.6, L.dem ? '#fff1cf' : '#f7f3e6'));

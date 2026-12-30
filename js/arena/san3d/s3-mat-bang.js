@@ -6,6 +6,7 @@
      EduMatBang.duong(tu, den)                 → { nut: [id], diem: [[x, z]], dai } đường ngắn nhất trên đồ thị (Dijkstra); null nếu không tới được
      EduMatBang.duongTu(x, z, den)             → [[x, z], ...] đường từ một điểm bất kỳ (nút đầu cùng khu với điểm đó)
      EduMatBang.diDuoc(x, z, mo)               → em đứng được ở đó không (mo: phòng đang mở cửa)
+     EduMatBang.timDuong(x, z, x2, z2, mo, can) → các điểm phải đi qua để không vướng tường, bàn ghế, bồn cây
      EduMatBang.ganNhat(x, z, loc)             → id nút gần điểm (x, z) nhất (loc(id) để lọc)
      EduMatBang.khuCua(x, z)                   → id khu chứa điểm (x, z)
      EduMatBang.tuNg(x, y) / veNg(X, Z)        đổi toạ độ trò chơi (tranh 1280 × 430) ↔ mét. Cùng công thức S3.X, S3.Z của s3-nen.js
@@ -77,7 +78,7 @@
     const p = PHONG[id], c = p.cua;
     if (p.du) { NUT['cua_' + id] = [c.x, c.z]; NUT['trong_' + id] = [r2(c.x + (c.x < 0 ? .45 : -.45)), r2(c.z - 1.3)]; /* G7: đứng ở lối đi, vào cửa được hai bước; tủ, bảng ở trước mặt */ CANH.push(['sau', 'cua_' + id], ['cua_' + id, 'trong_' + id]); return; }
     if (p.ngoai) { NUT['cua_' + id] = id === 'tu' ? [c.x, ZH] : [c.x, .5]; if (id === 'tu') hang.push(['cua_tu', c.x]); else CANH.push(['bac', 'cua_bt'], ['coDo', 'cua_bt']); return; }
-    NUT['hien_' + id] = [c.x, ZH]; NUT['chan_' + id] = [c.x, tuNg(0, 306)[1]]; NUT['cua_' + id] = [c.x, TRUOC]; NUT['trong_' + id] = [r2(p.tam + 1.75), -4.3]; /* trong phòng: đứng ở lối đi bên phải, bàn ghế ở nửa trái */
+    NUT['hien_' + id] = [c.x, ZH]; NUT['chan_' + id] = [c.x, tuNg(0, 306)[1]]; NUT['cua_' + id] = [c.x, TRUOC]; NUT['trong_' + id] = [r2(p.tam + 1.98), -4.3]; /* trong phòng: đứng ở lối đi bên phải, bàn ghế ở nửa trái */
     hang.push(['hien_' + id, c.x]);
     CANH.push(['chan_' + id, 'hien_' + id], ['hien_' + id, 'cua_' + id], ['cua_' + id, 'trong_' + id], [c.x < 0 ? 'sanTay' : 'sanDong', 'chan_' + id], ['sanGiua', 'chan_' + id]);
   });
@@ -119,32 +120,91 @@
   }
 
   /**
-   * Chỗ em đứng được (cảnh 3D): sân, bậc hiên chạy suốt dãy, hiên, khung cửa của phòng ĐANG MỞ, lối đi trong phòng, lối thông.
-   * mo = { id phòng: true } (cửa kính trượt mở). Bàn ghế trong Lớp học, Phòng Tin học ở nửa trái nên lối đi là dải bên phải cửa.
+   * Chỗ em đứng được (cảnh 3D): sân, bậc hiên chạy suốt dãy, hiên, khung cửa của phòng ĐANG MỞ, chỗ trống trong phòng, lối thông.
+   * mo = { id phòng: true } (cửa kính trượt mở). (x, z) là tâm người, nên mặt tường chừa .25 m, đồ đạc chừa RB: vai, cặp sách không lấn vào tường, tủ.
    */
-  const XM = 16.38, ZS = tuNg(0, 306)[1], ZY = tuNg(0, 416)[1];
+  const XM = 16.38, ZS = tuNg(0, 306)[1], ZY = tuNg(0, 416)[1], RB = .2;
+  /** Đồ đặt trên sàn từng phòng: [x1, z1, x2, z2], x theo tâm phòng, khớp trongPhong, doMoi, phongSau trong s3-canh.js. Đổi đồ bên đó thì đổi ở đây. */
+  const DO = { lop: [[1, -6.45, 2.13, -5.9], [-2.75, -5.21, .775, -3.49], [-2.75, -3.5, .48, -2.74]], tin: [[.9, -6.75, 2.6, -6.2], [-2.75, -5.275, 1.11, -3.225], [-2.75, -3.3, .83, -2.74]], /* hai ô cuối: hai dãy bàn, khe giữa và khe sau lưng ghế; khe quá hẹp nên không cho vào kẻo kẹt */ tv: [[-2.52, -6.8, .72, -6.19], [2.5, -6.3, 2.75, -3.7], [-2.7, -3.65, -2.2, -3.15], [-2.7, -5.35, -2.2, -4.85], [1.5, -6.7, 2, -6.3]], tt: [[2.48, -6.1, 2.75, -3.7], [-2.4, -6.35, .4, -5.85]],
+    mang: [[-2.25, -13.32, -1.58, -11.68]], dt: [[1.59, -13.37, 2.21, -11.63]] };
+  for (let r = 0; r < 2; r++) {
+    for (let k = 0; k < 3; k++) { const x = -2 + k * 1.15, z = -3.7 - r * 1.3; DO.lop.push([x - .475, z - .21, x + .475, z + .21], [x - .18, z + .21, x + .18, z + .6]); }
+    for (let k = 0; k < 4; k++) { const x = -2.2 + k * .95, z = -3.5 - r * 1.5; DO.tin.push([x - .46, z - .275, x + .46, z + .275], [x - .18, z + .275, x + .18, z + .75]); }
+  }
+  const vuong = (id, x, z) => DO[id].some((o) => { const dx = Math.max(o[0] - x, 0, x - o[2]), dz = Math.max(o[1] - z, 0, z - o[3]); return dx * dx + dz * dz < RB * RB; });
   function diDuoc(x, z, mo) {
     if (!(Math.abs(x) <= XM)) return false;
     if (z >= ZS && z <= ZY) return true;
     if (z >= -.3 && z < ZS) return !(x > -3.5 && x < -1.3 && z < .25); /* bậc hiên, trừ chân bảng tin */
-    if (z >= -2.15 && z < -.3) return !(x > 3.62 && x < 5.08 && z < -1.42); /* hiên, trừ Phòng thay đồ */
-    if (z < -2.15 && z >= -7.8 && Math.abs(x) <= 1.35) return true; /* lối thông giữa, thông ra vườn sau (G7) */
-    if (z < -7.8 && z >= -11.0) return Math.abs(x) <= 5.8; /* sân sau lát gạch trước hai phòng khu sau */
+    if (z >= -2.15 && z < -.3) return !(x > 3.5 && x < 5.2 && z < -1.32); /* hiên, trừ Phòng thay đồ */
+    if (z < -2.15 && z >= -8.05 && Math.abs(x) <= 1.35) return true; /* lối thông giữa, thông ra vườn sau (G7) */
+    if (z < -8.05 && z >= -10.75) return Math.abs(x) <= 5.8; /* sân sau lát gạch trước hai phòng khu sau */
     for (const id of ['mang', 'dt']) {
       const p = PHONG[id];
-      if (!mo || !mo[id] || z >= p.hop[3] || z < p.hop[1]) continue;
-      if (z >= p.hop[3] - .25) { if (Math.abs(x - p.cua.x) <= .55) return true; continue; } /* khung cửa kính */
-      if (z >= p.di[2] && x >= p.di[0] && x <= p.di[1]) return true;
+      if (!mo || !mo[id] || z >= -10.75 || z < p.hop[1]) continue;
+      if (z >= p.hop[3] - .45) { if (Math.abs(x - p.cua.x) <= .5) return true; continue; } /* khung cửa kính, tường dày .2 */
+      if (z >= p.di[2] && x >= p.di[0] && x <= p.di[1] && !vuong(id, x - p.tam, z)) return true;
     }
     for (const id of ['lop', 'tin', 'tv', 'tt']) {
       const p = PHONG[id];
       if (!mo || !mo[id] || x < p.hop[0] || x > p.hop[2]) continue;
-      if (z >= -2.65 && z < -2.15) return Math.abs(x - p.cua.x) <= .55;
-      const rong = id === 'tv' || id === 'tt' || z >= -3.15; /* dải trước hàng bàn đầu tiên: đi ngang cả phòng được */
-      if (z >= (rong ? -5.8 : -6.0) && z < -2.65) return x >= (rong ? p.tam - 2.4 : p.tam + 1.2) && x <= p.tam + 2.5;
+      if (z >= -2.85 && z < -2.15) return Math.abs(x - p.cua.x) <= .55 && !vuong(id, x - p.tam, z); /* khung cửa, tường dày .2 */
+      if (z >= -6.0 && z < -2.85) return x >= p.tam - 2.5 && x <= p.tam + 2.5 && !vuong(id, x - p.tam, z);
     }
     return false;
   }
+
+  // ── Tìm đường tránh tường, đồ đạc, bồn cây: lưới ô .15 m, loang từ chỗ em đứng rồi kéo thẳng ──
+  const O = .15, GX = -16.5, GZ = -14, NX = 221, NZ = 160;
+  const tuDo = (x, z, mo, can) => { if (!diDuoc(x, z, mo)) return false; for (let i = 0; can && i < can.length; i++) { const c = can[i]; if (Math.hypot(x - c[0], z - c[1]) < c[2] + .22) return false; } return true; };
+  /** Đi thẳng từ (x1, z1) tới (x2, z2) có vướng gì không. */
+  function thong(x1, z1, x2, z2, mo, can) {
+    const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, z2 - z1) / .06));
+    for (let i = 1; i <= n; i++) if (!tuDo(x1 + (x2 - x1) * i / n, z1 + (z2 - z1) * i / n, mo, can)) return false;
+    return true;
+  }
+  /** Chỗ đứng được gần (x, z) nhất, trong vòng xa mét. */
+  function choTrong(x, z, mo, can, xa) {
+    if (tuDo(x, z, mo, can)) return [x, z];
+    for (let r = .08; r <= (xa || 1.6); r += .08) for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r; if (tuDo(u, v, mo, can)) return [u, v]; }
+    return null;
+  }
+  /** Đường từ (x, z) tới (x2, z2): [[x, z], ...] không kể điểm đầu. Đích nằm trong tường, trong phòng khoá thì tới chỗ đứng được gần đích nhất. */
+  function timDuong(x, z, x2, z2, mo, can) {
+    if (thong(x, z, x2, z2, mo, can)) return [[x2, z2]];
+    const g = new Int8Array(NX * NZ), cha = new Int32Array(NX * NZ).fill(-1), f = new Float32Array(NX * NZ).fill(1e9), P = (i) => [GX + (i % NX) * O, GZ + ((i / NX) | 0) * O];
+    const mo1 = (i) => { if (!g[i]) { const p = P(i); g[i] = tuDo(p[0], p[1], mo, can) ? 1 : 2; } return g[i] === 1; };
+    let dau = -1, bd = 1e9; const ci = Math.round((x - GX) / O), cj = Math.round((z - GZ) / O);
+    for (let j = cj - 3; j <= cj + 3; j++) for (let i = ci - 3; i <= ci + 3; i++) { if (i < 0 || j < 0 || i >= NX || j >= NZ) continue; const k = j * NX + i, p = P(k), d = Math.hypot(p[0] - x, p[1] - z); if (d < bd && mo1(k) && (d < .12 || thong(x, z, p[0], p[1], mo, can))) { bd = d; dau = k; } }
+    if (dau < 0) return null;
+    /* loang theo thùng khoảng cách: mỗi bước dài 1 hoặc 1.414 ô */
+    const thung = [[dau]]; f[dau] = 0; let tot = dau, td = 1e9;
+    for (let b = 0; b < thung.length; b++) { const ds = thung[b]; for (let n = 0; ds && n < ds.length; n++) {
+      const i = ds[n]; if (Math.floor(f[i]) !== b) continue; const ix = i % NX, iz = (i / NX) | 0, p = P(i), d = Math.hypot(p[0] - x2, p[1] - z2); if (d < td - 1e-6) { td = d; tot = i; }
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const u = ix + dx, v = iz + dz; if ((!dx && !dz) || u < 0 || v < 0 || u >= NX || v >= NZ) continue; const k = v * NX + u, c = f[i] + (dx && dz ? 1.4142 : 1); if (c >= f[k] - 1e-4 || !mo1(k) || (dx && dz && (!mo1(iz * NX + u) || !mo1(v * NX + ix)))) continue; f[k] = c; cha[k] = i; const q = Math.floor(c); (thung[q] || (thung[q] = [])).push(k); }
+    } if (td < O * .5) break; }
+    const r = []; for (let i = tot; i >= 0; i = cha[i]) r.push(P(i)); r.push([x, z]); r.reverse();
+    if (td < .4 && tuDo(x2, z2, mo, can) && thong(r[r.length - 1][0], r[r.length - 1][1], x2, z2, mo, can)) r.push([x2, z2]);
+    const s = []; for (let i = 0; i < r.length - 1;) { let k = r.length - 1; while (k > i + 1 && !thong(r[i][0], r[i][1], r[k][0], r[k][1], mo, can)) k = k - i > 16 ? i + ((k - i) * .7 | 0) : k - 1; s.push(r[k]); i = k; }
+    return s;
+  }
+  /** Máy quay đi từ (x1, z1) sang (x2, z2) có cắt qua tường không: tường trước, tường sau dãy phòng, tường trước hai phòng khu sau. Mỗi bức: [mặt sau, mặt trước, các khoảng cửa]. */
+  const LO = [[-2.68, -2.32, [[-1.5, 1.5]].concat(['lop', 'tin', 'tv', 'tt'].map((id) => [TAM[id] + .3, TAM[id] + 1.7]))], [-7.9, -7.62, [[-1.5, 1.5]]], [-11.28, -10.9, [[-3.7, -2.4], [2.4, 3.7]]]];
+  /** Đang ở ngăn nào sau tường trước: id phòng, 'loi' (lối thông), 'vach' (trong vách ngăn), '' (ngoài trời). */
+  function ngan(x, z) {
+    if (z <= -2.68 && z >= -7.62) { if (Math.abs(x) <= 1.55) return 'loi'; return ['lop', 'tin', 'tv', 'tt'].find((id) => Math.abs(x - TAM[id]) <= 2.7) || 'vach'; }
+    if (z <= -11.28) return ['mang', 'dt'].find((id) => Math.abs(x - PHONG[id].tam) <= 2.2) || 'vach';
+    return '';
+  }
+  function quaTuong(x1, z1, x2, z2) {
+    const n1 = ngan(x1, z1), n2 = ngan(x2, z2); if (n2 === 'vach' || (n1 && n2 && n1 !== n2)) return true;
+    return LO.some(([za, zb, cua]) => {
+      if (Math.max(z1, z2) <= za || Math.min(z1, z2) >= zb) return false;
+      const x = (z) => (Math.abs(z2 - z1) < 1e-6 ? x2 : x1 + (x2 - x1) * (z - z1) / (z2 - z1)), k = (z) => Math.max(za, Math.min(zb, z)), p = Math.abs(z2 - z1) < 1e-6 ? x1 : x(k(z1)), q = x(k(z2));
+      return !cua.some((c) => Math.min(p, q) >= c[0] && Math.max(p, q) <= c[1]); /* đoạn nằm trong bề dày tường phải lọt trọn trong một khoảng cửa */
+    });
+  }
+
   /** Nút đầu tiên khi em đang đứng ở (x, z): chỉ chọn nút cùng khu (không "thấy" nút bên kia bức tường). */
   function nutDau(x, z) {
     const k = khuCua(x, z), trong = PHONG[k] && !PHONG[k].ngoai;
@@ -195,7 +255,7 @@
     return g + '</svg>';
   }
 
-  const API = { KHU, PHONG, NUT, CANH, duong, duongTu, diDuoc, ganNhat, khuCua, tuNg, veNg, svg, MOC: { TRUOC, SAU, HIEN, ZH, CONG } };
+  const API = { KHU, PHONG, NUT, CANH, duong, duongTu, diDuoc, thong, choTrong, timDuong, quaTuong, DO, ganNhat, khuCua, tuNg, veNg, svg, MOC: { TRUOC, SAU, HIEN, ZH, CONG } };
   global.EduMatBang = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -136,6 +136,10 @@
   const dung3 = (x, y) => { const E = global.EduSan3D; return MB().diDuoc(E.X(x), E.Z(y), S.mo); };
   /** 3D: bước từ chỗ cũ (ox, oy) tới (nx, ny); vướng tường thì trượt dọc tường, không đi xuyên. */
   const buoc3 = (ox, oy, nx, ny) => (dung3(nx, ny) ? [nx, ny] : dung3(nx, oy) ? [nx, oy] : dung3(ox, ny) ? [ox, ny] : [ox, oy]);
+  /** 3D: đường từ chỗ em tới (x, y) của tranh, vòng qua cửa, tránh tường, bàn ghế, bồn cây; null: không phải sân 3D hoặc không có đường. */
+  const duong3 = (x, y) => { const M = MB(), E = global.EduSan3D, ds = M && !S.quaCong && M.timDuong(E.X(S.x), E.Z(S.y), E.X(x), E.Z(y), S.mo, M3.C.D.can); return ds && ds.length ? ds.map(([a, b]) => M.veNg(a, b)) : null; };
+  /** 3D: em lỡ đứng trong tường hoặc trong đồ vật thì đưa ra chỗ trống sát nhất. */
+  const raCho3 = () => { const M = MB(), E = global.EduSan3D; if (!M || S.quaCong || dung3(S.x, S.y)) return; const c = M.choTrong(E.X(S.x), E.Z(S.y), S.mo, null, 3); if (c) { const g = M.veNg(c[0], c[1]); S.x = g[0]; S.y = g[1]; } };
   const buocLach = (ox, oy, nx, ny) => (MB() ? buoc3(ox, oy, nx, ny) : [ghim(nx, 24, W - 24), ghim(ny, Y0, Y1)]);
   /** Nạp các phần 3D (tên file s3-*.js), dùng chung cho Tham quan phòng, Tủ đồ, sân trên màn chiếu. */
   const tai3D = (ds) => global.EduLazyLoad.loadScripts([TEP3[0]].concat(ds.flatMap((x) => (x === 'nguoi' ? ['dau', x] : [x])).map((x) => `js/arena/san3d/s3-${x}.js`))).then(() => global.EduSan3D);
@@ -817,20 +821,22 @@
     S.phim = null; S.daDi = true;
     S.dich = { x: ghim(x, 24, W - 24), y: MB() || S.quaCong ? y : ghim(y, Y0, Y1), xong };
     if (M3C()) tranh3(S.dich, 8);
-    S.dich.nhanh = Math.hypot(S.dich.x - S.x, S.dich.y - S.y) > 430; // đường xa thì em chạy
+    raCho3(); const ds = MB() && !S.quaCong ? duong3(S.dich.x, S.dich.y) : null;
+    if (ds) { S.dich.x = ds[0][0]; S.dich.y = ds[0][1]; S.dich.sau = ds.slice(1); }
+    const cuoi = ds ? { x: ds[ds.length - 1][0], y: ds[ds.length - 1][1] } : S.dich;
+    S.dich.nhanh = Math.hypot(cuoi.x - S.x, cuoi.y - S.y) > 430; // đường xa thì em chạy
     if (S.ban) banDo(false);
-    if (reduced()) { S.x = S.dich.x; S.y = S.dich.y; dat(); S.dich = null; if (xong) xong(); return; }
-    dauCham(cham ? S.dich : null);
+    if (reduced()) { S.x = cuoi.x; S.y = cuoi.y; dat(); S.dich = null; if (xong) xong(); return; }
+    dauCham(cham ? cuoi : null);
     chay();
   }
-  /** 3D: đi theo đường của mặt bằng (qua bậc, hiên, cửa) tới nút den rồi gọi xong(). Không có mặt bằng hoặc không có đường: trả false. */
+  /** 3D: đi bộ tới nút den của mặt bằng (qua bậc, hiên, cửa) rồi gọi xong(). Không có mặt bằng hoặc không có đường: trả false. */
   function diDuong(den, xong) {
     const M = MB(), E = global.EduSan3D, d = M && M.duongTu(E.X(S.x), E.Z(S.y), den);
     if (!d || d.length < 2) return false;
-    const ds = d.slice(1).map(([x, z]) => M.veNg(x, z)), cuoi = ds[ds.length - 1];
-    if (reduced()) { di(cuoi[0], cuoi[1], xong); return true; }
-    di(ds[0][0], ds[0][1], xong);
-    if (S.dich) { S.dich.sau = ds.slice(1); S.dich.nhanh = false; }
+    const cuoi = M.veNg(...d[d.length - 1]);
+    di(cuoi[0], cuoi[1], xong);
+    if (S.dich) S.dich.nhanh = false;
     return true;
   }
   /** 3D: vào phòng bằng chân: lên bậc, đi hiên, qua cửa kính, vào tới lối đi trong phòng; máy quay theo vào (s3-may.js), không mờ màn hình. */
@@ -1018,13 +1024,14 @@
   /** 3D: đi bộ qua cổng sang khu kia: em đi tiếp qua khung cổng, sang khu mới em bước ra từ cổng bên đó; máy quay giữ hướng nhìn. */
   function quaCong(id, sau) {
     const me = S, ra = S.khu === 'san' ? [640, Y1 + 26] : [640, Y0 - 34];
-    dong(); S.quaCong = true;
-    di(ra[0], ra[1], () => {
+    dong(); S.quaCong = false;
+    /* tới trước cổng bằng đường thường (tránh tường, bồn cây), từ đó mới bước thẳng qua khung cổng */
+    di(640, S.khu === 'san' ? Y1 : Y0, () => { if (S !== me) return; S.quaCong = true; di(ra[0], ra[1], () => {
       if (S !== me) return;
       ve(id);
       const k = KHU[id]; S.quaCong = true; S.x = 640; S.y = id === 'cong' ? Y0 - 30 : Y1 + 22; dat();
       di(k.vao[0], k.vao[1], () => { S.quaCong = false; const b = box.querySelector('.sn-khung'); if (b) b.focus({ preventScroll: true }); if (sau) sau(); });
-    });
+    }); });
   }
   /** Không đi xuyên bồn cây, cột cờ, ghế đá (cảnh 3D): đẩy điểm p ra ngoài vòng. Trả về true nếu có chạm. */
   function tranh3(p, them) {
@@ -1061,10 +1068,12 @@
       const dt = Math.max(0, Math.min(.05, (t - t0) / 1000)); t0 = Math.max(t0, t);
       const d = me.dich, dangDi = me.em.classList.contains('is-di');
       const ky = ba() ? KY : 1, vmx = ba() ? 172 : VMAX, vch = ba() ? 285 : VCHAY; // 3D: tốc độ theo mét thật, đi chéo vào trong không bị nhanh
-      let tx = 0, ty = 0, toi = false;
+      let tx = 0, ty = 0, toi = false; const x0 = me.x, y0 = me.y;
+      if (me.quaCong && !d) { me.quaCong = false; me.y = ghim(me.y, Y0, Y1); } /* đang qua cổng mà em bấm phím: thôi qua, tường lại chắn như thường */
+      if (dangDi) raCho3();
       if (d) {
         // đường nhiều chặng (qua bậc, hiên, cửa): gần tới điểm rẽ thì nhắm điểm sau luôn, không hãm lại ở góc
-        if (d.sau && d.sau.length && Math.hypot(d.x - me.x, (d.y - me.y) * ky) < 14) { const n = d.sau.shift(); d.x = n[0]; d.y = n[1]; }
+        if (d.sau && d.sau.length && Math.hypot(d.x - me.x, (d.y - me.y) * ky) < 14 && (!MB() || me.quaCong || Math.hypot(d.x - me.x, (d.y - me.y) * ky) < 3 || global.EduMatBang.thong(global.EduSan3D.X(me.x), global.EduSan3D.Z(me.y), global.EduSan3D.X(d.sau[0][0]), global.EduSan3D.Z(d.sau[0][1]), me.mo, null))) { const n = d.sau.shift(); d.x = n[0]; d.y = n[1]; }
         let con = 0; if (d.sau) d.sau.reduce((q, n) => { con += Math.hypot(n[0] - q[0], (n[1] - q[1]) * ky); return n; }, [d.x, d.y]);
         const dx = d.x - me.x, dy = (d.y - me.y) * ky, xa = Math.hypot(dx, dy), v = Math.hypot(me.vx, me.vy);
         if (xa <= Math.max(.6, v * dt) && !con) toi = true;
@@ -1082,7 +1091,8 @@
         else if (MB()) { const q = buoc3(me.x, me.y, ghim(nx, 24, W - 24), ny); me.x = q[0]; me.y = q[1]; }
         else { me.x = ghim(nx, 24, W - 24); me.y = ghim(ny, Y0, Y1); }
         if (me.x !== nx) me.vx = 0; if (me.y !== ny) me.vy = 0;
-        if (M3C() && !me.quaCong && tranh3(me) && d) { me.x += (me.x < d.x ? 1 : -1) * 60 * dt; me.va = (me.va || 0) + dt; if (me.va > 2.5) { me.x = d.x; me.y = d.y; me.va = 0; } } else if (me.va && !d) me.va = 0;
+        if (M3C() && !me.quaCong) { const px = me.x, py = me.y; if (tranh3(me) && d && !MB()) me.x += (me.x < d.x ? 1 : -1) * 60 * dt; if (MB() && !dung3(me.x, me.y)) { me.x = px; me.y = py; } /* bồn cây đẩy em ra, nhưng không đẩy vào tường */
+          if (d && dt > 0) { if (Math.hypot(me.x - x0, (me.y - y0) * ky) < 24 * dt) me.va = (me.va || 0) + dt; else me.va = Math.max(0, (me.va || 0) - dt * 2); if (me.va > .9) { me.va = 0; const ds = me.lai === d ? null : duong3(...(d.sau && d.sau.length ? d.sau[d.sau.length - 1] : [d.x, d.y])); me.lai = d; if (ds) { d.x = ds[0][0]; d.y = ds[0][1]; d.sau = ds.slice(1); } else { d.sau = null; d.x = me.x; d.y = me.y; } } } else me.va = 0; } /* kẹt gần một giây: tìm đường khác một lần, vẫn kẹt thì dừng tại chỗ; không nhảy xuyên tường */
           if (M3C() && !d && me.phim && me.vat) { /* đi bằng phím mà vướng bồn cây, rào: lách sang bên gần hơn rồi đi tiếp, không đứng kẹt */ const E = global.EduSan3D, h = huongMay(me.phim), ngang = Math.abs(h.x) >= Math.abs(h.y); if (ngang) { const q = buocLach(me.x, me.y, me.x, me.y + (E.Z(me.y) >= me.vat[1] ? 1 : -1) * 95 * dt / KY); me.x = q[0]; me.y = q[1]; } else { const q = buocLach(me.x, me.y, me.x + (E.X(me.x) >= me.vat[0] ? 1 : -1) * 95 * dt, me.y); me.x = q[0]; me.y = q[1]; } me.vat = null; } // chạm mép sân thì thôi trượt theo hướng đó
       }
       if (!Number.isFinite(me.x) || !Number.isFinite(me.y)) { me.x = KHU[me.khu].vao[0]; me.y = KHU[me.khu].vao[1]; me.vx = 0; me.vy = 0; } // chốt chặn cuối: không bao giờ vẽ em ngoài sân

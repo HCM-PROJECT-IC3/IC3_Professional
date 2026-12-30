@@ -23,6 +23,15 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 30/12/2026 (6): Đấu trường: không đi xuyên tường, bấm đâu tự đi vòng tới đó
+
+- Trong sân và bốn phòng dãy trước, Phòng Mạng, Phòng Điều tra: vai và cặp sách không còn lấn vào tường, tủ, bàn ghế.
+- Bấm vào chỗ khuất sau tường hay bồn cây: em tự tìm đường qua cửa. Phòng còn khoá thì em dừng ngoài cửa. Bị kẹt thì tìm đường khác, không "nhảy" xuyên tường tới đích.
+- Đang đi qua cổng mà bấm phím: tường vẫn chắn như thường.
+- Vào, ra phòng: máy quay không bay xuyên tường, vách.
+- Bốn phòng dãy trước có thêm mặt trong của tường cạnh cửa (trước đây nhìn xuyên ra sân). Xoay sát tường thì máy quay trượt theo tường, vẫn thấy em.
+- Không thêm lượt đọc Firestore, không gọi Apps Script.
+
 ## 30/12/2026 (5) — Toà nhà học 4 tầng, xoay đủ vòng, luôn thấy lối ra
 
 - Sau dãy phòng có **Toà nhà 4 tầng**: 37 phòng, gồm lớp học 3A tới 5C, phòng Tin học, STEM, Khoa học, Ngoại ngữ, thư viện, y tế, nhà ăn, căng tin, hội trường, nhà thể thao đa năng, vườn trên mái. Vào bằng cổng giữa sân, nút **Thêm**, hoặc Bản đồ.
