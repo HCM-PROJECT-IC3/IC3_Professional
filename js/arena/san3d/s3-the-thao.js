@@ -135,7 +135,7 @@
     const ren = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.toneMapping = T.ACESFilmicToneMapping; ren.outputColorSpace = T.SRGBColorSpace;
     // Chơi ngoài trời theo buổi thật, nhưng mưa thì tạnh: không ai ra sân lúc mưa
-    const c = Object.assign({ mua: 'he', buoi: 'sang' }, o.canh, { troi: o.canh && o.canh.troi === 'may' ? 'may' : 'nang' }), L = S3.sang(c); S3.demNay = !!L.dem;
+    const c = Object.assign({ mua: 'he', buoi: 'sang' }, o.canh, { troi: o.canh && o.canh.troi === 'may' ? 'may' : 'nang' }), L = S3.sang(c); let khe = null; await S3.napTroi(c); S3.demNay = !!L.dem;
     const sc = new T.Scene(), troi = S3.troi(ren, L), nhom = new T.Group(), lo = new S3.Lo(), co = [], F = { lo, nhom, L, c, co }; F.F = F; sc.background = troi.nen; sc.environment = troi.env; sc.environmentIntensity = L.moi; sc.fog = new T.FogExp2(L.suong, mon === 'chay' ? .0105 : L.mu * .8); sc.add(nhom);
     CANH[NEN[mon]](F, mon); lo.xong(nhom); if (mon !== 'chay') S3.xongLa(nhom, c.mua);
     if (mon === 'ro' || mon === 'day') { if (L.dem) [[-4.6, 1.6], [4.6, 1.6], [0, -4.4]].forEach(([x, z]) => { const d = new T.PointLight('#ffe9c4', 46, 16, 1.6); d.position.set(x, 4.4, z); nhom.add(d); }); }
@@ -240,10 +240,10 @@
       V.dem = (V.dem || 0) + 1; if (V.dem % 2 && V.muc < 2 && (mon !== 'chay' || P.s > 25)) { xem.forEach((n) => n.khung(dt * 2)); if (!o.yen) co.forEach((x) => S3.layCo(x, V.tg, 1.1)); }
       const tz = mon === 'chay' ? P.em.z - 4 : mon === 'ro' ? -1.4 : mon === 'sut' ? -3 : 0; mt.target.position.set(0, 0, tz); mt.position.copy(L.huong).multiplyScalar(22); mt.position.z += tz;
       noT += dt; const u = noT / .26; tia.forEach((m, i) => { m.visible = u < 1 && !o.yen; if (!m.visible) return; const a = i * PI / 5, d = (.12 + .42 * u) * noM; m.position.set(noP.x + Math.cos(a) * d, noP.y + Math.sin(a) * d, noP.z); m.rotation.set(0, 0, a - PI / 2); m.scale.set(noM, noM * (1 - u * .6), 1); m.material.opacity = (1 - u) * .95; });
-      mayQuay(dt, P); ren.toneMappingExposure = L.phoi; ren.render(sc, cam);
+      mayQuay(dt, P); ren.toneMappingExposure = L.phoi; ren.render(sc, cam); S3.chinhMau(ren.domElement, S3.dep()); if (S3.dep()) { if (!khe) khe = S3.khe(ren); khe.ve(sc, cam); }
     };
     V.thongTin = () => ({ tam: ren.info.render.triangles, goi: ren.info.render.calls, muc: V.muc });
-    V.bo = () => { if (bo) return; bo = true; Object.values(nguoi).concat(xem).forEach((n) => n.bo()); sc.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && m.material.map.isCanvasTexture && !m.material.alphaTest) m.material.map.dispose(); }); mt.shadow.dispose(); troi.bo(); ren.dispose(); const e = ren.getContext().getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.remove(); };
+    V.bo = () => { if (bo) return; bo = true; Object.values(nguoi).concat(xem).forEach((n) => n.bo()); sc.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && m.material.map.isCanvasTexture && !m.material.alphaTest) m.material.map.dispose(); }); mt.shadow.dispose(); troi.bo(); if (khe) khe.bo(); ren.dispose(); const e = ren.getContext().getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.remove(); };
     V.co(); await Promise.all(S3.cho); await S3.dichSan(ren, sc, cam);
     return V;
   };

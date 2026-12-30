@@ -113,7 +113,7 @@
   const box = $('arSan');
 
   // ══ ĐỒ HỌA 3D ══ tt3: 'khong' (tranh vẽ) | 'tai' (đang tải) | 'co'. Trạng thái trò chơi giữ nguyên toạ độ 1280 × 430 ở cả hai cách vẽ.
-  const TEP3 = ['js/vendor/three-san.min.js'].concat(['mat-bang', 'nen', 'dau', 'nguoi', 'cay', 'canh', 'may'].map((x) => `js/arena/san3d/s3-${x}.js`));
+  const TEP3 = ['js/vendor/three-san.min.js'].concat(['mat-bang', 'nen', 'khi', 'dau', 'nguoi', 'cay', 'canh', 'may'].map((x) => `js/arena/san3d/s3-${x}.js`));
   const KHOA3 = 'arena_san_3d', nho3 = (v) => { try { if (v === undefined) return localStorage.getItem(KHOA3); localStorage.setItem(KHOA3, v); } catch (e) { /* máy chặn lưu: thôi */ } return null; };
   /** Máy có WebGL 2 chạy bằng card hình thật (vẽ bằng CPU thì giật). */
   const coGpu = (() => {
@@ -142,7 +142,7 @@
   const raCho3 = () => { const M = MB(), E = global.EduSan3D; if (!M || S.quaCong || dung3(S.x, S.y)) return; const c = M.choTrong(E.X(S.x), E.Z(S.y), S.mo, null, 3); if (c) { const g = M.veNg(c[0], c[1]); S.x = g[0]; S.y = g[1]; } };
   const buocLach = (ox, oy, nx, ny) => (MB() ? buoc3(ox, oy, nx, ny) : [ghim(nx, 24, W - 24), ghim(ny, Y0, Y1)]);
   /** Nạp các phần 3D (tên file s3-*.js), dùng chung cho Tham quan phòng, Tủ đồ, sân trên màn chiếu. */
-  const tai3D = (ds) => global.EduLazyLoad.loadScripts([TEP3[0]].concat(ds.flatMap((x) => (x === 'nguoi' ? ['dau', x] : [x])).map((x) => `js/arena/san3d/s3-${x}.js`))).then(() => global.EduSan3D);
+  const tai3D = (ds) => global.EduLazyLoad.loadScripts([TEP3[0]].concat(ds.flatMap((x) => (x === 'nguoi' ? ['dau', x] : x === 'nen' ? [x, 'khi'] : [x])).map((x) => `js/arena/san3d/s3-${x}.js`))).then(() => global.EduSan3D.napTroi(canhNay())).then(() => global.EduSan3D);
   const TEP_ANH = ['nen', 'nguoi', 'anh'], GOC_PHONG = { w: 1600, h: 720, mat: [0, 8, 19], nhin: [0, 0, 5.1], goc: 34, net: .82 };
   /** Đổi các hình vẽ trong hộp (thẻ có data-anh3 = bộ đồ, data-kieu = nguoi | dau) sang ảnh chụp nhân vật 3D. Không có 3D thì giữ hình vẽ. */
   function anh3(hop) {
@@ -162,7 +162,7 @@
   function tai3() {
     if (tt3 !== 'cho') return;
     tt3 = 'tai';
-    global.EduLazyLoad.loadScripts(TEP3).then(() => {
+    global.EduLazyLoad.loadScripts(TEP3).then(() => global.EduSan3D.napTroi(canhNay())).then(() => {
       if (tt3 !== 'tai') return;
       M3 = global.EduSan3D.may({ yeu: (ly) => { if (ly === 'mat') M3 = null; bo3(ly === 'cham'); }, moiKhung: () => {}, sauMay: xep3, nghi: () => A.role() !== 'san' || !!document.querySelector('dialog[open]') });
       M3.giu = nho3() === '1';
@@ -1648,7 +1648,7 @@
     return `<div class="sn-phong" style="--cot:${cot};--hang:${Math.max(1, Math.ceil(n / cot))};background:${ART.matDat(canhNay())}"><svg class="sn-nen" viewBox="0 40 1280 390" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${ART.bg('san', null, canhNay())}</svg>${nen3 ? `<img class="sn-nen3" src="${nen3}" alt="">` : ''}<div class="sn-hang">${list.map((x) =>
       `<button type="button" class="sn-hs${x.off ? ' is-off' : ''}${x.moi ? ' is-moi' : ''}" data-who="${esc(x.id)}" title="${esc(x.name)}${x.off ? ' (mất kết nối)' : ''}, bấm để sửa tên hoặc mời ra"><span class="sn-hinh" aria-hidden="true"${x.hinh ? '' : ` data-anh3="${BC.valid(x.ban) ? x.ban : BC.pack(BC.ofName(x.name))}"`}>${x.hinh || B.svg(BC.valid(x.ban) ? x.ban : BC.ofName(x.name))}</span><span class="sn-ten">${esc(goi(x.name))}</span></button>`).join('')}</div></div>`;
   }
-  global.EduArenaSan = { ve, roomYard, openDo, thamQuan, state: () => S, KHU, tai3D, co3D: ba, canhNay, anh3, moCau, moTT, moToaNha, moNhaTC, soOn, moTu: () => { openTu(); return $('arTuDo'); }, moThang, may3: () => M3C(), doiSong: () => DS };
+  global.EduArenaSan = { ve, emLook: () => myLook(), roomYard, openDo, thamQuan, state: () => S, KHU, tai3D, co3D: ba, canhNay, anh3, moCau, moTT, moToaNha, moNhaTC, soOn, moTu: () => { openTu(); return $('arTuDo'); }, moThang, may3: () => M3C(), doiSong: () => DS };
   const veNv = $('arVeNv');
   if (veNv) veNv.addEventListener('click', (e) => { const b = e.target.closest('[data-ve-di]'); if (b) raSanDiToi(b.dataset.veDi); });
   document.addEventListener('arena:vi', veTen); /* xong trận, cộng xu, đổi biệt danh: việc của em có thể đã đổi */

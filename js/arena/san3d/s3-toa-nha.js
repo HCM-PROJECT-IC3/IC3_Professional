@@ -258,11 +258,11 @@
     const sc = new T.Scene(), troi = S3.troi(ren, L); sc.background = troi.nen; sc.environment = troi.env; sc.environmentIntensity = L.dem ? .5 : .62; sc.fog = new T.FogExp2(L.suong, .0035);
     const mt = new T.DirectionalLight('#fff1da', L.dem ? .9 : 1.5); mt.position.set(-6, 14, 12); const mt2 = new T.DirectionalLight('#dfeaf6', .55); mt2.position.set(9, 6, -10); const ban2 = new T.HemisphereLight('#fffaf0', '#cdbd9f', L.dem ? 1.35 : .92); mt.intensity = L.dem ? 1.3 : 2.1; sc.add(mt, mt.target, mt2, ban2);
     /* Bóng đồ đạc: đèn trần và cửa sổ gộp thành một nguồn chếch, khung bóng phủ trọn một tầng, chụp một lần */
-    const HB = V3(-.34, 1, .42).normalize(); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.shadowMap.autoUpdate = false; mt.shadow.bias = -.0004; mt.shadow.normalBias = .022; mt.shadow.radius = 2.2;
-    let bongTang = 0, coBong = null; /* có bóng hay không: quyết một lần lúc mở, đổi giữa chừng là máy phải dịch lại mọi shader */ function nuongBong(t, muc) { if (coBong === null) coBong = muc < 2;
+    const HB = V3(-.34, 1, .42).normalize(), HB2 = V3(-.62, 1, .66).normalize(); /* bóng người ngả dài hơn bóng bàn ghế: nhìn ra dáng đang làm gì */ ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; mt.shadow.autoUpdate = false; mt.shadow.bias = -.0004; mt.shadow.normalBias = .022; mt.shadow.radius = 2.2;
+    let bongTang = 0, coBong = null, bongEm = null; /* có bóng hay không: quyết một lần lúc mở, đổi giữa chừng là máy phải dịch lại mọi shader */ function nuongBong(t, muc) { if (coBong === null) { coBong = muc < 2; if (coBong) bongEm = S3.bongDong(sc, mt, [ngoai].concat(...TG.slice(1).map((F) => [F.vo, F.do, F.thang])), { co: muc ? 1024 : 1536, ngang: 4.6, doc: 4.6 }); }
       const x0 = K.X0 - .5, x1 = (t === 1 ? K.GYM : K.X1) + .5, y = (t - 1) * H, cx = (x0 + x1) / 2, c = mt.shadow.camera, co = muc ? [2048, 1024] : [4096, 2048]; bongTang = t; mt.castShadow = coBong; if (!mt.castShadow) return;
       mt.target.position.set(cx, y, 0); mt.position.copy(HB).multiplyScalar(24).add(mt.target.position); mt.target.updateMatrixWorld(); mt.updateMatrixWorld(); c.up.set(0, 0, -1); c.position.copy(mt.position); c.lookAt(mt.target.position); c.updateMatrixWorld(); const v = V3(0, 0, 0), iv = c.matrixWorld.clone().invert(); let a = 1e9, b = -1e9, d = 1e9, e = -1e9; [x0, x1].forEach((x) => [-10.3, 10.3].forEach((z) => [0, t === 1 ? 4.6 : 3].forEach((h) => { v.set(x, y + h, z).applyMatrix4(iv); a = Math.min(a, v.x); b = Math.max(b, v.x); d = Math.min(d, v.y); e = Math.max(e, v.y); }))); c.left = a; c.right = b; c.bottom = d; c.top = e; c.near = 8; c.far = 46; c.updateProjectionMatrix();
-      if (mt.shadow.mapSize.x !== co[0]) { mt.shadow.mapSize.set(co[0], co[1]); if (mt.shadow.map) { mt.shadow.map.dispose(); mt.shadow.map = null; } } for (let i = 1; i <= K.TANG; i++) TG[i].do.traverse((m) => { if (m.isMesh) m.castShadow = i === t && !!m.userData.bong; }); [em].concat(ban).forEach((n) => n.goc.traverse((m) => { if (m.isMesh) m.castShadow = false; })); /* người đi lại: đã có bóng mềm dưới chân */ ren.shadowMap.needsUpdate = true;
+      if (mt.shadow.mapSize.x !== co[0]) { mt.shadow.mapSize.set(co[0], co[1]); if (mt.shadow.map) { mt.shadow.map.dispose(); mt.shadow.map = null; } } for (let i = 1; i <= K.TANG; i++) TG[i].do.traverse((m) => { if (m.isMesh) m.castShadow = i === t && !!m.userData.bong; }); mt.shadow.needsUpdate = true;
     }
     const danhBong = (g) => g.traverse((m) => { if (m.isMesh && !/^(kinh|kinhT|sang)$/.test(m.name) && !m.material.transparent) m.userData.bong = true; });
     S3.vlThem = S3.vlThem || 0; /* gương phòng múa: kim loại nhẵn phản chiếu trời, không dựng cảnh lần hai */
@@ -306,7 +306,7 @@
     const gb = new T.CircleGeometry(.27, 24); { const n = gb.attributes.position.count, c4 = []; for (let i = 0; i < n; i++) c4.push(.08, .07, .05, i ? 0 : .62); gb.setAttribute('color', new T.Float32BufferAttribute(c4, 4)); } const bongNg = new T.InstancedMesh(gb, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }), 8); bongNg.frustumCulled = false; bongNg.renderOrder = 1; sc.add(bongNg);
 
     // Người: em và bốn người trong tầng
-    const em = S3.nguoi(Object.assign({}, o.em, { tay: 'khong' }), { hat: 3 }); sc.add(em.goc); const ban = (o.ban || []).map((b, i) => { const n = b.lon ? S3.nguoi(null, { lon: b.lon, hat: 31 + i, net: .6 }) : S3.nguoi(b.look, { hat: 11 + i, net: .6, cao: .94 + i * .03 }); sc.add(n.goc); return n; }); await nghiMot(); if (bo) return null;
+    const em = S3.nguoi(Object.assign({}, o.em, { tay: 'khong' }), { hat: 3, toi: 1 }); sc.add(em.goc); const ban = (o.ban || []).map((b, i) => { const n = b.lon ? S3.nguoi(null, { lon: b.lon, hat: 31 + i, net: .6 }) : S3.nguoi(b.look, { hat: 11 + i, net: .6, cao: .94 + i * .03 }); sc.add(n.goc); return n; }); await nghiMot(); if (bo) return null;
 
     const cam = new T.PerspectiveCamera(55, 2, .08, 400), V = { w: 0, h: 0, muc: Math.min(1, S3.mucNho()), ba: true, mo: o.yen ? 0 : 3.4, em, ban, yaw: 0, doc: .24, xa: 3.4, tren: false, ngay: true, vai: 1, vaiN: 1 }; let tb = 0, nk = 0, xaN = 3.4, yN = 0, nhinY = 1.15, trenK = 0; const _p = V3(0, 0, 0), _n = V3(0, 0, 0), _m = new T.Matrix4(), _r = new T.Raycaster(), _pl = new T.Plane(V3(0, 1, 0), 0);
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!bo && o.cham) o.cham('mat'); }); k.insertBefore(cv, k.firstChild);
@@ -350,8 +350,12 @@
     }
     /** Làm nóng lúc còn màn chờ: chụp bóng và chụp phản chiếu một lần, để máy dịch shader xong trước khi em bước đi. */
     async function lamNong() {
-      TG[1].do.visible = true; nuongBong(1, V.muc); if (!V.muc) { const rt = chupSoi(V3(0, 1.5, 0)); soiKho.set('mo', rt); SOI.forEach((m) => { m.envMap = rt.texture; m.needsUpdate = true; }); } await ren.compileAsync(sc, cam);
+      TG[1].do.visible = true; datNonBo(); nuongBong(1, V.muc); if (!V.muc) { const rt = chupSoi(V3(0, 1.5, 0)); soiKho.set('mo', rt); SOI.forEach((m) => { m.envMap = rt.texture; m.needsUpdate = true; }); } await ren.compileAsync(sc, cam);
     }
+    /* Hòn non bộ ở sảnh: nước chảy khi em ở gần; máy khoẻ thì mặt nước soi đúng căn sảnh */
+    let khe = null, nonBo = null; const gocNB = V3(0, 0, 0), huongNB = V3(0, 0, 0);
+    function datNonBo() { const m = K.doDac('sanh').find((a) => a.loai === 'honNonBo'); if (!m) return; nonBo = S3.honNonBo(L, { w: m.w, d: m.d, giot: V.muc || S3.dienThoai() ? 110 : 300 }); nonBo.nhom.position.set(m.x, 0, m.z); nonBo.nhom.rotation.y = m.q; gocNB.set(m.x, .33, m.z); TG[1].do.add(nonBo.nhom); }
+    function soiNuoc(dt, P) { const xa = Math.hypot(P.x - gocNB.x, P.z - gocNB.z), gan = xa < 11 && K.tangCua(P.y) === 1; if (!gan) return; nonBo.khung(dt); cam.getWorldDirection(huongNB); const truoc = huongNB.dot(gocNB.clone().sub(cam.position)) > 0; if (!V.muc && S3.dep() && xa < 6 && truoc && trenK < .1) nonBo.nuoc.soi(ren, sc, cam, 2, [nonBo.thac.nhom, bongNg]); else if (!S3.dep()) nonBo.nuoc.thoiSoi(); }
     let tangCu = 0; const hien = (g, v) => { if (g.visible !== v) g.visible = v; };
     function hienTang(P) {
       const t = K.tangCua(P.y), san = P.cho && P.cho.id === 'san', tren = trenK > .35, gan = Math.abs(P.y / H - Math.round(P.y / H)) > .01 || (P.x > -7 && P.x < 6), may = !!P.trongMay;
@@ -367,11 +371,11 @@
       const M = P.may; buong.position.y = M.y; const mo = M.cua * MAY.cua * .92, yc = M.y; canh[0].position.set(MAY.x - mo, yc, -K.HL + .02); canh[1].position.set(MAY.x + mo, yc, -K.HL + .02); so.position.y = (P.trongMay ? M.y : (K.tangCua(P.y) - 1) * H) + 1.75; ghiSo((M.huong > 0 ? '▲' : M.huong < 0 ? '▼' : '') + K.tangCua(M.y));
       if (nuocT > 0 && (nuocT -= dt) <= 0) nuoc.visible = false;
       if (rbT) { rbT.t += dt; const a = rbT.t * 1.5; rb.position.set(rbT.x + Math.sin(a) * rbT.r, rbT.y, rbT.z + Math.cos(a) * rbT.r); rb.rotation.y = a + PI / 2; if (rbT.t > 12.56) rbT = null; } if (inT) { inT.t += dt; daIn.scale.y = kep(inT.t / 5, .01, 1); if (inT.t > 5) inT = null; }
-      mayQuay(dt, P); hienTang(P); { const t = K.tangCua(P.y); if (bongTang !== t && TG[t].xong) nuongBong(t, V.muc); } soiPhong(dt, P); ren.render(sc, cam);
+      mayQuay(dt, P); hienTang(P); { const t = K.tangCua(P.y); if (bongTang !== t && TG[t].xong) nuongBong(t, V.muc); } soiPhong(dt, P); if (bongEm) { bongEm.co(V.muc ? 1024 : 1536); bongEm.theo(P.x - Math.sin(V.yaw) * 1.6, P.y + .6, P.z - Math.cos(V.yaw) * 1.6, HB2); } if (nonBo) soiNuoc(dt, P); ren.render(sc, cam); if (bongEm) bongEm.xong(); { const dep = !V.muc && S3.dep(); if (dep && trenK < .5) { if (!khe) khe = S3.khe(ren, { xa: 18 }); khe.ve(sc, cam); } S3.chinhMau(cv, dep); }
       /* máy yếu thì giảm độ nét, nhớ cho lần sau */ if (dt > 0 && P.thuc) { const th = Math.min(.1, P.thuc); /* một khung khựng lẻ không phải máy yếu */ tb = tb ? tb + (th - tb) * .04 : th; if (++nk > 90 && tb > (V.muc === 1 ? 1 / 24 : 1 / 32) && V.muc < 2) { V.muc++; S3.mucNho(V.muc); nk = 0; tb = 0; bongTang = 0; V.co(); } }
     };
     V.soVe = () => ren.info.render;
-    V.bo = () => { bo = true; SOI.forEach((m) => { m.envMap = null; m.needsUpdate = true; }); soiKho.forEach((r) => r.dispose()); if (pm) pm.dispose(); if (mt.shadow.map) mt.shadow.map.dispose(); em.bo(); ban.forEach((n) => n.bo()); sc.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && m.material.map.isCanvasTexture) { m.material.map.dispose(); m.material.dispose(); } }); troi.bo(); ren.dispose(); const x = ren.getContext().getExtension('WEBGL_lose_context'); if (x) x.loseContext(); cv.remove(); };
+    V.bo = () => { bo = true; SOI.forEach((m) => { m.envMap = null; m.needsUpdate = true; }); soiKho.forEach((r) => r.dispose()); if (pm) pm.dispose(); if (mt.shadow.map) mt.shadow.map.dispose(); if (bongEm) bongEm.bo(); if (khe) khe.bo(); if (nonBo) nonBo.nuoc.bo(); em.bo(); ban.forEach((n) => n.bo()); sc.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && m.material.map.isCanvasTexture) { m.material.map.dispose(); m.material.dispose(); } }); troi.bo(); ren.dispose(); const x = ren.getContext().getExtension('WEBGL_lose_context'); if (x) x.loseContext(); cv.remove(); };
     V.co(); await lamNong(); if (bo) return null; if (o.tien) o.tien(1); return V;
   };
 })(window);

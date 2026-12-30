@@ -23,6 +23,24 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 31/12/2026: mỗi nhân vật một khuôn mặt, bóng theo từng cử động, trời và nước thật hơn
+
+**Nhân vật (bản 3D và bản tranh)**
+- Hàm, cằm, gò má, mũi, môi, mí mắt, lông mi, tai của từng người khác nhau. Hai bạn cùng kiểu tóc vẫn là hai khuôn mặt.
+- Mắt có vân tròng và khoé mắt, mày và mi vẽ từng sợi, tóc thấy từng sợi, tai có vành. Chú bảo vệ có ria, ông ba có râu và nếp nhăn.
+- Bản tranh cho máy yếu dùng chung bảng khuôn mặt với bản 3D.
+
+**Bóng**
+- Bóng của người vẽ lại từng khung hình: giơ tay, bước chân, nhảy là bóng làm theo ngay. Bóng nhà và bàn ghế giữ riêng nên không nặng thêm.
+- Chân tường, gầm bàn, khe ghế tối dần như thật.
+
+**Cảnh**
+- Bầu trời là ảnh chụp thật (mây trắng, hoàng hôn, trời âm u), nắng đổi theo ảnh. Buổi chiều nắng chiếu tới sân, trước đây cả sân nằm trong bóng râm.
+- Sảnh toà nhà có hòn non bộ: thác nước rơi, mặt nước soi bóng. Bấm vào để đọc về vòng tuần hoàn nước.
+- Sân cầu bãi biển có sóng và soi bóng núi.
+
+Máy không giữ được 45 hình mỗi giây thì tự tắt khe tối và nước soi bóng trước, rồi mới giảm độ nét. Điện thoại không chạy hai phần này. Tải thêm khoảng 35 KB cho một ảnh trời. **Firebase, Apps Script: 0 lượt thêm.**
+
 ## 30/12/2026 (7): Đấu trường: một ngày ở trường nối các phòng với bài học, trò chơi; toà nhà vẽ thật hơn
 
 **Các phần nối thành một chuỗi**

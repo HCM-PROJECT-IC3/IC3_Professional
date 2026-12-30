@@ -36,6 +36,34 @@
     kim: { mo: .98, xech: 1, may: 1, mayN: .4, mieng: 1.04, lech: .5, ha: 0, rang: '', dau: 'ruoi', ma: 1 },
     khoi: { mo: .98, xech: -.6, may: 1, mayN: -.2, mieng: 1.1, lech: -.45, ha: .45, rang: 'khenh', dau: '', ma: .9 },
   };
+  /**
+   * Khuôn mặt riêng (0 là trung bình): ham hàm vuông · cam cằm dài · nhon cằm nhọn · ma má đầy · go gò má · song sống mũi · rong cánh mũi rộng · hech mũi hếch
+   *   moiT, moiD môi dày · mi: mí mắt (0 một mí, 1 hai mí) · long, cong lông mi · gan: quầng dưới mắt · taiTo, venh, thuy tai · tuoi nếp nhăn · rau 1 ria, 2 ria và chòm râu · chan chân râu · net: mắt mày miệng của người lớn
+   */
+  const GUONG = {
+    dinh: { ham: .75, cam: .1, nhon: -.6, ma: .1, song: 1, rong: 1.28, hech: .4, moiT: .8, moiD: .95, mi: .15, long: .6, cong: .5, gan: -1, taiTo: 1.14, venh: 2.1, iris: .95, to: .90 },
+    ngan: { ham: -.2, cam: .15, nhon: .1, ma: .35, song: .95, rong: 1, hech: .1, moiT: .9, moiD: 1.1, mi: .9, long: .8, cong: 1, taiTo: 1, venh: .8, to: .97 },
+    re: { ham: -.1, cam: .95, nhon: .35, ma: -.75, go: .5, song: 1.45, rong: .86, hech: -.4, muiY: -.0012, moiT: .65, moiD: .8, mi: .6, long: .65, cong: .7, gan: .8, taiTo: 1.06, venh: 1.2, iris: .93, to: .86 },
+    xoan: { ham: .3, cam: -.1, nhon: -.3, ma: .9, song: .75, rong: 1.5, hech: .2, moiT: 1.7, moiD: 1.6, cach: .0008, mi: 1, long: 1.1, cong: 1.2, taiTo: .9, venh: .7 },
+    khoi: { ham: -.7, cam: .5, nhon: .9, ma: -.4, go: .8, song: 1.25, rong: .84, moiT: .8, moiD: .9, cach: -.0005, mi: 1, long: .9, cong: .8, taiTo: .95, venh: 1, to: .91, iris: .96 },
+    bob: { ham: .55, cam: -.42, nhon: -.5, ma: 1.15, song: .65, rong: .95, hech: .6, muiY: .0010, moiT: 1.25, moiD: 1.3, cach: .0007, mi: .1, long: .8, cong: 1.1, gan: .8, taiTo: .92, venh: .8, iris: 1.03, to: 1.05 },
+    bim: { ham: .1, cam: -.35, nhon: 0, ma: .75, song: .8, rong: 1.14, hech: 1, muiY: .0008, moiT: .9, moiD: 1.1, mi: .85, long: 1, cong: 1.3, taiTo: 1.08, venh: 1.8, thuy: .8, to: .98 },
+    duoi: { ham: .2, cam: .5, nhon: .2, ma: -.25, go: .7, song: 1.2, rong: 1.1, hech: -.1, moiT: 1.2, moiD: 1.35, mi: .55, long: 1, cong: .75, gan: -.6, taiTo: 1, venh: 1, to: .92, iris: .96 },
+    dai: { ham: -.6, cam: .35, nhon: .7, ma: .05, song: 1.1, rong: .82, moiT: 1.05, moiD: 1.15, cach: -.0004, mi: 1.1, long: 1.25, cong: 1.15, taiTo: .92, venh: .6 },
+    kim: { ham: -.25, cam: .1, nhon: .3, ma: -.1, go: 1.1, song: 1.6, rong: .88, hech: .5, moiT: .85, moiD: 1.2, cach: .0004, mi: 1.2, long: 1.2, cong: .9, taiTo: 1, venh: 1, dai: 1.03 },
+    /* người lớn */
+    tpt: { ham: .15, cam: 0, nhon: .1, ma: .55, song: 1, rong: 1, hech: .3, moiT: 1.05, moiD: 1.2, mi: 1, long: 1.1, cong: 1.2, net: { mo: 1.06, xech: .3, may: 1, mieng: 1.14 } },
+    chunhiem: { ham: -.65, cam: .4, nhon: .7, ma: -.2, go: .4, song: 1.25, rong: .84, moiT: .95, moiD: 1.1, mi: 1.2, long: 1.3, cong: 1, net: { mo: 1, xech: .1, may: .85, mieng: .98 } },
+    tin: { ham: -.2, cam: .85, nhon: .4, ma: -.8, go: .4, song: 1.4, rong: .9, moiT: .7, moiD: .85, mi: .15, long: .6, cong: .55, gan: .8, chan: .35, taiTo: 1.05, venh: 1.3, net: { mo: .92, xech: .5, may: .95, mayN: .3, mieng: 1.02 } },
+    thuthu: { ham: .55, cam: -.55, nhon: -.4, ma: 1, song: .8, rong: 1.12, moiT: 1.1, moiD: 1.2, mi: .4, long: .8, cong: 1.3, gan: .6, tuoi: .35, net: { mo: .95, xech: -.5, may: .8, mieng: .94 } },
+    tt: { ham: .95, cam: .35, nhon: -.5, ma: -.2, song: 1.15, rong: 1.22, moiT: .85, moiD: 1, mi: .7, long: .6, cong: .4, gan: -1.2, chan: .8, taiTo: 1.08, venh: 1.2, net: { mo: .96, xech: .2, may: 1.3, mayN: .6, mieng: 1.2 } },
+    baove: { ham: 1.25, cam: .15, nhon: -.9, ma: .5, song: 1.2, rong: 1.45, muiY: -.0010, moiT: .7, moiD: 1, mi: .3, long: .5, cong: .35, gan: -1, tuoi: .6, rau: 1, chan: .7, taiTo: 1.18, venh: 1.4, thuy: 1.3, net: { mo: .84, xech: -.6, may: 1.45, mayN: .5, mieng: 1.16 } },
+    banhmi: { ham: .1, cam: .3, nhon: .1, ma: -.35, go: 1.3, song: .95, rong: 1.25, moiT: .8, moiD: .95, mi: .5, long: .7, cong: .9, tuoi: .55, taiTo: 1.05, venh: 1.2, net: { mo: .92, xech: -.3, may: .9, mieng: 1.22 } },
+    cantin: { ham: .9, cam: -.7, nhon: -.7, ma: 1.4, song: .75, rong: 1.3, hech: .4, moiT: 1.25, moiD: 1.4, cach: .0006, mi: .7, long: .8, cong: 1.35, tuoi: .4, net: { mo: .94, xech: -.7, may: .85, mieng: 1.18 } },
+    laocong: { ham: .5, cam: .1, nhon: -.4, ma: 0, go: .7, song: .85, rong: 1.35, moiT: .75, moiD: .9, mi: .2, long: .5, cong: .6, tuoi: .8, taiTo: 1.08, venh: 1.3, thuy: 1.2, net: { mo: .86, xech: -.9, may: .8, mieng: 1.06 } },
+    phuhuynh: { ham: -.2, cam: .15, nhon: .2, ma: .3, song: 1.1, rong: .95, moiT: 1.2, moiD: 1.4, mi: 1.1, long: 1.2, cong: 1.05, tuoi: .15, net: { mo: 1.02, xech: .8, may: 1.1, mieng: 1.04 } },
+    ongba: { ham: .2, cam: .5, nhon: -.1, ma: -1.1, go: 1, song: 1.35, rong: 1.3, muiY: -.0014, moiT: .55, moiD: .7, mi: .4, long: .4, cong: .6, tuoi: 1, rau: 2, taiTo: 1.24, venh: 1.3, thuy: 1.5, net: { mo: .82, xech: -1, may: 1.5, mieng: 1.02 } },
+  };
   const find = (n, id) => KHO[n] && KHO[n].items.find((x) => x[0] === id);
   function norm(look) {
     const v = typeof look === 'string' ? look.slice(0, 80).split('.') : null, o = {};
@@ -139,7 +167,7 @@
   };
   const hopDip = (sk, n, id) => !!sk && (DIP[sk] || []).includes(n + ':' + id);
 
-  const API = { NET, PHONG, daMo, nhiemVu, htXong, vaoPhong, KHO, NGAN, norm, pack, valid, ofName, lookOf, owns, wear, buy, find, DO_MAX, DO_XU, doLeft, doDone, doHop, DIP, hopDip };
+  const API = { NET, GUONG, PHONG, daMo, nhiemVu, htXong, vaoPhong, KHO, NGAN, norm, pack, valid, ofName, lookOf, owns, wear, buy, find, DO_MAX, DO_XU, doLeft, doDone, doHop, DIP, hopDip };
   global.EduArenaBanCore = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

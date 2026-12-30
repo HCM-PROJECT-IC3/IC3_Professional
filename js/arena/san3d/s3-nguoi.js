@@ -23,7 +23,7 @@
     cantin: { toc: 'bob', da: 'b', ao: '#c98c8d', duoi: 'quan', q: '#343f4b', tapde: 1, nu: 1 },
     laocong: { toc: 'duoi', da: 'c', dau: 'non', ao: '#4b7d90', duoi: 'quan', q: '#33302e', cam: 'choi', dai: 1, nu: 1 },
     phuhuynh: { toc: 'duoi', da: 'b', ao: '#bf9c86', duoi: 'quan', q: '#2f3a46', nu: 1, cam: 'bh' },
-    ongba: { toc: 'ngan', da: 'c', bac: 1, ao: '#d9d2c0', duoi: 'quan', q: '#46403a', cam: 'quat', dai: 1 },
+    ongba: { toc: 're', da: 'c', bac: 1, ao: '#d9d2c0', duoi: 'quan', q: '#46403a', cam: 'quat', dai: 1 },
   };
   // xương: tên → [cha, khớp (x, y, z) ở dáng đứng]
   const XUONG = [['hong', -1, 0, .66, 0], ['nguc', 0, 0, .78, 0], ['dau', 1, 0, 1.055, -.004], ['vaiT', 1, .128, .985, -.004], ['khuyuT', 3, .146, .80, -.006], ['vaiP', 1, -.128, .985, -.004], ['khuyuP', 5, -.146, .80, -.006],
@@ -43,7 +43,7 @@
       const mm = docMau(typeof mau === 'function' ? mau(u, v, q) : mau); this.c.push(mm.r, mm.g, mm.b);
       const ww = typeof w === 'number' ? [[w, 1]] : w(q[0], q[1], q[2], u, v); let t = 0; for (const k of ww) t += k[1];
       for (let k = 0; k < 4; k++) { this.si.push(ww[k] ? ww[k][0] : 0); this.sw.push(ww[k] ? ww[k][1] / t : 0); }
-      const uu = o.uv ? o.uv(q) : [0, 0]; this.u.push(uu[0], uu[1]); this.h.push(this.loai);
+      const uu = o.uv ? o.uv(q) : o.uv2 ? o.uv2(u, v) : [0, 9]; this.u.push(uu[0], uu[1]); this.h.push(this.loai);
     }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
       const a = goc + j * cu + i, b = goc + j * cu + (vong ? (i + 1) % nu : i + 1), c = b + cu, d = a + cu;
@@ -101,25 +101,28 @@
   function nguoi(look, o) {
     o = o || {};
     const k = o.lon ? LON[o.lon] || LON.tin : null, lon = !!k, L = k ? { toc: k.toc, da: k.da, mat: k.mat || 'khong', dau: k.dau || 'khong', tay: 'khong', ao: 'lon' } : look;
-    const da = DA[L.da] || DA.b, nu = k ? !!k.nu : NU.includes(L.toc), g = new Luoi(o.net), q = S3.ngau((o.hat || 3) * 131 + 7), toc = k && k.bac ? '#a9a59c' : TOC[L.toc] || TOC.ngan;
+    const da = DA[L.da] || DA.b, sacToc = (m) => { let h = 7; for (const c of [L.toc, L.da, k ? o.lon : ''].join('')) h = (h * 31 + c.charCodeAt(0)) % 997; return k && k.bac || TOC_MAU[L.toc] ? m : tronMau(tronMau(m, '#0c0a0b', .28), h % 2 ? '#0c0a0b' : '#4a3020', (h % 7) / 7 * .34); }, /* tóc đen là chính, mỗi người đen hoặc nâu một chút khác nhau */ nu = k ? !!k.nu : NU.includes(L.toc), g = new Luoi(o.net), q = S3.ngau((o.hat || 3) * 131 + 7), toc = k && k.bac ? '#a9a59c' : sacToc(TOC[L.toc] || TOC.ngan);
     const than = (x, y) => { const t = em(.70, .84, y), v = em(.985, 1.03, y); return [[B.hong, 1 - t], [B.nguc, t]].concat(v > 0 && y > 1.03 ? [[B.dau, v * .25]] : []); };
     const tayW = (s) => { const a = s > 0 ? B.vaiT : B.vaiP, b = a + 1; return (x, y) => { const t = em(.83, .77, y), n = em(.955, 1.02, y) * .45; return [[a, (1 - t) * (1 - n)], [b, t], [B.nguc, n]]; }; };
     const chanW = (s) => { const a = s > 0 ? B.dui1 : B.dui2; return (x, y) => { const t = em(.395, .315, y), f = em(.085, .05, y), h = em(.60, .70, y); return [[a, (1 - t) * (1 - h * .8)], [a + 1, t * (1 - f)], [a + 2, f], [B.hong, h * .8]]; }; };
     const nhan = (m, b) => { const c1 = m, c2 = tronMau(m, '#000000', b || .12); return (u, v) => (Math.sin(u * 41 + v * 23) * Math.sin(v * 31 + u * 7) > .35 ? tronMau(c1, c2, .12) : c1); }; // sắc vải; nếp nhăn do vật liệu vẽ (s3-dau.js)
     const rong = lon ? (nu ? 1.02 : 1.10) : 1;
 
+    /* nét riêng: cùng một người thì ở sân, trong toà nhà, trên ảnh đều một khuôn mặt. Em (o.toi) thay áo không đổi mặt */
+    const E0 = !k && global.EduArenaSan && global.EduArenaSan.emLook ? global.EduArenaSan.emLook() : null, laEm = o.toi || (E0 && ['toc', 'da', 'ao', 'dau'].every((i) => E0[i] === L[i]));
+    const G = S3.Dau.guong(k ? o.lon : L.toc, k ? '' : [L.toc, L.da, laEm ? '' : L.ao, laEm ? '' : L.dau].join('|'), !laEm);
     // đầu, cổ, tai
     const uv = (p) => { const x = p[0], y = p[1] - DY, z = p[2]; return [(z > .012 ? x : x < 0 ? -.097 : .097) / .2 + .5, y / .26 + .5]; }; /* hai bên, sau đầu: lấy mép tranh da, không có vệt nối bên má */
     const mat = new Luoi(o.net);
-    mat.mat(56, 48, true, (u, v) => { const d = huong(u * Math.PI * 2, v * Math.PI), p = matDau(d[0], d[1], d[2], lon); return [p[0], p[1] + DY, p[2] + .006]; }, B.dau, '#ffffff', { uv });
+    mat.mat(64, 58, true, (u, v) => { const a0 = u * Math.PI * 2, p0 = v * Math.PI, d = huong(a0 - .52 * Math.sin(a0), p0 + .16 * Math.sin(p0 * 2)), p = matDau(d[0], d[1], d[2], lon, G); /* ô lưới dồn về mặt trước: mũi, môi có đủ điểm để thành khối */ return [p[0], p[1] + DY, p[2] + .006]; }, B.dau, '#ffffff', { uv });
     g.loai = 1;
     g.ong([[1.11, .037, .040, 0, -.006], [1.06, .036, .038, 0, -.008], [1.02, .046, .043, 0, -.01], [.99, .075, .05, 0, -.01]], 14, (x, y) => [[B.dau, em(1.04, 1.09, y)], [B.nguc, 1 - em(1.04, 1.09, y)]], tronMau(da, '#7a3a26', .10));
-    const TX = lon ? .0800 : .0832, TY = lon ? .014 : .030; /* học sinh: tai từ mày tới chóp mũi */
+    const dT = huong(Math.PI / 2, Math.acos(lon ? -.12 : -.32)), TX = (lon ? .0800 : .0832) * matDau(dT[0], dT[1], dT[2], lon, G)[0] / matDau(dT[0], dT[1], dT[2], lon)[0], TY = lon ? .014 : .030; /* học sinh: tai từ mày tới chóp mũi */
     // tai: vành ngoài, lòng tai lõm, dái tai
     { const LX = [[0, .80, -.004], [.14, .98, .0010], [.24, 1.02, .0044], [.34, .95, .0066], [.43, .84, .0056], [.52, .74, .0038], [.62, .60, .0040], [.70, .50, .0037], [.80, .38, .0030], [.90, .20, .0023], [1, .01, .0020]]; /* mặt cắt từ gốc sau tai ra vành cuộn, xuống rãnh, gờ trong, lòng tai: [v, bán kính, nhô ra] */
       const cat = (v) => { let i = 0; while (i < LX.length - 2 && v > LX[i + 1][0]) i++; const f = em(0, 1, (v - LX[i][0]) / (LX[i + 1][0] - LX[i][0])); return [LX[i][1] + (LX[i + 1][1] - LX[i][1]) * f, LX[i][2] + (LX[i + 1][2] - LX[i][2]) * f]; };
       [-1, 1].forEach((s) => g.mat(26, 20, true, (u, v) => { const a = u * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), [r, x] = cat(v), duoi = em(-.1, -1, c), vo = 1 - duoi * .8; /* dái tai: vành phẳng dần, thuôn nhỏ */
-        const y = c * (c > 0 ? .0245 : .0205) * r - .0022 * em(.45, .9, v), z = sn * .0168 * r * (1 - .10 * duoi) + .0042 * em(.40, .85, v); return [s * (TX + .0014 + x * (x > 0 ? vo * .8 + .2 : 1) + Math.max(0, -z) * .30 * em(1, .1, v) - .0045 * duoi * em(1, .3, v)), DY - TY + y * .985 - z * .17, -.0065 + z * .985 + y * -.17]; }, B.dau, (u, v) => { const c = Math.cos(u * Math.PI * 2), ran = Math.exp(-(((v - .53) / .07) ** 2)), long = em(.60, .97, v); return tronMau(tronMau(da, '#ffd9c4', .10 * Math.exp(-(((v - .33) / .10) ** 2))), '#c04a38', .10 + .26 * ran * em(-.7, .3, c) + .40 * long); }, { lat: s > 0 })); }
+        const y = c * (c > 0 ? .0245 : .0205 * (.7 + .3 * G.thuy)) * r * G.taiTo - .0022 * em(.45, .9, v), z = sn * .0168 * r * G.taiTo * (1 - .10 * duoi * (2 - G.thuy)) + .0042 * em(.40, .85, v); return [s * (TX + .0014 + x * 1.45 * (x > 0 ? vo * .8 + .2 : 1) + Math.max(0, -z) * .30 * G.venh * em(1, .1, v) - .0045 * duoi * em(1, .3, v)), DY - TY + y * .985 - z * .17, -.0065 + z * .985 + y * -.17]; }, B.dau, (u, v) => { const c = Math.cos(u * Math.PI * 2), ran = Math.exp(-(((v - .53) / .07) ** 2)), long = em(.60, .97, v); return tronMau(tronMau(da, '#ffd9c4', .10 * Math.exp(-(((v - .33) / .10) ** 2))), '#a03c2c', .08 + .40 * ran * em(-.7, .3, c) + .55 * long); }, { lat: s > 0 })); }
     g.loai = 0;
 
     // tay: da trần phần dưới ống tay
@@ -275,7 +278,7 @@
 
     // ── Tóc (s3-dau.js) ──
     const M = DY, rad = Math.PI / 180, dk = L.dau;
-    const treo = S3.Dau.toc(g, L, { B, mau: toc, lon, hat: o.hat, non: ['luoi', 'tai', 'non', 'bh', 'ketbv', 'len', 'lencn', 'noel', 'phuthuy'].includes(dk) });
+    const treo = S3.Dau.toc(g, L, { B, G, mau: toc, lon, hat: o.hat, non: ['luoi', 'tai', 'non', 'bh', 'ketbv', 'len', 'lencn', 'noel', 'phuthuy'].includes(dk) });
 
     // ── Kính, đồ đội đầu ──
     if (L.mat !== 'khong') { g.loai = 3; /* chất 3: gọng kính, không có viền mực (s3-dau.js vlVien) */ const GX = lon ? .0345 : .0385, GR = lon ? .0235 : .0265, GY = M + (lon ? -.006 : -.0225); const tim = L.mat === 'tim', m = L.mat === 'ram' ? '#15110f' : tim ? '#c8325c' : '#2b2a2e', TIM = tim ? (() => { const h = new T.Shape(); h.moveTo(0, -.024); h.bezierCurveTo(-.034, -.002, -.024, .026, 0, .011); h.bezierCurveTo(.024, .026, .034, -.002, 0, -.024); return h; })() : null; [-1, 1].forEach((s) => { if (tim) g.hinh(new T.ShapeGeometry(TIM, 10), S3.mt(s * GX, GY + .002, .1022, 0, s * .20), B.dau, '#e0577a'); else g.hinh(new T.TorusGeometry(GR, .0019, 8, 30), S3.mt(s * GX, GY, .1015, 0, s * .20), B.dau, m); if (L.mat === 'ram') g.hinh(new T.CircleGeometry(GR - .0005, 22), S3.mt(s * GX, GY, .1012, 0, s * .20), B.dau, '#17191d'); const a = new T.Vector3(s * (GX + GR - .0005), GY + .005, lon ? .0965 : .0935), b = new T.Vector3(s * (lon ? .086 : .081), GY + .004, .002), d = b.clone().sub(a), h = d.length(); g.hinh(new T.CylinderGeometry(.0014, .0014, h, 5), new T.Matrix4().compose(a.add(b).multiplyScalar(.5), new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()), new T.Vector3(1, 1, 1)), B.dau, m); }); g.hinh(new T.CylinderGeometry(.0016, .0016, (GX - GR) * 2 + .002, 6), S3.mt(0, GY + .004, .1055, 0, 0, Math.PI / 2), B.dau, m); g.loai = 0; }
@@ -336,7 +339,7 @@
       ['T', 'P', 'S'].forEach((n) => { const d = treo.diem[n] || [0, 1.06, 0, .95]; dat('toc' + n + '1', treo.cha, d); const c = B['toc' + n + '1'], p = xs[c].userData.p, b = new T.Bone(), y2 = ha(treoDau ? 1.055 + (d[3] - 1.055) * dauNho + NK : d[3]); b.position.set(0, y2 - p[1], 0); xs[c + 1] = b; xs[c].add(b); });
       dat('khan', 'nguc', [0, 1.004, .07]); dat('vay', 'hong', [0, .74, 0]); }
     goc.updateMatrixWorld(true);
-    const rieng = lon ? { may: 1, mieng: 1.08 } : (global.EduArenaBanCore && global.EduArenaBanCore.NET[L.toc]) || {}, khung = new T.Skeleton(xs), tx2 = veMat(da, { lon, nu, net: lon ? null : rieng, mai: lon ? 0 : ['luoi', 'tai', 'non', 'bh', 'ketbv', 'len', 'lencn', 'noel', 'phuthuy'].includes(dk) ? .016 : S3.Dau.MAI[L.toc] || .02, hat: (o.hat || 1) + 11, bac: k && k.bac, gia: k && k.bac }), mat2 = S3.Dau.doiMat(da, { lon, nu, net: rieng, bac: k && k.bac, hat: o.hat || 1, trong: TOC_MAU[L.toc] || (A === 'congnghe' ? 4 : 0), sup: lon ? 0 : A === 'congnghe' || dk === 'lencn' ? .07 : 0 }); toiGoc(g);
+    const rieng0 = lon ? G.net || { may: 1, mieng: 1.08 } : (global.EduArenaBanCore && global.EduArenaBanCore.NET[G.goc || L.toc]) || {}, xe = G.xe || 0, rieng = lon ? rieng0 : Object.assign({}, rieng0, { mo: (1 + ((rieng0.mo || 1) - 1) * 1.8) * (1 - .05 * Math.abs(xe)), xech: (rieng0.xech || 0) * 1.5 + .4 * xe, may: (rieng0.may || 1) * (1 + .12 * xe) }), khung = new T.Skeleton(xs), tx2 = veMat(da, { lon, nu, G, net: lon ? null : rieng, mai: lon ? 0 : ['luoi', 'tai', 'non', 'bh', 'ketbv', 'len', 'lencn', 'noel', 'phuthuy'].includes(dk) ? .016 : S3.Dau.MAI[L.toc] || .02, hat: (o.hat || 1) + 11, bac: k && k.bac, gia: k && k.bac }), mat2 = S3.Dau.doiMat(da, { lon, nu, G, net: rieng, bac: k && k.bac, hat: o.hat || 1, trong: TOC_MAU[L.toc] || (A === 'congnghe' ? 4 : 0), sup: lon ? 0 : A === 'congnghe' || dk === 'lencn' ? .07 : 0 }); toiGoc(g);
     { const e = new T.Group(); e.position.z = .004; e.scale.setScalar(dauNho); mat2.goc.position.y -= XUONG[B.dau][3]; e.add(mat2.goc); xs[B.dau].add(e); }
     const than3 = new T.SkinnedMesh(g.geo(), S3.Dau.vlNguoi()), mat3 = new T.SkinnedMesh(mat.geo(), S3.Dau.vlMat(tx2));
     [than3, mat3].forEach((m) => { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; goc.add(m); m.bind(khung, new T.Matrix4()); });

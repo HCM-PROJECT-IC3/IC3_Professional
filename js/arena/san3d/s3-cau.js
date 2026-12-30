@@ -60,9 +60,9 @@
         const d2 = new T.PointLight('#ffe9c4', 52, 17, 1.6); d2.position.set(x + s * .5, 4.3, z); nhom.add(d2);
       });
     } },
-    bien: { la: 1, canh: () => ({ buoi: 'chieu', troi: 'nang' }), dung({ lo, nhom, L }) {
+    bien: { la: 1, canh: () => ({ buoi: 'chieu', troi: 'nang' }), dung(F) { const { lo, nhom, L } = F;
       const b = new T.PlaneGeometry(90, 50, 90, 50); b.rotateX(-PI / 2); b.translate(0, 0, 11); const p = b.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), xa = Math.max(0, Math.abs(z) - D - 1) + Math.max(0, Math.abs(x) - R - 1); p.setY(i, z < -8 ? -.02 + (z + 8) * .06 : -.02 + Math.min(1, xa) * .05 * Math.sin(x * 1.7 + z) * Math.sin(z * 1.3)); } b.computeVertexNormals(); lo.hinh('dat', b, null, '#dfc08c');
-      const nuoc = S3.phu(new T.MeshStandardMaterial({ color: '#2b7f8f', roughness: .16, envMapIntensity: 1.3 }), ''), w = new T.Mesh(new T.PlaneGeometry(900, 420), nuoc); w.rotation.x = -PI / 2; w.position.set(0, -.22, -221); nhom.add(w);
+      F.nuoc = S3.nuoc(L, { rong: 900, dai: 420, song: 2.6, nong: '#3f9a9c', sau: '#17596b', xa: .0032, soi: 768 }); F.nuoc.hinh.position.set(0, -.22, -221); nhom.add(F.nuoc.hinh);
       for (let k = 0; k < 3; k++) { const q = [], ix = [], z0 = -11.4 - k * 1.6; for (let i = 0; i <= 160; i++) { const x = -60 + i * .75, z = z0 + .35 * Math.sin(x * .4 + k * 2) + .12 * Math.sin(x * 1.7); q.push(x, -.20, z, x, -.20, z - .14 - .16 * Math.abs(Math.sin(x * .8 + k))); if (i < 160) { const a = i * 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q, 3)); g.setIndex(ix); nhom.add(new T.Mesh(g, new T.MeshBasicMaterial({ color: '#f3efe2', transparent: true, opacity: .7, side: T.DoubleSide }))); }
       doi(nhom, L, -330, 52, '#6d7f86', .40, 5, 1); doi(nhom, L, -210, 30, '#4d6a62', .66, 9, 1);
       S3.boLa(); [[-7.4, -5, 4.2, 1], [-9.6, -1.5, 5.2, 2], [7.8, -6, 4.8, 3], [10.2, -2.4, 4.0, 4], [-12.5, -7, 5.4, 5], [13, -7.2, 5, 6]].forEach(([x, z, h, s]) => S3.cau(lo, x, z, h, s + 50));
@@ -106,9 +106,9 @@
     const k = o.khung, cv = document.createElement('canvas'); cv.className = 'cl-3d'; cv.setAttribute('aria-hidden', 'true');
     const ren = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.toneMapping = T.ACESFilmicToneMapping; ren.outputColorSpace = T.SRGBColorSpace;
-    const S = SAN[o.san] || SAN.nha, c = S.canh(o.canh), L = S3.sang(c); S3.demNay = !!L.dem;
+    const S = SAN[o.san] || SAN.nha, c = S.canh(o.canh), L = S3.sang(c); await S3.napTroi(c); S3.demNay = !!L.dem;
     const sc = new T.Scene(), troi = S3.troi(ren, L), nhom = new T.Group(), lo = new S3.Lo(), co = []; sc.background = troi.nen; sc.environment = troi.env; sc.environmentIntensity = L.moi * (S.trongNha ? .9 : 1); sc.fog = new T.FogExp2(L.suong, S.trongNha ? .002 : L.mu * .8); sc.add(nhom);
-    S.dung({ lo, nhom, L, c, co }); luoi(nhom, lo); lo.xong(nhom); if (S.la) S3.xongLa(nhom, c.mua || 'he');
+    const F0 = { lo, nhom, L, c, co }; S.dung(F0); const nuocB = F0.nuoc; let khe = null; luoi(nhom, lo); lo.xong(nhom); if (S.la) S3.xongLa(nhom, c.mua || 'he');
     const mt = new T.DirectionalLight(S.trongNha ? '#fff1d8' : L.nang, S.trongNha ? 2.3 : L.dem ? 1.1 : L.luc); mt.castShadow = true; mt.shadow.mapSize.set(1536, 1536); Object.assign(mt.shadow.camera, { left: -7.5, right: 7.5, top: 8, bottom: -8, near: .5, far: 40 }); mt.shadow.bias = -.0004; mt.shadow.normalBias = .03; mt.shadow.radius = 2;
     if (S.trongNha) mt.position.set(-3.4, 11, 4); else mt.position.copy(L.huong).multiplyScalar(20);
     sc.add(mt, mt.target, new T.HemisphereLight(L.troi, S.trongNha ? '#a58a66' : L.dat, L.dem ? 1.6 : S.trongNha ? 1.35 : 1)); S3.chung.uUot.value = 0;
@@ -174,10 +174,10 @@
       const r = P.roi; roi.visible = roi2.visible = !!r; if (r) { roi.position.set(r.x, .026, r.z); roi2.position.set(r.x, .027, r.z); roi2.scale.setScalar(1 + kep(r.t, 0, 1.6) * 1.7); const m = r.ngoai ? '#e9eef0' : '#ffd95a'; mau(roi.material, m); mau(roi2.material, m); }
       const v = P.vong; trongV.visible = ngoaiV.visible = !!v; if (v) { trongV.position.set(P.em.x, .030, P.em.z); ngoaiV.position.set(P.em.x, .032, P.em.z); ngoaiV.scale.setScalar(Math.max(.72, 1 + v.con * 2.1)); mau(ngoaiV.material, v.chat === 'dep' ? '#ffcf3a' : v.chat === 'tot' ? '#9fe0b4' : '#ffffff'); mau(trongV.material, v.chat === 'dep' ? '#ffcf3a' : '#ffffff'); }
       noT += dt; const u = noT / .26; tia.forEach((m, i) => { m.visible = u < 1 && !o.yen; if (!m.visible) return; const a = i * PI / 5, d = (.12 + .42 * u) * noM; m.position.set(noP.x + Math.cos(a) * d, noP.y + Math.sin(a) * d, noP.z); m.rotation.set(0, 0, a - PI / 2); m.scale.set(noM, noM * (1 - u * .6), 1); m.material.opacity = (1 - u) * .95; });
-      mayQuay(dt, P); ren.toneMappingExposure = L.phoi; ren.render(sc, cam);
+      mayQuay(dt, P); ren.toneMappingExposure = L.phoi; if (nuocB) { nuocB.khung(dt); if (S3.dep()) nuocB.soi(ren, sc, cam, 2); else nuocB.thoiSoi(); } ren.render(sc, cam); S3.chinhMau(ren.domElement, S3.dep()); if (S3.dep()) { if (!khe) khe = S3.khe(ren); khe.ve(sc, cam); }
     };
     V.thongTin = () => ({ tam: ren.info.render.triangles, goi: ren.info.render.calls, muc: V.muc });
-    V.bo = () => { if (bo) return; bo = true; Object.values(nguoi).concat(xem).forEach((n) => n.bo()); sc.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && m.material.map.isCanvasTexture && !m.material.alphaTest) m.material.map.dispose(); }); mt.shadow.dispose(); troi.bo(); ren.dispose(); const e = ren.getContext().getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.remove(); };
+    V.bo = () => { if (bo) return; bo = true; Object.values(nguoi).concat(xem).forEach((n) => n.bo()); sc.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && m.material.map.isCanvasTexture && !m.material.alphaTest) m.material.map.dispose(); }); mt.shadow.dispose(); troi.bo(); if (khe) khe.bo(); if (nuocB) nuocB.bo(); ren.dispose(); const e = ren.getContext().getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.remove(); };
     V.co(); await Promise.all(S3.cho); await S3.dichSan(ren, sc, cam);
     return V;
   };

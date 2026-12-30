@@ -22,17 +22,30 @@
   const MX = .0335, MY = -.004, HAM = .17, HMU = 2.5, CAM = .092, RM = .0870; // HAM, HMU, CAM: độ thon má, cằm học sinh (26/12, lần 2: mặt người thật, má bầu, cằm tròn nhỏ) // mắt: lệch ngang, độ cao so với tâm đầu, bán kính
 
   // ── Hộp sọ: trán tròn, má phính, cằm nhỏ, mũi tẹt nhẹ, hốc mắt ôm lấy nhãn cầu ──
-  function matDau(x, y, z, lon) {
-    const d = Math.max(0, -y), ham = lon ? 1 - .27 * Math.pow(d, 2.1) : 1 - HAM * Math.pow(d, HMU) + .045 * Math.sin(Math.min(1, d * 1.25) * PI); /* học sinh (26/12/2026): mặt anime thon, cằm nhọn V-line */
-    let X = (lon ? .0815 : RM * (y > 0 ? 1 + .085 * Math.sin(y * PI) : 1)) * x * ham, Y = (y > 0 ? .112 : lon ? .114 : CAM) * y, Z = .093 * (lon || z < 0 ? z : Math.pow(z, .80)) * (z < 0 ? 1.05 : 1 - .10 * d * d); /* học sinh: mặt trước gần phẳng ngang hai mắt, quặt nhanh ở thái dương: quay nghiêng mắt bên kia không bị bẹp */
+  /* Bộ nét riêng của từng người (31/12/2026). Hình mặt: ham hàm bạnh / thon, cam cằm dài, nhon cằm nhọn, ma má bầu / hóp, go gò má. Mũi: song sống mũi cao, rong cánh mũi, hech chóp hếch, muiY cao thấp.
+     Môi: moiT, moiD độ dày trên dưới. Mắt: cach hai mắt xa nhau (m), dai mắt dài, iris tròng to, mi 0 một mí .. 1 hai mí rõ, long mi dài. Mày: cong, gan (âm: hai mày gần nhau). Tai: taiTo, venh, thuy dái tai.
+     net: nét cử động như NET của arena-ban-core.js (người lớn). tuoi 0..1: nếp nhăn, bọng mắt. rau: 1 ria, 2 ria và chòm cằm. chan: chân râu cạo. */
+  const MAC = { ham: 0, cam: 0, nhon: 0, ma: 0, go: 0, song: 1, rong: 1, hech: 0, muiY: 0, moiT: 1, moiD: 1, cach: 0, dai: 1, to: 1, iris: 1, mi: .8, long: 1, cong: 1, gan: 0, taiTo: 1, venh: 1, thuy: 1, tuoi: 0, rau: 0, chan: 0 };
+  const GUONG = (global.EduArenaBanCore || {}).GUONG || {}; /* bảng khuôn mặt: arena-ban-core.js, bản tranh dùng chung */
+  /** Nét riêng = nét của kiểu tóc (hoặc của thầy cô) + chút xê dịch theo người (khoa: chuỗi bất kỳ, cùng người thì cùng chuỗi). */
+  function guong(ten, khoa, ban) {
+    const g = Object.assign({}, MAC, GUONG[ten]); if (!khoa) return g; let h = 2166136261; for (const c of String(khoa)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const q = S3.ngau((h >>> 0) % 99991 + 3), le = (b) => (q() * 2 - 1) * b; q(); q();
+    /* bạn học: khung mặt mượn của một kiểu khác, nên cùng kiểu tóc vẫn hai khuôn mặt */
+    if (ban) { const nam = ['dinh', 'ngan', 're', 'xoan', 'khoi'], bo = nam.includes(ten) ? nam : ['bob', 'bim', 'duoi', 'dai', 'kim']; let z = h ^ (h >>> 16); z = Math.imul(z, 0x45d9f3b); z = Math.imul(z ^ (z >>> 15), 0x2c1b3c6d); z ^= z >>> 14; g.goc = bo[(z >>> 0) % 5]; /* trộn kỹ để năm khung mặt chia đều */ const h2 = Object.assign({}, MAC, GUONG[g.goc]); for (const k in MAC) g[k] += (h2[k] - g[k]) * .72; }
+    [['ham', .75], ['cam', .55], ['nhon', .6], ['ma', .8], ['go', .6], ['song', .35], ['rong', .24], ['hech', .6], ['muiY', .0012], ['moiT', .35], ['moiD', .35], ['cach', .0009], ['to', .075], ['iris', .03], ['mi', .35], ['long', .2], ['cong', .25], ['gan', .8], ['taiTo', .08], ['venh', .4], ['thuy', .25]].forEach(([k, b]) => { g[k] += le(b); });
+    g.mi = Math.max(0, Math.min(1.25, g.mi)); g.cam = Math.max(-.6, g.cam); g.lat = q() < .5; g.xe = le(1); g.trong = Math.floor(q() * 4); return g;
+  }
+  function matDau(x, y, z, lon, G) {
+    G = G || MAC; const d = Math.max(0, -y), ham = lon ? 1 - .27 * Math.pow(d, 2.1) : 1 - HAM * Math.pow(d, HMU) + .045 * Math.sin(Math.min(1, d * 1.25) * PI); /* học sinh (26/12/2026): mặt anime thon, cằm nhọn V-line */
+    let X = (lon ? .0815 : RM * (y > 0 ? 1 + .085 * Math.sin(y * PI) : 1)) * x * ham, Y = (y > 0 ? .112 : lon ? .114 : CAM) * y, Z = .093 * (lon || z < 0 ? z : Math.pow(z, .80)) * (z < 0 ? 1.05 : 1 - .10 * d * d); const dH = z > -.3 ? em(-.3, .2, z) : 0; if (d > 0 && dH) { X *= 1 + dH * (.125 * G.ham * Math.exp(-(((d - .70) / .24) ** 2)) + .080 * G.ma * Math.exp(-(((d - .48) / .20) ** 2)) + .040 * G.go * Math.exp(-(((d - .26) / .14) ** 2)) - .15 * G.nhon * em(.70, 1, d)); Y *= 1 + .125 * G.cam * em(.35, 1, d); } const yC = .085 * .125 * G.cam, muiY = G.muiY, sr = G.rong; /* học sinh: mặt trước gần phẳng ngang hai mắt, quặt nhanh ở thái dương: quay nghiêng mắt bên kia không bị bẹp */
     if (z > 0) {
       const f = em(.12, .6, z);
-      if (lon) Z += f * (.0112 * gs(X, Y, 0, -.030, .0088, .0085) + .0029 * (gs(X, Y, .0085, -.033, .005, .005) + gs(X, Y, -.0085, -.033, .005, .005)) + .0040 * gs(X, Y, 0, -.012, .0075, .020) /* mũi, cánh mũi, sống mũi */
+      if (lon) Z += f * ((.0112 + .0016 * (G.song - 1)) * gs(X, Y, 0, -.030 + muiY + .0012 * G.hech, .0080 * (.5 + .5 * sr), .0085) + .0036 * sr * (gs(X, Y, .0088 * sr, -.0335 + muiY, .0048, .0048) + gs(X, Y, -.0088 * sr, -.0335 + muiY, .0048, .0048)) + .0050 * G.song * gs(X, Y, 0, -.012, .0066, .020) /* mũi, cánh mũi, sống mũi */
         - .0030 * (gs(X, Y, MX, MY, .0172, .0150) + gs(X, Y, -MX, MY, .0172, .0150)) + .0030 * (gs(X, Y, .034, .026, .020, .008) + gs(X, Y, -.034, .026, .020, .008)) /* hốc mắt, gờ mày */
-        + .0012 * (gs(X, Y, .043, -.036, .018, .016) + gs(X, Y, -.043, -.036, .018, .016)) + .35 * (.0042 * gs(X, Y, 0, -.0545, .015, .0045) + .0040 * gs(X, Y, 0, -.0630, .012, .0045) - .0022 * gs(X, Y, 0, -.0588, .020, .0018))
-        - .0022 * gs(X, Y, 0, -.071, .016, .005) + .0072 * gs(X, Y, 0, -.085, .017, .012));
-      else Z += f * (.0095 * gs(X, Y, 0, -.0440, .0070, .0070) + .0030 * gs(X, Y, 0, -.030, .0065, .015) /* mũi nhỏ hếch, sống mũi: chỉ thấy khi nhìn nghiêng */
-        + .0020 * (gs(X, Y, .043, -.050, .018, .016) + gs(X, Y, -.043, -.050, .018, .016)) + .0018 * gs(X, Y, 0, -.0650, .012, .005) - .0014 * gs(X, Y, 0, -.0750, .014, .005) + .0040 * gs(X, Y, 0, -.0840, .014, .009)); /* má, môi, rãnh cằm, chóp cằm */
+        + .0012 * (gs(X, Y, .043, -.036, .018, .016) + gs(X, Y, -.043, -.036, .018, .016)) + .62 * (.0042 * G.moiT * gs(X, Y, 0, -.0548, .014, .0040) + .0044 * G.moiD * gs(X, Y, 0, -.0632, .0115, .0042) - .0026 * gs(X, Y, 0, -.0590, .020, .0017)) + .0022 * G.go * (gs(X, Y, .050, -.026, .014, .010) + gs(X, Y, -.050, -.026, .014, .010)) + .0026 * G.ma * (gs(X, Y, .040, -.050, .018, .016) + gs(X, Y, -.040, -.050, .018, .016))
+        - .0022 * gs(X, Y, 0, -.071, .016, .005) + .0072 * gs(X, Y, 0, -.085 - yC, .017, .012));
+      else Z += f * ((.0128 + .0022 * (G.song - 1)) * gs(X, Y, 0, -.0436 + muiY + .0014 * G.hech, .0066 * (.45 + .55 * sr), .0066) + .0030 * sr * (gs(X, Y, .0080 * sr, -.0462 + muiY, .0042, .0042) + gs(X, Y, -.0080 * sr, -.0462 + muiY, .0042, .0042)) + .0056 * G.song * gs(X, Y, 0, -.028, .0056, .017) - .0028 * (gs(X, Y, .0360, -.0240, .017, .013) + gs(X, Y, -.0360, -.0240, .017, .013)) + .0015 * (gs(X, Y, .038, .004, .020, .008) + gs(X, Y, -.038, .004, .020, .008)) /* mũi nhỏ hếch, sống mũi: chỉ thấy khi nhìn nghiêng */
+        + (.0020 + .0024 * G.ma) * (gs(X, Y, .043, -.050, .018, .016) + gs(X, Y, -.043, -.050, .018, .016)) + .0018 * G.go * (gs(X, Y, .052, -.040, .013, .010) + gs(X, Y, -.052, -.040, .013, .010)) + .0017 * G.moiT * gs(X, Y, 0, -.0622, .0125, .0034) + .0022 * G.moiD * gs(X, Y, 0, -.0698, .0110, .0038) - .0011 * gs(X, Y, 0, -.0660, .016, .0014) - .0016 * gs(X, Y, 0, -.0762, .014, .0040) + .0042 * gs(X, Y, 0, -.0845 - yC, .014, .009)); /* má, môi, rãnh cằm, chóp cằm */
     }
     return [X, Y, Z];
   }
@@ -44,6 +57,11 @@
     const px = (x) => W / 2 + x / .2 * W, py = (y) => W / 2 - y / .26 * W;
     g.fillStyle = da; g.fillRect(0, 0, W, W);
     const vet = (x, y, rx, ry, m, a) => { g.save(); g.translate(px(x), py(y)); g.scale(rx / .2 * W, ry / .26 * W); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, m); r.addColorStop(.5, m + '80'); r.addColorStop(1, m + '00'); g.globalAlpha = a; g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); };
+    const Gm = o.G || MAC, Km = KIEU_MAT[(o.lon ? 'lon' : '') + (o.nu ? 'nu' : 'nam')], mY = Km.muy + Gm.muiY; Gm.tuoi = Math.max(0, Gm.tuoi);
+    /* sắc da không phẳng lì: đốm đậm nhạt rất nhẹ */ for (let i = 0; i < 420; i++) { const x = (q() - .5) * .19, y = (q() - .5) * .24, r = .0012 + q() * .0042; vet(x, y, r, r * 1.2, q() < .55 ? hong : q() < .5 ? toi : sang, .05 + q() * .07); }
+    [-1, 1].forEach((s) => { vet(s * .0095 * Gm.rong, mY + .010, .0048, .016, toi, .13 + .05 * Gm.song); vet(s * .0118 * Gm.rong, mY - .001, .0042, .0058, toi, .20); /* sườn mũi, cánh mũi */ vet(s * (Km.ex - .012), Km.ey + .015, .012, .007, toi, .14); vet(s * Km.ex, Km.ey - .0185, .017, .0050, toi, .12 + .26 * Gm.tuoi); /* hốc mắt, dưới mắt */ vet(s * .030, Km.my + .001, .005, .006, toi, .13); });
+    vet(0, mY - .0085, .012 * Gm.rong, .0040, toi, .24); vet(0, (mY + Km.my) / 2 - .001, .0032, .0060, toi, .13); vet(0, Km.my - .0118, .013, .0036, toi, .20); vet(0, mY + .017, .0036, .018, sang, .22 * Gm.song); vet(0, mY + .003, .0050, .0045, sang, .22);
+    if (Gm.chan) { g.save(); for (let i = 0; i < 2600; i++) { const x = (q() - .5) * .17, y = -.036 - q() * .085, h = Math.min(1, Math.max(0, (-y - .040 + Math.abs(x) * .22) / .022)); if (Math.abs(x) < .021 && y > Km.my - .012 && y < Km.my + .004) continue; if (Math.abs(x) > .030 && y > -.046) continue; g.globalAlpha = .30 * Gm.chan * h * (.4 + .6 * q()); g.fillStyle = tronMau(da, '#26303a', .75); g.fillRect(px(x), py(y), 1.5, 2.1); } g.restore(); } /* chân râu cạo */
     if (o.lon) {
       vet(0, .058, .058, .036, sang, .45); vet(0, -.012, .007, .024, sang, .35); vet(0, -.084, .020, .014, sang, .25);
       [-1, 1].forEach((s) => { vet(s * .050, -.036, .030, .022, hong, .26); vet(s * .078, -.02, .018, .07, toi, .20); vet(s * .024, -.057, .006, .008, toi, .16); });
@@ -56,7 +74,7 @@
       if (o.mai) { g.save(); g.globalAlpha = .55; g.fillStyle = tronMau(da, '#c8654e', .40); g.beginPath(); g.moveTo(px(-.1), py(.13)); g.lineTo(px(-.1), py(o.mai)); for (let i = 0; i <= 12; i++) { const x = -.078 + i * .013; g.quadraticCurveTo(px(x - .0065), py(o.mai - .007 + .003 * Math.sin(i * 2.1)), px(x), py(o.mai + .003 * Math.sin(i * 1.7))); } g.lineTo(px(.1), py(.13)); g.closePath(); g.fill(); g.restore(); }
     }
     g.globalAlpha = 1; g.lineCap = 'round';
-    if (o.gia) { g.globalAlpha = .40; g.strokeStyle = toi; g.lineWidth = 2.6; [-1, 1].forEach((s) => { g.beginPath(); g.moveTo(px(s * .018), py(-.034)); g.quadraticCurveTo(px(s * .034), py(-.050), px(s * .031), py(-.068)); g.stroke(); [0, 1, 2].forEach((k) => { g.beginPath(); g.moveTo(px(s * .058), py(MY + .006 - k * .005)); g.lineTo(px(s * .067), py(MY + .012 - k * .010)); g.stroke(); }); }); [.058, .068].forEach((y) => { g.beginPath(); g.moveTo(px(-.036), py(y)); g.quadraticCurveTo(px(0), py(y + .004), px(.036), py(y)); g.stroke(); }); g.globalAlpha = 1; }
+    if (Gm.tuoi > .3) { g.globalAlpha = .46 * Gm.tuoi; g.strokeStyle = toi; g.lineWidth = 2.6; [-1, 1].forEach((s) => { g.beginPath(); g.moveTo(px(s * .018), py(-.034)); g.quadraticCurveTo(px(s * .034), py(-.050), px(s * .031), py(-.068)); g.stroke(); [0, 1, 2].forEach((k) => { g.beginPath(); g.moveTo(px(s * .058), py(MY + .006 - k * .005)); g.lineTo(px(s * .067), py(MY + .012 - k * .010)); g.stroke(); }); }); [.058, .068].forEach((y) => { g.beginPath(); g.moveTo(px(-.036), py(y)); g.quadraticCurveTo(px(0), py(y + .004), px(.036), py(y)); g.stroke(); }); g.globalAlpha = 1; }
     g.globalAlpha = 1;
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
   }
@@ -70,12 +88,16 @@
     lonnam: { ex: .0365, ey: -.0085, co: .00103, cao: .80, mi: .66, canh: .1, may: 2.7, mayY: .5, my: -.0590, mw: .0160, muy: -.0335 },
   };
   /* màu tròng: dưới mí, giữa, đáy hứng sáng. Nâu là chính, mỗi bạn hơi khác nhau */
-  const TRONG = [['#3a1f16', '#7a452a', '#cf8b52'], ['#2e1c18', '#653a2a', '#b87a52'], ['#33231a', '#6f4f2c', '#c79f5c'], ['#2a2026', '#574049', '#a9838a'], ['#143052', '#2c78bd', '#9bdcf6'], ['#123a3a', '#2b8a82', '#a4e6d2']]; /* hai màu cuối: xanh dương, xanh ngọc cho kiểu tóc và bộ đồ phố */
+  const TRONG = [['#1f110b', '#4a2918', '#8a5530'], ['#160d0a', '#371f15', '#6b4229'], ['#22150c', '#523318', '#8f6533'], ['#120d0c', '#2c1e1a', '#5c4234'], ['#16304a', '#36719f', '#9ccbe0'], ['#173634', '#35807a', '#a3d3c4']]; /* hai màu cuối: xanh dương, xanh ngọc cho kiểu tóc và bộ đồ phố */
   const NET_MAT = `
-    uniform vec4 uNet, uKa, uKb, uKc, uRa, uRb; uniform vec3 uLiec, uT1, uT2, uT3, uMoi, uMay; varying vec2 vM; varying vec3 vNh;
+    uniform vec4 uNet, uKa, uKb, uKc, uRa, uRb, uRc, uRd, uRe; uniform vec3 uLiec, uT1, uT2, uT3, uMoi, uMay; varying vec2 vM; varying vec3 vNh;
     float px1; float phu(float d){ return clamp(.5-d/px1,0.,1.); }
     float bd(vec2 p, vec2 c){ float k=length(p/c); return k<.01?-min(c.x,c.y):k*(k-1.)/length(p/(c*c)); }
     void de(inout vec4 o, vec3 c, float a){ float r=a+o.a*(1.-a); o.rgb=r>0.?(c*a+o.rgb*o.a*(1.-a))/r:c; o.a=r; }
+    float nh(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+    float ns(float x, float s){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(nh(vec2(i,s)),nh(vec2(i+1.,s)),f); }
+    float nv(float x, float m, float s){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(nh(vec2(mod(i,m),s)),nh(vec2(mod(i+1.,m),s)),f); } /* nhiễu quấn vòng, cho vân tròng mắt */
+    /* uRc: mí, dài mi, -, mày cong. uRd: rộng mũi, môi trên, môi dưới. uRe: mày gần/xa, tuổi, râu */
     /* uNet: nhắm, mắt cười, vui, há miệng. p: đơn vị nét vẽ, gốc ở giữa tròng, x về phía khoé ngoài */
     void veMat(inout vec4 o, vec2 p, float ben, vec2 ng){
       float nham=uNet.x, xx=p.x*p.x, cao=uKa.w, lon=uKc.w, xa=smoothstep(.35,.80,-ben*ng.x), soft=max(.35,.7*px1);
@@ -84,52 +106,59 @@
       float ho=max(max(p.y-tren,duoi-p.y),max(-14.8-p.x,p.x-19.7)), mo=phu(ho)*smoothstep(1.,.86,nham);
       if(mo>0.){
         float vanh=1.6*cao-.0095*xx-12.*nham;
-        vec3 c=mix(vec3(.985,.985,.990),vec3(.780,.750,.790),smoothstep(-soft,soft,p.y-vanh)); /* lòng trắng, bóng mí đổ xuống */
+        vec3 c=mix(vec3(.955,.945,.940),vec3(.74,.70,.72),smoothstep(-2.6,3.0,p.y-vanh)); c=mix(c,vec3(.86,.66,.62),.30*smoothstep(11.,19.5,p.x)+.22*smoothstep(-6.,-12.,p.x)); c=mix(c,vec3(.83,.50,.47),.85*smoothstep(-11.2,-13.0,p.x)); c+=vec3(.10)*phu(abs(p.y-duoi-1.1)-.45); /* khoé trong hồng, hai góc ửng, viền ướt mí dưới */ /* lòng trắng, bóng mí đổ xuống */
         vec2 s=vec2((p.x-1.9)*ben,p.y)-uLiec.xy, /* tròng đặt giữa kẽ mắt: hai mắt nhìn thẳng, không chụm vào mũi */ sau=s-ng*vec2(1.1,.9), mat=sau-ng*vec2(3.2,2.4); /* tròng nằm sau giác mạc nên trôi theo người xem, đốm sáng trôi ngược lại */
         vec2 co=vec2(10.2,12.4*mix(1.,.90,lon))*uKb.w; float vien=bd(sau-vec2(0.,1.2),co), trong_=phu(vien), sx=sau.x*sau.x;
         vec3 i=mix(uT2*.86,uT1,smoothstep(0.,8.,sau.y)); i=mix(i,uT2*1.10,smoothstep(-soft-.6,soft+.6,.1-.018*sx-sau.y)); i=mix(i,uT3,smoothstep(-soft-.8,soft+.8,-4.0-.010*sx-sau.y));
         i=mix(i,mix(uT3,vec3(1.,.93,.80),.45),.8*smoothstep(soft+.5,-soft-.5,max(abs(sau.x+ng.x*2.4)-3.2-.45*(-7.4-sau.y),sau.y+7.4)));
-        i=mix(i,uT1*.62,smoothstep(-2.0,-.8,vien)); i=mix(i,uT1*.34,smoothstep(soft,-soft,bd(sau+vec2(0.,.4),vec2(3.3,4.2)*uKb.w)));
+        { /* vân tròng toả từ con ngươi, hai lớp dày mảnh */ float g0=atan(sau.y,sau.x)/6.28318+.5, rr=length(sau/co), ro=smoothstep(1.1,.35,px1); float v1=nv(g0*46.+rr*1.2,46.,1.), v2=nv(g0*96.-rr*.8,96.,7.); i*=mix(1.,.58+.62*v1+.26*v2,ro*smoothstep(.30,.50,rr)*smoothstep(1.02,.80,rr)); i=mix(i,uT3*.92,.42*ro*smoothstep(.16,.0,abs(rr-.44))*(.5+.8*v1)); }
+          i=mix(i,uT1*.62,smoothstep(-2.6,-.6,vien)); i=mix(i,uT1*.34,smoothstep(soft,-soft,bd(sau+vec2(0.,.4),vec2(3.7,4.3)*uKb.w)));
         c=mix(c,i,trong_); c*=mix(vec3(1.),vec3(.66,.62,.68),smoothstep(4.2,0.,tren-p.y));
         float qua=ng.x*5.2+ng.y*3.1, l1=.5+.5*sin(qua+.6), l2=.5+.5*sin(qua*1.4+2.6);
-        float sang=smoothstep(.45,-.45,bd(mat-vec2(-3.9,3.6),vec2(3.4,2.9)*uKb.w)); /* đốm sáng to: cùng một phía ở cả hai mắt như ánh cửa sổ */
-        sang=max(sang,trong_*(.35+.65*l1*l1)*smoothstep(.4,-.4,length(sau-vec2(4.4,-4.9))-1.75)); sang=max(sang,trong_*.8*l2*l2*smoothstep(.3,-.3,length(sau-vec2(-4.8,-4.4))-.95));
+        float sang=smoothstep(.45,-.45,bd(mat-vec2(-3.6,3.7),vec2(2.5,2.2)*uKb.w)); /* đốm sáng to: cùng một phía ở cả hai mắt như ánh cửa sổ */
+        sang=max(sang,trong_*(.35+.65*l1*l1)*smoothstep(.4,-.4,length(sau-vec2(4.4,-4.9))-1.15)*.75); sang=max(sang,trong_*.35*l2*l2*smoothstep(.3,-.3,length(sau-vec2(-4.8,-4.4))-.95));
         de(o,mix(c,vec3(1.),sang),mo);
       }
       /* mí dưới: nét mảnh, rõ dưới tròng, nhạt về phía mũi */
       de(o,vec3(.47,.27,.22),phu(abs(p.y-duoi)-max(.34,.45*px1))*step(-13.5,p.x)*step(p.x,19.4)*mix(.18,.62,smoothstep(10.,4.,abs(p.x-2.)))*(1.-nham));
       /* nếp mí đôi */
-      float nm=(p.x+13.)/27.; if(nm>0.&&nm<1.) de(o,vec3(.52,.29,.23),phu(abs(p.y-(tren+(6.6-1.2*uKb.y+1.6*sin(nm*3.14))*mix(1.,.55,nham)))-max(.42*sin(nm*3.14),.3*px1))*.62*(1.-.9*nham));
+      float nm=(p.x+14.)/32.; if(nm>0.&&nm<1.){ float cn=(3.4+2.6*uRc.x+1.5*sin(nm*3.14))*mix(1.,.55,nham), dn=p.y-(tren+cn); de(o,vec3(.50,.29,.23),phu(abs(dn)-max(.50*sin(nm*3.14),.3*px1))*(.10+.62*min(1.,uRc.x))*smoothstep(0.,.25,nm)*(1.-.9*nham)); de(o,vec3(.55,.33,.27),.20*smoothstep(3.6,0.,abs(dn+.6))*smoothstep(0.,.3,nm)*smoothstep(1.,.75,nm)); }
+      if(uRe.y>.3){ float tb=(p.x+12.)/28.; if(tb>0.&&tb<1.) de(o,vec3(.50,.30,.25),.40*uRe.y*phu(abs(p.y-(duoi-3.6-1.2*sin(tb*3.14)))-.34*sin(tb*3.14))); } /* bọng mắt người có tuổi */
       /* mi trên: một mảng mực, dày dần ra ngoài rồi nhọn; đuôi mi và hai sợi hất */
-      float het=mix(21.5,25.6-3.*xa,uKb.z), day=5.0*uKb.y*clamp((p.x+17.)/25.,0.,1.)*clamp((het-p.x)/7.,0.,1.)*mix(1.,.62,nham)+.25;
-      float lx=max(0.,p.x-17.), mi=max(p.y-tren-day,tren-.35-p.y); mi=max(mi,max(-16.6-p.x,p.x-het)); mi=max(mi,-(p.y-(tren-.35)-.22*lx*uKb.z*(1.-nham)));
+      float het=mix(20.4,23.2-3.*xa,uKb.z), day=(2.3+1.7*uKb.z)*uKb.y*clamp((p.x+17.)/25.,0.,1.)*clamp((het-p.x)/7.,0.,1.)*mix(1.,.62,nham)+.25;
+      float lx=max(0.,p.x-17.), mi=max(p.y-tren-day,tren-.35-p.y); mi=max(mi,max(-14.3-p.x,p.x-het)); mi=max(mi,-(p.y-(tren-.35)-.22*lx*uKb.z*(1.-nham)));
       vec2 e1=vec2(4.4,3.6), w1=p-vec2(13.6,tren+day*.55); float h1=clamp(dot(w1,e1)/dot(e1,e1),0.,1.), s1=length(w1-e1*h1)-.85*(1.-.85*h1);
       if(uKb.z>.6&&nham<.5) mi=min(mi,s1);
+      { /* từng sợi mi, dài dần ra khoé ngoài */ float sh=mix(-.55,1.05,k), xs=p.x-(p.y-tren)*sh, o1=floor(xs/2.1), fx=(fract(xs/2.1)-.5+(nh(vec2(o1,3.))-.5)*.35)*2.1, hh=p.y-tren-day*.4, Lm=(1.5+3.5*k)*uRc.y*(.65+.6*nh(vec2(o1,9.))); if(hh>0.&&hh<Lm&&xs>-12.&&xs<20.) de(o,vec3(.10,.065,.06),phu(abs(fx)-.50*(1.-hh/Lm))*.80*(1.-nham)*smoothstep(1.4,.5,px1)); }
       de(o,mix(vec3(.115,.070,.068),vec3(.32,.15,.11),smoothstep(12.,23.,p.x)*.7),phu(mi));
-      /* mi dưới khoé ngoài: 2 sợi ngắn cho bạn nữ */
-      if(uKb.z>.6&&lon<.5){ vec2 a=vec2(10.4,khoe-24.4*cao*.44), w=p-a, e=vec2(1.3,-1.8); float h=clamp(dot(w,e)/dot(e,e),0.,1.); float m2=length(w-e*h)-.55*(1.-.7*h); w=p-(a+vec2(3.2,1.9)); h=clamp(dot(w,e)/dot(e,e),0.,1.); m2=min(m2,length(w-e*h)-.5*(1.-.7*h)); de(o,vec3(.2,.11,.10),phu(m2)*(1.-nham)*.85*(1.-xa)); }
+      { /* mi dưới: hàng sợi rất mảnh ở nửa ngoài */ float xs=p.x+(p.y-duoi)*.7, o1=floor(xs/2.3), fx=(fract(xs/2.3)-.5)*2.3, hh=duoi-p.y, Lm=(1.0+1.3*k)*uRc.y; if(hh>.2&&hh<Lm&&p.x>2.&&p.x<17.) de(o,vec3(.20,.12,.10),phu(abs(fx)-.26*(1.-hh/Lm))*.55*(1.-nham)*smoothstep(1.,.4,px1)); }
+      if(uKb.z>9.){ vec2 a=vec2(10.4,khoe-24.4*cao*.44), w=p-a, e=vec2(1.3,-1.8); float h=clamp(dot(w,e)/dot(e,e),0.,1.); float m2=length(w-e*h)-.55*(1.-.7*h); w=p-(a+vec2(3.2,1.9)); h=clamp(dot(w,e)/dot(e,e),0.,1.); m2=min(m2,length(w-e*h)-.5*(1.-.7*h)); de(o,vec3(.2,.11,.10),phu(m2)*(1.-nham)*.85*(1.-xa)); }
     }
     vec4 netMat(){
       vec4 o=vec4(0.); float ben=vM.x<0.?-1.:1.; vec2 ng=clamp(vNh.xy/max(.45,vNh.z),-1.2,1.2);
       vec2 p=vec2(abs(vM.x)-uKa.x,vM.y-uKa.y)/uKa.z; float pm=.5*(length(dFdx(vM))+length(dFdy(vM))); px1=max(pm/uKa.z,.001);
       if(abs(p.x)<30.&&p.y>-17.&&p.y<19.) veMat(o,p,ben,ng);
-      { /* lông mày: thon hai đầu, nhướn theo nét mặt */ float t=(p.x+17.5)/39., y=20.6+uLiec.z+uKc.y+3.4*sin(clamp(t*.92+.06,0.,1.)*3.1416)-1.6*t-1.2*uNet.x+1.5*uRb.x*(t-.45)+.9*uNet.z; float d=abs(p.y-y)-max(uKc.x*pow(clamp(sin(3.1416*pow(clamp(t,0.,1.),.62)),0.,1.),.55),.4*px1);
-        d=max(d,max(-17.5-p.x,p.x-21.5)); de(o,uMay,phu(d)*.88); }
+      { /* lông mày: thon hai đầu, nhướn theo nét mặt */ p.x-=uRe.x; float t=(p.x+17.5)/39., y=20.6+uLiec.z+uKc.y+3.4*uRc.w*sin(clamp(t*.92+.06,0.,1.)*3.1416)-1.6*t-1.2*uNet.x+1.5*uRb.x*(t-.45)+.9*uNet.z; float d=abs(p.y-y)-max(uKc.x*pow(clamp(sin(3.1416*pow(clamp(t,0.,1.),.62)),0.,1.),.55),.4*px1);
+        d=max(d,max(-17.5-p.x,p.x-21.5)); /* sợi mày chếch ra ngoài, đầu mày thưa, bụng mày dày */ float gx=smoothstep(1.0,.35,px1), sm=ns((p.x-(p.y-y)*(1.6-1.1*t))*1.9,5.), sm2=ns((p.x-(p.y-y)*(1.2-.7*t))*4.1,8.); float me=phu(d-(sm-.5)*1.7*gx)*mix(1.,mix(.45,1.,smoothstep(.10,.62,sm*.65+sm2*.45))*(.55+.45*smoothstep(0.,.30,t)),gx); de(o,uMay,.86*me); de(o,uMay,.26*smoothstep(1.8,-1.,d)*(1.-gx*.3)); p.x+=uRe.x; }
       vec2 q=vec2(vM.x,vM.y)*1000.; px1=max(pm*1000.,.001); float mo2=smoothstep(1.25,.95,abs(ng.x));
+      { /* lỗ mũi, khoé cánh mũi: tối mềm, theo bề rộng mũi từng người */ vec2 n0=q-vec2(3.2*clamp(ng.x,-.7,.7),uKb.x*1000.); float bm=n0.x<0.?-1.:1., an=smoothstep(.95,.30,bm*ng.x); vec2 n1=vec2(abs(n0.x),n0.y)-vec2(3.5*uRd.x,-3.0); n1.y-=.30*n1.x; de(o,vec3(.30,.13,.10),.62*an*mo2*smoothstep(1.,.25,length(n1/vec2(2.0*(.6+.4*uRd.x),.95))));
+        vec2 n2_=vec2(abs(n0.x),n0.y)-vec2(5.4*uRd.x,.2); float ar=abs(length(n2_*vec2(1.,.80))-3.0)-.32; ar=max(ar,-n2_.x-n2_.y*.2+.6); de(o,vec3(.52,.27,.21),.30*an*mo2*phu(ar)*smoothstep(3.6,1.0,abs(n2_.y))); }
       { /* mũi: một vệt hồng mềm về phía khuất, nét ngắn dưới chóp */ vec2 n=q-vec2(4.2*clamp(ng.x,-.7,.7),uKb.x*1000.); de(o,uMoi*vec3(.93,.80,.76)+vec3(.05),.34*mo2*smoothstep(1.,.35,length((n-vec2(-.9,1.4))/vec2(2.3,3.6))));
-        vec2 e=vec2(2.4,-.35), w=n-vec2(-1.3,-2.2); float h=clamp(dot(w,e)/dot(e,e),0.,1.); de(o,vec3(.50,.24,.19),.58*mo2*phu(length(w-e*h)-.44*(1.-.5*h))); de(o,vec3(1.,.97,.93),.55*mo2*smoothstep(1.,.35,length((n-vec2(1.0,1.9))/vec2(1.25,.95)))); }
+        vec2 e=vec2(2.4,-.35), w=n-vec2(-1.3,-2.2); float h=clamp(dot(w,e)/dot(e,e),0.,1.); de(o,vec3(.50,.24,.19),.22*mo2*phu(length(w-e*h)-.44*(1.-.5*h))); de(o,vec3(1.,.97,.93),.55*mo2*smoothstep(1.,.35,length((n-vec2(1.0,1.9))/vec2(1.25,.95)))); }
       { /* miệng */ float vui=uNet.z, ha=uNet.w, w=uKc.z*1000.*(1.+.22*vui)*(1.-.18*ha*(1.-vui)), x=q.x/w, y0=q.y-uMy;
         float cong=(.8+5.0*vui)*pow(abs(x),1.85)*(1.+.28*uRa.y*x)+uRa.y*1.15*x*vui-1.7*vui-.30*(1.-vui)*exp(-x*x*22.), tr=cong+1.6*ha*(1.-x*x), du=cong-13.5*ha*pow(max(0.,1.-x*x),.60);
         if(abs(x)<1.6&&abs(y0)<16.){
-          de(o,uMoi,(.40+.35*uKc.w*uMn)*(1.-.75*min(1.,ha*2.5))*(uMn>.5?1.:.6)*smoothstep(1.,.45,length(vec2(x/.66,(y0-du+1.5)/2.1)))*mo2); /* môi dưới ửng hồng */
+          { /* môi có khối: môi trên hình cung, môi dưới dày hơn, vân môi dọc, vệt ướt */ float ax=clamp(abs(x),0.,1.), dam=mix(.74,1.,uMn)*mo2, vm=.82+.30*ns(q.x*1.7,2.)*smoothstep(.8,.3,px1); float hT=2.35*uRd.y*(1.-pow(ax,2.0))*(1.-.34*exp(-x*x*34.)+.10*exp(-pow((ax-.22)*7.,2.)))*(1.-.25*vui), hD=3.0*uRd.z*pow(max(0.,1.-ax*ax),.75)*(1.-.18*vui);
+            float mT=smoothstep(-.55,.35,(tr+hT)-y0)*smoothstep(-.3,.3,y0-tr), mD=smoothstep(-.70,.45,y0-(du-hD))*smoothstep(-.3,.3,du-y0); de(o,uMoi*.74*vm,dam*.86*mT); de(o,uMoi*vm*mix(1.06,.86,smoothstep(0.,-hD,y0-du)),dam*.78*mD); de(o,vec3(1.,.93,.90),.30*dam*mD*smoothstep(1.,.2,length(vec2((x+.12)/.34,(y0-du+hD*.42)/(.20*hD+.2))))); de(o,vec3(.48,.26,.21),.26*mo2*smoothstep(1.,.2,length(vec2(x/.55,(y0-du+hD+1.0)/1.3)))); }
           if(ha>.02){ float tg=max(max(y0-tr,du-y0),abs(q.x)-w); vec3 c=vec3(.40,.12,.13); c=mix(c,vec3(.90,.52,.49),smoothstep(.5,-.5,length(vec2(x/.62,(y0-du)/(3.6*ha+.01)))-1.)); float rg=3.7*min(1.,ha*1.7)*(1.-.35*x*x)+(uRa.z>.5&&uRa.z<1.5?1.5*smoothstep(.17,.0,abs(x-.46)):0.); c=mix(c,vec3(1.,.985,.96),smoothstep(-.3,.3,y0-(tr-rg-.3*x*x))*step(.10,ha)); if(uRa.z>1.5) c=mix(c,vec3(.62,.30,.28),phu(max(abs(q.x)-.32,tr-rg-y0))*step(.10,ha)); de(o,c,phu(tg)); }
           else if(uRa.z>.5&&uRa.z<1.5){ float rk=max(abs(x-.46)*w-1.25+(cong-y0)*.62,max(y0-cong,cong-2.1-y0)); de(o,vec3(1.,.985,.96),phu(rk)*mo2); } /* ngậm miệng vẫn ló răng khểnh */
-          float net=abs(y0-tr)-max((.44+.48*smoothstep(.15,.85,abs(x)))*smoothstep(1.08,.84,abs(x)),.42*px1); net=max(net,abs(q.x)-w*1.03); de(o,vec3(.45,.17,.15),phu(net)*mix(.62,1.,smoothstep(.1,.7,abs(x)+ha))*.92);
+          float net=abs(y0-tr)-max((.30+.26*smoothstep(.15,.85,abs(x)))*smoothstep(1.08,.80,abs(x)),.40*px1); net=max(net,abs(q.x)-w*1.03); de(o,vec3(.34,.13,.11),phu(net)*mix(.62,1.,smoothstep(.1,.7,abs(x)+ha))*.92);
           if(ha>.05) de(o,vec3(.45,.17,.15),.7*phu(max(abs(y0-du)-.4,abs(q.x)-w*.93)));
           { float kx=(abs(x)-1.05)*w, ky=y0-(cong+.2); float tick=max(abs(length(vec2(kx+2.2,ky))-2.6)-.34,max(-kx,abs(ky)-1.7)); if(uRb.y<1.5||uRb.y>2.5) de(o,vec3(.62,.30,.24),.42*vui*mo2*phu(tick)); } /* nếp khoé miệng khi cười */
           if(uRb.y>1.5&&uRb.y<2.5){ float lx=abs(q.x)-w-3.6; float lm=max(abs(length(vec2(lx+2.4,y0-3.4))-2.4)-.40,max(-lx-.5,abs(y0-3.4)-1.3)); de(o,vec3(.70,.36,.29),.6*vui*mo2*phu(lm)); de(o,uMoi,.16*vui*mo2*smoothstep(1.,.2,length(vec2(lx-.4,y0-3.4)/3.2))); } /* lúm đồng tiền */
         }
       }
+      if(uRe.z>.5){ /* ria, chòm râu cằm: từng sợi rẽ hai bên */ float w=uKc.z*1000., y0=q.y-uMy, ax=abs(q.x), sr=ns((ax-(y0-6.)*.9)*1.5,4.), sr2=ns((ax-(y0-6.)*.6)*3.3,6.), vi2=.35+.65*smoothstep(.15,.6,sr*.6+sr2*.5); float r1=abs(y0-(7.2-.016*ax*ax))-(2.9*(1.-pow(min(1.,ax/(w*1.22)),2.5))*smoothstep(-.4,1.6,ax)+.1); r1=max(r1,ax-w*1.22); de(o,uMay,.88*mo2*phu(r1-(sr-.5)*1.3)*vi2); if(uRe.z>1.5){ float r2=length(vec2(q.x/9.5,(y0+19.)/9.0))-1.; float sd=ns(q.x*1.6+.4*sin(y0*.4),11.); de(o,uMay,.86*mo2*smoothstep(.10,-.25,r2-(sd-.5)*.35)*(.45+.55*sd)); } }
       if(uRb.y>.5&&uRb.y<1.5){ /* tàn nhang: vài chấm nhỏ to không đều trên má và sống mũi */ float f=1e3; vec2 m2=vec2(abs(q.x),q.y); float le=q.x<0.?1.:0.;
         f=min(f,length(m2-vec2(27.5+le,-46.2))-.95); f=min(f,length(m2-vec2(33.2,-48.6-le*.8))-1.15); f=min(f,length(m2-vec2(38.6-le*1.4,-46.0))-.85); f=min(f,length(m2-vec2(30.4+le*2.,-51.4))-.75); f=min(f,length(m2-vec2(42.6,-49.8+le))-.8); f=min(f,length(q-vec2(-6.4,-38.6))-.7); f=min(f,length(q-vec2(7.2,-40.0))-.65);
         de(o,vec3(.62,.36,.24),.62*phu(f)); }
@@ -137,42 +166,44 @@
       if(uRb.y>3.5){ /* băng cá nhân dán chéo trên má */ vec2 bq=q-vec2(-46.,-51.); bq=vec2(.906*bq.x+.423*bq.y,-.423*bq.x+.906*bq.y); vec2 bd2=abs(bq)-vec2(7.4,2.5); float bn=length(max(bd2+1.6,0.))+min(max(bd2.x+1.6,bd2.y+1.6),0.)-1.6; de(o,vec3(.62,.40,.27),phu(bn-.45)); de(o,vec3(.96,.80,.62),phu(bn)); de(o,vec3(.99,.92,.82),phu(max(abs(bq.x)-2.6,abs(bq.y)-2.1))); vec2 lo2=vec2(abs(abs(bq.x)-4.9),abs(bq.y)-.9); de(o,vec3(.80,.58,.42),phu(length(lo2)-.38)); }
       return o;
     }`;
-  const khoMat = {};
   /** Mảnh da mỏng phủ mặt trước, uốn theo mặt; uv mang thẳng toạ độ nhìn từ trước (đơn vị đầu) cho shader. */
-  function manhMat(lon) {
-    if (khoMat[lon]) return khoMat[lon]; const p = [], u = [], c = [], ix = [], na = 52, np = 40;
+  function manhMat(lon, G) {
+    const p = [], u = [], c = [], ix = [], na = 52, np = 40;
     for (let j = 0; j <= np; j++) for (let i = 0; i <= na; i++) {
-      const az = (i / na * 2 - 1) * 1.16, pol = 1.12 + j / np * 1.42, d = huong(az, pol), q = matDau(d[0], d[1], d[2], lon);
+      const az = (i / na * 2 - 1) * 1.16, pol = 1.12 + j / np * 1.42, d = huong(az, pol), q = matDau(d[0], d[1], d[2], lon, G);
       p.push(q[0] + d[0] * .0007, q[1] + DY + d[1] * .0007, q[2] + .006 + d[2] * .0007); u.push(q[0], q[1]); c.push(1, 1, 1);
     }
     for (let j = 0; j < np; j++) for (let i = 0; i < na; i++) { const a = j * (na + 1) + i, b = a + na + 1; ix.push(a, b + 1, a + 1, a, b, b + 1); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals(); return (khoMat[lon] = g);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
   }
   const srgb = (m) => { const n = parseInt(m.slice(1), 16); return new T.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
   function doiMat(da, o) {
-    const K = KIEU_MAT[(o.lon ? 'lon' : '') + (o.nu ? 'nu' : 'nam')], tr = TRONG[o.lon ? 1 : o.trong || (o.hat || 0) % 4], sup = o.sup || 0, lon = o.lon ? 1 : 0, V4 = T.Vector4, net = o.net || {};
-    const u = { uNet: { value: new V4(0, 0, .3, 0) }, uLiec: { value: new T.Vector3() }, uKa: { value: new V4(K.ex, K.ey, K.co, K.cao * (net.mo || 1)) }, uKb: { value: new V4(K.muy, K.mi, K.canh, lon ? 1.04 : 1.14) }, uKc: { value: new V4(K.may * (net.may || 1), K.mayY + (lon ? 0 : .8), K.mw * (net.mieng || 1), lon) },
-      uT1: { value: srgb(tr[0]) }, uT2: { value: srgb(tr[1]) }, uT3: { value: srgb(tr[2]) }, uMoi: { value: srgb(tronMau(da, o.nu ? '#e0525c' : '#cc5a52', o.nu ? .55 : .38)) }, uMay: { value: srgb(o.bac ? '#8d8880' : tronMau('#2a1a15', da, .08)) }, uMy: { value: K.my * 1000 }, uMn: { value: o.nu ? 1 : 0 },
-      uRa: { value: new V4(net.xech || 0, net.lech || 0, net.rang === 'khenh' ? 1 : net.rang === 'thua' ? 2 : 0, 0) }, uRb: { value: new V4(net.mayN || 0, lon ? 0 : { tan: 1, lum: 2, ruoi: 3, bang: 4 }[net.dau] || 0, 0, 0) } };
+    const K = KIEU_MAT[(o.lon ? 'lon' : '') + (o.nu ? 'nu' : 'nam')], G = o.G || MAC, tr = TRONG[o.trong || (G.trong === undefined ? (o.lon ? 1 : (o.hat || 0) % 4) : G.trong)], sup = o.sup || 0, lon = o.lon ? 1 : 0, V4 = T.Vector4, net = o.net || {};
+    /* miệng nằm giữa mũi và cằm, cằm ngắn dài thì miệng xê theo */ const u = { uNet: { value: new V4(0, 0, .3, 0) }, uLiec: { value: new T.Vector3() }, uKa: { value: new V4(K.ex + G.cach, K.ey, K.co * (lon ? .95 : .925) * G.to, K.cao * .94 * (net.mo || 1)) }, uKb: { value: new V4(K.muy + G.muiY + .0006 * G.hech, K.mi, K.canh, (lon ? .98 : 1.06) * G.iris) }, uKc: { value: new V4(K.may * (net.may || 1), K.mayY + (lon ? 0 : .8), K.mw * (net.mieng || 1), lon) },
+      uT1: { value: srgb(tr[0]) }, uT2: { value: srgb(tr[1]) }, uT3: { value: srgb(tr[2]) }, uMoi: { value: srgb(tronMau(da, o.nu ? '#c8464e' : '#b04c46', o.nu ? .58 : .46)) }, uMay: { value: srgb(o.bac ? '#8d8880' : tronMau('#2a1a15', da, .08)) }, uMy: { value: (K.my - .085 * .125 * G.cam * .45) * 1000 }, uMn: { value: o.nu ? 1 : 0 },
+      uRa: { value: new V4(net.xech || 0, net.lech || 0, net.rang === 'khenh' ? 1 : net.rang === 'thua' ? 2 : 0, 0) }, uRc: { value: new V4(G.mi, G.long * (o.nu ? 1 : .62), 0, G.cong) }, uRd: { value: new V4(G.rong, G.moiT, G.moiD, 0) }, uRe: { value: new V4(G.gan, G.tuoi, G.rau, 0) }, uRb: { value: new V4(net.mayN || 0, lon ? 0 : { tan: 1, lum: 2, ruoi: 3, bang: 4 }[net.dau] || 0, 0, 0) } };
     const vl = new T.MeshStandardMaterial({ roughness: .52, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     vl.onBeforeCompile = (s) => { DINH(s, '1.'); Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vM; varying vec3 vNh;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvM=uv; vNh=normalize((inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-vec3(0.,${DY.toFixed(3)},0.));`);
       s.fragmentShader = '#define MAT_MAT\n' + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uMy, uMn;' + NET_MAT).replace('#include <map_fragment>', 'vec4 netV=netMat(); if(netV.a<.004) discard; diffuseColor=vec4(pow(max(netV.rgb,vec3(0.)),vec3(2.2)),netV.a);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*.18;'); };
-    vl.customProgramCacheKey = () => 's3net2';
-    const goc = new T.Group(), m = new T.Mesh(manhMat(!!o.lon), vl); m.renderOrder = 2; m.receiveShadow = true; goc.add(m);
-    return { goc, sup, chop: (k) => { u.uNet.value.x = Math.max(k, sup); }, net: u.uNet.value, liec: u.uLiec.value, bo: () => vl.dispose() };
+    vl.customProgramCacheKey = () => 's3net4';
+    const goc = new T.Group(), mg = manhMat(!!o.lon, G), m = new T.Mesh(mg, vl); m.renderOrder = 2; m.receiveShadow = true; goc.add(m);
+    return { goc, sup, chop: (k) => { u.uNet.value.x = Math.max(k, sup); }, net: u.uNet.value, liec: u.uLiec.value, bo: () => { vl.dispose(); mg.dispose(); } };
   }
 
   // ── Vật liệu: một lưới, ba chất. Da có ánh hồng ở ranh sáng tối, tóc có vòng sáng theo sợi, vải có nếp và lông tơ ở rìa ──
-  const DINH = (s, chatCung) => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${chatCung ? '' : 'attribute float chat;'} varying float vCh; varying vec3 vBd;`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvCh=${chatCung || 'chat'}; vBd=position;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vCh; varying vec3 vBd;
+  const DINH = (s, chatCung) => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${chatCung ? '' : 'attribute float chat;'} varying float vCh; varying vec3 vBd; varying vec2 vTo;`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvTo=uv; vCh=${chatCung || 'chat'}; vBd=position;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vCh; varying vec3 vBd; varying vec2 vTo;
       float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
       float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }
       float nep(vec3 p){ float a=p.x*11.+p.z*8., w=n2(vec2(a,p.y*7.))*2.2; return n2(vec2(a*.9+w,p.y*21.+w*1.6))*.62+n2(vec2(a*2.1-w,p.y*39.+3.))*.24; }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       float laToc=smoothstep(1.4,1.6,vCh), laDa=smoothstep(.4,.6,vCh)*(1.-laToc), laVai=1.-smoothstep(.4,.6,vCh);
-      float goc0=atan(vBd.x,vBd.z), min0=laToc*(1.-smoothstep(.12,.55,fwidth(vBd.x*380.)+fwidth(vBd.z*380.))); float soiT=mix(.5,n2(vec2(goc0*34.,vBd.y*7.)),min0*.85); /* tóc anime (26/12/2026): mảng trơn, bớt nhiễu sợi */
+      float goc0=atan(vBd.x,vBd.z), min0=laToc*(1.-smoothstep(.12,.55,fwidth(vBd.x*380.)+fwidth(vBd.z*380.))); float ganT=laToc*smoothstep(.85,.22,fwidth(vTo.x)), sT1=n2(vec2(vTo.x,vTo.y*2.3)), sT2=n2(vec2(vTo.x*2.7+9.,vTo.y*3.1)), soiT=mix(mix(.5,n2(vec2(goc0*34.,vBd.y*7.)),min0*.85),sT1*.62+sT2*.38,ganT);
+      if(laToc>.5&&vTo.y>.7&&vTo.y<1.5){ float nx=n2(vec2(vTo.x*.62+31.,1.))*.85+.15-(vTo.y-.74)*3.3*smoothstep(1.1,.5,fwidth(vTo.x)); diffuseColor.a=clamp(nx/max(fwidth(nx),.02)+.5,0.,1.); if(diffuseColor.a<.25) discard; } /* ngọn lọn tưa ra từng sợi, không nhọn hoắt như bẹ nhựa */
+      diffuseColor.rgb*=mix(1.,.62+.76*soiT,ganT); { vec3 tx=dFdx(-vViewPosition), ty=dFdy(-vViewPosition); float hx=soiT*.0009*ganT; vec2 dh=vec2(dFdx(hx),dFdy(hx)); vec3 r1=cross(ty,normal), r2=cross(normal,tx); float dt=dot(tx,r1); if(ganT>.01) normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2)*faceDirection); } /* tóc anime (26/12/2026): mảng trơn, bớt nhiễu sợi */
       { float cao=laVai*nep(vBd)*.0045; /* nếp vải nhẹ lại khi tô cel (26/12/2026), không loang */ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition); vec2 dh=vec2(dFdx(cao),dFdy(cao)); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2); normal=normalize(abs(dt)*normal-gr*faceDirection); }`)
+      .replace('#include <lights_fragment_begin>', S3.HAI_BONG)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,vCh>1.5?.50:.52,step(.5,vCh));')
       .replace('#include <opaque_fragment>', `{ float sang1=1.; vec3 V=normalize(vViewPosition); float nv=clamp(dot(normal,V),0.,1.), ven=pow(1.-nv,3.); vec3 xq=reflectedLight.indirectDiffuse;
       #if NUM_DIR_LIGHTS > 0
@@ -182,13 +213,14 @@
         float sang0=mix(smoothstep(-.02,.92,r0),smoothstep(-.20,.64,r0),laDa); /* 26/12/2026 (nhìn như người thật, dễ thương): sáng chuyển mềm như phim hoạt hình 3D, không chia mảng cel; da quấn sáng rộng như da thật xuyên sáng */ /* da: ngưỡng thấp, mép mềm → mặt sáng sạch, chỉ phía khuất mới tối (như mặt nhân vật hoạt hình) */ /* 2 bậc + một vệt sáng nhỏ ở chỗ hứng nắng thẳng */
         sang1=sang0;
         #ifdef MAT_MAT
-        sang0=mix(.64,1.,sang0); /* mặt (26/12/2026): gần như luôn sáng như mặt nhân vật anime, chỉ tối nhẹ khi đứng trong bóng */
+        sang0=mix(.52,1.,sang0); /* mặt (26/12/2026): gần như luôn sáng như mặt nhân vật anime, chỉ tối nhẹ khi đứng trong bóng */
         #endif
         vec3 nhuom=laDa*vec3(1.08,.84,.80)+laVai*vec3(.93,.95,1.05)+laToc*vec3(.90,.93,1.07);
         vec3 toi0=xq*mix(nhuom,vec3(1.),sang0)*1.05, nang0=diffuseColor.rgb*Lc0*RECIPROCAL_PI*.92*sang0;
         outgoingLight=toi0+nang0+(reflectedLight.directSpecular*.55+reflectedLight.indirectSpecular*.6)*(1.-.86*laToc)+totalEmissiveRadiance; /* tóc: bỏ lớp bóng nhựa làm tóc loang nâu */
       }
       #endif
+      { /* khối trên da: một nguồn sáng dịu chếch trên trái, để sống mũi, gò má, môi, cằm nổi lên kể cả khi đứng trong bóng */ float kh=dot(normal,normalize(vec3(-.52,.50,.70))); outgoingLight*=mix(vec3(1.),mix(vec3(.80,.70,.67),vec3(1.05,1.04,1.03),smoothstep(-.05,.86,kh)),laDa); }
       outgoingLight+=xq*ven*(laDa*vec3(.75,.42,.32)+laVai*.42+laToc*.22);
       { float sk=clamp(dot(xq,vec3(.33))*2.2,0.,1.); outgoingLight+=sk*pow(1.-nv,2.4)*(laDa*vec3(.26,.18,.15)+laVai*vec3(.15,.17,.21)+laToc*vec3(.012,.013,.018)); } /* viền sáng mềm quanh dáng người (26/12/2026): tách khỏi nền như ảnh hoạt hình 3D; theo sáng trời nên ban đêm dịu */
       #if NUM_DIR_LIGHTS > 0
@@ -196,15 +228,15 @@
         outgoingLight+=laDa*diffuseColor.rgb*Lc*vec3(.13,.030,.014)*smoothstep(-.45,.10,nl)*(1.-smoothstep(.10,.75,nl));
         vec3 truc=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz), t0=normalize(truc-normal*dot(truc,normal)+1e-4), H=normalize(Ld+V);
         float a1=dot(normalize(t0+normal*(soiT-.5)*.42),H), a2=dot(normalize(t0+normal*((soiT-.5)*.5-.18)),H);
-        outgoingLight+=laToc*co*Lc*vec3(.012,.010,.010)*pow(max(0.,1.-a1*a1),30.)*smoothstep(-.1,.5,nl);
+        outgoingLight+=laToc*co*Lc*(diffuseColor.rgb*.55+vec3(.016,.013,.012))*(.25+1.1*soiT)*pow(max(0.,1.-a1*a1),46.)*smoothstep(-.1,.5,nl); outgoingLight+=laToc*co*Lc*diffuseColor.rgb*.40*soiT*pow(max(0.,1.-a2*a2),14.)*smoothstep(-.2,.5,nl)*.6; /* hai lớp bóng tóc: lớp trên trắng gọn, lớp dưới theo màu tóc */
         { /* vệt sáng tóc (28/12/2026): mảng nhạt vẽ quanh đầu, mép trên dưới tưa như đầu cọ, trượt nhẹ theo độ cao người xem */
           float ngang=n2(vec2(goc0*3.6+3.,1.)), tua=n2(vec2(goc0*22.,5.))*.020+n2(vec2(goc0*61.,9.))*.009, yb=vBd.y-(vCh>2.2?1.206:1.240)-.014*dot(truc,V)+.010*cos(goc0*2.);
-          float dai=smoothstep(-.012-tua*.9,-.002-tua*.7,yb)*(1.-smoothstep(.000+tua*.8,.009+tua*.9,yb))*smoothstep(.16,.52,ngang); dai=max(dai,.45*smoothstep(-.031-tua*.6,-.026-tua*.6,yb)*(1.-smoothstep(-.023-tua*.5,-.018-tua*.5,yb))*smoothstep(.42,.62,ngang)); /* thêm một sợi sáng mảnh phía dưới */ outgoingLight+=laToc*dai*(min(diffuseColor.rgb*1.6,vec3(.12))+vec3(.050,.042,.044))*(Lc*.22*(.35+.65*sang1)+clamp(dot(xq,vec3(.33))*8.,0.,.8)); }
+          float dai=smoothstep(-.012-tua*.9,-.002-tua*.7,yb)*(1.-smoothstep(.000+tua*.8,.009+tua*.9,yb))*smoothstep(.16,.52,ngang); dai=max(dai,.45*smoothstep(-.031-tua*.6,-.026-tua*.6,yb)*(1.-smoothstep(-.023-tua*.5,-.018-tua*.5,yb))*smoothstep(.42,.62,ngang)); /* thêm một sợi sáng mảnh phía dưới */ outgoingLight+=laToc*dai*mix(1.,.10+.75*soiT*soiT,ganT)*(min(diffuseColor.rgb*1.6,vec3(.12))+vec3(.050,.042,.044))*(Lc*.22*(.35+.65*sang1)+clamp(dot(xq,vec3(.33))*8.,0.,.8)); }
       #endif
       }\n#include <opaque_fragment>`); };
   let mNg = null;
-  function vlNguoi() { if (!mNg) { mNg = new T.MeshStandardMaterial({ roughness: .84, vertexColors: true, side: T.DoubleSide }); mNg.onBeforeCompile = (s) => DINH(s); mNg.customProgramCacheKey = () => 's3nguoi6'; } return mNg; }
-  function vlMat(map) { const m = new T.MeshStandardMaterial({ map, roughness: .52, vertexColors: true, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .16 }); /* mặt tự sáng nhẹ: cảnh đêm, góc khuất vẫn thấy rõ nét mặt, không tối sầm */ m.onBeforeCompile = (s) => { DINH(s, '1.'); s.fragmentShader = '#define MAT_MAT\n' + s.fragmentShader; }; m.customProgramCacheKey = () => 's3mat6'; return m; }
+  function vlNguoi() { if (!mNg) { mNg = new T.MeshStandardMaterial({ alphaToCoverage: true, roughness: .84, vertexColors: true, side: T.DoubleSide }); mNg.onBeforeCompile = (s) => DINH(s); mNg.customProgramCacheKey = () => 's3nguoi8'; } return mNg; }
+  function vlMat(map) { const m = new T.MeshStandardMaterial({ map, roughness: .52, vertexColors: true, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .16 }); /* mặt tự sáng nhẹ: cảnh đêm, góc khuất vẫn thấy rõ nét mặt, không tối sầm */ m.onBeforeCompile = (s) => { DINH(s, '1.'); s.fragmentShader = '#define MAT_MAT\n' + s.fragmentShader; }; m.customProgramCacheKey = () => 's3mat8'; return m; }
 
   // ══ TÓC ══ lớp nền ôm sọ, rồi từng lọn dày có ngọn nhọn xếp chồng lên
   const MAI = { ngan: .020, bob: .012, bim: .012, dai: .012, duoi: .022, re: .046, dinh: .034, xoan: .040, kim: .014, khoi: .018 }; /* mép bóng mái tóc trên trán */
@@ -212,20 +244,21 @@
   function toc(g, L, o) {
     const kim = L.toc === 'kim', khoi = L.toc === 'khoi', k = kim ? 'dai' : khoi ? 'ngan' : L.toc, K0 = NEN[k] || NEN.ngan, q = S3.ngau((o.hat || 3) * 31 + 5), non = o.non, mau0 = o.mau, B = o.B, lon = o.lon;
     g.loai = lon ? 2.4 : 2;
-    const mau = (u, v, l) => { const s = Math.sin(u * 57 + (l || 0) * 9) * .5 + Math.sin(u * 23 + 2) * .5; return tronMau(tronMau(mau0, '#6a4030', .10 + s * (lon ? .04 : .012) + (l || 0) * (lon ? .10 : .07)), v < .5 ? '#000000' : '#8a5a44', v < .5 ? .14 * (1 - v * 2) : .07 * (v * 2 - 1)); }; /* chân tóc sẫm, ngọn hơi ấm; không loang nâu xám */
+    const mau = (u, v, l) => { const s = Math.sin(u * 57 + (l || 0) * 9) * .5 + Math.sin(u * 23 + 2) * .5; return tronMau(tronMau(mau0, '#5a3c30', .05 + s * (lon ? .04 : .012) + (l || 0) * (lon ? .10 : .07)), v < .5 ? '#000000' : '#8a5a44', v < .5 ? .14 * (1 - v * 2) : .07 * (v * 2 - 1)); }; /* chân tóc sẫm, ngọn hơi ấm; không loang nâu xám */
     const bien = (az) => { const a = Math.abs(az), t1 = em(.55, 1.15, a), t2 = em(...(k === 'dinh' || k === 'ngan' || k === 're' ? [1.74, 2.05] : [1.20, 1.80]), a); /* tóc nam: chân tóc vòng ra sau tai */ let p = K0[0] + (K0[1] - K0[0]) * t1; p += (K0[2] - p) * t2; if (k === 'dinh' || k === 're' || k === 'ngan') p += 1.6 * Math.sin(az * 31); return p * rad; };
+    const lat = !lon && o.G && o.G.lat ? -1 : 1; /* rẽ ngôi, xoáy, hướng mái: người bên trái, người bên phải */
     // điểm trên da đầu theo hướng (az, pol), nhô ra h
-    const tren = (az, pol, h) => { const d = huong(az, pol), p = matDau(d[0], d[1], d[2] > 0 ? d[2] * .999 : d[2], false); return [p[0] + d[0] * h, p[1] + DY + d[1] * h, p[2] + .006 + d[2] * h]; };
-    g.mat(72, 22, true, (u, v) => { let az = u * PI * 2; if (az > PI) az -= PI * 2; const pol = Math.max(.001, v * bien(az)); let day = K0[3] * (1 - .80 * Math.pow(v, 4)); if (non) day *= .42; return tren(az, pol, day); }, B.dau, (u, v) => tronMau(mau(u, v), '#000000', .22));
+    const tren = (az, pol, h) => { const d = huong(az, pol), p = matDau(d[0], d[1], d[2] > 0 ? d[2] * .999 : d[2], false, lon ? null : o.G); return [p[0] + d[0] * h, p[1] + DY + d[1] * h, p[2] + .006 + d[2] * h]; };
+    g.mat(72, 22, true, (u, v) => { let az = u * PI * 2; if (az > PI) az -= PI * 2; const pol = Math.max(.001, v * bien(az)); let day = K0[3] * (1 - .80 * Math.pow(v, 4)); if (non) day *= .42; return tren(az, pol, day); }, B.dau, (u, v) => tronMau(mau(u, v), '#000000', .22), { uv2: (u, v) => [Math.abs(u * 2 - 1) * 170, 2 + v * 4] });
     /** Lọn theo đường P(t) trên sọ: bản rộng w, dày d, phình ở giữa rồi vuốt nhọn. */
     const lonToc = (P, N, w, d, ww, l, nv, goc) => { const M = nv || 11, C = [], X = [], Y = []; for (let i = 0; i <= M; i++) { C.push(P(i / M)); Y.push(N(i / M)); }
       for (let i = 0; i <= M; i++) { const a = C[Math.max(0, i - 1)], b = C[Math.min(M, i + 1)], t = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), n = new T.Vector3(...Y[i]); X.push(t.cross(n).normalize()); }
       const be = (t) => Math.max(.02, (goc === undefined ? .55 : goc) + (1 - (goc === undefined ? .55 : goc)) * em(0, .35, t)) * (.015 + .985 * Math.pow(Math.max(0, 1 - Math.pow(t, 2.5)), .92)); /* lọn rộng nhất ở giữa rồi thon dần về ngọn */
-      g.mat(8, M, true, (u, v) => { const i = Math.round(v * M), a = u * PI * 2, b = be(v), x = X[i], n = Y[i]; const s = Math.cos(a) * w * b, h = Math.sin(a) * d * Math.min(.35 + .65 * b, b * 2.6); return [C[i][0] + x.x * s + n[0] * h, C[i][1] + x.y * s + n[1] * h, C[i][2] + x.z * s + n[2] * h]; }, ww, (u, v) => tronMau(mau(u + l, v, l), '#050304', .40 * Math.pow(Math.abs(Math.cos(u * PI * 2)), 5) * (1 - .5 * v))); }; /* hai mép lọn hơi sẫm, nhạt dần về ngọn: thấy từng lọn mà không thành răng lược */
+      g.mat(8, M, true, (u, v) => { const i = Math.round(v * M), a = u * PI * 2, b = be(v), x = X[i], n = Y[i]; const s = Math.cos(a) * w * b, h = Math.sin(a) * d * Math.min(.35 + .65 * b, b * 2.6); return [C[i][0] + x.x * s + n[0] * h, C[i][1] + x.y * s + n[1] * h, C[i][2] + x.z * s + n[2] * h]; }, ww, (u, v) => tronMau(mau(u + l, v, l), '#050304', .24 * Math.pow(Math.abs(Math.cos(u * PI * 2)), 5) * (1 - .5 * v)), { uv2: (u, v) => [l * 211 + Math.abs(u * 2 - 1) * Math.max(6, w * 1500), v] }); }; /* hai mép lọn hơi sẫm, nhạt dần về ngọn: thấy từng lọn mà không thành răng lược */
     /** Lọn đi từ (az0, pol0) tới (az1, pol1) (độ), ngọn vểnh ra venh. */
-    const vuot = (a0, p0, a1, p1, w, d, venh, day) => { const l = q(), uon = (l - .5) * 9, D = (t) => [(a0 + (a1 - a0) * (t * t * .45 + t * .55) + uon * Math.sin(t * PI * 1.25) * t) * rad, (p0 + (p1 - p0) * t) * rad]; lonToc((t) => { const e = D(t); return tren(e[0], e[1], (day === undefined ? K0[3] : day) + venh * t * t * t); }, (t) => huong(...D(t)), w, d, B.dau, l); };
+    const vuot = (a0, p0, a1, p1, w, d, venh, day) => { const l = q(), uon = (l - .5) * 9, D = (t) => [lat * (a0 + (a1 - a0) * (t * t * .45 + t * .55) + uon * Math.sin(t * PI * 1.25) * t) * rad, (p0 + (p1 - p0) * t) * rad]; lonToc((t) => { const e = D(t); return tren(e[0], e[1], (day === undefined ? K0[3] : day) + venh * t * t * t); }, (t) => huong(...D(t)), w, d, B.dau, l); };
     /** Chỏm tóc con mọc ở đỉnh đầu (x, z): vươn lên rồi cong ngọn sang một bên (ng), cao h. */
-    const chom = (x, z, ng, h, w) => { const y0 = DY + .1115, l = q(); lonToc((t) => [x + Math.sin(ng) * h * (t * .55 + t * t * .75), y0 + h * (t * 1.15 - .62 * t * t), z - .012 * t * t - .004 * t], () => [.12, .1, 1], w, w * .55, B.dau, l, 9, .9); };
+    const chom = (x, z, ng, h, w) => { x *= lat; ng *= lat; const y0 = DY + .1115, l = q(); lonToc((t) => [x + Math.sin(ng) * h * (t * .55 + t * t * .75), y0 + h * (t * 1.15 - .62 * t * t), z - .012 * t * t - .004 * t], () => [.12, .1, 1], w, w * .55, B.dau, l, 9, .9); };
     const xoay = non ? 0 : 1;
     if (xoay) {
       if (!lon && (k === 'ngan' || k === 're')) { chom(-.004, -.020, -.45, .038, .0072); chom(.007, -.024, .50, .032, .0062); chom(.000, -.030, .05, .024, .0050); } /* chỏm tóc vểnh ở xoáy: nghịch ngợm, hết tròn vo như mũ */
@@ -237,8 +270,9 @@
         if (k === 'ngan') { for (let i = 0; i < 20; i++) { const a = i * 18 + q() * 8; vuot(a, 5, a + 22, 60, .0190, .0066, .001); }
           [[-54, 86, .017], [-43, 91, .019], [-33, 84, .010], [-22, 92, .021], [-9, 87, .015], [-1, 80, .009], [11, 90, .020], [24, 86, .016], [33, 92, .011], [45, 86, .018]].forEach(([a, e, w], i) => vuot(a - 26, 11 + (i * 5) % 8, a + 7, e, w, .0064, .006 + (i % 3) * .002)); [[-38, 80], [-14, 95], [17, 82], [38, 96]].forEach(([a, e]) => vuot(a - 16, 24, a + 10, e, .0070, .0046, .0125));
           for (let i = 0; i < 18; i++) { const a = 62 + i * 14 + q() * 5; vuot(a, 40, a + 4, 86 + 42 * Math.max(0, -Math.cos(a * rad)) + q() * 5, .0160, .0056, .002, .010); } }
-        else for (let i = 0; i < 185; i++) { const y = 1 - i / 185 * 1.42, a = i * 2.39996, az = Math.atan2(Math.sin(a), Math.cos(a)), pol = Math.acos(Math.max(-1, y)); if (pol > bien(az) + .06) continue; const c = tren(az, pol, .010 + q() * .010), r = .0095 + q() * .0065, n = huong(az, pol), x0 = q() * 6; // tóc xoăn: búi nhỏ cuộn
-          g.mat(10, 7, true, (u, v) => { const e = huong(u * PI * 2, v * PI), f = r * (1 + .24 * Math.sin(u * 19 + v * 9 + x0)); return [c[0] + e[0] * f + n[0] * .002, c[1] + e[1] * f, c[2] + e[2] * f]; }, B.dau, (u, v) => mau(u, v, q())); }
+        else for (let i = 0; i < 165; i++) { const y = 1 - i / 165 * 1.42, a = i * 2.39996, az = Math.atan2(Math.sin(a), Math.cos(a)), pol = Math.acos(Math.max(-1, y)); if (pol > bien(az) + .06) continue; const c = tren(az, pol, .004), r = .0056 + q() * .0030, n0 = huong(az, pol), x0 = q() * 6, l = q(), vg = 1.7 + q() * .9, dl = .026 + q() * .014, tr = new T.Vector3(n0[0] * .75 + (q() - .5) * .7, n0[1] * .75 - .50, n0[2] * .75 + (q() - .5) * .7).normalize(), n = [tr.x, tr.y, tr.z], e1 = new T.Vector3(-tr.z, .01, tr.x).normalize(), e2 = tr.clone().cross(e1); // tóc xoăn: mỗi lọn là một vòng lò xo cuộn từ da đầu ra
+          const xo = (t) => { const g2 = x0 + t * vg * PI * 2, k2 = r * (.75 + .35 * Math.sin(t * PI)), a2 = Math.cos(g2) * k2, b2 = Math.sin(g2) * k2, h = dl * t; return [c[0] + n0[0] * .007 + e1.x * a2 + e2.x * b2 + n[0] * h, c[1] + n0[1] * .007 + e1.y * a2 + e2.y * b2 + n[1] * h, c[2] + n0[2] * .007 + e1.z * a2 + e2.z * b2 + n[2] * h]; };
+          lonToc(xo, (t) => { const g2 = x0 + t * vg * PI * 2; return [e1.x * Math.cos(g2) + e2.x * Math.sin(g2), e1.y * Math.cos(g2) + e2.y * Math.sin(g2), e1.z * Math.cos(g2) + e2.z * Math.sin(g2)]; }, .0056, .0046, B.dau, l, 15, .9); }
       } else if (k === 're') { // rẽ ngôi bên phải
         const ng = 26; for (let i = 0; i < 6; i++) vuot(-14 - i * 9, 26, -40 - i * 8, 76 + (i % 3) * 4, .0150, .0050, .002);
         for (let i = 0; i < 9; i++) { const p0 = 4 + i * 5.4; vuot(ng - i * .4, p0, -62 + i * 5.5, 89 - i * 2.6, .0150, .0074, .004); vuot(ng + 2, p0, 84 - i * 3, 70 - i * 1.2, .0130, .0060, .002); }
@@ -285,5 +319,5 @@
     }
     return mVien;
   }
-  S3.Dau = { DY, MY, MAI, KIEU_MAT, em, tronMau, docMau, huong, matDau, veMat, doiMat, toc, vlNguoi, vlMat, vlVien };
+  S3.Dau = { DY, MY, MAI, guong, KIEU_MAT, em, tronMau, docMau, huong, matDau, veMat, doiMat, toc, vlNguoi, vlMat, vlVien };
 })(window);

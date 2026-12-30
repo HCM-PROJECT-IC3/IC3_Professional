@@ -11,6 +11,10 @@
 
 SheetJS chỉ phát hành bản mới ở `cdn.sheetjs.com`. Bản trên npm dừng ở 0.18.5 và có lỗ hổng, đừng lấy lại từ đó.
 
+## Ảnh trong `img/san3d/`
+
+Nguồn: Poly Haven (https://polyhaven.com), giấy phép CC0, không cần ghi công. Ba ảnh trời: `troi-ngay` (Kloofendal 48d Partly Cloudy), `troi-chieu` (Belfast Sunset), `troi-am` (Kloofendal Overcast), lấy nửa trên, thu còn 2048 × 512.
+
 ## anime-pilot
 
 Nguồn: https://github.com/andrewtdiz/anime-pilot

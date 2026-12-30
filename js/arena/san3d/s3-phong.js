@@ -317,7 +317,7 @@
       if (het) return; raf = requestAnimationFrame(kh); if (document.hidden || !w) { t0 = t; if (!w) doCo(); return; } const thuc = (t - t0) / 1000, dt = Math.max(0, Math.min(.05, thuc)); t0 = t; t1 += dt; dem2++;
       if (dem2 > 30 && thuc < .25) { tb += thuc; if (++so === 70) { const k = tb / so; so = 0; tb = 0; if (k > .032) { if (muc < 2) { muc++; doCo(); } else if (k > .065) { bo(); if (o.cham) o.cham(); return; } } } }
       if (!o.yen) { F.quat.forEach((q) => { q.rotation.y += dt * q.userData.v; }); F.nguoi.forEach((n) => n.khung(dt)); if (dem2 % 2) F.co.forEach((c) => S3.layCo(c, t1 * .35, .35)); } else if (dau) F.co.forEach((c) => S3.layCo(c, 1.1, .35));
-      datCam(); ren.shadowMap.autoUpdate = false; if (dau || dem2 % 6 === 0) ren.shadowMap.needsUpdate = true; ren.toneMappingExposure = L.dem ? 1.1 : 1.2; ren.render(sc, cam); if (dau) { dau = false; if (o.sanSang) o.sanSang(); }
+      datCam(); ren.shadowMap.autoUpdate = false; if (dau || dem2 % 2 === 0) ren.shadowMap.needsUpdate = true; ren.toneMappingExposure = L.dem ? 1.1 : 1.2; ren.render(sc, cam); if (dau) { dau = false; if (o.sanSang) o.sanSang(); }
     };
     raf = requestAnimationFrame(kh);
     return { dung: bo, thongTin: () => ({ tam: ren.info.render.triangles, goi: ren.info.render.calls, muc, moc: moc.slice(1).map((m, i) => Math.round(m - moc[i])) }) };

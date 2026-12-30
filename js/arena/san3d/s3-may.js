@@ -17,13 +17,13 @@
     const M = { S: null, kho: {}, goc: 0, vaoTrong: 0, gocDich: 0, tien: 0, tienDich: 0, b: 0, nv: {}, muc: Math.max(S3.mucNho(), S3.dienThoai() ? 1 : 0), v: 0, nheMay: S3.dienThoai() }; /* nheMay: điện thoại hoặc khung nhỏ, bớt việc mỗi khung hình */
     const cv = document.createElement('canvas'); cv.className = 'sn-3d'; cv.setAttribute('aria-hidden', 'true');
     const ren = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-    ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.shadowMap.autoUpdate = false; ren.toneMapping = T.ACESFilmicToneMapping; ren.outputColorSpace = T.SRGBColorSpace;
+    ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.toneMapping = T.ACESFilmicToneMapping; ren.outputColorSpace = T.SRGBColorSpace;
     const cam = new T.PerspectiveCamera(36, 2, .15, 420), tam = new T.Vector3(0, 1.3, 0), vt = new T.Vector3(0, 2.4, 12), _p = new T.Vector3(), _q = new T.Vector3(); let datNgay = true;
     M.cv = cv; M.ren = ren; M.cam = cam;
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); M.dung(); o.yeu('mat'); });
 
     // ── Cảnh: dựng một lần cho mỗi khu + mùa + buổi + công trình, đổi khu thì lấy lại ──
-    function boCanh(C) { C.scene.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && m.material.map.isCanvasTexture && !m.material.alphaTest) m.material.map.dispose(); }); Object.values(C.nv).forEach((n) => n.bo()); C.troi.bo(); C.mt.shadow.dispose(); }
+    function boCanh(C) { C.scene.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && m.material.map.isCanvasTexture && !m.material.alphaTest) m.material.map.dispose(); }); Object.values(C.nv).forEach((n) => n.bo()); C.troi.bo(); C.mt.shadow.dispose(); if (C.bong) C.bong.bo(); }
     const khoaCua = (c) => JSON.stringify([c.canh && [c.canh.mua, c.canh.buoi, c.canh.troi, c.canh.dip, c.canh.sk], c.mo, c.xay]);
     const sanCo = (c) => { const cu = M.kho[c.khu]; return cu && cu.khoa === khoaCua(c) ? cu : null; };
     const catKho = (c, C) => { const cu = M.kho[c.khu]; if (cu && cu !== C) boCanh(cu); return (M.kho[c.khu] = C); };
@@ -46,8 +46,8 @@
     function* dungCanh(c) {
       const khoa = khoaCua(c), L = S3.sang(c.canh); S3.demNay = !!L.dem; const scene = new T.Scene(), troi = S3.troi(ren, L); yield; const D = (c.khu === 'san' ? S3.canhSan : S3.canhCong)({ canh: c.canh, mo: c.mo, xay: c.xay, L }); yield;
       scene.background = troi.nen; scene.environment = troi.env; scene.environmentIntensity = L.moi; scene.fog = new T.FogExp2(L.suong, L.mu); scene.add(D.nhom);
-      const mt = new T.DirectionalLight(L.nang, L.luc); mt.castShadow = true; mt.shadow.mapSize.setScalar(M.muc > 1 || M.nheMay ? 1024 : 2048); Object.assign(mt.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 70 }); mt.shadow.bias = -.0004; mt.shadow.normalBias = .030; mt.shadow.radius = L.xam ? 5 : 2; scene.add(mt, mt.target); scene.add(new T.HemisphereLight(L.troi, L.dat, L.dem ? 1.7 : .95));
-      const C = { khoa, scene, troi, D, L, mt, nv: {}, khu: c.khu, canh: c.canh };
+      const mt = new T.DirectionalLight(L.nang, L.luc); mt.castShadow = true; mt.shadow.mapSize.setScalar(M.muc > 1 || M.nheMay ? 1024 : 2048); Object.assign(mt.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 70 }); mt.shadow.bias = -.0004; mt.shadow.normalBias = .030; mt.shadow.radius = L.xam ? 5 : 2; scene.add(mt, mt.target); mt.shadow.autoUpdate = false; const bong = M.nheMay ? null : S3.bongDong(scene, mt, [D.nhom], { co: M.muc ? 1024 : 2048, ngang: 9, doc: 9, nhoe: L.xam ? 4 : 1.7 }); scene.add(new T.HemisphereLight(L.troi, L.dat, L.dem ? 1.7 : .95));
+      const C = { khoa, scene, troi, D, L, mt, bong, nv: {}, khu: c.khu, canh: c.canh };
       for (const [i, a] of (c.nguoi || []).entries()) { const n = S3.nguoi(a.look, { lon: a.lon, hat: i + 1, net: .72, cap: a.cap, cao: a.lon ? 1 : .95 + ((i * 37) % 11) / 100 }); const tu = a.dang === 'xom' ? 'xom' : a.dang === 'ngoi' || a.lon === 'ongba' ? 'ngoi' : 'dung'; n.tu = tu; n.doc = !!a.doc; n.ngoi = a.lon === 'ongba' ? .28 : a.doc ? .18 : .34; n.a = a; n.id = a.id || 'phu' + i; C.nv[n.id] = n; scene.add(n.goc); yield; }
       if (L.dem) { C.denEm = new T.PointLight('#ffdcae', 5, 9, 1.6); scene.add(C.denEm); }
       /* nhà búp bê (Bản đồ): các phần mái (s3-canh.js mai) để nhấc lên, vật liệu tán lá (thuộc tính lay) để làm mờ */
@@ -59,7 +59,7 @@
     function veCho(C) {
       Object.values(C.nv).forEach((n) => { const a = n.a; n.X = X(a.x); n.Zz = Z(a.y); n.dich = null; n.tu0 = n.tu === 'di' ? 'dung' : n.tu; n.tu = n.tu0; let g = a.lung ? PI : a.trai ? -.55 : .55; if (a.huong !== undefined) g = a.huong; n.huong0 = g; n.quay(g, true); n.goc.position.set(n.X, C.D.caoNen(n.Zz), n.Zz); });
     }
-    let emLook = '', emNv = null;
+    const huongNhin = new T.Vector3(); let emLook = '', emNv = null;
     M.dat = function (khung, c) {
       khung.insertBefore(cv, khung.firstChild); M.khung = khung;
       const C = M.C = canhCua(c); M.yen = c.yen; veCho(C); S3.chung.uUot.value = c.canh && /mua|phun/.test(c.canh.troi) ? (c.canh.troi === 'mua' ? 1 : .6) : 0;
@@ -67,7 +67,7 @@
       if (C.cau) C.cau.o = 'nam';
       return C;
     };
-    M.em = (look, giu) => { const k = JSON.stringify(look); if (emNv && k === emLook) return; const cu = emNv; emNv = M.emNv = S3.nguoi(look, { hat: 23, cap: true, mauCap: '#b5652c' }); emNv.quay(cu ? cu.gocQuay : PI * .12, true); emLook = k; if (cu) { cu.bo(); } if (M.C) M.C.scene.add(emNv.goc); M.sach = giu; };
+    M.em = (look, giu) => { const k = JSON.stringify(look); if (emNv && k === emLook) return; const cu = emNv; emNv = M.emNv = S3.nguoi(look, { hat: 23, toi: 1, cap: true, mauCap: '#b5652c' }); emNv.quay(cu ? cu.gocQuay : PI * .12, true); emLook = k; if (cu) { cu.bo(); } if (M.C) M.C.scene.add(emNv.goc); M.sach = giu; };
     M.co = () => { const k = M.khung; if (!k || !k.clientWidth) return; const w = k.clientWidth, h = k.clientHeight, dpr = global.devicePixelRatio || 1, dp = Math.min(dpr, (w < 700 ? [1.5, 1.3, 1] : [1.5, 1, .78])[M.muc]); /* khung nhỏ ít điểm ảnh: giữ nét hơn mà vẫn nhẹ */ if (w === M.w && h === M.h && dp === M.dp) return; /* cỡ không đổi: đổi cỡ canvas là xoá trắng hình */ M.dp = dp; M.nheMay = S3.dienThoai() || w < 700; ren.setPixelRatio(dp); ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); M.w = w; M.h = h; M.veLai = true; };
 
     // ── Chiếu điểm ──
@@ -151,8 +151,9 @@
       const bx = Math.round(tam.x / 2) * 2, bz = M.b > .4 ? 2 : Math.round(ez / 4) * 4 - 1; C.mt.target.position.set(bx, 0, bz); C.mt.position.copy(C.L.huong).multiplyScalar(32).add(C.mt.target.position);
       // bóng nhà, cây chỉ đổi khi khung bóng nhảy nấc: lúc đó vẽ lại ngay; còn lại 2 tới 4 khung vẽ lại một lần cho bóng người
       const nhay = bx !== M.bx || bz !== M.bz; M.bx = bx; M.bz = bz;
-      if (M.sach || nhay || (!M.nheMay && dem % [2, 3, 4][M.muc] === 0)) { ren.shadowMap.needsUpdate = true; M.sach = false; }
-      ren.render(C.scene, cam); C.daVe = true; if (M.lanDau) { const f = M.lanDau; M.lanDau = null; f(); }
+      if (M.sach || nhay || (!M.nheMay && dem % [4, 6, 12][M.muc] === 0)) { C.mt.shadow.needsUpdate = true; M.sach = false; }
+      if (C.bong) { C.bong.co(M.muc ? 1024 : 2048); const g = cam.getWorldDirection(huongNhin); C.bong.theo(ex + g.x * 3.5, 0, ez + g.z * 3.5, C.L.huong); if (M.muc > 1) C.bong.den.shadow.autoUpdate = false, C.bong.den.shadow.needsUpdate = nhay || dem % 2 === 0; }
+      ren.render(C.scene, cam); if (C.bong) C.bong.xong(); { const dep = !M.muc && !M.nheMay && S3.dep(); if (dep && M.b < .5) { if (!M.khe) M.khe = S3.khe(ren); if (M.kheO !== C) { M.kheO = C; M.khe.quen(); } M.khe.ve(C.scene, cam); } S3.chinhMau(cv, dep); } C.daVe = true; if (M.lanDau) { const f = M.lanDau; M.lanDau = null; f(); }
     }
     /** Người là phần nặng nhất của cảnh: ai ngoài khung thì thôi vẽ (chừa 3,5 m cho bóng đổ vào khung), ai ở xa thì dùng lưới thưa. Lại gần đủ nét; chênh 1 m giữa hai ngưỡng để không đổi qua đổi lại. */
     const LE = 3.5;
