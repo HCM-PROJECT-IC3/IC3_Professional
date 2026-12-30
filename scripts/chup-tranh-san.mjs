@@ -14,7 +14,7 @@ const p = await b.newPage();
 p.on('pageerror', (e) => console.error(e.message));
 await p.goto(base + 'robots.txt');
 await p.setContent('<body></body>');
-for (const f of ['js/vendor/three-san.min.js', 'js/arena/arena-ban-core.js', ...['nen', 'dau', 'nguoi', 'cay', 'canh', 'anh'].map((x) => `js/arena/san3d/s3-${x}.js`)]) await p.addScriptTag({ url: base + f });
+for (const f of ['js/vendor/three-san.min.js', 'js/arena/arena-ban-core.js', ...['nen', 'khi', 'dau', 'nguoi', 'cay', 'canh', 'anh'].map((x) => `js/arena/san3d/s3-${x}.js`)]) await p.addScriptTag({ url: base + f });
 fs.mkdirSync(RA, { recursive: true });
 const ghi = (ten, url) => { const d = Buffer.from(url.split(',')[1], 'base64'); fs.writeFileSync(path.join(RA, ten + '.webp'), d); return d.length; };
 const viec = [];
@@ -28,7 +28,7 @@ for (const buoi of ['sang', 'chieu', 'toi']) {
 let tong = 0, diem = null;
 for (const [ten, canh] of viec) {
   if (loc && !ten.includes(loc)) continue;
-  const r = await p.evaluate((c, nguoi) => { const S3 = window.EduSan3D, X = S3.X; return S3.anhSan(c, { w: 1040, h: 520, mat: [0, 3.5, 25.5], nhin: [0, 3.5, 0], goc: 35, net: .76, nguoi, diem: [145, 375, 905, 1135, 548].flatMap((x) => [[X(x), x === 548 ? 2.2 : 3.0, -.35], [X(x), 0, 1.1]]) }); }, canh, NGUOI);
+  const r = await p.evaluate(async (c, nguoi) => { const S3 = window.EduSan3D, X = S3.X; await S3.napTroi(c); return S3.anhSan(c, { w: 1040, h: 520, mat: [0, 3.5, 25.5], nhin: [0, 3.5, 0], goc: 35, net: .76, nguoi, diem: [145, 375, 905, 1135, 548].flatMap((x) => [[X(x), x === 548 ? 2.2 : 3.0, -.35], [X(x), 0, 1.1]]) }); }, canh, NGUOI);
   const n = ghi(ten, r.anh); tong += n; diem = r.diem; console.log(ten, Math.round(n / 1024) + ' KB');
 }
 if (!loc || loc === 'em') for (const toc of ['dinh', 'ngan', 're', 'xoan', 'bob', 'bim', 'duoi', 'dai']) for (const da of 'abc') for (const mat of ['khong', 'kinh']) {

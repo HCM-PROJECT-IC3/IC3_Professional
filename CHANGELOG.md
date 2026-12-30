@@ -38,6 +38,7 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 - Bầu trời là ảnh chụp thật (mây trắng, hoàng hôn, trời âm u), nắng đổi theo ảnh. Buổi chiều nắng chiếu tới sân, trước đây cả sân nằm trong bóng râm.
 - Sảnh toà nhà có hòn non bộ: thác nước rơi, mặt nước soi bóng. Bấm vào để đọc về vòng tuần hoàn nước.
 - Sân cầu bãi biển có sóng và soi bóng núi.
+- Ảnh sân trường ở trang chủ, ảnh nền trận và thẻ chọn chế độ chụp lại theo cảnh mới.
 
 Máy không giữ được 45 hình mỗi giây thì tự tắt khe tối và nước soi bóng trước, rồi mới giảm độ nét. Điện thoại không chạy hai phần này. Tải thêm khoảng 35 KB cho một ảnh trời. **Firebase, Apps Script: 0 lượt thêm.**
 
