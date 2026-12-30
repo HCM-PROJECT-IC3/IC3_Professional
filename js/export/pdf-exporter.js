@@ -8,10 +8,7 @@
    toàn cục autoTable(doc, opts), KHÔNG phải doc.autoTable(opts)
    như bản v3 cũ).
 
-   Logo: dùng chung window.EduIigLogo (ảnh logo IIG thật, xem
-   js/export/iig-logo.js) — GIỐNG hệt logo dùng ở "Phiếu công tác"
-   (js/export/teaching-schedule-cong-tac-pdf.js), không còn vẽ huy hiệu
-   vector "IC3" tự chế như bản trước.
+   Không in logo (30/12/2026).
 
    Biểu đồ: lấy trực tiếp từ 4 canvas Chart.js đã vẽ sẵn trên trang
    (#chartBar/#chartLine/#chartPie/#chartRadar, xem js/coordinator/
@@ -26,7 +23,7 @@
    để vẽ gì cả nữa, chỉ còn scopeLabel dùng để LỌC dữ liệu ở nơi khác).
 
    Nạp SAU: js/vendor/jspdf.umd.min.js, js/vendor/jspdf.plugin.autotable.min.js,
-            js/export/iig-logo.js, analytics-service.js.
+            analytics-service.js.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -39,24 +36,12 @@
     return new Date().toLocaleString('vi-VN');
   }
 
-  // Logo IIG thật (window.EduIigLogo, xem js/export/iig-logo.js) — GIỐNG
-  // hệt logo dùng ở "Phiếu công tác", thay cho huy hiệu vector "IC3"
-  // tự vẽ trước đây.
-  function drawLogoBadge(doc, x, y) {
-    const logo = global.EduIigLogo;
-    if (!logo) return; // an toàn nếu lỡ quên nạp js/export/iig-logo.js
-    const logoW = 50;
-    const logoH = logoW * logo.aspect;
-    doc.addImage(logo.base64, 'PNG', x, y, logoW, logoH);
-  }
-
   function drawHeader(doc) {
     const pageWidth = doc.internal.pageSize.getWidth();
-    drawLogoBadge(doc, PAGE_MARGIN, 20);
     doc.setTextColor(30, 30, 40);
     doc.setFont('NotoSans', 'bold');
     doc.setFontSize(13);
-    doc.text('Học Liệu Số — Báo cáo học sinh (IC3)', PAGE_MARGIN + 62, 38);
+    doc.text('Học Liệu Số — Báo cáo học sinh (IC3)', PAGE_MARGIN, 38);
     doc.setFont('NotoSans', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(...GRAY);

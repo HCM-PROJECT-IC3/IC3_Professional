@@ -707,7 +707,7 @@ function renderReportTable(rows) {
     const ok = r.integrityOk !== false;
     return `
     <tr data-row-id="${escHtml(r.id)}">
-      <td><input type="checkbox" class="report-row-check" data-id="${escHtml(r.id)}"></td>
+      <td><input type="checkbox" class="report-row-check" data-id="${escHtml(r.id)}" aria-label="Chọn lượt của ${escHtml(r.studentName || 'Ẩn danh')}"></td>
       <td><strong>${escHtml(r.studentName || 'Ẩn danh')}</strong></td>
       <td>${escHtml(r.studentClass || '—')}</td>
       <td>${escHtml(r.testName || '—')}</td>
@@ -719,7 +719,7 @@ function renderReportTable(rows) {
         </div>
       </td>
       <td class="${ok ? 'status-done' : 'status-progress'}">${ok ? '<i class="fa-solid fa-circle-check"></i> Hợp lệ' : '<i class="fa-solid fa-triangle-exclamation"></i> Nghi vấn'}</td>
-      <td><button type="button" class="row-delete-btn" data-id="${escHtml(r.id)}" title="Xoá lượt này"><i class="fa-solid fa-trash"></i></button></td>
+      <td><button type="button" class="row-delete-btn" data-id="${escHtml(r.id)}" title="Xoá lượt này" aria-label="Xoá lượt của ${escHtml(r.studentName || 'Ẩn danh')}"><i class="fa-solid fa-trash"></i></button></td>
     </tr>`;
   }).join('');
 
@@ -748,13 +748,17 @@ function updateReportSelectionUI() {
   }
   if (countEl) countEl.textContent = selected;
   if (deleteBtn) deleteBtn.hidden = selected === 0;
+  const allBtn = document.getElementById('selectAllRowsBtn');
+  if (allBtn) { allBtn.hidden = total === 0; allBtn.textContent = selected === total ? 'Bỏ chọn' : `Chọn hết ${total.toLocaleString('vi-VN')} lượt đang lọc`; }
 }
 
-document.getElementById('reportSelectAll')?.addEventListener('change', (e) => {
-  _reportSelectedIds = e.target.checked ? new Set(_reportFiltered.map(r => r.id)) : new Set();
-  document.querySelectorAll('.report-row-check').forEach(cb => { cb.checked = e.target.checked; });
+function selectAllReportRows(on) {
+  _reportSelectedIds = on ? new Set(_reportFiltered.map(r => r.id)) : new Set();
+  document.querySelectorAll('.report-row-check').forEach(cb => { cb.checked = on; });
   updateReportSelectionUI();
-});
+}
+document.getElementById('reportSelectAll')?.addEventListener('change', (e) => selectAllReportRows(e.target.checked));
+document.getElementById('selectAllRowsBtn')?.addEventListener('click', () => selectAllReportRows(_reportSelectedIds.size !== _reportFiltered.length));
 
 document.getElementById('deleteSelectedRowsBtn')?.addEventListener('click', () => {
   deleteReportRows([..._reportSelectedIds]);
@@ -764,39 +768,62 @@ document.getElementById('deleteSelectedRowsBtn')?.addEventListener('click', () =
  * + khỏi 2 mảng cache cục bộ (_reportRawDocs/_reportFiltered), rồi vẽ lại
  * bảng/thống kê/biểu đồ. Cần quyền isAdmin() hoặc isCoordinator() theo
  * firestore.rules — báo lỗi rõ ràng nếu bị từ chối thay vì im lặng. */
+let _reportDeleting = false;
 async function deleteReportRows(ids) {
-  if (!ids.length) return;
-  const msg = ids.length === 1
-    ? 'Xoá vĩnh viễn lượt làm bài này? Không thể hoàn tác.'
-    : `Xoá vĩnh viễn ${ids.length} lượt làm bài đã chọn? Không thể hoàn tác.`;
-  if (!confirm(msg)) return;
+  if (!ids.length || _reportDeleting) return;
+  const chon = new Set(ids), rows = _reportFiltered.filter(r => chon.has(r.id));
+  if (ids.length === 1) {
+    if (!confirm('Xoá vĩnh viễn lượt làm bài này? Không thể hoàn tác.')) return;
+  } else {
+    const ok = await EduXoaNhieu.hoi({
+      so: ids.length, ten: 'lượt làm bài',
+      mau: rows.map(r => `${r.studentName || 'Ẩn danh'} · ${r.studentClass || '—'} · ${r.testName || '—'} · ${r.score}%`),
+      canhBao: ids.length === (_reportRawDocs || []).length ? ['Đây là toàn bộ kết quả đang tải, không chỉ một lớp.'] : [],
+    });
+    if (!ok) return;
+    downloadReportCsv(rows, 'IC3_SaoLuuTruocKhiXoa_');
+  }
 
-  try {
-    if (window.EduSheetResults && window.EduSheetResults.enabled()) {
-      // Đang đọc từ Google Sheet → xoá dòng trong Sheet (Apps Script kiểm tra quyền).
-      await window.EduSheetResults.remove(ids);
-    } else {
-      const db = window.EduFirebase.db;
-      const batch = db.batch();
-      ids.forEach(id => batch.delete(db.collection('quiz_results').doc(id)));
-      await batch.commit();
-    }
-
-    const idSet = new Set(ids);
+  const btn = document.getElementById('deleteSelectedRowsBtn'), nhan = btn && btn.innerHTML;
+  const tienDo = (n) => { if (btn && ids.length > 1) btn.textContent = `Đang xoá ${n}/${ids.length}…`; };
+  /** Bỏ khỏi bảng đúng những lượt máy chủ đã nhận xoá */
+  const boKhoiBang = async (xong) => {
+    if (!xong.length) return;
+    const idSet = new Set(xong);
     _reportRawDocs = (_reportRawDocs || []).filter(d => !idSet.has(d.id));
     // Ghi lại cache tăng dần — nếu không, lần mở trang sau bài vừa xoá lại hiện ra
     // (tải tăng dần chỉ hỏi bài MỚI, không biết bài cũ đã bị xoá).
     const cached = window.EduDataCache ? await window.EduDataCache.getAsync(reportCacheKey(), true) : null;
     saveReportCache(cached ? cached.fetchedAt : 0);
-    applyReportFiltersAndRender();
+  };
+  _reportDeleting = true; if (btn) btn.disabled = true; tienDo(0);
+  let done = [];
+  try {
+    if (window.EduSheetResults && window.EduSheetResults.enabled()) {
+      // Đang đọc từ Google Sheet → xoá dòng trong Sheet (Apps Script kiểm tra quyền).
+      await window.EduSheetResults.remove(ids, tienDo);
+      done = ids;
+    } else {
+      const db = window.EduFirebase.db;
+      while (done.length < ids.length) { // 1 lô Firestore tối đa 500 lệnh
+        const lo = ids.slice(done.length, done.length + 400), batch = db.batch();
+        lo.forEach(id => batch.delete(db.collection('quiz_results').doc(id)));
+        await batch.commit();
+        done = done.concat(lo); tienDo(done.length);
+      }
+    }
+    if (ids.length > 1) showToast(`Đã xoá ${ids.length} lượt làm bài`, 'fa-trash');
   } catch (err) {
     console.error('[EduQuiz] Lỗi xoá lượt làm bài:', err);
-    // alert() là hộp thoại NATIVE của trình duyệt — chỉ hiện được văn bản
-    // thuần, không render nổi thẻ <i> Font Awesome (khác các thông báo
-    // khác trong file này dùng innerHTML/toast tự vẽ), nên bỏ hẳn icon ở
-    // đây thay vì để lọt icon "vỡ" dạng chữ.
-    alert('Xoá thất bại: ' + (window.eduErrorText ? eduErrorText(err) : err.message) + '\n(Cần quyền Admin/Điều phối đào tạo — kiểm tra lại tài khoản đăng nhập.)');
+    done = err.doneIds || done;
+    // alert(): hộp thoại của trình duyệt, chỉ hiện chữ thuần
+    alert(`Xoá chưa xong${ids.length > 1 ? ` (được ${done.length}/${ids.length} lượt)` : ''}: ` + (window.eduErrorText ? eduErrorText(err) : err.message) + '\n(Cần quyền Admin/Điều phối đào tạo — kiểm tra lại tài khoản đăng nhập.)');
+  } finally {
+    _reportDeleting = false;
+    if (btn) { btn.disabled = false; btn.innerHTML = nhan; }
   }
+  await boKhoiBang(done);
+  applyReportFiltersAndRender();
 }
 
 /** Hiện thông báo lỗi thân thiện thay cho canvas trắng khi Chart.js không tải được
@@ -1293,6 +1320,10 @@ function _csvSafeCell(v) {
 function exportReport() {
   const rows = _reportFiltered;
   if (!rows || rows.length === 0) { alert('Chưa có dữ liệu để xuất (theo bộ lọc hiện tại)!'); return; }
+  downloadReportCsv(rows, 'IC3_BaoCao_');
+  showToast('Đã xuất báo cáo CSV!', 'fa-download');
+}
+function downloadReportCsv(rows, tenFile) {
   const csv = ['Học sinh,Lớp,Trường,Bộ đề,Thời gian nộp,Điểm (%),Đúng/Tổng,Trạng thái',
     ...rows.map(r => {
       const dateStr = new Date(r.submittedAtMs).toLocaleString('vi-VN');
@@ -1305,9 +1336,8 @@ function exportReport() {
   const blob = new Blob(['\ufeff' + csv], {type: 'text/csv;charset=utf-8;'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = 'IC3_BaoCao_' + new Date().toLocaleDateString('vi-VN').replace(/\//g,'_') + '.csv';
+  a.href = url; a.download = tenFile + new Date().toLocaleDateString('vi-VN').replace(/\//g,'_') + '.csv';
   a.click();
-  showToast('Đã xuất báo cáo CSV!', 'fa-download');
 }
 
 function clearAllData() {

@@ -109,7 +109,7 @@ const cho = () => new Promise((r) => setTimeout(r, 20));
   sua('hs0002', { status: 'inactive' });
   sua('moi', { name: 'Em mới', status: 'active' });
   kho.students_roster.delete('hs0003');
-  await R.markDeleted('hs0003');
+  await R.markDeleted(['hs0003']); // xoá nhiều: nhận cả mảng, 1 lượt ghi
   const giu = kho.students_roster.get('hs0004');
   kho.students_roster.delete('hs0004');
   await R.markDeleted('hs0004');

@@ -7,7 +7,7 @@
    - Tên GV lấy từ sự kiện edu:ready (hồ sơ trang đã đọc sẵn).
    - "Buổi dạy bị ảnh hưởng" chỉ đọc lịch TUẦN ĐANG MỞ đã nạp ở tab Lịch tuần
      (window.EduTeachingScheduleState), không tự đọc thêm tuần khác.
-   - PDF vẽ bằng jsPDF + font Tinos + logo IIG có sẵn (lazy, giống Phiếu công tác),
+   - PDF vẽ bằng jsPDF + font Tinos có sẵn (lazy, giống Phiếu công tác),
      bố cục theo mẫu "Đơn xin nghỉ phép" của công ty.
    ============================================================ */
 (function (global) {
@@ -272,7 +272,6 @@
     const txt = (s, x, y, style, size, opt) => { doc.setFont(F, style || 'normal'); doc.setFontSize(size || 11.5); doc.text(String(s || ''), x, y, opt || {}); };
     const fitTxt = (s, x, y, w, style) => { doc.setFont(F, style || 'normal'); doc.setFontSize(11.5); doc.text(doc.splitTextToSize(String(s || ''), w)[0] || '', x, y); };
 
-    if (global.EduIigLogo) { const w = 64; doc.addImage('data:image/png;base64,' + global.EduIigLogo.base64, 'PNG', L + 6, 42, w, w * global.EduIigLogo.aspect); }
     txt('ĐƠN XIN NGHỈ PHÉP', 297.5, 78, 'bold', 15, { align: 'center' });
 
     // Khung thông tin

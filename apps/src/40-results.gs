@@ -165,40 +165,50 @@ function listResults_(p, who) {
 /**
  * Xoá bài nộp theo mã (nút xoá ở Báo cáo kết quả). Chỉ admin, hoặc điều phối đào tạo
  * với bài thuộc trường của mình — giống quyền xoá quiz_results trong firestore.rules.
- * p: { ids: string[] (≤ 500) }; quyền admin/điều phối đã kiểm ở router.
+ * p: { ids: string[] (≤ DELETE_MAX_IDS) }; quyền admin/điều phối đã kiểm ở router.
+ * Đọc 4 cột đầu một lần rồi xoá theo cụm dòng liền nhau (trước 30/12/2026: mỗi bài một lần tìm + một lần xoá, vài trăm bài là quá giờ).
+ * Quá DELETE_BUDGET_MS thì dừng, trả left = số bài còn lại để web gọi tiếp; khoá chung không bị giữ lâu.
+ * @returns {{deleted:number, left:number, max:number}} max: số bài nhận mỗi lần (web cũ không có trường này thì gửi ít một)
  */
+const DELETE_MAX_IDS = 500;
+const DELETE_BUDGET_MS = 15000;
 function deleteResults_(p, who) {
-  const wanted = new Set((Array.isArray(p.ids) ? p.ids : []).slice(0, 500).map(String));
-  if (!wanted.size) return { deleted: 0 };
+  const wanted = new Set((Array.isArray(p.ids) ? p.ids : []).slice(0, DELETE_MAX_IDS).map(String).filter(Boolean));
+  if (!wanted.size) return { deleted: 0, left: 0, max: DELETE_MAX_IDS };
+  const gone = [];
+  let left = 0;
 
-  // Khoá CHUNG (withRareLock_, không chặn bài nộp — appendRow không lấy khoá): appendRow chỉ thêm
-  // dòng cuối nên không làm lệch số dòng đã tìm; nhưng 2 người xoá cùng lúc (2 Admin / Điều phối)
-  // thì deleteRow của người này làm lệch số dòng của người kia. Trước 22/11/2026 dùng getUserLock() — phạm vi
-  // phụ thuộc cách triển khai Web App — và không kiểm tra lại dòng trước khi xoá.
-  // Thêm 1 lớp nữa: đọc lại mã ở đúng dòng ngay trước khi xoá — khác mã thì bỏ qua.
-  const deleted = withRareLock_(function () {
-    let n = 0;
-    const ids = logSpreadsheetIds_();
-    for (let f = 0; f < ids.length && wanted.size; f++) {
-      const sheet = SpreadsheetApp.openById(ids[f]).getSheetByName(SHEET_SUBMISSION_LOG);
-      if (!sheet || sheet.getLastRow() < 2) continue;
+  // Khoá CHUNG (withRareLock_, không chặn bài nộp: appendRow không lấy khoá, chỉ thêm dòng cuối nên không làm lệch số dòng
+  // đã tìm). 2 người xoá cùng lúc thì người sau đợi. Người sửa tay trên Sheet vẫn có thể làm lệch → đọc lại mã trước khi xoá.
+  withRareLock_(function () {
+    const stopAt = Date.now() + DELETE_BUDGET_MS;
+    const files = logSpreadsheetIds_();
+    for (let f = 0; f < files.length && wanted.size; f++) {
+      const sheet = SpreadsheetApp.openById(files[f]).getSheetByName(SHEET_SUBMISSION_LOG);
+      const last = sheet ? sheet.getLastRow() : 0;
+      if (last < 2) continue;
+      const rows = sheet.getRange(2, 1, last - 1, 4).getDisplayValues();
       const hits = [];
-      wanted.forEach(function (id) {
-        const cell = sheet.getRange('A:A').createTextFinder(id).matchEntireCell(true).findNext();
-        if (!cell || cell.getRow() < 2) return;
-        if (!inWhoScope_(who, sheet.getRange(cell.getRow(), 4).getDisplayValue())) return;
-        hits.push({ row: cell.getRow(), id: id });
-      });
-      hits.sort(function (a, b) { return b.row - a.row; }).forEach(function (h) {
-        if (String(sheet.getRange(h.row, 1).getDisplayValue()) !== h.id) return; // dòng đã đổi → không xoá nhầm
-        sheet.deleteRow(h.row);
-        wanted.delete(h.id);
-        n++;
-      });
+      rows.forEach(function (r, i) { if (wanted.has(r[0]) && inWhoScope_(who, r[3])) hits.push(i); });
+      // Từ dưới lên: xoá cụm dưới không làm lệch số dòng của cụm trên
+      for (let end = hits.length - 1; end >= 0;) {
+        if (Date.now() > stopAt) { left += end + 1; break; }
+        let start = end;
+        while (start > 0 && hits[start - 1] === hits[start] - 1) start--;
+        const first = hits[start], count = end - start + 1;
+        const now = sheet.getRange(first + 2, 1, count, 1).getDisplayValues();
+        if (now.every(function (v, i) { return v[0] === rows[first + i][0]; })) {
+          // Sheet không cho xoá hết mọi dòng dưới hàng tiêu đề cố định → chừa thêm 1 dòng trống
+          if (count >= sheet.getMaxRows() - 1) sheet.insertRowsAfter(sheet.getMaxRows(), 1);
+          sheet.deleteRows(first + 2, count);
+          for (let i = 0; i < count; i++) gone.push(rows[first + i][0]);
+        }
+        end = start - 1;
+      }
     }
-    return n;
   });
+  const deleted = new Set(gone).size; // 1 mã hiếm khi có 2 dòng (30-submissions.gs): xoá cả hai, tính là 1 bài
   // Ngoài khoá: ghi nhật ký có thể tự lấy khoá chung (tạo tab / xoay file).
-  if (deleted) auditServer_('delete_results', who, { deleted: deleted, ids: Array.from(new Set(p.ids)).slice(0, 50) });
-  return { deleted: deleted };
+  if (deleted) auditServer_('delete_results', who, { deleted: deleted, ids: Array.from(new Set(gone)).slice(0, 50) });
+  return { deleted: deleted, left: left, max: DELETE_MAX_IDS };
 }

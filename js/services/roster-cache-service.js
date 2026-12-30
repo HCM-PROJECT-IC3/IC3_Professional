@@ -275,11 +275,11 @@
     }
   }
 
-  /** Admin vừa xoá hẳn 1 học sinh: ghi dấu để máy dùng bản chụp cũng bỏ em đó (1 lượt ghi). */
+  /** Admin vừa xoá hẳn học sinh (1 mã hoặc mảng mã): ghi dấu để máy dùng bản chụp cũng bỏ các em đó (1 lượt ghi). */
   async function markDeleted(id) {
     if (snapOff()) return;
     try {
-      await snapCol().doc(SNAP_DELETED).set({ ids: { [id]: Date.now() } }, { merge: true });
+      await snapCol().doc(SNAP_DELETED).set({ ids: Object.fromEntries([].concat(id).map((x) => [x, Date.now()])) }, { merge: true });
     } catch (err) {
       console.warn('[EduRosterCache] Chưa ghi được dấu xoá vào bản chụp:', err.message);
     }

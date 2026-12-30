@@ -23,6 +23,16 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 30/12/2026 (2) — Xoá nhiều một lần, tìm học sinh trùng, bỏ logo đơn vị
+
+- Danh sách học sinh, Lớp học, Khoá học: tích nhiều dòng hoặc bấm "Chọn hết" theo bộ lọc rồi xoá một lần. Phải gõ lại đúng số lượng mới xoá; máy tải file Excel sao lưu trước. Đổi bộ lọc thì bỏ chọn những dòng không còn thấy.
+- Nút "Tìm học sinh trùng": gom các em trùng tên, lớp, MSSV. Bản dư giống hệt được tích sẵn, các trường hợp khác để thầy cô xem. Thêm hoặc sửa một em trùng tên trong lớp thì hỏi lại trước khi lưu.
+- Xoá học sinh không xoá kết quả làm bài của em đó.
+- Kết quả: nút "Chọn hết … lượt đang lọc", ô tích không bị khuất khi cuộn ngang. Sửa lỗi chọn hơn 500 lượt thì chỉ 500 lượt được xoá mà bảng vẫn báo hết. Giáo viên không còn thấy nút xoá (vốn không có quyền).
+- Bỏ logo đơn vị ở trang đăng nhập, trang quản lý và mọi file PDF; thay bằng dấu tích riêng của EduQuiz.
+- Chi phí: xoá N em = N lượt ghi Firestore, 1 lượt ghi dấu, 1 lần gọi nhật ký; không đọc lại danh sách. Xoá kết quả: khoảng 4 lần gọi Apps Script cho 1.100 lượt. Trang của học sinh không thêm lượt gọi nào.
+- **Việc phải làm:** dán lại `apps/Code.gs` (bản 2026-12-30), Deploy → New version. Chưa dán thì vẫn xoá được nhưng chậm.
+
 ## 30/12/2026 — Đấu trường trên điện thoại: phím ảo, hết nháy, nhìn rộng, nhẹ hơn
 
 - Phím ảo trên điện thoại, máy tính bảng: nút tròn bên trái để đi (kéo hết cỡ thì chạy), nút bên phải làm việc ở gần: Hỏi, Vào, Chơi, Đố; không có gì gần thì vẫy tay. Vừa đi vừa kéo ngón kia để quay máy. Chạm xuống sân để đi vẫn dùng được. Tắt hoặc bật trong nút Thêm.

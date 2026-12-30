@@ -22,7 +22,7 @@
     // Bản Apps Script web này cần = BACKEND_VERSION trong apps/src/00-config.gs (đổi CẢ 2 chỗ —
     // test backend-consistency báo đỏ nếu lệch). Admin thấy thanh cảnh báo khi bản đang chạy thật
     // cũ hơn (js/services/backend-version-check.js).
-    expectedBackendVersion: '2026-12-29.3',
+    expectedBackendVersion: '2026-12-30',
 
     // ── Lịch giảng dạy (tuần, Lịch tuần, TKB lớp, Giờ tiết) lưu ở đâu? (29/12/2026) ──
     //   'firestore' : như trước.

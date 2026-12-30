@@ -85,10 +85,34 @@
       .slice(0, limit);
   }
 
-  /** Xoá bài theo mã ở mọi Apps Script (chỉ Admin/Điều phối). @returns {Promise<number>} số bài đã xoá */
-  async function remove(ids) {
-    const parts = await Promise.all(endpointGroups().map((g) => global.EduAppsScript.call('deleteResults', { ids }, { url: g.url })));
-    return parts.reduce((n, p) => n + ((p && p.deleted) || 0), 0);
+  /**
+   * Xoá bài theo mã ở mọi Apps Script (chỉ Admin/Điều phối). Chia lô: lô đầu DEL_FIRST bài; Apps Script bản từ 30/12/2026 trả
+   * "max" thì các lô sau gửi nhiều hơn (1.142 bài ≈ 4 lần gọi), bản cũ xoá từng dòng nên giữ lô nhỏ để không quá giờ.
+   * @param {string[]} ids @param {(xong:number)=>void} [onProgress]
+   * @returns {Promise<number>} số bài đã xoá. Lỗi giữa chừng: err.doneIds = các mã đã gửi xoá xong.
+   */
+  const DEL_FIRST = 40;
+  async function remove(ids, onProgress) {
+    const groups = endpointGroups();
+    let deleted = 0, i = 0, size = DEL_FIRST;
+    try {
+      while (i < ids.length) {
+        const lo = ids.slice(i, i + size);
+        let parts, before = Infinity;
+        for (;;) {
+          parts = await Promise.all(groups.map((g) => global.EduAppsScript.call('deleteResults', { ids: lo }, { url: g.url })));
+          deleted += parts.reduce((n, p) => n + ((p && p.deleted) || 0), 0);
+          const left = parts.reduce((n, p) => n + ((p && p.left) || 0), 0);
+          if (!left) break;
+          if (left >= before) throw new Error('Google Sheet đang bận, chưa xoá hết. Thử lại sau vài phút.');
+          before = left;
+        }
+        i += lo.length;
+        if (onProgress) onProgress(i);
+        size = Math.max(DEL_FIRST, Math.min(...parts.map((p) => (p && p.max) || DEL_FIRST)));
+      }
+    } catch (err) { err.doneIds = ids.slice(0, i); throw err; }
+    return deleted;
   }
 
   /**

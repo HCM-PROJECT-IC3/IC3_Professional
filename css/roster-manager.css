@@ -199,12 +199,12 @@ tr:last-child td { border-bottom: none }
    sang white-space: nowrap — CHẮC CHẮN không bao giờ xuống dòng nữa vì cột
    sẽ tự nới rộng đúng bằng bề rộng chữ, hẹp hơn thì bảng cuộn ngang
    (.table-scroll đã có overflow-x: auto) thay vì bóp/rớt dòng. */
-#studentsRosterTable td:nth-child(1),
 #studentsRosterTable td:nth-child(2),
 #studentsRosterTable td:nth-child(3),
-#studentsRosterTable td:nth-child(5) { white-space: nowrap }
-/* Bảng "Lớp học": "Giáo viên phụ trách" (cột 3) cùng lý do như trên. */
-#classesTable td:nth-child(3) { white-space: nowrap }
+#studentsRosterTable td:nth-child(4),
+#studentsRosterTable td:nth-child(6) { white-space: nowrap }
+/* Bảng "Lớp học": "Giáo viên phụ trách" (cột 5) cùng lý do như trên. */
+#classesTable td:nth-child(5) { white-space: nowrap }
 
 .avatar-cell {
   width: 42px; height: 42px; border-radius: 50%;
@@ -350,5 +350,8 @@ details.export-hint[open] summary { margin-bottom: .35rem; }
 @media (max-width: 900px) { .st-filters { grid-template-columns: 1fr 1fr; } .st-search { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .st-filters { grid-template-columns: 1fr; } .st-spacer { display: none; } }
 .cl-filters { grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(150px, 1fr)); }
+/* Ô chọn đứng yên khi cuộn ngang trên màn hẹp */
+:is(th, td).o-chon { position: sticky; left: 0; z-index: 1; padding: .5rem; }
+td.o-chon { background: var(--card); }
 @media (max-width: 900px) { .cl-filters { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .cl-filters { grid-template-columns: 1fr; } }

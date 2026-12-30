@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="lib/fontawesome/css/fa.min.css">
 <link rel="stylesheet" href="css/select-picker.css">
+<link rel="stylesheet" href="css/xoa-nhieu.css">
 </head>
 <body>
 
@@ -48,10 +49,11 @@
       <div class="panel-toolbar-info"><span id="courseCount">0</span> khoá học</div>
       <button type="button" class="btn btn-primary" id="addCourseBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm khoá học</button>
     </div>
+    <div class="xn-thanh" data-xn="courses" hidden></div>
     <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
       <table>
-        <thead><tr><th>Tên khoá học</th><th>Cấp học</th><th>Số lớp</th><th></th></tr></thead>
-        <tbody id="courseRows"><tr><td colspan="4" class="empty-cell">Đang tải...</td></tr></tbody>
+        <thead><tr><th class="o-chon"><input type="checkbox" data-chon-het="courses" aria-label="Chọn hết khoá học đang hiện theo bộ lọc"></th><th>Tên khoá học</th><th>Cấp học</th><th>Số lớp</th><th></th></tr></thead>
+        <tbody id="courseRows"><tr><td colspan="5" class="empty-cell">Đang tải...</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -68,10 +70,11 @@
       <div class="panel-toolbar-info"><span id="classCount">0</span> lớp học</div>
       <button type="button" class="btn btn-primary" id="addClassBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm lớp học</button>
     </div>
+    <div class="xn-thanh" data-xn="classes" hidden></div>
     <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
       <table id="classesTable">
-        <thead><tr><th>Tên lớp</th><th>Trường</th><th>Khoá học</th><th>Giáo viên phụ trách</th><th>Sĩ số</th><th></th></tr></thead>
-        <tbody id="classRows"><tr><td colspan="6" class="empty-cell">Đang tải...</td></tr></tbody>
+        <thead><tr><th class="o-chon"><input type="checkbox" data-chon-het="classes" aria-label="Chọn hết lớp đang hiện theo bộ lọc"></th><th>Tên lớp</th><th>Trường</th><th>Khoá học</th><th>Giáo viên phụ trách</th><th>Sĩ số</th><th></th></tr></thead>
+        <tbody id="classRows"><tr><td colspan="7" class="empty-cell">Đang tải...</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -91,6 +94,7 @@
       <div class="panel-toolbar-info"><b id="studentCount">0</b> học sinh <span class="data-age" id="rosterDataAge"></span></div>
       <span class="st-spacer"></span>
       <button type="button" class="btn btn-ghost" id="reloadRosterBtn" title="Đọc lại dữ liệu mới nhất từ máy chủ — chỉ cần khi người khác vừa sửa trên máy khác (tốn lượt đọc Firebase)"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Tải lại</button>
+      <button type="button" class="btn btn-secondary" id="findDupBtn" title="Tìm em bị nhập hai lần trong danh sách đang lọc"><i class="fa-solid fa-users" aria-hidden="true"></i> Tìm học sinh trùng</button>
       <button type="button" class="btn btn-secondary" id="exportStudentsXlsxBtn" title="Xuất đúng danh sách đang lọc"><i class="fa-solid fa-download" aria-hidden="true"></i> Xuất Excel</button>
       <button type="button" class="btn btn-secondary" id="exportRosterJsonBtn"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Xuất JSON</button>
       <button type="button" class="btn btn-secondary" id="importExcelBtn"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Nạp từ Excel</button>
@@ -103,10 +107,11 @@
       Sau khi thêm/sửa/xoá/nạp Excel: Admin bấm <b>Cập nhật cho học sinh</b> — Apps Script đưa danh sách lên trang làm bài
       (học sinh thấy sau 1–2 phút). Điều phối đào tạo bấm <b>Xuất JSON</b> rồi gửi file cho Admin (file dùng chung cho mọi trường).
     </details>
+    <div class="xn-thanh" data-xn="students" hidden></div>
     <div class="table-scroll" role="group" aria-label="Bảng dữ liệu, cuộn ngang được" tabindex="0">
       <table id="studentsRosterTable">
-        <thead><tr><th>MSSV</th><th>Họ tên</th><th>Trường</th><th>Lớp</th><th>GV phụ trách</th><th>Trạng thái</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
-        <tbody id="studentRows"><tr><td colspan="7" class="empty-cell">Đang tải...</td></tr></tbody>
+        <thead><tr><th class="o-chon"><input type="checkbox" data-chon-het="students" aria-label="Chọn hết học sinh đang hiện theo bộ lọc"></th><th>MSSV</th><th>Họ tên</th><th>Trường</th><th>Lớp</th><th>GV phụ trách</th><th>Trạng thái</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
+        <tbody id="studentRows"><tr><td colspan="8" class="empty-cell">Đang tải...</td></tr></tbody>
       </table>
     </div>
     <div class="st-more" id="studentMore" hidden></div>
@@ -170,6 +175,7 @@
 <script src="js/repositories/activity-log-repository.js"></script>
 <script src="js/models/school.model.js"></script>
 <script src="js/models/teacher-match.model.js"></script>
+<script src="js/models/roster-duplicate.model.js"></script>
 <script src="js/repositories/user-repository.js"></script>
 <script src="js/services/activity-log-service.js"></script>
 <script src="js/services/data-cache-service.js"></script>
@@ -179,6 +185,7 @@
      cho tính năng "Nạp từ Excel" ở tab Học sinh (xem js/roster-manager.js). -->
 <script src="js/vendor/xlsx.full.min.js" defer></script>
 
+<script src="js/ui/xoa-nhieu.js"></script>
 <script src="js/roster-manager.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/ui/select-picker.js"></script>

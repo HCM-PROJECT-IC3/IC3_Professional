@@ -29,6 +29,8 @@ function mkSheet(rows) {
     deleteColumns: (from, n) => { sheet.maxCols -= n; sheet.deletedCols = [from, n]; },
     appendRow: (v) => data.push({ disp: v.map((x) => (x instanceof Date ? 'DATE' : String(x).replace(/^'/, ''))), L: v[11], rawIn: v }),
     deleteRow: (r) => data.splice(r - 1, 1),
+    deleteRows: (r, n) => { sheet.xoaCum = (sheet.xoaCum || 0) + 1; data.splice(r - 1, n); },
+    insertRowsAfter: () => { sheet.themDong = (sheet.themDong || 0) + 1; },
     getRange(a, b, n, c) {
       if (a === 'L2:L') return { setNumberFormat: () => {} };
       if (a === 'A:A') {
@@ -344,6 +346,25 @@ eq('giáo viên không được xoá', del('teachX', ['new1']).code, 'permission
 eq('điều phối Y không xoá bài trường X', del('coordY', ['new1']).data.deleted, 0);
 eq('điều phối Y xoá bài trường Y', del('coordY', ['old2']).data.deleted, 1);
 eq('admin xoá nhiều bài', del('admin1', ['new1', 'abcdef123', 'khong-co']).data.deleted, 2);
+{ // Xoá nhiều (30/12/2026): gộp cụm dòng liền nhau, dòng xen giữa còn nguyên, trả max để web gửi lô lớn
+  const giu = sheet.data.map((d) => d.disp[0]);
+  for (let i = 0; i < 30; i++) sheet.data.push(row('xn' + i, 'Em ' + i, '5A3', i === 10 ? 'TH Y' : 'TH X', 'T', 50, '1/2', '1:00', 'OK', '10:00:00 1/12/2026'));
+  sheet.xoaCum = 0;
+  const ids = Array.from({ length: 30 }, (_, i) => 'xn' + i).filter((x) => x !== 'xn5');
+  const r = del('admin1', ids).data;
+  eq('xoá 29 bài thành 2 cụm, không đụng bài ở giữa', [r.deleted, r.left, r.max, sheet.xoaCum, sheet.data.map((d) => d.disp[0])], [29, 0, 500, 2, giu.concat('xn5')]);
+  const that = Date.now, moc = that();
+  let lan = 0; Date.now = () => moc + 20000 * lan++; // mỗi lần xem giờ trôi 20 giây
+  sheet.data.push(row('xn6', 'Em', '5A3', 'TH X', 'T', 50, '1/2', '1:00', 'OK', '10:00:00 1/12/2026'));
+  const h = del('admin1', ['xn5', 'xn6']).data;
+  Date.now = that;
+  eq('hết giờ: dừng lại, báo số bài còn', [h.deleted, h.left], [0, 2]);
+  eq('gọi tiếp thì xoá nốt', del('admin1', ['xn5', 'xn6']).data.deleted, 2);
+  const luu = sheet.data.splice(1); sheet.themDong = 0;
+  sheet.data.push(row('cuoi', 'Em', '5A3', 'TH X', 'T', 50, '1/2', '1:00', 'OK', '10:00:00 1/12/2026'));
+  eq('xoá hết mọi dòng: chừa dòng trống trước khi xoá (Sheet không cho xoá hết)', [del('admin1', ['cuoi']).data.deleted, sheet.themDong], [1, 1]);
+  luu.forEach((d) => sheet.data.push(d));
+}
 
 // ── Bản đồ ──
 const dist = (uid, o, d) => call('mapDistance', Object.assign(as(uid), { origin: o, destination: d }));

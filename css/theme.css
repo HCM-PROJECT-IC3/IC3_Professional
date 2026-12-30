@@ -36,7 +36,7 @@
   --text:      #1b2036;
   --muted:     #667085;
 
-  /* Brand palette — LẤY ĐÚNG từ logo IIG thật (img/iig-logo.webp): chữ "G"
+  /* Brand palette — chốt từ bảng màu ban đầu: chữ "G"
      xanh navy đậm, 2 vạch "II" xanh lá + cam. Đo màu bằng cách lấy mẫu
      pixel lõi (không tính viền khử răng cưa) trực tiếp từ file logo:
      navy rgb(47,64,178), lá rgb(93,147,61), cam rgb(255,143,0) — trước
@@ -54,14 +54,13 @@
   --yellow-lt: #fff6e3;
   --green:     #21b36b;   /* semantic success — grading ONLY */
   --green-lt:  #e4faee;
-  --orange:    #ff8f1f;   /* secondary accent 2 — cam logo IIG */
+  --orange:    #ff8f1f;   /* secondary accent 2 */
   --orange-lt: #ffefe2;
   --blue:      #2e8cf0;   /* secondary accent 3 */
   --blue-lt:   #e7f2fe;
   --pink:      #dd4fa6;
   /* Màu CHỮ của từng sắc (29/12/2026): --red, --green… là màu nền/biểu tượng, làm chữ chỉ đạt 2,3–3,7:1. Chữ dùng bộ này: ≥ 4,5:1 trên nền trắng và nền -lt. */
   --red-ink: #b42318; --green-ink: #17703f; --blue-ink: #1a5fb4; --yellow-ink: #855600; --teal-ink: #0b6e64; --orange-ink: #a84d00;
-  --iig-green: #5d933d;   /* xanh lá logo IIG — dùng khi cần điểm nhấn sát brand thật (vd form-input:hover/focus) */
 
   /* Aliases */
   --accent1: var(--purple);

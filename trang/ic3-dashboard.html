@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="lib/fontawesome/css/fa.min.css">
 <link rel="stylesheet" href="css/ai-assist.css">
 <link rel="stylesheet" href="css/select-picker.css">
+<link rel="stylesheet" href="css/xoa-nhieu.css">
 <link rel="stylesheet" href="css/dashboard-soft.css"><!-- Soft UI 12/2026: nạp sau cùng -->
 </head>
 <body>
@@ -31,7 +32,7 @@
      ======================================== -->
 <aside id="sidebar">
   <div class="sidebar-logo">
-    <div class="logo-icon"><img src="img/iig-logo.webp" alt="IIG" class="logo-icon-img"></div>
+    <div class="logo-icon"><img src="img/dau-eduquiz.svg" alt="" class="logo-icon-img"></div>
     <div class="logo-text">IC3 Quiz
     </div>
   </div>
@@ -418,13 +419,16 @@
       <div class="report-table-wrap">
         <div class="report-table-header">
           <span><i class="fa-solid fa-table-list"></i> Chi tiết lượt làm bài (<span id="reportTableCount">0</span> lượt)</span>
-          <button type="button" class="btn-danger-text" id="deleteSelectedRowsBtn" hidden><i class="fa-solid fa-trash"></i> Xoá mục đã chọn (<span id="selectedRowsCount">0</span>)</button>
+          <span class="rp-xoa">
+            <button type="button" class="xn-b" id="selectAllRowsBtn" hidden></button>
+            <button type="button" class="xn-b xn-do" id="deleteSelectedRowsBtn" hidden>Xoá <span id="selectedRowsCount">0</span> lượt đã chọn</button>
+          </span>
         </div>
         <div class="table-scroll-x">
           <table id="reportTable">
             <thead>
               <tr>
-                <th scope="col"><input type="checkbox" id="reportSelectAll" title="Chọn tất cả"></th>
+                <th scope="col"><input type="checkbox" id="reportSelectAll" title="Chọn tất cả" aria-label="Chọn tất cả lượt làm bài đang lọc"></th>
                 <th scope="col">Học sinh</th>
                 <th scope="col">Lớp</th>
                 <th scope="col">Bộ đề</th>
@@ -582,6 +586,7 @@
 <!-- Bản đệm cho tab Báo cáo kết quả (js/dashboard.js updateReportTab). Nạp trước dashboard.js. -->
 <script src="js/services/data-cache-service.js"></script>
 <script src="js/services/profile-cache-service.js"></script>
+<script src="js/ui/xoa-nhieu.js"></script>
 <script src="js/dashboard.js"></script>
 <script src="js/dashboard-settings.js"></script>
 <script src="js/services/lazy-script-loader.js"></script>

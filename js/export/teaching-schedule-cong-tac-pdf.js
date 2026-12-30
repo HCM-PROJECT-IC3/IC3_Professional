@@ -7,8 +7,7 @@
    weekEntries ở drawOnePage()/exportOne()/exportMany() — trước đây phải
    xuất riêng từng tuần rồi tự ghép 2 phiếu, khá lòng vòng) — thay vì phải
    mở file Word gõ tay từng tuần:
-     - Logo IIG + tiêu đề       ← lấy đúng ảnh logo nhúng trong file Word
-       gốc (xuất thử file gốc ra PDF rồi trích ảnh, xem LOGO_B64 bên dưới).
+     - Tiêu đề (không in logo).
      - Họ và tên nhân viên  ← tên giáo viên.
      - Bộ phận              ← cố định "Dự Án HCM" (đúng mẫu gốc — team này
                               chỉ có 1 bộ phận, không cần chọn).
@@ -71,11 +70,6 @@
   // Ôn Thi — bỏ hẳn lựa chọn, luôn cố định đúng câu
   // chữ trong file .doc gốc "Mục đích : Giảng dạy IC3").
   const PURPOSE = 'Giảng dạy IC3';
-
-  // Logo IIG — dùng chung window.EduIigLogo (xem js/export/iig-logo.js,
-  // nạp TRƯỚC file này) thay vì tự nhúng lại chuỗi base64 ở đây.
-  const LOGO_B64 = global.EduIigLogo.base64;
-  const LOGO_ASPECT = global.EduIigLogo.aspect;
 
   /** Bỏ dấu tiếng Việt (NFD, lọc khối combining marks) — dùng cho tên file
    * tải về, KHÔNG dùng cho nội dung hiển thị trong PDF (PDF vẫn in có dấu
@@ -278,20 +272,15 @@
     doc.setFillColor(...TEAL);
     doc.rect(pageWidth * 0.65, 0, pageWidth * 0.35, 5, 'F');
 
-    // Logo IIG — cùng cỡ tỉ lệ với file gốc, đặt lề trái ngay dưới dải màu
-    // thương hiệu; tiêu đề canh giữa CẢ TRANG (không chỉ phần còn lại sau
-    // logo) để giữ đúng cảm giác cân đối như bản Word gốc.
-    const logoW = 64;
-    const logoH = logoW * LOGO_ASPECT;
-    const logoY = 16;
-    doc.addImage(LOGO_B64, 'PNG', MARGIN, logoY, logoW, logoH);
+    // Không in logo (30/12/2026). Giữ nguyên khoảng trống đầu trang để các dòng dưới không xê dịch so với mẫu.
+    const dauY = 16, dauH = 36;
 
     doc.setTextColor(20, 20, 30);
     doc.setFont(FONT, 'bold');
     doc.setFontSize(TITLE_SIZE);
-    doc.text('PHIẾU CÔNG TÁC', pageWidth / 2, logoY + logoH / 2 + TITLE_SIZE / 3, { align: 'center' });
+    doc.text('PHIẾU CÔNG TÁC', pageWidth / 2, dauY + dauH / 2 + TITLE_SIZE / 3, { align: 'center' });
 
-    let y = logoY + logoH + 30;
+    let y = dauY + dauH + 30;
     doc.setTextColor(20, 20, 30);
     doc.setFontSize(BODY_SIZE);
 

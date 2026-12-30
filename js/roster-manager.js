@@ -517,13 +517,15 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
     document.getElementById('courseCount').textContent = state.courses.length;
     const tbody = document.getElementById('courseRows');
     if (!state.courses.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty-cell">Chưa có khoá học nào.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">Chưa có khoá học nào.</td></tr>';
+      veThanh('courses');
       return;
     }
     const suaDuoc = !!myProfile && myProfile.role === 'admin'; // khoá học dùng chung mọi trường (firestore.rules)
     tbody.innerHTML = state.courses.map((c) => {
       const classCount = state.classes.filter((cl) => cl.courseId === c.id).length;
       return `<tr data-id="${esc(c.id)}">
+        ${suaDuoc ? oChon('courses', c) : '<td class="o-chon"></td>'}
         <td>${esc(c.name)}</td>
         <td>${esc(COURSE_LEVEL_LABEL[c.level] || c.level || '—')}</td>
         <td>${classCount}</td>
@@ -536,6 +538,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
 
     tbody.querySelectorAll('[data-edit-course]').forEach((b) => b.addEventListener('click', () => openCourseModal(b.dataset.editCourse)));
     tbody.querySelectorAll('[data-del-course]').forEach((b) => b.addEventListener('click', () => deleteCourse(b.dataset.delCourse)));
+    veThanh('courses');
   }
 
   document.getElementById('addCourseBtn').addEventListener('click', () => openCourseModal(null));
@@ -611,6 +614,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
   // ============================================================
   // RENDER: LỚP HỌC (classes)
   // ============================================================
+  let lopDangLoc = [];
   function renderClasses() {
     // Đếm sĩ số một lượt cho mọi lớp (trước: mỗi lớp quét lại cả danh sách học sinh)
     const size = new Map();
@@ -620,7 +624,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
     sel.innerHTML = '<option value="">Tất cả trường</option>' + schools.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
     sel.value = schools.includes(cur) ? cur : '';
     const words = foldVi(document.getElementById('classSearch').value).split(/\s+/).filter(Boolean), need = document.getElementById('classStateFilter').value;
-    const rows = state.classes.filter((c) => {
+    const rows = lopDangLoc = state.classes.filter((c) => {
       if (sel.value && c.school !== sel.value) return false;
       if (need === 'no-teacher' && (c.teacherId || c.teacherName)) return false;
       if (need === 'no-student' && size.get(c.id)) return false;
@@ -630,17 +634,20 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
     document.getElementById('classCount').textContent = rows.length === state.classes.length ? rows.length : `${rows.length} / ${state.classes.length}`;
     const tbody = document.getElementById('classRows');
     if (!state.classes.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Chưa có lớp học nào.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">Chưa có lớp học nào.</td></tr>';
+      veThanh('classes');
       return;
     }
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Không có lớp nào khớp. Bỏ bớt chữ tìm hoặc chọn "Mọi lớp".</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">Không có lớp nào khớp. Bỏ bớt chữ tìm hoặc chọn "Mọi lớp".</td></tr>';
+      veThanh('classes');
       return;
     }
     tbody.innerHTML = rows.map((cl) => {
       const course = state.courses.find((c) => c.id === cl.courseId);
       const studentCount = size.get(cl.id) || 0;
       return `<tr data-id="${esc(cl.id)}">
+        ${oChon('classes', cl)}
         <td>${esc(cl.name)}</td>
         <td>${esc(cl.school || '—')}</td>
         <td>${esc(course ? course.name : '—')}</td>
@@ -655,6 +662,7 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
 
     tbody.querySelectorAll('[data-edit-class]').forEach((b) => b.addEventListener('click', () => openClassModal(b.dataset.editClass)));
     tbody.querySelectorAll('[data-del-class]').forEach((b) => b.addEventListener('click', () => deleteClass(b.dataset.delClass)));
+    veThanh('classes');
   }
 
   let classSearchT = 0;
@@ -860,32 +868,41 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
     const rows = filteredStudents();
     if (!rows.length) { toast('Không có học sinh nào để xuất.'); return; }
     if (!window.XLSX) { toast('Chưa tải xong phần xuất Excel, thử lại sau vài giây.'); return; }
+    luuExcelHocSinh(rows, 'hoc-sinh');
+    toast(`Đã xuất ${rows.length} học sinh`);
+  }
+  function luuExcel(tenFile, tenTab, dong, rong) {
+    const ws = XLSX.utils.aoa_to_sheet(dong);
+    ws['!cols'] = rong.map((wch) => ({ wch }));
+    const wb = XLSX.utils.book_new(), d = new Date(), p = (n) => String(n).padStart(2, '0');
+    XLSX.utils.book_append_sheet(wb, ws, tenTab);
+    XLSX.writeFile(wb, `${tenFile}-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}${/^sao-luu/.test(tenFile) ? `-${p(d.getHours())}${p(d.getMinutes())}` : ''}.xlsx`);
+  }
+  function luuExcelHocSinh(rows, tenFile) {
     const by = (a, b) => String(a || '').localeCompare(String(b || ''), 'vi', { numeric: true });
     const data = rows.slice().sort((a, b) => by(a.school, b.school) || by(a.className, b.className) || by(a.name, b.name))
       .map((s) => [s.mssv || '', s.name || '', s.school || '', s.className || '', s.teacherName || '', s.status === 'active' ? 'Đang học' : 'Ngừng học']);
-    const ws = XLSX.utils.aoa_to_sheet([['MSSV', 'Họ và tên', 'Trường', 'Lớp', 'GV phụ trách', 'Trạng thái']].concat(data));
-    ws['!cols'] = [14, 28, 30, 10, 24, 12].map((wch) => ({ wch }));
-    const wb = XLSX.utils.book_new(), d = new Date(), p = (n) => String(n).padStart(2, '0');
-    XLSX.utils.book_append_sheet(wb, ws, 'HocSinh');
-    XLSX.writeFile(wb, `hoc-sinh-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.xlsx`);
-    toast(`Đã xuất ${data.length} học sinh`);
+    luuExcel(tenFile, 'HocSinh', [['MSSV', 'Họ và tên', 'Trường', 'Lớp', 'GV phụ trách', 'Trạng thái']].concat(data), [14, 28, 30, 10, 24, 12]);
   }
   document.getElementById('exportStudentsXlsxBtn').addEventListener('click', exportStudentsXlsx);
 
+  let emDangLoc = [];
   function renderStudents(keepShown) {
     if (!keepShown) studentShown = STUDENT_PAGE;
-    const filtered = filteredStudents();
+    const filtered = emDangLoc = filteredStudents();
+    veThanh('students');
     document.getElementById('studentCount').textContent = filtered.length === state.students.length ? `${filtered.length}` : `${filtered.length} / ${state.students.length}`;
     const tbody = document.getElementById('studentRows');
     const more = document.getElementById('studentMore');
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">Không tìm thấy học sinh nào.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">Không tìm thấy học sinh nào.</td></tr>';
       if (more) more.hidden = true;
       return;
     }
     tbody.innerHTML = filtered.slice(0, studentShown).map((s) => {
       const statusOk = s.status === 'active';
       return `<tr data-id="${esc(s.id)}">
+        ${oChon('students', s)}
         <td>${esc(s.mssv || '—')}</td>
         <td>${esc(s.name)}</td>
         <td>${esc(s.school || '—')}</td>
@@ -1622,6 +1639,8 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
       teacherName: cls ? cls.teacherName || '' : '',
     };
     let savedId = modalMode.editingId;
+    const trung = window.EduModels.RosterDuplicate.daCo(state.students, data, savedId);
+    if (trung && !confirm(`${data.className ? 'Lớp ' + data.className : 'Danh sách'} đã có em "${trung.name}"${trung.mssv ? ' (MSSV ' + trung.mssv + ')' : ''}. Vẫn lưu thêm một em cùng tên?`)) return;
     try {
       if (modalMode.editingId && unchanged(state.students.find((x) => x.id === modalMode.editingId), data)) {
         toast('Không có thay đổi nào để lưu');
@@ -1659,6 +1678,120 @@ Tốn khoảng ${n.toLocaleString('vi-VN')} lượt đọc Firebase. Thường K
       toast(friendlyError(err));
     }
   }
+
+  // ============================================================
+  // XOÁ NHIỀU: tích dòng, chọn hết theo bộ lọc, tìm học sinh trùng (30/12/2026)
+  // ============================================================
+  // Chi phí: xoá N bản ghi = N lượt ghi Firestore, thêm 1 lượt ghi dấu bản chụp và 1 lần gọi nhật ký cho cả lượt. Không đọc lại gì.
+  const chon = { courses: new Set(), classes: new Set(), students: new Set() };
+  const NHOM = {
+    courses: { ten: 'khoá học', dang: () => (myProfile && myProfile.role === 'admin' ? state.courses : []), repo: () => window.EduRepositories.course },
+    classes: { ten: 'lớp', dang: () => lopDangLoc, repo: () => window.EduRepositories.class },
+    students: { ten: 'học sinh', dang: () => emDangLoc, repo: () => window.EduRepositories.studentRoster },
+  };
+  let dangXoa = false;
+
+  function oChon(k, x) {
+    return `<td class="o-chon"><input type="checkbox" data-chon="${esc(x.id)}" aria-label="Chọn ${esc(x.name)}"${chon[k].has(x.id) ? ' checked' : ''}></td>`;
+  }
+  /** Vẽ lại thanh "đã chọn". Đổi bộ lọc thì bỏ chọn những dòng không còn trong danh sách: không bao giờ xoá dòng đang bị ẩn. */
+  function veThanh(k) {
+    const el = document.querySelector(`[data-xn="${k}"]`), dau = document.querySelector(`[data-chon-het="${k}"]`), ds = NHOM[k].dang(), con = new Set(ds.map((x) => x.id));
+    chon[k].forEach((id) => { if (!con.has(id)) chon[k].delete(id); });
+    const n = chon[k].size, ten = NHOM[k].ten, so = (x) => x.toLocaleString('vi-VN');
+    dau.checked = n > 0 && n === ds.length; dau.indeterminate = n > 0 && n < ds.length; dau.hidden = !ds.length;
+    el.hidden = !ds.length; el.classList.toggle('co-chon', n > 0);
+    const an = k === 'students' ? ds.slice(studentShown).filter((x) => chon[k].has(x.id)).length : 0;
+    el.innerHTML = (n ? `<span role="status">Đã chọn <b>${so(n)}</b> ${ten}${an ? `, gồm ${so(an)} em chưa hiện trên bảng` : ''}</span>` : `<span>Tích ô đầu dòng để chọn nhiều ${ten}.</span>`)
+      + (n < ds.length ? `<button type="button" class="xn-b" data-xn-viec="het">Chọn hết ${so(ds.length)} ${ten}${ds.length < state[k].length ? ' đang lọc' : ''}</button>` : '')
+      + (n ? `<button type="button" class="xn-b" data-xn-viec="bo">Bỏ chọn</button><button type="button" class="xn-b xn-do" data-xn-viec="xoa"${dangXoa ? ' disabled' : ''}>Xoá ${so(n)} ${ten}</button>` : '');
+    document.querySelectorAll(`#panel-${k} [data-chon]`).forEach((c) => { c.checked = chon[k].has(c.dataset.chon); c.closest('tr').classList.toggle('dang-chon', c.checked); });
+  }
+  Object.keys(NHOM).forEach((k) => {
+    const panel = document.getElementById('panel-' + k);
+    panel.addEventListener('change', (e) => {
+      const c = e.target;
+      if (c.matches('[data-chon]')) { chon[k][c.checked ? 'add' : 'delete'](c.dataset.chon); veThanh(k); }
+      if (c.matches('[data-chon-het]')) { chon[k] = new Set(c.checked ? NHOM[k].dang().map((x) => x.id) : []); veThanh(k); }
+    });
+    panel.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-xn-viec]');
+      if (!b) return;
+      if (b.dataset.xnViec === 'xoa') { xoaNhieu(k, [...chon[k]]); return; }
+      chon[k] = new Set(b.dataset.xnViec === 'het' ? NHOM[k].dang().map((x) => x.id) : []); veThanh(k);
+    });
+  });
+
+  function canhBaoXoa(k, ids) {
+    const s = new Set(ids), out = [];
+    if (ids.length === state[k].length && ids.length > 1) out.push(`Đây là toàn bộ ${NHOM[k].ten} đang có, không chỉ phần đang lọc.`);
+    if (k === 'classes') { const n = state.students.filter((x) => s.has(x.classId)).length; if (n) out.push(`Các lớp này còn ${n} học sinh. Các em không bị xoá nhưng sẽ không còn gắn lớp. Muốn bỏ cả các em thì xoá ở tab Học sinh trước.`); }
+    if (k === 'courses') { const n = state.classes.filter((x) => s.has(x.courseId)).length; if (n) out.push(`Còn ${n} lớp thuộc các khoá học này.`); }
+    if (k === 'students') out.push('Kết quả làm bài của các em vẫn giữ, xoá riêng ở trang Kết quả.');
+    if (ids.length > 2000) out.push(`Tốn khoảng ${ids.length.toLocaleString('vi-VN')} lượt ghi Firebase, hạn mức miễn phí là 20.000 lượt mỗi ngày.`);
+    return out;
+  }
+  function saoLuu(k, rows) {
+    if (k === 'students') luuExcelHocSinh(rows, 'sao-luu-hoc-sinh');
+    else if (k === 'classes') luuExcel('sao-luu-lop', 'Lop', [['Tên lớp', 'Trường', 'Khoá học', 'GV phụ trách']].concat(rows.map((c) => [c.name || '', c.school || '', (state.courses.find((x) => x.id === c.courseId) || {}).name || '', c.teacherName || ''])), [12, 30, 24, 24]);
+    else luuExcel('sao-luu-khoa-hoc', 'KhoaHoc', [['Tên khoá học', 'Cấp học']].concat(rows.map((c) => [c.name || '', COURSE_LEVEL_LABEL[c.level] || c.level || ''])), [28, 14]);
+  }
+  /** Hỏi lại (gõ đúng số lượng), tải file sao lưu, rồi xoá theo lô. Lỗi giữa chừng: chỉ bỏ khỏi bảng những dòng đã xoá xong. */
+  async function xoaNhieu(k, ids, themCanhBao = []) {
+    if (!ids.length || dangXoa) return false;
+    if (!window.XLSX) { toast('Chưa tải xong phần xuất Excel để sao lưu, thử lại sau vài giây.'); return false; }
+    const s = new Set(ids), rows = state[k].filter((x) => s.has(x.id)), ten = NHOM[k].ten;
+    const ok = await window.EduXoaNhieu.hoi({ so: ids.length, ten, canhBao: themCanhBao.concat(canhBaoXoa(k, ids)), mau: rows.map((x) => [x.name, x.className, x.school].filter(Boolean).join(' · ')) });
+    if (!ok) return false;
+    try { saoLuu(k, rows); } catch (err) { toast('Không tạo được file sao lưu nên chưa xoá gì: ' + friendlyError(err)); return false; }
+    dangXoa = true; veThanh(k);
+    const nut = document.querySelector(`[data-xn="${k}"] [data-xn-viec="xoa"]`);
+    let xong = ids, loi = null;
+    try {
+      await NHOM[k].repo().removeMany(ids, (n) => { if (nut) nut.textContent = `Đang xoá ${n}/${ids.length}…`; });
+    } catch (err) { loi = err; xong = err.doneIds || []; }
+    dangXoa = false;
+    if (xong.length) {
+      if (k === 'students' && myProfile && myProfile.role === 'admin') window.EduRosterCache.markDeleted(xong);
+      logRosterChange({ students: 'delete_students', classes: 'delete_classes', courses: 'delete_courses' }[k], xong[0], { count: xong.length, ids: xong.slice(0, 50) });
+      const bo = new Set(xong);
+      state[k] = state[k].filter((x) => !bo.has(x.id));
+      persistState();
+    }
+    rerenderAll();
+    toast(loi ? `Mới xoá được ${xong.length}/${ids.length} ${ten}. ${friendlyError(loi)}` : `Đã xoá ${xong.length} ${ten}${k === 'students' && !document.getElementById('publishRosterBtn').hidden ? '. Nhớ bấm "Cập nhật cho học sinh"' : ''}`);
+    return !loi;
+  }
+
+  // ---- Tìm học sinh trùng: so trên danh sách đã tải, 0 lượt đọc ----
+  const TOI_DA_NHOM = 200;
+  function moTimTrung() {
+    const M = window.EduModels.RosterDuplicate, nhom = M.tim(emDangLoc), hien = nhom.slice(0, TOI_DA_NHOM);
+    if (!nhom.length) { toast(`Không thấy em nào trùng trong ${emDangLoc.length} học sinh đang lọc`); return; }
+    const dong = (s, i, g) => `<label><input type="checkbox" value="${esc(s.id)}"><span>${esc(s.name)} <small>${esc(['Lớp ' + (s.className || '—'), s.school, s.mssv ? 'MSSV ' + s.mssv : 'chưa có MSSV', s.status === 'active' ? '' : 'ngừng học'].filter(Boolean).join(' · '))}</small></span>${i || /Khac$/.test(g.loai) ? '' : '<small>nên giữ</small>'}</label>`;
+    const d = window.EduXoaNhieu.hop(`<h2 id="trTieuDe">${nhom.length} nhóm học sinh có thể trùng</h2>
+      <p>Tích bản muốn xoá, bản không tích được giữ lại. Nhóm giống hệt đã tích sẵn bản dư; các nhóm khác cần thầy cô xem lại.${nhom.length > hien.length ? ` Đang hiện ${hien.length} nhóm đầu, xoá xong bấm tìm lại để xem tiếp.` : ''}</p>
+      ${hien.map((g, i) => `<fieldset class="xn-nhom" data-nhom="${i}"><legend>${esc(M.LOAI[g.loai])}</legend>${g.em.map((s, j) => dong(s, j, g)).join('')}</fieldset>`).join('')}
+      <div class="xn-nut xn-day"><button type="button" class="xn-b" data-tr="du">Tích mọi bản dư cùng tên</button><button type="button" class="xn-b" data-tr="dong">Đóng</button><button type="button" class="xn-b xn-do" data-tr="xoa"></button></div>`, 'xn-trung');
+    d.setAttribute('aria-labelledby', 'trTieuDe');
+    const o = (g, i) => [...d.querySelectorAll(`[data-nhom="${i}"] input`)];
+    const tich = (loai) => hien.forEach((g, i) => { if (loai.includes(g.loai)) o(g, i).forEach((c, j) => { c.checked = j > 0; }); });
+    const da = () => [...d.querySelectorAll('input:checked')].map((c) => c.value), nut = d.querySelector('[data-tr="xoa"]');
+    const dem = () => { const n = da().length; nut.disabled = !n; nut.textContent = n ? `Xoá ${n} em đã tích` : 'Chưa tích em nào'; };
+    tich(['chac']); dem();
+    d.addEventListener('change', dem);
+    d.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-tr]');
+      if (!b) return;
+      if (b.dataset.tr === 'dong') d.close();
+      else if (b.dataset.tr === 'du') { tich(['chac', 'ten', 'lop']); dem(); }
+      else {
+        const het = hien.filter((g, i) => o(g, i).every((c) => c.checked)).length;
+        if (await xoaNhieu('students', da(), het ? [`${het} nhóm bị tích hết, xoá xong không còn bản nào của em đó.`] : [])) d.close();
+      }
+    });
+  }
+  document.getElementById('findDupBtn').addEventListener('click', moTimTrung);
 
   // ============================================================
   // MODAL DÙNG CHUNG

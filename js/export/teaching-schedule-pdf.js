@@ -99,13 +99,6 @@
     doc.setFillColor(...HEADER_ORANGE);
     doc.rect(pageWidth * 0.65, 0, pageWidth * 0.35, 4, 'F');
 
-    const logo = global.EduIigLogo;
-    if (logo) {
-      const logoW = 42;
-      const logoH = logoW * logo.aspect;
-      doc.addImage(logo.base64, 'PNG', PAGE_MARGIN, 12, logoW, logoH);
-    }
-
     let y = 30;
     doc.setFont(FONT, 'bold');
     doc.setFontSize(20);

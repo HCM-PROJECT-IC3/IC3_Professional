@@ -91,20 +91,10 @@ body::before {
   cursor: pointer;
   gap: .55rem;
 }
-/* Logo IIG THẬT (img/iig-logo.webp — trước đây chỉ có emoji không liên
-   quan gì tới thương hiệu thật) "bồng bềnh" nhẹ, cùng kiểu chuyển động với
-   icon ở .lobby-card-title trong style.css (đồng bộ ngôn ngữ animation
-   toàn app). Nền trắng nhỏ + bo góc vì file gốc là ảnh nền trắng, đặt trực
-   tiếp lên nền xám neumorphism sẽ thấy viền vuông trắng lộ liễu. */
+/* Dấu riêng của EduQuiz (img/dau-eduquiz.svg) */
 .logo-img {
   height: 30px; width: auto;
-  background: #fff; border-radius: 6px; padding: 3px 5px;
-  box-shadow: var(--shadow-neu-flat);
-  animation: logoFloat 2.6s ease-in-out infinite;
-}
-@keyframes logoFloat {
-  0%,100% { transform: translateY(0) rotate(0deg) }
-  50%     { transform: translateY(-3px) rotate(-2deg) }
+  border-radius: 8px;
 }
 .sub {
   text-align: center;
@@ -279,8 +269,8 @@ form:not(.hidden) { animation: formSlideIn .4s cubic-bezier(.16,1,.3,1) both }
 .role-opt:hover { box-shadow: var(--shadow-neu-raised) }
 .role-opt.active { box-shadow: var(--shadow-neu-pressed); color: var(--purple-ink) }
 
-/* Nút submit — ĐỔI sang dải màu 3 tông của chính logo IIG thật (cam →
-   xanh lá → xanh dương navy, xem 3 sọc chéo trong img/iig-logo.webp) thay
+/* Nút submit — ĐỔI sang dải màu 3 tông của bảng màu chung (cam →
+   xanh lá → xanh dương navy) thay
    vì gradient tím/teal chung của toàn app (--gradient-cta), để 2 nút
    "Đăng nhập"/"Tạo tài khoản" — hành động quan trọng nhất trên trang —
    gắn rõ thương hiệu IIG ngay từ cái nhìn đầu tiên. background-size lớn
@@ -379,17 +369,14 @@ form.hidden { display: none }
 
 /* ══════════════════════════════════════════════════════════════
    GIAO DIỆN PHẲNG (10/2026) — bỏ nền loang trôi, nút gradient phát sáng,
-   logo nhún. Giữ bộ 3 màu IIG (xanh lá · cam · navy) nhưng là 3 sọc màu
-   đặc trên đầu thẻ, giống 3 sọc chéo của logo thật, thay vì dải chuyển màu
-   trên nút. Ghi đè các quy tắc cùng tên phía trên.
+   logo nhún; một dải màu đặc trên đầu thẻ. Ghi đè các quy tắc cùng tên phía trên.
    ══════════════════════════════════════════════════════════════ */
 body::before { display: none; }
 .card { position: relative; overflow: hidden; }
 .card::after {
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px;
-  background: linear-gradient(90deg, var(--iig-green) 0 33.33%, var(--orange) 33.33% 66.66%, var(--purple) 66.66% 100%);
+  background: var(--purple);
 }
-.logo-img { animation: none; }
 .tab-indicator { background: var(--purple); box-shadow: none; transition: transform .2s ease; }
 .btn-submit { background: var(--purple); box-shadow: none; border-radius: 10px; }
 .btn-submit::before { display: none; }

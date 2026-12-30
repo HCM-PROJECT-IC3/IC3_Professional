@@ -82,6 +82,30 @@ export default async function ({ base, page, check, shot }) {
   check('Tổng quan giáo viên: không có thẻ của Admin', !(await p.$('#ovAdminTodo')));
   await p.closeAll();
 
+  // ── Kết quả: chọn hết theo bộ lọc rồi xoá theo lô; giáo viên không thấy nút xoá ──
+  const luot = Array.from({ length: 560 }, (_, i) => ({ id: 'k' + i, studentName: 'Em ' + i, studentClass: i % 2 ? '5A3' : '5A4', studentSchool: 'TH A', testName: 'Spark › LV3 › 2', score: 50 + (i % 50), correct: 10, total: 20, submittedAtMs: Date.now() - i * 6e4, integrityOk: true }));
+  for (const ai of [ADMIN, GV]) {
+    p = await mo('ic3-dashboard.html', { ai, dem: TK, ma: '' });
+    await p.waitForFunction(() => typeof renderReportTable === 'function' && window.EduXoaNhieu, { timeout: 15000 });
+    await p.evaluate(() => document.getElementById('navReports').click()); await new Promise((ok) => setTimeout(ok, 800));
+    await p.evaluate((ds) => {
+      window.__lo = []; window.__tai = []; HTMLAnchorElement.prototype.click = function () { window.__tai.push(this.download); };
+      window.EduSheetResults.enabled = () => true; window.EduAppsScript.call = async (a, b) => { if (a === 'deleteResults') window.__lo.push(b.ids.length); return { deleted: b.ids.length, left: 0, max: 500 }; };
+      _reportRawDocs = ds; applyReportFiltersAndRender();
+    }, luot);
+    const thay = await p.evaluate(() => ({ hien: [...document.querySelectorAll('#reportSelectAll, .row-delete-btn, #selectAllRowsBtn')].filter((e) => e.getClientRects().length).length, dong: document.querySelectorAll('#reportBody tr[data-row-id]').length }));
+    if (ai === GV) { check('Kết quả, giáo viên: thấy bảng, không có nút xoá', thay.dong > 0 && thay.hien === 0, thay); await p.closeAll(); continue; }
+    const soLuot = thay.dong;
+    await p.evaluate(() => document.getElementById('selectAllRowsBtn').click());
+    await shot(p, 'quan-tri-ket-qua-xoa.png', { fullPage: false });
+    await p.evaluate(() => document.getElementById('deleteSelectedRowsBtn').click());
+    await p.waitForSelector('#xnGo'); await p.type('#xnGo', String(soLuot)); await p.click('#xnXoa');
+    await p.waitForFunction(() => !document.querySelector('#reportBody tr[data-row-id]'), { timeout: 8000 }).catch(() => {});
+    const kq = await p.evaluate(() => ({ lo: window.__lo, tai: window.__tai, con: document.querySelectorAll('#reportBody tr[data-row-id]').length, nut: document.getElementById('deleteSelectedRowsBtn').hidden }));
+    check('Kết quả: chọn hết, tải sao lưu, xoá đủ theo lô (trước chỉ xoá 500)', soLuot === 560 && kq.lo.join() === '40,500,20' && kq.tai.length === 1 && /^IC3_SaoLuu/.test(kq.tai[0]) && kq.con === 0 && kq.nut && !p.errors.length, { soLuot, kq, loi: p.errors });
+    await p.closeAll();
+  }
+
   // ── Trang giáo viên ──
   const now = Date.now(), hs = ['An', 'Bình', 'Chi', 'Dũng'].map((n, i) => ({ id: 's' + i, name: 'Em ' + n, className: i % 2 ? '4A1' : '4A2', school: 'TH A' }));
   const bai = hs.slice(0, 3).map((s, i) => ({ id: 'r' + i, studentName: s.name, studentClass: s.className, studentSchool: s.school, testName: 'Bài 1', score: 50 + i * 20, submittedAtMs: now - i * DAY }));

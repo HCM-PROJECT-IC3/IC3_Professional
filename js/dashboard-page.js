@@ -30,6 +30,7 @@ window.addEventListener('edu:ready', ({ detail }) => {
   }
 
   const role = profile.role;
+  document.body.classList.toggle('khong-xoa-kq', !['admin', 'coordinator', 'school_admin'].includes(role));
   // Quản trị trường dùng chung màn hình với Điều phối đào tạo (phạm vi theo "schools").
   const isSchoolStaff = role === 'coordinator' || role === 'school_admin';
 

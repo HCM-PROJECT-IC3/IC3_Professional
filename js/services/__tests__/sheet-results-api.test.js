@@ -69,6 +69,24 @@ S.list({ limit: 2 }).then(function (rows) {
   return S.remove(['x', 'y']);
 }).then(function (n) {
   assertEq('xoá gửi tới mọi Apps Script, cộng số đã xoá', n, 4);
+  // Chia lô: bản cũ không trả "max" → 40 bài/lần; bản mới → lô sau 500; "left" → gửi lại đúng lô đó; lỗi giữa chừng → doneIds
+  var that = globalThis.EduAppsScript.call, ep = EduBackend.quizResults.sheetEndpoints, ids = Array.from({ length: 1142 }, function (_, i) { return 'm' + i; }), lo = [];
+  EduBackend.quizResults.sheetEndpoints = {};
+  var gia = function (tra) { lo = []; globalThis.EduAppsScript.call = function (a, b) { lo.push(b.ids.length); return Promise.resolve(tra(b.ids, lo.length)); }; };
+  gia(function (x) { return { deleted: x.length }; });
+  return S.remove(ids.slice(0, 100)).then(function (k) {
+    assertEq('Apps Script bản cũ: lô nhỏ', [k, lo], [100, [40, 40, 20]]);
+    gia(function (x) { return { deleted: x.length, left: 0, max: 500 }; });
+    var td = [];
+    return S.remove(ids, function (v) { td.push(v); }).then(function (k2) { assertEq('Apps Script mới: 1.142 bài trong 4 lần gọi, có tiến độ', [k2, lo, td], [1142, [40, 500, 500, 102], [40, 540, 1040, 1142]]); });
+  }).then(function () {
+    gia(function (x, lan) { return lan === 1 ? { deleted: 10, left: 30, max: 500 } : { deleted: 30, left: 0, max: 500 }; });
+    return S.remove(ids.slice(0, 40)).then(function (k) { assertEq('hết giờ giữa lô: gọi tiếp đúng lô đó', [k, lo], [40, [40, 40]]); });
+  }).then(function () {
+    gia(function (x, lan) { if (lan === 2) throw new Error('rớt mạng'); return { deleted: x.length, max: 500 }; });
+    return S.remove(ids).then(function () { return null; }, function (e) { return e.doneIds.length; }).then(function (k) { assertEq('lỗi giữa chừng: báo đúng phần đã xoá', k, 40); });
+  }).then(function () { globalThis.EduAppsScript.call = that; EduBackend.quizResults.sheetEndpoints = ep; });
+}).then(function () {
   return S.wrongStats({ testName: 'T1' });
 }).then(function (w) {
   assertEq('wrongStats: cộng mẫu số các Apps Script', [w.submissions, w.withData, w.truncated], [13, 10, true]);

@@ -25,7 +25,7 @@
      luôn ra đúng 1 trang bất kể dữ liệu nhiều/ít tiết.
 
    Nạp SAU: js/vendor/jspdf.umd.min.js, js/vendor/jspdf.plugin.autotable.min.js,
-            js/vendor/notosans-vietnamese-jspdf.js, js/export/iig-logo.js.
+            js/vendor/notosans-vietnamese-jspdf.js.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -65,8 +65,7 @@
     return true;
   }
 
-  /** Vẽ dải màu thương hiệu + logo IIG (window.EduIigLogo, xem
-   * js/export/iig-logo.js) + tiêu đề — trả về toạ độ Y để bắt đầu vẽ bảng.
+  /** Vẽ dải màu thương hiệu + tiêu đề — trả về toạ độ Y để bắt đầu vẽ bảng.
    * Cỡ chữ dòng phụ đề ("Áp dụng"/"Xuất lúc") + logo + khoảng cách dòng đều
    * TỈ LỆ THEO titleSize (thay vì cố định 8.5pt/logo 38pt trước đây) — khi
    * bảng ngắn được chọn cỡ chữ lớn (xem CANDIDATES trong exportTimetablePdf),
@@ -82,19 +81,10 @@
     doc.rect(pageWidth * 0.65, 0, pageWidth * 0.35, 4, 'F');
 
     const subSize = Math.max(9, Math.round(titleSize * 0.62 * 10) / 10);
-    const logoW = Math.max(38, titleSize * 3.1);
     const titleY = Math.max(20, titleSize + 6);
     const subY = titleY + subSize + 6;
 
-    const logo = global.EduIigLogo;
-    let titleX = PAGE_MARGIN;
-    let logoBottom = 12;
-    if (logo) {
-      const logoH = logoW * logo.aspect;
-      doc.addImage(logo.base64, 'PNG', PAGE_MARGIN, 10, logoW, logoH);
-      titleX = PAGE_MARGIN + logoW + 12;
-      logoBottom = 10 + logoH;
-    }
+    const titleX = PAGE_MARGIN;
 
     doc.setTextColor(30, 30, 40);
     doc.setFont('NotoSans', 'bold');
@@ -120,7 +110,7 @@
     doc.setTextColor(...MUTED);
     doc.text(`Xuất lúc: ${nowLabel()}`, pageWidth - PAGE_MARGIN, titleY, { align: 'right' });
 
-    const headerBottom = Math.max(subY + 16, logoBottom + 10);
+    const headerBottom = subY + 16;
     // Gạch phân cách mảnh giữa header và bảng — tách bạch 2 khối nội dung
     // rõ ràng hơn, giống tài liệu in chuyên nghiệp.
     doc.setDrawColor(231, 232, 240);

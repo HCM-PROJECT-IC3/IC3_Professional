@@ -159,6 +159,57 @@ export default async function ({ base, page, check, shot }) {
   check('Nạp danh sách: hai trường trùng MSSV không ghi đè nhau; học sinh đã nạp giữ mã cũ', maDs('Em Một') === 'th-a_hs1' && maDs('Em Hai') === 'th-b_hs1' && maDs('Em Cũ') === 'HS2' && ds.length === 3 && !p.errors.length, [ds, p.errors]);
   await p.closeAll();
 
+  // ── Xoá nhiều: tích dòng, chọn hết theo bộ lọc, gõ số xác nhận, sao lưu trước; tìm học sinh trùng ──
+  const emX = (id, name, lp, mssv, x) => ({ id, name, mssv, school: 'TH A', className: lp, classId: lp === '4A1' ? 'l1' : 'l2', teacherId: '', teacherName: '', status: 'active', ...x });
+  const demXoa = { ...dem, students: [...Array.from({ length: 230 }, (_, i) => emX('h' + i, 'Em số ' + String(i).padStart(3, '0'), '4A1', 'IC3 - ' + (i + 1))), emX('d1', 'Lê Trùng', '4A2', 'IC3 - 1', { createdAt: { seconds: 1 } }), emX('d2', 'Lê Trùng', '4A2', 'IC3 - 1', { createdAt: { seconds: 9 } }), emX('n1', 'Võ Nghi', '4A2', 'IC3 - 2'), emX('n2', 'Võ Nghi', '4A2', 'IC3 - 3')] };
+  p = await mo('roster-manager.html', { dem: [[khoa, demXoa, DAY, true]] });
+  await p.waitForFunction(() => window.XLSX && document.querySelector('#studentRows [data-chon]'), { timeout: 15000 });
+  await p.evaluate(() => {
+    window.__xoa = []; window.__file = []; window.__dau = []; window.__hong = 0;
+    XLSX.writeFile = (wb, ten) => window.__file.push([ten, XLSX.utils.sheet_to_json(Object.values(wb.Sheets)[0], { header: 1 }).length - 1]);
+    const R = window.EduRepositories;
+    for (const k of ['studentRoster', 'class', 'course']) R[k].col = () => ({ doc: (id) => ({ id }) });
+    Object.defineProperty(window.EduFirebase, 'db', { configurable: true, value: { batch: () => { const lo = []; return { delete: (r) => lo.push(r.id), commit: async () => { if (window.__hong) throw new Error('rớt mạng'); window.__xoa.push(lo); } }; } } });
+    window.EduRosterCache.markDeleted = async (x) => window.__dau.push(x.length);
+  });
+  await bam(p, '[data-tab="students"]');
+  const thanhX = () => p.$eval('[data-xn="students"]', (e) => e.innerText.replace(/\s+/g, ' ')), viecX = (v, k = 'students') => p.click(`[data-xn="${k}"] [data-xn-viec="${v}"]`);
+  const goSo = async (so) => { await p.waitForSelector('#xnGo', { timeout: 5000 }); await p.type('#xnGo', String(so)); };
+  await viecX('het');
+  const t1 = await thanhX();
+  check('Xoá nhiều: chọn hết tính cả em chưa hiện trên bảng', /Đã chọn 234 học sinh, gồm 34 em chưa hiện/.test(t1), t1);
+  await p.type('#studentSearch', 'em so 00'); await p.waitForFunction(() => /Đã chọn 10 /.test(document.querySelector('[data-xn="students"]').innerText), { timeout: 5000 }).catch(() => {});
+  const t2 = await thanhX();
+  check('Xoá nhiều: đổi bộ lọc thì bỏ chọn những em không còn thấy', /Đã chọn 10 học sinh/.test(t2) && /Xoá 10 học sinh/.test(t2), t2);
+  await viecX('xoa'); await goSo(9);
+  const khoaNut = await p.$eval('#xnXoa', (b) => b.disabled);
+  await shot(p, 'quan-ly-xoa-nhieu.png', { fullPage: false });
+  await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.xn-hop'));
+  check('Xoá nhiều: gõ sai số thì không bấm được; Esc là thôi, chưa xoá gì', khoaNut && !(await p.evaluate(() => window.__xoa.length + window.__file.length)));
+  await viecX('xoa'); await goSo(10); await p.click('#xnXoa');
+  await p.waitForFunction(() => window.__dau.length, { timeout: 5000 }).catch(() => {});
+  const x1 = await p.evaluate(() => ({ lo: window.__xoa.map((l) => l.length), file: window.__file, dau: window.__dau, con: document.querySelectorAll('#studentRows tr[data-id]').length }));
+  check('Xoá nhiều: tải file sao lưu đủ 10 em, xoá một lô, ghi dấu một lần, bảng hết các em đó', x1.lo.join() === '10' && x1.file.length === 1 && /^sao-luu-hoc-sinh-/.test(x1.file[0][0]) && x1.file[0][1] === 10 && x1.dau.join() === '10' && x1.con === 0, x1);
+  await p.evaluate(() => { const o = document.getElementById('studentSearch'); o.value = ''; o.dispatchEvent(new Event('input')); });
+  await p.waitForFunction(() => document.getElementById('studentCount').textContent === '224', { timeout: 5000 }).catch(() => {});
+  await p.click('#findDupBtn'); await p.waitForSelector('.xn-trung');
+  const tr = await p.evaluate(() => ({ nhom: [...document.querySelectorAll('.xn-nhom legend')].map((e) => e.textContent), tich: [...document.querySelectorAll('.xn-trung input:checked')].map((e) => e.value) }));
+  check('Tìm trùng: chỉ tích sẵn bản dư giống hệt; cùng tên khác MSSV thì để thầy cô xem', tr.nhom.length === 2 && /Giống hệt/.test(tr.nhom[0]) && /có thể là hai em/.test(tr.nhom[1]) && tr.tich.join() === 'd2', tr);
+  await shot(p, 'quan-ly-tim-trung.png', { fullPage: false });
+  await p.click('[data-tr="xoa"]'); await goSo(1); await p.click('#xnXoa');
+  await p.waitForFunction(() => !document.querySelector('.xn-hop'), { timeout: 5000 }).catch(() => {});
+  check('Tìm trùng: xoá đúng bản dư, giữ bản tạo trước', (await p.evaluate(() => window.__xoa.at(-1).join())) === 'd2' && !(await p.$('.xn-hop')));
+  await bam(p, '[data-tab="classes"]'); await p.click('[data-chon="l1"]'); await viecX('xoa', 'classes'); await p.waitForSelector('#xnGo');
+  const cb = await p.$eval('.xn-hop', (e) => e.innerText);
+  check('Xoá lớp: báo số học sinh còn trong lớp', /còn 220 học sinh/.test(cb), cb);
+  await p.evaluate(() => { window.__hong = 1; }); await goSo(1); await p.click('#xnXoa');
+  await p.waitForFunction(() => /Mới xoá được 0\/1/.test(document.getElementById('toast').textContent), { timeout: 5000 }).catch(() => {});
+  check('Xoá nhiều: máy chủ lỗi thì dòng vẫn còn trên bảng và báo rõ', !!(await p.$('#classRows tr[data-id="l1"]')) && /Mới xoá được 0\/1/.test(await p.$eval('#toast', (e) => e.textContent)));
+  await p.setViewport({ width: 390, height: 800 }); await bam(p, '[data-tab="students"]'); await new Promise((ok) => setTimeout(ok, 300));
+  await shot(p, 'quan-ly-xoa-nhieu-390.png', { fullPage: false });
+  check('Xoá nhiều: điện thoại không tràn ngang, không lỗi JavaScript, không gọi mạng Firebase', (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0 && !p.errors.length && !p.chan.some((u) => /firestore/.test(u)), [p.errors, p.chan]);
+  await p.closeAll();
+
   // ── Câu hỏi và hình ảnh: lưu câu (bản nháp trong trình duyệt) ──
   p = await mo('image-manager.html');
   await p.waitForSelector('.qcard .saveBtn', { timeout: 20000 });

@@ -249,6 +249,21 @@
       } finally { touched.forEach((c) => bumpVer(c)); }
     }
 
+    /** Xoá nhiều bản ghi, mỗi lô tối đa BATCH_MAX (1 lượt ghi / bản ghi). Lỗi giữa chừng: err.doneIds = phần đã xoá xong. */
+    async removeMany(ids, onProgress) {
+      const db = global.EduFirebase.db;
+      let xong = 0;
+      try {
+        while (xong < ids.length) {
+          const lo = ids.slice(xong, xong + BATCH_MAX), batch = db.batch();
+          lo.forEach((id) => batch.delete(this.col().doc(id)));
+          await batch.commit();
+          xong += lo.length;
+          if (onProgress) onProgress(xong);
+        }
+      } catch (err) { err.doneIds = ids.slice(0, xong); throw err; } finally { this.invalidate(); }
+    }
+
     async remove(id) {
       try {
         await this.col().doc(id).delete();

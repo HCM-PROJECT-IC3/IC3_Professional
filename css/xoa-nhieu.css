@@ -1,0 +1,32 @@
+/* Chọn nhiều dòng để xoá + hộp xác nhận (js/ui/xoa-nhieu.js) */
+.xn-thanh { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; min-height: 44px; margin-bottom: .75rem; padding: .4rem .75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font-size: 14px; }
+.xn-thanh.co-chon { border-color: #b3261e; }
+@media (min-width: 900px) { .xn-thanh.co-chon { position: sticky; top: 80px; z-index: 5; } } /* cuộn xuống tích tiếp vẫn thấy nút Xoá, nằm dưới thanh trên cùng */
+.xn-thanh[hidden] { display: none; }
+.xn-b { min-height: 36px; padding: .4rem .85rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+.xn-b:hover:not(:disabled) { border-color: currentColor; }
+.xn-b.xn-do { border-color: #b3261e; background: #b3261e; color: #fff; }
+.xn-b.xn-do:hover:not(:disabled) { background: #8f1d17; }
+.xn-b:disabled { opacity: .5; cursor: not-allowed; }
+.xn-b:focus-visible, .xn-hop input:focus-visible, .o-chon input:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+.o-chon { width: 48px; text-align: center; }
+.o-chon input { width: 20px; height: 20px; margin: 0; vertical-align: middle; cursor: pointer; accent-color: #b3261e; }
+tr.dang-chon td { background: color-mix(in srgb, #b3261e 9%, var(--card)); }
+.xn-hop { box-sizing: border-box; width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 1.25rem; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); font-size: 15px; line-height: 1.5; }
+.xn-hop::backdrop { background: rgba(20, 24, 40, .55); }
+.xn-hop h2 { margin: 0 0 .6rem; font-size: 1.25rem; line-height: 1.3; }
+.xn-hop p { margin: 0 0 .75rem; }
+.xn-mau { padding: .6rem .8rem; border-radius: 8px; background: var(--card2); }
+.xn-canh { padding-left: .75rem; border-left: 4px solid #b3261e; font-weight: 600; }
+.xn-hop label[for="xnGo"] { display: block; margin-bottom: .35rem; }
+.xn-hop input[type="text"] { box-sizing: border-box; width: 100%; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--muted); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
+.xn-nut { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
+.xn-hop .xn-b { min-height: 44px; }
+.xn-trung { width: min(820px, calc(100vw - 24px)); }
+.xn-nhom { margin: 0 0 .75rem; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 8px; }
+.xn-nhom legend { padding: 0 .4rem; font-size: 14px; font-weight: 700; }
+.xn-nhom label { display: flex; align-items: center; gap: .7rem; min-height: 40px; cursor: pointer; }
+.xn-nhom input { flex: none; width: 20px; height: 20px; accent-color: #b3261e; }
+.xn-nhom span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.xn-nhom small { font-size: 14px; color: var(--muted); }
+.xn-day { position: sticky; bottom: -1.25rem; margin: 0 -1.25rem -1.25rem; padding: .8rem 1.25rem; border-top: 1px solid var(--border); background: var(--card); }
