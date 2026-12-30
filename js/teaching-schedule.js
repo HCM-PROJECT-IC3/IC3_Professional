@@ -159,7 +159,7 @@
         .then((all) => all[uid] || null)
         .then((p) => {
           const avatar = p ? p.avatar : null;
-          if (avatar) box.innerHTML = `<img src="${avatar}" alt="">`;
+          if (avatar) box.innerHTML = `<img src="${esc(avatar)}" alt="">`;
         })
         .catch((err) => console.warn('[Lịch giảng dạy] Không tải được ảnh đại diện Trang Social Media:', err.message));
     }
@@ -211,7 +211,7 @@
     document.querySelectorAll('[data-teacher-code]').forEach((el) => {
       const uid = teacherCodeToUid[el.dataset.teacherCode];
       const avatar = uid ? scheduleAvatarByUid[uid] : null;
-      el.innerHTML = avatar ? `<img src="${avatar}" alt="">` : esc(initialsOf(el.dataset.teacherName || ''));
+      el.innerHTML = avatar ? `<img src="${esc(avatar)}" alt="">` : esc(initialsOf(el.dataset.teacherName || ''));
     });
   }
 

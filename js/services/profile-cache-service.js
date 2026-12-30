@@ -87,12 +87,22 @@
   let statePromise = null;
   function loadState() {
     if (!statePromise) {
-      statePromise = idbGet().then((s) => (s && s.docs ? Object.assign(emptyState(), s) : emptyState()));
+      statePromise = idbGet().then((s) => {
+        if (!s || !s.docs) return emptyState();
+        // Bản đệm lưu trước khi có bộ lọc ảnh: lọc lại lúc đọc
+        Object.keys(s.docs).forEach((uid) => { const d = s.docs[uid]; if (d && d.avatar) d.avatar = anhAnToan(d.avatar); });
+        return Object.assign(emptyState(), s);
+      });
     }
     return statePromise;
   }
 
   function saveState(state) { return idbPut(state); }
+
+  /** Ảnh do người dùng gửi lên chỉ được là ảnh base64. Chuỗi khác (vd chứa dấu " để chèn thuộc tính HTML) → ''. */
+  function anhAnToan(s) {
+    return typeof s === 'string' && /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(s) ? s : '';
+  }
 
   function toMillis(v) {
     return v && typeof v.toMillis === 'function' ? v.toMillis() : null;
@@ -106,6 +116,7 @@
       const ms = toMillis(data[k]);
       out[k] = ms !== null ? ms : data[k];
     });
+    if ('avatar' in out) out.avatar = anhAnToan(out.avatar);
     return out;
   }
 
@@ -226,5 +237,5 @@
     saveState(state);
   }
 
-  global.EduProfileCache = { getAll, get, put };
+  global.EduProfileCache = { getAll, get, put, anhAnToan };
 })(window);

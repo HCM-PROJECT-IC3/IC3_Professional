@@ -316,6 +316,33 @@ describe('Social giáo viên (gvlab_*) — chỉ nhận đúng trường, đúng
     await assertSucceeds(addDoc(collection(db('teacherA'), 'gvlab_posts'), post('teacherA')));
     await assertFails(addDoc(collection(db('teacherA'), 'gvlab_posts'), post('teacherA', { junk: 'x'.repeat(1000) })));
   });
+  test('ảnh cỡ thật (700 KB) đăng được; chuỗi không phải ảnh, ảnh quá cỡ, mạo vai trò: bị chặn', async () => {
+    const dang = (extra) => addDoc(collection(db('teacherA'), 'gvlab_posts'), post('teacherA', extra));
+    await assertSucceeds(dang({ image: 'data:image/jpeg;base64,' + 'A'.repeat(700000) }));
+    await assertFails(dang({ image: 'data:image/jpeg;base64,' + 'A'.repeat(900000) }));
+    await assertFails(dang({ image: 'x" onerror="alert(1)' }));
+    await assertFails(dang({ image: 'https://example.com/theo-doi.png' }));
+    await assertFails(dang({ authorRole: 'admin' }));
+    await assertFails(setDoc(doc(db('teacherA'), 'gvlab_profiles', 'teacherA'), { avatar: 'x" onerror="alert(1)' }));
+    await assertSucceeds(setDoc(doc(db('teacherA'), 'gvlab_profiles', 'teacherA'), { avatar: 'data:image/jpeg;base64,AAAA' }));
+  });
+  test('sửa bài đã đăng: chỉ chú thích và ±1 lượt thích, kể cả chủ bài', async () => {
+    await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'gvlab_posts', 'p1'), post('teacherA', { likeCount: 3 })));
+    await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'users', 'teacherB'), { role: 'teacher', approved: true, name: 'GV B', email: 'b@x' }));
+    const cua = (uid) => doc(db(uid), 'gvlab_posts', 'p1');
+    await assertSucceeds(updateDoc(cua('teacherA'), { caption: 'Sửa lời' }));
+    await assertSucceeds(updateDoc(cua('teacherA'), { likeCount: 4 }));
+    await assertSucceeds(updateDoc(cua('teacherB'), { likeCount: 5 }));
+    for (const x of [{ likeCount: 9999 }, { authorUid: 'admin1' }, { authorName: 'Hiệu trưởng' }, { image: 'data:image/jpeg;base64,BBBB' }, { junk: 1 }, { caption: 'x'.repeat(501) }]) await assertFails(updateDoc(cua('teacherA'), x));
+    await assertFails(updateDoc(cua('teacherB'), { caption: 'Sửa bài người khác' }));
+    await assertFails(updateDoc(cua(null), { likeCount: 6 }));
+  });
+  test('tự sửa tên, email: đúng kiểu, đúng cỡ', async () => {
+    const toi = doc(db('teacherA'), 'users', 'teacherA');
+    await assertSucceeds(updateDoc(toi, { name: 'Tên mới' }));
+    await assertFails(updateDoc(toi, { name: 'x'.repeat(201) }));
+    await assertFails(updateDoc(toi, { name: { a: 1 } }));
+  });
   test('chứng chỉ: đúng mẫu được, thêm trường lạ bị chặn', async () => {
     const cert = { teacherUid: 'teacherA', teacherName: 'GV A', title: 'IC3', image: 'data:image/jpeg;base64,AAAA', createdAt: serverTimestamp() };
     await assertSucceeds(addDoc(collection(db('teacherA'), 'gvlab_certs'), cert));

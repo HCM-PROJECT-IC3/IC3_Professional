@@ -27,6 +27,9 @@ Trang nhân sự giữ phiên đăng nhập, nên mã lạ chạy được ở �
 
 `node scripts/check-architecture.js` (luật R4, chạy trong CI) báo lỗi nếu thiếu một trong hai.
 
+Dữ liệu người dùng gửi lên (tên, chú thích, **cả ảnh base64**) phải qua `esc()` trước khi vào `innerHTML`; ảnh đại diện thêm
+`EduProfileCache.anhAnToan()`. CSP cho phép mã viết trong trang nên không chặn được `onerror` chèn vào thẻ ảnh.
+
 Thêm thư viện mới: chép tệp vào `js/vendor/` và ghi vào [GIAY-PHEP-BEN-THU-BA.md](GIAY-PHEP-BEN-THU-BA.md). Không trỏ thẳng ra CDN.
 
 Nâng phiên bản Firebase: đổi số phiên bản và mã băm ở các trang HTML, `js/services/firebase-loader.js` và `web/src/services/legacy/runtime.ts`. Lấy mã băm:

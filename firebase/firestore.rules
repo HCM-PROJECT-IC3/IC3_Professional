@@ -94,6 +94,11 @@ service cloud.firestore {
       return isAdmin()
         || (isSchoolStaff() && inScope(resource.data, 'school', myStaffSchools()));
     }
+    // Ảnh gửi lên: web luôn nén thành JPEG base64. Chỉ so phần đầu chuỗi (ảnh tới 900 KB, không chạy biểu thức
+    // chính quy trên cả chuỗi); ký tự bên trong do web lọc khi hiện (profile-cache-service.js § anhAnToan, esc).
+    function isDataImage(s, max) {
+      return s is string && s.size() > 23 && s.size() < max && s[0:23] == 'data:image/jpeg;base64,';
+    }
     // Mã NV (teaching_teachers) Admin gán cho giáo viên.
     function myTeacherCode() {
       return (isApprovedTeacher() && ('teacherCode' in myProfile())) ? myProfile().teacherCode : null;
@@ -132,7 +137,9 @@ service cloud.firestore {
         isSignedIn() && request.auth.uid == userId &&
         request.resource.data.role == resource.data.role &&
         request.resource.data.approved == resource.data.approved &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'email'])
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'email']) &&
+        request.resource.data.name is string && request.resource.data.name.size() <= 200 &&
+        request.resource.data.email is string && request.resource.data.email.size() <= 320
       );
 
       allow delete: if isAdmin();
@@ -374,15 +381,18 @@ service cloud.firestore {
       allow create: if isEditor()
         && request.resource.data.keys().hasOnly(['category', 'image', 'caption', 'authorUid', 'authorName', 'authorRole', 'likeCount', 'createdAt'])
         && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.authorRole == myProfile().role
         && request.resource.data.category in ['life', 'certification']
-        && request.resource.data.image is string
-        && request.resource.data.image.size() < 900000
+        && isDataImage(request.resource.data.image, 900000)
         && (!('caption' in request.resource.data) || (request.resource.data.caption is string && request.resource.data.caption.size() <= 500))
         && (!('authorName' in request.resource.data) || (request.resource.data.authorName is string && request.resource.data.authorName.size() <= 200))
         && (!('likeCount' in request.resource.data) || request.resource.data.likeCount == 0);
-      // Chủ bài sửa được; người khác chỉ đổi likeCount ±1.
+      // Chủ bài chỉ sửa được chú thích; mọi người (kể cả chủ bài) chỉ đổi likeCount ±1. Không ai đổi được
+      // tác giả, ảnh, ngày đăng: muốn khác thì xoá rồi đăng lại.
       allow update: if isEditor() && (
-        resource.data.authorUid == request.auth.uid
+        (resource.data.authorUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption'])
+          && request.resource.data.caption is string && request.resource.data.caption.size() <= 500)
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount'])
           && request.resource.data.likeCount is int
           && request.resource.data.likeCount >= 0
@@ -423,8 +433,7 @@ service cloud.firestore {
         && (!('teacherName' in request.resource.data) || (request.resource.data.teacherName is string && request.resource.data.teacherName.size() <= 200))
         && request.resource.data.title is string
         && request.resource.data.title.size() < 120
-        && request.resource.data.image is string
-        && request.resource.data.image.size() < 900000;
+        && isDataImage(request.resource.data.image, 900000);
       allow delete: if isEditor() && (resource.data.teacherUid == request.auth.uid || isAdmin());
     }
 
@@ -436,7 +445,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['status', 'bio', 'avatar', 'updatedAt'])
         && (!('status' in request.resource.data) || (request.resource.data.status is string && request.resource.data.status.size() <= 60))
         && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 220))
-        && (!('avatar' in request.resource.data) || (request.resource.data.avatar is string && request.resource.data.avatar.size() < 300000));
+        && (!('avatar' in request.resource.data) || request.resource.data.avatar == '' || isDataImage(request.resource.data.avatar, 300000));
     }
 
     // ---- Link sổ lớp của giáo viên (js/services/teacher-sync.js), 1 document / tài khoản ----

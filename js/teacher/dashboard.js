@@ -52,7 +52,7 @@
         window.EduProfileCache.get(user.uid)
           .then((p) => {
             const avatar = p ? p.avatar : null;
-            if (avatar) avatarBox.innerHTML = `<img src="${avatar}" alt="">`;
+            if (avatar) avatarBox.innerHTML = `<img src="${EduProfileCache.anhAnToan(avatar)}" alt="">`;
           })
           .catch((err) => console.warn('[Teacher Dashboard] Không tải được ảnh đại diện Trang Social Media:', err.message));
       }

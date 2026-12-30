@@ -24,7 +24,7 @@ window.addEventListener('edu:ready', ({ detail }) => {
         const avatar = p ? p.avatar : null;
         if (!avatar) return;
         const avatarBox = document.querySelector('#userChip .user-avatar');
-        if (avatarBox) avatarBox.innerHTML = `<img src="${avatar}" alt="">`;
+        if (avatarBox) avatarBox.innerHTML = `<img src="${EduProfileCache.anhAnToan(avatar)}" alt="">`;
       })
       .catch((err) => console.warn('[IC3 Dashboard] Không tải được ảnh đại diện Trang Social Media:', err.message));
   }
