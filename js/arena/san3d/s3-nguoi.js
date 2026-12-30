@@ -2,7 +2,7 @@
    js/arena/san3d/s3-nguoi.js — người trong Sân trường 3D: học sinh theo bộ đồ ở Tủ đồ, thầy cô và cô bác quanh trường.
    Mỗi người một lưới liền có xương (da, quần áo, tóc là màu theo đỉnh), nét mặt là mảnh riêng vẽ bằng shader (s3-dau.js). Chất từng đỉnh (chat): 0 vải, 1 da, 2 tóc.
      EduSan3D.nguoi(look, o)   → { goc, dung(tu), khung(dt), ... }    look: bộ đồ của EduArenaBanCore; o.lon: kiểu người lớn
-   Tỉ lệ nhân vật game kiểu đồ chơi sưu tập (28/12/2026): học sinh cao chừng 1,42 m, đầu bằng 1/3,6 thân, giày to đế dày; người lớn cao 1,6 tới 1,75 m, đầu bằng 1/4,8.
+   Tỉ lệ gần người thật (31/12/2026): học sinh đầu bằng chừng 1/4,5 thân, giày vừa chân; người lớn cao 1,6 tới 1,75 m, đầu bằng chừng 1/5.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -158,7 +158,7 @@
     const ta = (m, gau) => [1, -1].forEach((s) => g.mat(14, 14, false, (u, v) => { const a = (u - .5) * 2.75, y = .80 + (gau - .80) * v, r = (.110 + .016 * em(0, .25, v)) * rong + .022 * v; return [Math.sin(a) * r * (1.02), y, s * (Math.cos(a) * (.087 + .014 * em(0, .25, v) + .030 * v) * rong + .006 * Math.sin(u * 14 + v * 4) * v)]; }, (x, y) => { const t = em(.62, .2, y) * .55, p = em(-.06, .06, x), h = .42 * em(.70, .25, y), e = 1 - h; return [[B.hong, (1 - t) * e], [B.dui1, t * p * e], [B.dui2, t * (1 - p) * e], [B.vay, h]]; }, nhan(m, .10), { lat: s < 0 }));
     /** Giày: đế dày, mũi tròn to như giày nhân vật game. M: [thân, đế, mũi, vạch đế]. */
     const giay = (s, kieu) => { const w = s > 0 ? B.ban1 : B.ban2, M = { the: ['#f1efe9', '#d6d3cb', '#2f66a6', '#2f66a6'], den: ['#2b2a35', '#e9e6df', '#3b3a48', '#8e8a96'], dep: ['#6b4a34', '#2d211a'], xd: ['#3f74b4', '#f1efe9', '#f1efe9', '#e2a63a'], hong: ['#c98a80', '#f0e6df', '#dba79d', '#a9675c'], cn: ['#1d2440', '#141a30', '#2c3764', '#35d6f0'], van: ['#1f8f86', '#f4efe2', '#f4efe2', '#ff7a45'], bot: ['#8a5a38', '#3b2a20', '#75492c', '#d8b26a'], do: ['#c4383a', '#f4efe2', '#f4efe2', '#7d1f26'] }[kieu] || ['#2b2a35', '#e9e6df', '#3b3a48', '#8e8a96'];
-      const to = lon ? 1.12 : 1.46, de = lon ? .020 : .036, dz = lon ? 1 : 1.16, cx = s * .062;
+      const to = lon ? 1.08 : 1.24, de = lon ? .020 : .036, dz = lon ? 1 : 1.16, cx = s * .062;
       const bx = (u, v, y0, y1, k2) => { const a = u * Math.PI * 2, z = Math.cos(a), x = Math.sin(a); return [cx + x * .0375 * to * k2 * (z > 0 ? 1.04 : .90), y0 + (y1 - y0) * v, .034 + z * .092 * dz * k2]; };
       if (kieu === 'dep') { g.mat(20, 2, true, (u, v) => bx(u, v, .020, 0, .96), w, M[1]); g.loai = 1; g.ong([[.05, .026, .036, cx, -.015], [.028, .034, .080, cx, .022], [.018, .036, .088, cx, .028]], 14, w, da); g.loai = 0; g.ong([[.054, .032, .018, cx, .052], [.036, .040, .032, cx, .054], [.018, .043, .036, cx, .054]], 12, w, M[0]); g.ong([[.066, .030, .035, cx, -.016], [.054, .031, .036, cx, -.016]], 12, w, M[0], { min: 1 }); return; }
       g.mat(24, 6, true, (u, v) => { const p = bx(u, v, de, 0, 1.05 + .03 * Math.sin(v * Math.PI)); return [p[0], p[1] + (Math.cos(u * Math.PI * 2) > .55 ? .010 * (Math.cos(u * Math.PI * 2) - .55) * (v > .5 ? v : .2) : 0), p[2]]; }, w, (u, v) => (v > .22 && v < .55 ? M[3] : M[1]));
@@ -324,7 +324,7 @@
     if (cam === 'choi') { g.hinh(new T.CylinderGeometry(.010, .012, 1.05, 8), S3.mt(tx - .01, ty - .10, tz + .14, -.30), HT, '#b08a50'); g.mat(18, 5, true, (u, v) => { const a = u * 6.2832, r = .016 + .085 * v; return [tx - .01 + Math.sin(a) * r * 1.25, ty - .52 - .20 * v, tz + .272 + .070 * v + Math.cos(a) * r * .5]; }, HT, (u) => (Math.sin(u * 90) > 0 ? '#9a7440' : '#7d5c30')); }
 
     // ── Ghép xương ──
-    const ti = lon ? (nu ? 1.205 : 1.275) : (o.cao || 1), dauNho = lon ? 1.20 : 1.74, CH = lon ? 1 : .96, HH = .66; /* người lớn cao chừng bảy đầu; học sinh dáng thiếu niên anime (26/12/2026, theo video mẫu): đầu 1.17 (trước 1.42 chibi), chân dài 96%: cao gần như cũ nên nhãn tên, cửa, ghế không phải dời */
+    const ti = lon ? (nu ? 1.205 : 1.275) : (o.cao || 1), dauNho = lon ? 1.13 : 1.38, CH = lon ? 1 : .96, HH = .66; /* người lớn cao chừng bảy đầu; học sinh dáng thiếu niên anime (26/12/2026, theo video mẫu): đầu 1.17 (trước 1.42 chibi), chân dài 96%: cao gần như cũ nên nhãn tên, cửa, ghế không phải dời */
     const SX = lon ? 1 : .86, NK = lon ? 0 : -.022; /* học sinh: thân, tay chân thon 90%, cổ dài thêm như nhân vật anime */
     const TH = lon ? 1 : .86, ha = (y) => (y < HH ? y * CH : HH * CH + (Math.min(y, 1.055) - HH) * TH + Math.max(0, y - 1.055)); /* học sinh: thân ngắn lại 86%, chân trông dài ra */ /* nén phần dưới hông, phần trên hạ xuống theo: liền mạch ở hông, bàn chân vẫn chạm đất */
     const treoDau = treo.cha === 'dau';

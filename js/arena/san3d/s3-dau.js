@@ -179,7 +179,7 @@
   const srgb = (m) => { const n = parseInt(m.slice(1), 16); return new T.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
   function doiMat(da, o) {
     const K = KIEU_MAT[(o.lon ? 'lon' : '') + (o.nu ? 'nu' : 'nam')], G = o.G || MAC, tr = TRONG[o.trong || (G.trong === undefined ? (o.lon ? 1 : (o.hat || 0) % 4) : G.trong)], sup = o.sup || 0, lon = o.lon ? 1 : 0, V4 = T.Vector4, net = o.net || {};
-    /* miệng nằm giữa mũi và cằm, cằm ngắn dài thì miệng xê theo */ const u = { uNet: { value: new V4(0, 0, .3, 0) }, uLiec: { value: new T.Vector3() }, uKa: { value: new V4(K.ex + G.cach, K.ey, K.co * (lon ? .95 : .925) * G.to, K.cao * .94 * (net.mo || 1)) }, uKb: { value: new V4(K.muy + G.muiY + .0006 * G.hech, K.mi, K.canh, (lon ? .98 : 1.06) * G.iris) }, uKc: { value: new V4(K.may * (net.may || 1), K.mayY + (lon ? 0 : .8), K.mw * (net.mieng || 1), lon) },
+    /* miệng nằm giữa mũi và cằm, cằm ngắn dài thì miệng xê theo */ const u = { uNet: { value: new V4(0, 0, .3, 0) }, uLiec: { value: new T.Vector3() }, uKa: { value: new V4(K.ex + G.cach, K.ey, K.co * (lon ? .92 : .835) * G.to, K.cao * .94 * (net.mo || 1)) }, uKb: { value: new V4(K.muy + G.muiY + .0006 * G.hech, K.mi, K.canh, (lon ? .98 : 1.06) * G.iris) }, uKc: { value: new V4(K.may * (net.may || 1), K.mayY + (lon ? 0 : .8), K.mw * (net.mieng || 1), lon) },
       uT1: { value: srgb(tr[0]) }, uT2: { value: srgb(tr[1]) }, uT3: { value: srgb(tr[2]) }, uMoi: { value: srgb(tronMau(da, o.nu ? '#c8464e' : '#b04c46', o.nu ? .58 : .46)) }, uMay: { value: srgb(o.bac ? '#8d8880' : tronMau('#2a1a15', da, .08)) }, uMy: { value: (K.my - .085 * .125 * G.cam * .45) * 1000 }, uMn: { value: o.nu ? 1 : 0 },
       uRa: { value: new V4(net.xech || 0, net.lech || 0, net.rang === 'khenh' ? 1 : net.rang === 'thua' ? 2 : 0, 0) }, uRc: { value: new V4(G.mi, G.long * (o.nu ? 1 : .62), 0, G.cong) }, uRd: { value: new V4(G.rong, G.moiT, G.moiD, 0) }, uRe: { value: new V4(G.gan, G.tuoi, G.rau, 0) }, uRb: { value: new V4(net.mayN || 0, lon ? 0 : { tan: 1, lum: 2, ruoi: 3, bang: 4 }[net.dau] || 0, 0, 0) } };
     const vl = new T.MeshStandardMaterial({ roughness: .52, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -313,9 +313,9 @@
   let mVien = null;
   function vlVien() {
     if (!mVien) {
-      mVien = new T.MeshBasicMaterial({ vertexColors: true, color: '#4a3226', side: T.BackSide });
-      mVien.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float chat;').replace('#include <project_vertex>', '#include <project_vertex>\n  { vec3 nV = normalize(normalMatrix * objectNormal); mvPosition.xyz += nV * (clamp(-mvPosition.z * .0031 / projectionMatrix[1][1], .0008, .0032)); gl_Position = chat > 1.5 ? vec4(2., 2., 2., 1.) : projectionMatrix * mvPosition; }'); }; /* tóc (chat 2) và gọng kính (chat 3) không vẽ viền: không bị nét đen chen khe hay cục đen ở ngọn tóc, kính không thành vòng dày. 26/12/2026: nét mảnh còn ~một nửa, gọn như hoạt hình 3D hiện nay */
-      mVien.customProgramCacheKey = () => 's3vien4';
+      mVien = new T.MeshBasicMaterial({ vertexColors: true, color: '#7d6250', side: T.BackSide });
+      mVien.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float chat;').replace('#include <project_vertex>', '#include <project_vertex>\n  { vec3 nV = normalize(normalMatrix * objectNormal); mvPosition.xyz += nV * (clamp(-mvPosition.z * .0014 / projectionMatrix[1][1], .0004, .0015)); gl_Position = chat > 1.5 ? vec4(2., 2., 2., 1.) : projectionMatrix * mvPosition; }'); }; /* tóc (chat 2) và gọng kính (chat 3) không vẽ viền: không bị nét đen chen khe hay cục đen ở ngọn tóc, kính không thành vòng dày. 26/12/2026: nét mảnh còn ~một nửa, gọn như hoạt hình 3D hiện nay */
+      mVien.customProgramCacheKey = () => 's3vien5';
     }
     return mVien;
   }
