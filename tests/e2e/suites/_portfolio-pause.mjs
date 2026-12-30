@@ -39,6 +39,10 @@ export async function portfolioPause({ base, page, check }) {
   await p.goto(base + 'portfolio.html', { waitUntil: 'networkidle0' });
   await p.evaluate(() => document.querySelector('.gv-social-gate button')?.click());
   await new Promise((r) => setTimeout(r, 600));
+  const dau = await p.evaluate(() => { const r = document.querySelector('[data-feed="life"]').getBoundingClientRect(); return { subs: window.__subs || 0, xa: r.top > innerHeight + 300 }; });
+  check('portfolio: khối chưa cuộn tới thì chưa đọc Firestore', dau.xa && dau.subs < 3, dau);
+  // Cuộn qua từng khối
+  for (const x of ['#gvCertsGrid', '[data-feed="certification"]', '[data-feed="life"]']) { await p.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'start', behavior: 'instant' }), x); await new Promise((r) => setTimeout(r, 200)); }
   const subs0 = await p.evaluate(() => window.__subs || 0);
   const setVis = (v) => p.evaluate((x) => { window.__vis = x; document.dispatchEvent(new Event('visibilitychange')); }, v);
   await setVis('hidden');
@@ -52,7 +56,7 @@ export async function portfolioPause({ base, page, check }) {
   await setVis('visible');
   await new Promise((r) => setTimeout(r, 100));
   const back = await p.evaluate(() => ({ subs: window.__subs || 0, unsubs: window.__unsubs || 0 }));
-  check('portfolio: bấm "Xem bài đăng" → nghe feed + chứng chỉ (≥ 3 truy vấn)', subs0 >= 3, { subs0 });
+  check('portfolio: bấm "Xem bài đăng" → cuộn hết trang → nghe feed + chứng chỉ (3 truy vấn)', subs0 === 3, { subs0 });
   check('portfolio: ẩn tab rất ngắn → không ngắt, không nghe lại', brief.subs === subs0 && brief.unsubs === 0, brief);
   check('portfolio: ẩn tab lâu → ngắt mọi truy vấn đang nghe (0 lượt đọc khi người khác thích/bình luận)', hidden.unsubs === subs0, hidden);
   check('portfolio: hiện lại → nghe lại đúng số truy vấn, không nhân đôi', back.subs === subs0 * 2 && back.unsubs === subs0, back);

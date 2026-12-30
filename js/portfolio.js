@@ -356,19 +356,27 @@
     // cho MỖI tab đang nghe, kể cả tab ẩn. Ẩn > 60 giây → ngắt; hiện lại → nghe lại. Firestore đã bật bộ đệm
     // offline (js/firebase-config.js) nên nghe lại trong 30 phút chỉ tính lượt cho tài liệu đã đổi.
     const HIDDEN_PAUSE_MS = 60e3;
-    function liveQuery(query, onNext, onError) {
-      let unsub = query.onSnapshot(onNext, onError);
-      let pauseTimer = 0;
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') {
-          clearTimeout(pauseTimer);
-          pauseTimer = setTimeout(() => { if (unsub) { unsub(); unsub = null; } }, HIDDEN_PAUSE_MS);
-        } else {
-          clearTimeout(pauseTimer);
-          if (!unsub) unsub = query.onSnapshot(onNext, onError);
-        }
-      });
-      return () => { clearTimeout(pauseTimer); if (unsub) unsub(); unsub = null; };
+    // khiThay (30/12/2026): phần tử của khối; chưa cuộn tới gần thì chưa đọc gì. Mỗi bài mang ảnh tới ~700KB,
+    // trước đây mở trang là tải cả 2 feed dù người xem chỉ xem phần đầu.
+    // Hàm trả về ngừng HẲN: gỡ cả bộ nghe ẩn/hiện tab (trước đây còn sót nên quay lại tab là nghe lại khối đã đóng).
+    function liveQuery(query, onNext, onError, khiThay) {
+      let unsub = null, pauseTimer = 0, io = null, daMo = false;
+      const nghe = () => { if (daMo && !unsub) unsub = query.onSnapshot(onNext, onError); };
+      const doiTab = () => {
+        clearTimeout(pauseTimer);
+        if (document.visibilityState === 'hidden') pauseTimer = setTimeout(() => { if (unsub) { unsub(); unsub = null; } }, HIDDEN_PAUSE_MS);
+        else nghe();
+      };
+      const mo = () => { if (io) { io.disconnect(); io = null; } daMo = true; nghe(); };
+      document.addEventListener('visibilitychange', doiTab);
+      if (khiThay && window.IntersectionObserver) {
+        io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) mo(); }, { rootMargin: '300px' });
+        io.observe(khiThay);
+      } else mo();
+      return () => {
+        document.removeEventListener('visibilitychange', doiTab);
+        clearTimeout(pauseTimer); if (io) io.disconnect(); if (unsub) unsub(); unsub = null; daMo = false;
+      };
     }
 
     let currentUser = null;
@@ -475,7 +483,7 @@
     function applyAvatars(root) {
       (root || document).querySelectorAll('[data-avatar-uid]').forEach((el) => {
         const p = avatarCache[el.dataset.avatarUid];
-        if (p && p.avatar) el.innerHTML = `<img src="${p.avatar}" alt="">`;
+        if (p && p.avatar) el.innerHTML = `<img src="${esc(p.avatar)}" alt="">`;
       });
     }
     // Đọc 1 LẦN (không onSnapshot) — toàn bộ collection gvlab_profiles vốn
@@ -514,7 +522,7 @@
       const canDelete = !!currentUser && (currentUser.uid === d.authorUid || (currentProfile && currentProfile.role === 'admin'));
       return `
         <article class="gv-feed-post" data-post-id="${doc.id}">
-          <div class="gv-feed-post-media"><img src="${d.image}" alt="" loading="lazy"></div>
+          <div class="gv-feed-post-media"><img src="${esc(d.image)}" alt="" loading="lazy"></div>
           <div class="gv-feed-post-body">
             <div class="gv-feed-post-top">
               <span class="gv-avatar" data-avatar-uid="${esc(d.authorUid)}">${esc(initials(d.authorName))}</span>
@@ -523,7 +531,7 @@
             </div>
             ${d.caption ? `<p class="gv-feed-post-caption">${esc(d.caption)}</p>` : ''}
             <div class="gv-feed-post-actions">
-              <button type="button" class="gv-feed-like" data-like-btn data-post-id="${doc.id}"><i class="fa-regular fa-heart"></i> <span>${d.likeCount || 0}</span></button>
+              <button type="button" class="gv-feed-like" data-like-btn data-post-id="${doc.id}"><i class="fa-regular fa-heart"></i> <span>${Number(d.likeCount) || 0}</span></button>
               <button type="button" class="gv-feed-comment-toggle" data-comment-toggle data-post-id="${doc.id}"><i class="fa-regular fa-comment"></i> <span>Bình luận</span></button>
               <button type="button" class="gv-feed-share" data-share-post data-post-id="${doc.id}" data-caption="${esc(d.caption || '')}"><i class="fa-solid fa-share-nodes"></i> <span>Chia sẻ</span></button>
             </div>
@@ -673,9 +681,9 @@
         if (!show && commentUnsubs.has(postId)) { commentUnsubs.get(postId)(); commentUnsubs.delete(postId); return; }
         if (show && !commentUnsubs.has(postId)) {
           const commentsList = panel.querySelector('[data-comments-list]');
-          const unsub = db.collection('gvlab_posts').doc(postId).collection('comments')
-            .orderBy('createdAt', 'asc').limit(200)
-            .onSnapshot((snap) => {
+          const unsub = liveQuery(db.collection('gvlab_posts').doc(postId).collection('comments')
+            .orderBy('createdAt', 'asc').limit(200),
+            (snap) => {
               commentsList.innerHTML = snap.empty
                 ? '<p class="gv-feed-empty">Chưa có bình luận nào.</p>'
                 : snap.docs.map((d) => {
@@ -759,7 +767,7 @@
           refreshAuthState();
         }, (err) => {
           listEl.innerHTML = `<p class="gv-feed-empty">Không tải được feed: ${esc((window.eduErrorText ? eduErrorText(err) : err.message))}</p>`;
-        });
+        }, root);
 
       return { composer, loginHint, updateSubmitState: refreshAuthState };
     }
@@ -919,7 +927,7 @@
           renderGrid();
         }, (err) => {
           console.warn('[Trang Social Media] Không tải được chứng chỉ theo giáo viên (gvlab_certs):', err.message);
-        });
+        }, certsGrid);
 
       function refreshAuthState() {
         updateComposerState();
@@ -953,7 +961,7 @@
         if (!currentUser) return;
         const p = avatarCache[currentUser.uid] || {};
         pendingAvatar = null;
-        avatarPreview.innerHTML = p.avatar ? `<img src="${p.avatar}" alt="">` : esc(initials(currentProfile && currentProfile.name));
+        avatarPreview.innerHTML = p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc(initials(currentProfile && currentProfile.name));
         statusInput.value = p.status || '';
         bioInput.value = p.bio || '';
         formError.hidden = true;
@@ -973,7 +981,7 @@
         if (!file) return;
         try {
           pendingAvatar = await compressImage(file, MAX_AVATAR_DIM, MAX_AVATAR_CHARS);
-          avatarPreview.innerHTML = `<img src="${pendingAvatar}" alt="">`;
+          avatarPreview.innerHTML = `<img src="${esc(pendingAvatar)}" alt="">`;
         } catch (err) {
           formError.textContent = (window.eduErrorText ? eduErrorText(err) : err.message);
           formError.hidden = false;
@@ -1028,7 +1036,7 @@
       if (!signedIn) return;
       const displayName = (currentProfile && currentProfile.name) || currentUser.email || '';
       const p = avatarCache[currentUser.uid] || {};
-      profileAvatar.innerHTML = p.avatar ? `<img src="${p.avatar}" alt="">` : esc(initials(displayName));
+      profileAvatar.innerHTML = p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc(initials(displayName));
       profileName.textContent = displayName || 'Người dùng';
       profileRole.textContent = (currentProfile && ROLE_LABEL_SHORT[currentProfile.role]) || '—';
       if (p.status) { profileStatus.textContent = p.status; profileStatus.hidden = false; }
@@ -1052,7 +1060,7 @@
       });
       document.querySelectorAll('[data-composer-avatar]').forEach((el) => {
         const p = user && avatarCache[user.uid];
-        el.innerHTML = p && p.avatar ? `<img src="${p.avatar}" alt="">` : esc(initials((profile && profile.name) || (user && user.email)));
+        el.innerHTML = p && p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc(initials((profile && profile.name) || (user && user.email)));
       });
       refreshProfileBarDisplay();
       if (certsInstance) certsInstance.refreshAuthState();

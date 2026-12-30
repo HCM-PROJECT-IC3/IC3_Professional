@@ -1,5 +1,6 @@
 // Đo lượt đọc Firestore thật sự phát sinh (Firestore giả trong trình duyệt, 0 request tới Firebase thật). Thêm 13/12/2026.
-// Portfolio: 2 feed (Chứng chỉ, Hoạt động) × 12 bài — mở lần đầu đọc 1 doc likes/{uid} mỗi bài (24); mở lại thì 0 (nhớ trên máy).
+// Portfolio: 2 feed (Chứng chỉ, Hoạt động) × 12 bài — mở lần đầu đọc 1 doc likes/{uid} mỗi bài; mở lại thì 0 (nhớ trên máy).
+// Dữ liệu giả: 2 feed trùng mã bài (p0…p11). Feed dưới chỉ mở khi cuộn tới nên dùng lại kết quả của feed trên: 12 lượt cho 12 bài.
 import { gaLoader } from './_helpers.mjs';
 
 const FAKE = `(function(){
@@ -34,6 +35,9 @@ async function open(p, base) {
   await p.goto(base + 'portfolio.html', { waitUntil: 'networkidle0' });
   await p.evaluate(() => [...document.querySelectorAll('button, a')].find((b) => /Hoạt động|Xem bài đăng/.test(b.textContent))?.click());
   await new Promise((r) => setTimeout(r, 1200));
+  // Khối nào cuộn tới mới đọc (js/portfolio.js § liveQuery)
+  for (const x of ['#gvCertsGrid', '[data-feed="certification"]', '[data-feed="life"]']) { await p.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'start', behavior: 'instant' }), x); await new Promise((r) => setTimeout(r, 200)); }
+  await new Promise((r) => setTimeout(r, 600));
   return p.evaluate(() => ({ likes: window.__reads.filter((x) => /\/likes\//.test(x)).length, all: window.__reads.length, btns: document.querySelectorAll('[data-like-btn]').length }));
 }
 
@@ -52,7 +56,7 @@ export default async function ({ base, page, check }) {
   const again = await open(p, base);
   console.log('    lượt đọc "đã thích" — mở lần đầu:', first.likes, '· mở lại:', again.likes, '· nút Thích:', first.btns);
   check('Portfolio: 2 feed hiện đủ 24 bài có nút Thích', first.btns === 24, first);
-  check('Portfolio: mở lần đầu đọc trạng thái Thích đúng 1 lượt/bài', first.likes === first.btns, first);
+  check('Portfolio: mở lần đầu đọc trạng thái Thích đúng 1 lượt/bài', first.likes === 12, first);
   check('Portfolio: mở lại → 0 lượt đọc trạng thái Thích (nhớ trên máy)', again.likes === 0, again);
   check('Portfolio: không lỗi JS', !p.errors.length, p.errors);
   await p.closeAll();
