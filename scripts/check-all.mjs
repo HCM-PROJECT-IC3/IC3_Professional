@@ -8,7 +8,7 @@
    Kết quả: mỗi bước PASS/FAIL; bước hỏng in 40 dòng log cuối. Có bước hỏng → thoát mã 1.
    ============================================================ */
 import { spawnSync, execFileSync } from 'node:child_process';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -61,9 +61,28 @@ function step(name, fn) {
   if (!ok && log) console.log(log.trim().split('\n').slice(-40).map((l) => '      ' + l).join('\n'));
 }
 
+/** Máy không có bash: tự chạy bước dạng `for t in js/*\/__tests__/*.test.js; do … node "$t" … done`. Dạng khác → null. */
+function forNode(cmd, cwd) {
+  const m = cmd.match(/^for (\w+) in (\S+); do\n(?:\s*echo [^\n]*\n)?\s*node "\$(\w+)"\n\s*done$/);
+  if (!m || m[1] !== m[3]) return null;
+  let ds = [''];
+  for (const p of m[2].split('/')) {
+    const re = new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
+    ds = ds.flatMap((d) => (p.includes('*')
+      ? (existsSync(path.join(cwd, d)) ? readdirSync(path.join(cwd, d)) : []).filter((x) => re.test(x) && !x.startsWith('.')).sort()
+      : [p]).map((x) => (d ? d + '/' : '') + x)).filter((x) => existsSync(path.join(cwd, x)));
+  }
+  if (!ds.length) return { ok: false, log: 'Không có file nào khớp ' + m[2] };
+  for (const f of ds) {
+    const r = spawnSync(process.execPath, [f], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 });
+    if (r.status !== 0) return { ok: false, log: `▶ ${f}\n${r.stdout || ''}${r.stderr || ''}` };
+  }
+  return { ok: true, log: '' };
+}
+
 function sh(cmd, cwd = ROOT) {
   const multi = /\n|\bfor\b|\$\(/.test(cmd);
-  if (multi && !BASH) return { ok: false, log: 'Bước này cần bash (cài Git for Windows).' };
+  if (multi && !BASH) return forNode(cmd, cwd) || { ok: false, log: 'Bước này cần bash (cài Git for Windows).' };
   const r = multi
     ? spawnSync(BASH, ['--noprofile', '--norc', '-eo', 'pipefail', '-c', cmd], /* như GitHub Actions: lệnh hỏng giữa vòng for cũng FAIL */{ cwd, encoding: 'utf8', maxBuffer: 64 << 20 })
     : spawnSync(cmd, { cwd, shell: true, encoding: 'utf8', maxBuffer: 64 << 20 });
@@ -78,6 +97,7 @@ step('CSS không "kiểu AI" (gradient mượt, bóng phát sáng)', () => sh('n
 
 step('Không lộ đường dẫn máy cá nhân (C:\\Users\\<tên>\\...) trong file theo dõi', () => {
   const r = spawnSync('git', ['grep', '-nIE', '[A-Za-z]:[/\\\\]Users[/\\\\][A-Za-z]', '--', '*.js', '*.mjs', '*.py', '*.md', '*.html', '*.json', '*.gs', ':!**/node_modules/**', ':!package-lock.json'], { cwd: ROOT, encoding: 'utf8' });
+  if (r.error || r.status > 1) return { ok: false, log: 'Không chạy được git nên chưa kiểm tra được. ' + (r.error || r.stderr) };
   const hits = (r.stdout || '').trim();
   return { ok: !hits, log: hits };
 });
