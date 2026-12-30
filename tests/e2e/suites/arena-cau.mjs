@@ -70,7 +70,7 @@ export default async function (ctx) {
     check('phím P tạm dừng: cầu đứng lại, có hướng dẫn', n[0] === i1 && n[1] === 'nghi' && /Tạm dừng/.test(n[2]), n);
     await p.keyboard.press('Escape'); check('Esc trong lúc tạm dừng thì chơi tiếp', (await st(p)).pha === 'bay');
     await tuDanh(p);
-    ctx.check3d('chạy tới và bấm đúng nhịp thì đánh được cầu, đếm cú đúng nhịp', await cho(p, () => EduArenaCau.state().T.dep > 0, null, 25000), await st(p));
+    ctx.check3d('chạy tới và bấm đúng nhịp thì đánh được cầu, đếm cú đúng nhịp', await cho(p, () => { const G = EduArenaCau.state(); /* bạn máy có thể trượt ngay quả đầu, hết pha: trả lời câu kế rồi đánh tiếp */ if (G.pha === 'hoi' && !G.daTra) document.querySelectorAll('[data-da]')[G.q.correctIdx].click(); return G.T.dep > 0; }, null, 40000), await st(p));
     await shot(p, 'arena-cau-danh.png');
 
     // Chơi tới hết trận
