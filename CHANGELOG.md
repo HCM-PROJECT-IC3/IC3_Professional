@@ -23,6 +23,15 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 30/12/2026 (3) — Tự học: ôn lại bài cũ để nhớ lâu
+
+- Học xong một bài, hôm sau trang của lớp hiện nút **Ôn lại**: nhiều nhất 5 câu lấy từ các bài đã học. Có ở cả Tin và Toán.
+- Nhớ thì máy hỏi thưa dần: sau 3, 7, 14 rồi 30 ngày. Quên thì được làm lại ngay, có link xem lại bài, mai máy hỏi lại.
+- Em đã học từ trước thì ôn được ngay. Nghỉ giữa chừng thì phần đã ôn vẫn được tính.
+- Lịch ôn lưu trên máy, xoá cùng tiến độ ở trang Bố mẹ, thầy cô.
+- Chi phí: 0 lượt Firestore, 0 lần gọi Apps Script. Mỗi lượt ôn môn Tin tải nhiều nhất 5 file câu hỏi tĩnh, môn Toán không tải gì.
+- Người sửa code: `check-all.mjs` chạy được unit test trên máy không có bash; thiếu git thì báo lỗi, không còn báo PASS nhầm ở bước tìm đường dẫn máy.
+
 ## 30/12/2026 (2) — Xoá nhiều một lần, tìm học sinh trùng, bỏ logo đơn vị
 
 - Danh sách học sinh, Lớp học, Khoá học: tích nhiều dòng hoặc bấm "Chọn hết" theo bộ lọc rồi xoá một lần. Phải gõ lại đúng số lượng mới xoá; máy tải file Excel sao lưu trước. Đổi bộ lọc thì bỏ chọn những dòng không còn thấy.

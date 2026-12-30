@@ -60,6 +60,12 @@ main{flex:1;display:flex;flex-direction:column;width:100%;max-width:1320px;margi
 .th-mot li .xong b{background:var(--dung-nen)}
 @media(hover:hover){.th-mot li a:hover{border-color:var(--muc);background:var(--nhat)}}
 
+/* ôn lại */
+.th-on{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin-bottom:18px;padding:12px 20px;border:4px solid var(--muc);border-radius:18px;background:#fff}
+.th-on b{font:700 26px/1.3 "Baloo 2","Segoe UI",sans-serif}.th-on span{font-size:18px}
+@media(hover:hover){.th-on:hover{background:var(--nhat)}}
+.th-xemlai{margin-top:18px}.th-dsxem{display:grid;gap:10px;margin-top:12px}.th-dsxem a{width:100%;justify-content:flex-start;text-align:left}
+
 /* một bài học */
 .th-bai{width:100%;max-width:940px;margin:0 auto}
 .th-tenbai{text-align:center;color:var(--phu);margin-bottom:14px;text-wrap:balance}

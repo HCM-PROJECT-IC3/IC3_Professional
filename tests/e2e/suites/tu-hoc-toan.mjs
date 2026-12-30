@@ -77,6 +77,11 @@ export default async function (ctx) {
   await p.setViewport({ width: 1366, height: 768 }); await shot(p, 'tin-nut-nha.png');
   await p.evaluate(() => { location.hash = '#lop-3'; }); check('Trong lớp thì ẩn nút nhà', await doi(p, () => document.querySelector('.th-mot') && !document.getElementById('thNha').offsetParent));
   await p.goto(base + 'tu-hoc-toan.html', { waitUntil: 'networkidle0' }); await p.click('#thNha'); check('Nút nhà về sảnh', await doi(p, () => location.pathname.endsWith('/index.html') && !!document.getElementById('tuHocBtn')));
+  // Ôn lại: bài đã học thì ra số mới, trả lời hết là hẹn được ngày
+  await p.evaluate(() => { localStorage.setItem('tuhoc_toan_v1', '{"lop-1-bai-1":1,"lop-1-bai-2":1}'); localStorage.removeItem('tuhoc_toan_v1_on'); });
+  await p.goto(base + 'tu-hoc-toan.html?on#lop-1-on', { waitUntil: 'networkidle0' });
+  let on = 0; while (on < 12 && await p.$('.th-chon')) { await p.evaluate(() => { document.querySelector('.th-chon button').click(); document.getElementById('thToi').click(); }); on++; }
+  const lich = await p.evaluate(() => JSON.parse(localStorage.getItem('tuhoc_toan_v1_on')) || {}); check('Ôn lại môn Toán: 2 bài, 4 câu, hẹn ngày cho cả hai', on >= 4 && Object.keys(lich).length === 2 && (await chu(p, '#thViec')) === 'Em ôn xong rồi', [on, lich]);
   await p.goto(base + 'tu-hoc-toan.html#phu-huynh', { waitUntil: 'networkidle0' }); check('Trang bố mẹ nói rõ đây là bài trọng tâm', (await chu(p, '#thThan')).includes('chưa phải toàn bộ sách giáo khoa'));
   check('Không lỗi JavaScript, không gọi ra ngoài', !p.errors.length && !firebaseHosts(p).length && !p.external.size, [p.errors, [...p.external]]);
   await p.closeAll();

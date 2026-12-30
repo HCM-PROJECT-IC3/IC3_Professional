@@ -44,7 +44,26 @@ export default async function (ctx) {
   while (cau < 9 && await p.$('.th-chon')) { await chon(cau === 0); if (!cau) { check('Luyện: câu sai có đáp án và lời giải thích', await p.evaluate(() => !!document.querySelector('.th-chon .dung') && !!document.querySelector('.th-chon .xem') && document.querySelector('.th-loi').textContent.length > 40)); await shot(p, 'tu-hoc-b5.png'); } cau++; await bam(p, '#thToi'); }
   check('Luyện: 5 câu, câu sai được hỏi lại ở cuối', cau === 6, cau); check('Kết quả: đúng ngay 4 trên 5', (await chu(p, '.th-y')).includes('4 trên 5'), await chu(p, '.th-y')); await shot(p, 'tu-hoc-xong.png');
   await p.goto(base + 'tu-hoc.html#lop-3', { waitUntil: 'networkidle0' }); check('Về lớp: bài 1 đã học, gợi ý bài 2', (await p.$$('.th-mot .xong')).length === 1 && (await chu(p, '.th-tiep b')) === 'Học tiếp bài 2');
-  await p.goBack().catch(() => {}); await p.goto(base + 'tu-hoc.html#phu-huynh'); await co(p, '#thXoa'); await bam(p, '#thXoa'); await bam(p, '#thXoa'); check('Xoá tiến độ trên máy', await p.evaluate(() => localStorage.getItem('tuhoc_v1') === null)); await shot(p, 'tu-hoc-phu-huynh.png');
+
+  // Ôn lại: vừa học thì mai mới hỏi; tới hạn thì hiện nút, nhớ thì giãn ngày, quên thì mai hỏi lại
+  const lich = () => p.evaluate(() => JSON.parse(localStorage.getItem('tuhoc_v1_on'))), nay = await p.evaluate(() => window.TuHocOnLai.ngay(new Date()));
+  const moLop = (d, l) => p.evaluate((x, y) => { localStorage.setItem('tuhoc_v1', JSON.stringify(x)); localStorage.setItem('tuhoc_v1_on', JSON.stringify(y)); }, d, l).then(() => p.goto(base + 'tu-hoc.html?' + Math.random() + '#lop-3', { waitUntil: 'networkidle0' }));
+  check('Ôn lại: vừa học xong thì chưa hỏi, hẹn ngày mai', !(await p.$('.th-on')) && (await lich())['lop-3-bai-1'].den === nay + 1, await lich());
+  await moLop({ 'lop-3-bai-1': 1 }, { 'lop-3-bai-1': { nac: 0, den: nay } });
+  check('Ôn lại: tới hạn thì hiện nút, một bài hỏi 2 câu', (await chu(p, '.th-on b')) === 'Ôn lại 2 câu', await chu(p, '.th-on'));
+  await bam(p, '.th-on'); await co(p, '.th-chon'); check('Ôn lại: ghi rõ câu thuộc bài nào', (await chu(p, '.th-tenbai')).startsWith('Bài 1. ')); await shot(p, 'tu-hoc-on.png');
+  await chon(false); check('Ôn lại: chưa xong bài thì chưa đổi lịch', (await lich())['lop-3-bai-1'].den === nay); await bam(p, '#thToi'); await chon(false); await bam(p, '#thToi');
+  check('Ôn lại: nhớ hết thì 3 ngày sau mới hỏi', (await chu(p, '.th-y')).includes('2 trên 2') && (await lich())['lop-3-bai-1'].den === nay + 3, await lich());
+  await bam(p, '.th-duoi a'); await co(p, '.th-mot li'); check('Ôn lại: ôn xong thì nút ẩn', !(await p.$('.th-on')));
+  await moLop({ 'lop-3-bai-1': 1 }, { 'lop-3-bai-1': { nac: 2, den: nay - 1 } }); await bam(p, '.th-on'); await co(p, '.th-chon');
+  let on = 0; while (on < 9 && await p.$('.th-chon')) { await chon(on === 0); on++; await bam(p, '#thToi'); }
+  check('Ôn lại: quên thì được làm lại, có link xem lại bài, mai hỏi lại', on === 3 && !!(await p.$('.th-dsxem a[href="#lop-3-bai-1"]')) && (await lich())['lop-3-bai-1'].den === nay + 1, [on, await lich()]); await shot(p, 'tu-hoc-on-xong.png');
+  await moLop(Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => ['lop-3-bai-' + i, 1])), {}); check('Ôn lại: đã học từ trước thì ôn được ngay, nhiều nhất 5 câu', (await chu(p, '.th-on b')) === 'Ôn lại 5 câu'); await shot(p, 'tu-hoc-lop-3-on.png');
+  await p.setViewport({ width: 375, height: 740 }); check('Điện thoại: nút Ôn lại không tràn, chữ từ 14px', await tran(p) <= 0 && !(await chuNho(p)).length); await shot(p, 'tu-hoc-dt-on-lop.png');
+  await bam(p, '.th-on'); await co(p, '.th-chon'); check('Điện thoại: câu ôn không tràn, chữ từ 14px', await tran(p) <= 0 && !(await chuNho(p)).length); await shot(p, 'tu-hoc-dt-on.png'); await p.setViewport({ width: 1366, height: 768 });
+  await p.goto(base + 'tu-hoc.html#lop-4-on', { waitUntil: 'networkidle0' }); check('Ôn lại: chưa học gì mà mở thẳng địa chỉ thì được chỉ về lớp', (await chu(p, '#thThan')).includes('không có bài cần ôn'));
+
+  await p.goBack().catch(() => {}); await p.goto(base + 'tu-hoc.html#phu-huynh'); await co(p, '#thXoa'); await bam(p, '#thXoa'); await bam(p, '#thXoa'); check('Xoá tiến độ trên máy', await p.evaluate(() => localStorage.getItem('tuhoc_v1') === null && localStorage.getItem('tuhoc_v1_on') === null)); await shot(p, 'tu-hoc-phu-huynh.png');
 
   // Mọi hoạt động: làm hết được, không tràn ngang, chữ đủ lớn (điện thoại)
   await p.setViewport({ width: 375, height: 740 });
