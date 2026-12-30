@@ -9,7 +9,7 @@
   const T = global.THREE, S3 = global.EduSan3D;
   if (!T || !S3 || !S3.Dau) return;
   const { DY, em, tronMau, docMau, huong, matDau, veMat } = S3.Dau; // đầu, tóc, chất liệu: s3-dau.js
-  const DA = { a: '#e9bd9c', b: '#dcab85', c: '#c48f68', d: '#9c6a48' };
+  const DA = { a: '#e8c3a9', b: '#d9b093', c: '#bd9173', d: '#906a50' };
   const TOC = { dinh: '#1e1512', ngan: '#2a1a14', re: '#38211a', xoan: '#251813', bob: '#33201a', bim: '#26170f', duoi: '#3c241a', dai: '#1d1311', kim: '#d8bf8e', khoi: '#4a6480' };
   const NU = ['bob', 'bim', 'duoi', 'dai', 'kim'], TOC_MAU = { kim: 4, khoi: 5 };
   const LON = {
@@ -117,7 +117,7 @@
     mat.mat(64, 58, true, (u, v) => { const a0 = u * Math.PI * 2, p0 = v * Math.PI, d = huong(a0 - .52 * Math.sin(a0), p0 + .16 * Math.sin(p0 * 2)), p = matDau(d[0], d[1], d[2], lon, G); /* ô lưới dồn về mặt trước: mũi, môi có đủ điểm để thành khối */ return [p[0], p[1] + DY, p[2] + .006]; }, B.dau, '#ffffff', { uv });
     g.loai = 1;
     g.ong([[1.11, .037, .040, 0, -.006], [1.06, .036, .038, 0, -.008], [1.02, .046, .043, 0, -.01], [.99, .075, .05, 0, -.01]], 14, (x, y) => [[B.dau, em(1.04, 1.09, y)], [B.nguc, 1 - em(1.04, 1.09, y)]], tronMau(da, '#7a3a26', .10));
-    const dT = huong(Math.PI / 2, Math.acos(lon ? -.12 : -.32)), TX = (lon ? .0800 : .0832) * matDau(dT[0], dT[1], dT[2], lon, G)[0] / matDau(dT[0], dT[1], dT[2], lon)[0], TY = lon ? .014 : .030; /* học sinh: tai từ mày tới chóp mũi */
+    const dT = huong(Math.PI / 2, Math.acos(lon ? -.12 : -.32)), TX = (lon ? .0800 : ['bob', 'dai', 'kim'].includes(L.toc) ? .0725 : .0805) * matDau(dT[0], dT[1], dT[2], lon, G)[0] / matDau(dT[0], dT[1], dT[2], lon)[0], TY = lon ? .014 : .030; /* học sinh: tai từ mày tới chóp mũi */
     // tai: vành ngoài, lòng tai lõm, dái tai
     { const LX = [[0, .80, -.004], [.14, .98, .0010], [.24, 1.02, .0044], [.34, .95, .0066], [.43, .84, .0056], [.52, .74, .0038], [.62, .60, .0040], [.70, .50, .0037], [.80, .38, .0030], [.90, .20, .0023], [1, .01, .0020]]; /* mặt cắt từ gốc sau tai ra vành cuộn, xuống rãnh, gờ trong, lòng tai: [v, bán kính, nhô ra] */
       const cat = (v) => { let i = 0; while (i < LX.length - 2 && v > LX[i + 1][0]) i++; const f = em(0, 1, (v - LX[i][0]) / (LX[i + 1][0] - LX[i][0])); return [LX[i][1] + (LX[i + 1][1] - LX[i][1]) * f, LX[i][2] + (LX[i + 1][2] - LX[i][2]) * f]; };
@@ -281,7 +281,7 @@
     const treo = S3.Dau.toc(g, L, { B, G, mau: toc, lon, hat: o.hat, non: ['luoi', 'tai', 'non', 'bh', 'ketbv', 'len', 'lencn', 'noel', 'phuthuy'].includes(dk) });
 
     // ── Kính, đồ đội đầu ──
-    if (L.mat !== 'khong') { g.loai = 3; /* chất 3: gọng kính, không có viền mực (s3-dau.js vlVien) */ const GX = lon ? .0345 : .0385, GR = lon ? .0235 : .0265, GY = M + (lon ? -.006 : -.0225); const tim = L.mat === 'tim', m = L.mat === 'ram' ? '#15110f' : tim ? '#c8325c' : '#2b2a2e', TIM = tim ? (() => { const h = new T.Shape(); h.moveTo(0, -.024); h.bezierCurveTo(-.034, -.002, -.024, .026, 0, .011); h.bezierCurveTo(.024, .026, .034, -.002, 0, -.024); return h; })() : null; [-1, 1].forEach((s) => { if (tim) g.hinh(new T.ShapeGeometry(TIM, 10), S3.mt(s * GX, GY + .002, .1022, 0, s * .20), B.dau, '#e0577a'); else g.hinh(new T.TorusGeometry(GR, .0019, 8, 30), S3.mt(s * GX, GY, .1015, 0, s * .20), B.dau, m); if (L.mat === 'ram') g.hinh(new T.CircleGeometry(GR - .0005, 22), S3.mt(s * GX, GY, .1012, 0, s * .20), B.dau, '#17191d'); const a = new T.Vector3(s * (GX + GR - .0005), GY + .005, lon ? .0965 : .0935), b = new T.Vector3(s * (lon ? .086 : .081), GY + .004, .002), d = b.clone().sub(a), h = d.length(); g.hinh(new T.CylinderGeometry(.0014, .0014, h, 5), new T.Matrix4().compose(a.add(b).multiplyScalar(.5), new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()), new T.Vector3(1, 1, 1)), B.dau, m); }); g.hinh(new T.CylinderGeometry(.0016, .0016, (GX - GR) * 2 + .002, 6), S3.mt(0, GY + .004, .1055, 0, 0, Math.PI / 2), B.dau, m); g.loai = 0; }
+    if (L.mat !== 'khong') { g.loai = 3; /* chất 3: gọng kính, không có viền mực (s3-dau.js vlVien) */ const GX = .0345, GR = .0235, GY = M + (lon ? -.006 : -.0170); const tim = L.mat === 'tim', m = L.mat === 'ram' ? '#15110f' : tim ? '#c8325c' : '#2b2a2e', TIM = tim ? (() => { const h = new T.Shape(); h.moveTo(0, -.024); h.bezierCurveTo(-.034, -.002, -.024, .026, 0, .011); h.bezierCurveTo(.024, .026, .034, -.002, 0, -.024); return h; })() : null; [-1, 1].forEach((s) => { if (tim) g.hinh(new T.ShapeGeometry(TIM, 10), S3.mt(s * GX, GY + .002, .1022, 0, s * .20), B.dau, '#e0577a'); else g.hinh(new T.TorusGeometry(GR, .0019, 8, 30), S3.mt(s * GX, GY, .1015, 0, s * .20), B.dau, m); if (L.mat === 'ram') g.hinh(new T.CircleGeometry(GR - .0005, 22), S3.mt(s * GX, GY, .1012, 0, s * .20), B.dau, '#17191d'); const a = new T.Vector3(s * (GX + GR - .0005 + (lon ? 0 : .003)), GY + .005, lon ? .0965 : .0935), b = new T.Vector3(s * (lon ? .086 : ['bob', 'dai', 'kim'].includes(L.toc) ? .083 : .094), GY + .004, .002), d = b.clone().sub(a), h = d.length(); g.hinh(new T.CylinderGeometry(.0014, .0014, h, 5), new T.Matrix4().compose(a.add(b).multiplyScalar(.5), new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()), new T.Vector3(1, 1, 1)), B.dau, m); }); g.hinh(new T.CylinderGeometry(.0016, .0016, (GX - GR) * 2 + .002, 6), S3.mt(0, GY + .004, .1055, 0, 0, Math.PI / 2), B.dau, m); g.loai = 0; }
     const vanh = (ds, m, w) => g.ong(ds, 30, B.dau, m, w);
     if (dk === 'non') { // nón lá: chóp lá cọ, vành tre, quai lụa
       g.mat(48, 12, true, (u, v) => { const a = u * Math.PI * 2, r = .004 + .205 * v; return [Math.sin(a) * r, M + .186 - .140 * v + .0012 * Math.sin(a * 40), .002 + Math.cos(a) * r]; }, B.dau, (u, v) => tronMau('#e6d8b4', '#b99f6c', (Math.abs((v * 12) % 1 - .5) < .14 ? .55 : .08) + (Math.sin(u * 250) > .5 ? .12 : 0)));
@@ -325,7 +325,7 @@
 
     // ── Ghép xương ──
     const ti = lon ? (nu ? 1.205 : 1.275) : (o.cao || 1), dauNho = lon ? 1.13 : 1.38, CH = lon ? 1 : .96, HH = .66; /* người lớn cao chừng bảy đầu; học sinh dáng thiếu niên anime (26/12/2026, theo video mẫu): đầu 1.17 (trước 1.42 chibi), chân dài 96%: cao gần như cũ nên nhãn tên, cửa, ghế không phải dời */
-    const SX = lon ? 1 : .86, NK = lon ? 0 : -.022; /* học sinh: thân, tay chân thon 90%, cổ dài thêm như nhân vật anime */
+    const SX = lon ? 1 : .86, NK = lon ? .014 : .010; /* học sinh: thân, tay chân thon 90%, cổ dài thêm như nhân vật anime */
     const TH = lon ? 1 : .86, ha = (y) => (y < HH ? y * CH : HH * CH + (Math.min(y, 1.055) - HH) * TH + Math.max(0, y - 1.055)); /* học sinh: thân ngắn lại 86%, chân trông dài ra */ /* nén phần dưới hông, phần trên hạ xuống theo: liền mạch ở hông, bàn chân vẫn chạm đất */
     const treoDau = treo.cha === 'dau';
     const fix = (L2) => { for (let i = 0; i < L2.p.length / 3; i++) { let w = 0; for (let j = 0; j < 4; j++) if (L2.si[i * 4 + j] === B.dau || (treoDau && L2.si[i * 4 + j] >= B.tocT1 && L2.si[i * 4 + j] <= B.tocS2)) w += L2.sw[i * 4 + j]; if (w > 0) { const s = 1 + (dauNho - 1) * w; L2.p[i * 3] *= s; L2.p[i * 3 + 1] = 1.055 + (L2.p[i * 3 + 1] - 1.055) * s + NK * w; L2.p[i * 3 + 2] *= s; } if (w < 1 && SX !== 1) { const s = 1 + (SX - 1) * (1 - w); L2.p[i * 3] *= s; L2.p[i * 3 + 2] *= s; } } };
@@ -347,7 +347,7 @@
     mat3.castShadow = !lon;
     const luoi = goc.children.filter((m) => m.isSkinnedMesh).map((m) => ({ m, gan: m.geometry, xa: m.geometry.userData.xa }));
     goc.scale.setScalar(ti); goc.rotation.order = 'YXZ';
-    return new Nguoi(goc, xs, tx2, { ti, luoi, chopMi: mat2.chop, nm: mat2, treo: Object.keys(treo.diem), treoDau, rieng, hat: o.hat || 1, cam, lon, cao: 1.34 * ti * (lon ? 1.02 : 1.045), bu: HH * (CH - .84), nu, dai: lon ? k.duoi === 'aodai' : /^aodai/.test(L.ao) });
+    return new Nguoi(goc, xs, tx2, { ti, luoi, chopMi: mat2.chop, nm: mat2, treo: Object.keys(treo.diem), treoDau, rieng, hat: o.hat || 1, cam, lon, cao: 1.34 * ti * (lon ? 1.03 : 1.06), bu: HH * (CH - .84), nu, dai: lon ? k.duoi === 'aodai' : /^aodai/.test(L.ao) });
   }
 
   // ── Cử động: mọi dáng tính bằng góc khớp, đổi dáng thì trôi mềm sang dáng mới ──
