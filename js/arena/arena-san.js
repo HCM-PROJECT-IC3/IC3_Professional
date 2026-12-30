@@ -50,7 +50,7 @@
       { id: 'sut', x: 150, y: 382, hop: [100, 320, 104, 62], cua: [102, 352, 100, 26], den: [150, 324], chu: 'Sân bóng', nhan: 'Sút phạt đền', di: () => moTT('sut') },
       { id: 'chay', x: 858, y: 410, hop: [808, 334, 100, 76], cua: [812, 372, 92, 30], den: [858, 338], chu: 'Đường chạy', nhan: 'Chạy vượt rào', di: () => moTT('chay') },
       { id: 'tu', x: 803, y: Y0, hop: [781, 184, 44, 92], cua: [787, 210, 32, 64], den: [803, 194], chu: 'Phòng thay đồ', nhan: 'Phòng thay đồ', nhanY: 30, /* nhãn hạ thấp: không che câu Hậu học văn */ di: () => openTu() },
-      { id: 'oaq', x: 470, y: 388, hop: [386, 390, 104, 28], cua: [424, 392, 66, 22], den: [438, 384], chu: 'Ô ăn quan, trò chơi dân gian', nhan: 'Chơi ô ăn quan', di: () => { if (DS) DS.moOaq(); } },
+      { id: 'oaq', x: 470, y: 388, hop: [386, 384, 104, 40], cua: [424, 392, 66, 22], den: [438, 384], chu: 'Ô ăn quan, trò chơi dân gian', nhan: 'Chơi ô ăn quan', di: () => { if (DS) DS.moOaq(); } },
       { id: 'ra', x: 640, y: Y1, bx: 548, sat: -1, nhan: 'Ra cổng', chu: 'Ra cổng trường', di: () => sang('cong') },
     ]), ai: [
       { id: 'cn', lon: 'chunhiem', ten: 'Cô chủ nhiệm', x: 62, y: 330, phong: 'lop', noi: 'Thầy cô chiếu mã phòng lên bảng thì em vào Lớp học, nhập họ tên và mã 6 ký tự là vào cùng cả lớp. Mã không có số 0, 1 và chữ O, I, L nên em đừng lo nhầm.' },

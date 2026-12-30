@@ -32,6 +32,7 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 - Bỏ logo đơn vị ở trang đăng nhập, trang quản lý và mọi file PDF; thay bằng dấu tích riêng của EduQuiz.
 - Chi phí: xoá N em = N lượt ghi Firestore, 1 lượt ghi dấu, 1 lần gọi nhật ký; không đọc lại danh sách. Xoá kết quả: khoảng 4 lần gọi Apps Script cho 1.100 lượt. Trang của học sinh không thêm lượt gọi nào.
 - **Việc phải làm:** dán lại `apps/Code.gs` (bản 2026-12-30), Deploy → New version. Chưa dán thì vẫn xoá được nhưng chậm.
+- Sân trường trên điện thoại: vùng bấm "Ô ăn quan" cao hơn, dễ chạm trúng.
 
 ## 30/12/2026 — Đấu trường trên điện thoại: phím ảo, hết nháy, nhìn rộng, nhẹ hơn
 

@@ -45,6 +45,8 @@ export default async function ({ base, root, page, check, sleep }) {
         // Sân trường có người đi lại, có lúc đứng trước một nút: chỉ tính nút còn nguyên lỗi đó sau 2 lần đo lại, cách nhau 3 giây
         let loi = await doLoi();
         for (let k = 0; k < 2 && loi.length && v.ten === 'arena.html'; k++) { await sleep(3000); const sau = await doLoi(), nut = (x) => x.slice(x.indexOf(': ') + 2).split(' | ').map((n) => n.split(' (')[0]); loi = loi.filter((x) => { const y = sau.find((z) => z.split(':')[0] === x.split(':')[0]), co = new Set(y ? nut(y) : []); return nut(x).some((n) => co.has(n)); }); }
+        // axe chỉ báo nút nhỏ khi có người đứng cạnh: đo thẳng mọi chỗ bấm trong sân để không lúc báo lúc không
+        if (v.ten === 'arena.html') { const nho = await p.evaluate(() => [...document.querySelectorAll('.sn-cho')].map((b) => [b.dataset.cho, b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.width < 24 || r.height < 24)).map(([id, r]) => `${id} ${Math.round(r.width)}x${Math.round(r.height)}`)); if (nho.length) loi.push('chỗ bấm dưới 24px: ' + nho.join(', ')); }
         if (loi.length) hong.push([[v.ten, v.w, v.nen, v.them].filter(Boolean).join(' '), ...loi]);
       } catch (e) { hong.push([v.ten, v.w, 'không đo được: ' + e.message.slice(0, 120)]); }
       await p.closeAll();
