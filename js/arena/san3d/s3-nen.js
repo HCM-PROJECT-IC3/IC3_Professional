@@ -78,6 +78,8 @@
     #define getShadow(a,b,c,d,e,f) (getShadow(a,b,c,d,e,f)*bongDong)
     #endif
     #include <lights_fragment_begin>`;
+  /** Chất liệu trơn (nhựa, sắt, sơn, tấm chữ) cũng nhận bóng của người và vật đang động. */
+  const nhanBong = (m) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', S3.HAI_BONG); }; m.customProgramCacheKey = () => 's3hb'; return m; };
   /** mt: đèn chính; tinh: các nhóm đứng yên; o: { co: cỡ bản đồ, ngang, doc: nửa khung (m) }. Gọi theo() mỗi khung trước khi vẽ, xong() ngay sau khi vẽ. */
   S3.bongDong = (sc, mt, tinh, o) => {
     const d = new T.DirectionalLight('#ffffff', .0001), sh = d.shadow, c = sh.camera, tg = d.target.position, rt = (s) => { if (sh.mapSize.x === s) return; sh.mapSize.set(s, s); if (sh.map) { sh.map.dispose(); sh.map = null; } }; rt(o.co); d.castShadow = true; Object.assign(c, { left: -o.ngang, right: o.ngang, top: o.doc, bottom: -o.doc, near: .5, far: 40 }); c.updateProjectionMatrix(); sh.bias = -.0005; sh.normalBias = .012; sh.radius = o.nhoe || 1.6; sc.add(d, d.target);
@@ -121,15 +123,15 @@
     } else if (ten === 'son') m = phu(new T.MeshStandardMaterial({ roughness: .58, vertexColors: true }), 'son'); // gỗ, sắt sơn màu
     else if (ten === 'ban') m = phu(new T.MeshStandardMaterial({ roughness: .46, vertexColors: true }), 'van'); // gỗ đánh véc ni: bàn, kệ, ghế trong phòng
     else if (ten === 'gach') m = phu(new T.MeshStandardMaterial({ roughness: .62, vertexColors: true }), 'gach'); // gạch men 40 × 40
-    else if (ten === 'nhua2') m = new T.MeshStandardMaterial({ roughness: .48, vertexColors: true }); // vỏ máy tính, nhựa cứng
-    else if (ten === 'sonT') m = new T.MeshStandardMaterial({ roughness: .92, vertexColors: true, emissive: '#f4efe6', emissiveIntensity: .42 }); // G6: tường, trần trong phòng sơn nước trơn (trường mới), không vân ảnh
+    else if (ten === 'nhua2') m = nhanBong(new T.MeshStandardMaterial({ roughness: .48, vertexColors: true })); // vỏ máy tính, nhựa cứng
+    else if (ten === 'sonT') m = nhanBong(new T.MeshStandardMaterial({ roughness: .92, vertexColors: true, emissive: '#f4efe6', emissiveIntensity: .42 })); // G6: tường, trần trong phòng sơn nước trơn (trường mới), không vân ảnh
     else if (ten === 'gachN') m = phu(new T.MeshStandardMaterial({ roughness: .55, vertexColors: true }), 'gachN');
     else if (ten === 'sanGo') m = phu(new T.MeshStandardMaterial({ roughness: .5, vertexColors: true }), 'sanGo');
     else if (ten === 'tranN') m = phu(new T.MeshStandardMaterial({ roughness: .96, vertexColors: true, emissive: '#fbf8f0', emissiveIntensity: .30 }), 'tranN');
     else if (ten === 'sonN') m = phu(new T.MeshStandardMaterial({ roughness: .90, vertexColors: true, emissive: '#f4efe6', emissiveIntensity: .12 }), 'sonN');
     else if (ten === 'tron') m = phu(new T.MeshStandardMaterial({ roughness: .8, vertexColors: true, side: T.DoubleSide }), 'son');
     else if (ten === 'dat') m = phu(new T.MeshStandardMaterial({ roughness: .97, vertexColors: true }), 'cat'); // đất nện, bãi cát
-    else if (ten === 'sat') m = new T.MeshStandardMaterial({ roughness: .38, metalness: .75, vertexColors: true });
+    else if (ten === 'sat') m = nhanBong(new T.MeshStandardMaterial({ roughness: .38, metalness: .75, vertexColors: true }));
     else if (ten === 'vai') m = phu(new T.MeshStandardMaterial({ roughness: .86, vertexColors: true, side: T.DoubleSide }), 'vai');
     else if (ten === 'kinh') m = new T.MeshStandardMaterial({ color: '#a9c0c4', roughness: .08, metalness: 0, transparent: true, opacity: .32, envMapIntensity: 1.6 });
     else if (ten === 'kinhT') m = new T.MeshStandardMaterial({ color: '#dfeeee', roughness: .04, transparent: true, opacity: .09, envMapIntensity: 2.2, depthWrite: false }); // kính mỏng của tủ trưng bày
@@ -240,7 +242,7 @@
     const px = o.px || 150, c = S3.khungVe(Math.round(w * px), Math.round(h * px)), g = c.getContext('2d');
     ve(g, c.width, c.height, px);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-    const m = new T.Mesh(new T.PlaneGeometry(w, h), o.sang ? new T.MeshBasicMaterial({ map: t }) : new T.MeshStandardMaterial({ map: t, roughness: o.nham || .6, transparent: !!o.trong, side: o.hai ? T.DoubleSide : T.FrontSide, polygonOffset: !!o.trong, polygonOffsetFactor: -2, depthWrite: !o.trong }));
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), o.sang ? new T.MeshBasicMaterial({ map: t }) : nhanBong(new T.MeshStandardMaterial({ map: t, roughness: o.nham || .6, transparent: !!o.trong, side: o.hai ? T.DoubleSide : T.FrontSide, polygonOffset: !!o.trong, polygonOffsetFactor: -2, depthWrite: !o.trong })));
     if (S3.demNay && !o.sang && !o.trong) { m.material.emissive.set('#ffffff'); m.material.emissiveMap = t; m.material.emissiveIntensity = .22; } // buổi tối biển chữ vẫn đọc được
     m.receiveShadow = true; m.castShadow = !!o.bong;
     return m;

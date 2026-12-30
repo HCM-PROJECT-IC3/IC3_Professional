@@ -32,6 +32,7 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 
 **Bóng**
 - Bóng của người vẽ lại từng khung hình: giơ tay, bước chân, nhảy là bóng làm theo ngay. Bóng nhà và bàn ghế giữ riêng nên không nặng thêm.
+- Quả bóng, quả cầu, chim, robot cũng có bóng chạy theo. Bóng người rơi được lên mặt nhựa và kim loại, trước đây bị mất ở các mặt này.
 - Chân tường, gầm bàn, khe ghế tối dần như thật.
 
 **Cảnh**
