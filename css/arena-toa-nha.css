@@ -83,6 +83,9 @@
 /* ── Máy không vẽ được 3D ── */
 .is-phang .tn-canh, .is-phang .tn-dau, .is-phang .tn-goc, .is-phang .tn-may, .is-phang .tn-viec { display: none; } .is-phang .tn-bang { left: 0; width: auto; border: 0; padding-inline: max(16px, calc((100vw - 900px) / 2)); } .is-phang .tn-the { left: 50%; width: min(500px, calc(100vw - 32px)); }
 
+/* hàng nút dài ra thì khung giới thiệu phòng nhích lên trên, không đè chữ trên nút */
+@media (min-width: 760px) and (max-width: 1700px) and (min-height: 461px) { .tn-viec:has(button:not([hidden]) ~ button:not([hidden]) ~ button:not([hidden])) ~ .tn-meo { bottom: 78px; } }
+@media (min-width: 760px) and (max-width: 1250px) and (min-height: 461px) { .tn-viec:has(button:not([hidden])) ~ .tn-meo { bottom: 78px; } .tn-viec:has(button:not([hidden]) ~ button:not([hidden]) ~ button:not([hidden])) ~ .tn-meo { bottom: 136px; } }
 @media (max-width: 1100px) { .tn-nho-bd { width: 190px; } .tn-duong { top: 70px; max-width: 60vw; } }
 @media (max-width: 759px) {
   .tn kbd { display: none; } .tn-dau { left: 10px; top: 10px; } .tn-o { font-size: 16px; flex-direction: column; } .tn-o b { padding: 3px 12px; } .tn-o span { padding: 4px 12px; } .tn-goc { right: 10px; top: 10px; gap: 6px; } .tn-goc button { padding: 6px 12px; font-size: 15px; } .tn-nho-bd { display: none; }

@@ -186,7 +186,7 @@
       g.ong([[1.060, .058, .056, 0, -.008], [1.055, .070, .066, 0, -.006], [1.040, .078, .072, 0, -.005], [1.026, .068, .062, 0, -.005]], 40, B.nguc, '#c22a22', { min: 3, dy: (a, v) => -.024 * Math.pow(Math.max(0, Math.cos(a)), 1.6) - .004, f: (a, v) => 1 + .16 * Math.pow(Math.max(0, Math.cos(a)), 2) * v }); /* khăn gấp dẹt nằm trên cổ áo */
       g.cau(0, 1.004, zT(1.004) + .012, .0115, .0125, .010, B.nguc, '#b3241d', 9);
       [-1, 1].forEach((s) => g.mat(3, 7, false, (u, v) => [s * (.006 + .030 * v) + (u - .5) * (.014 + .030 * v), 1.000 - .098 * v - Math.abs(u - .5) * .02 * v, zT(1.000 - .098 * v) + .009 + .004 * Math.sin(v * 6 + s)], B.khan, (u, v) => (v > .5 ? '#c22a22' : '#b3241d')));
-      g.mat(8, 5, false, (u, v) => [(u - .5) * .168 * (1 - v), 1.034 - .115 * v, -zT(1.034 - .115 * v) - .012 + .05 * Math.abs(u - .5) * (1 - v)], B.nguc, '#c22a22', { lat: true });
+      manh((u, v) => Math.PI + (u - .5) * 2.05 * (1 - v), (u, v) => 1.040 - .135 * v, (u, v) => (v > .90 || Math.abs(u - .5) > .44 ? '#b3241d' : '#c22a22'), 14, 9, (u, v) => 1.10 + .03 * Math.sin(v * 3), B.nguc); /* tam giác sau lưng: ôm theo lưng áo, không lún vào vải */
     };
     const cuc = (n, y1, y2, z, m) => { for (let i = 0; i < n; i++) g.cau(0, y1 + (y2 - y1) * i / (n - 1), zT(y1 + (y2 - y1) * i / (n - 1)) + .0068, .0042, .0042, .0024, B.nguc, m || '#f7f5ee', 6); };
     const nep = (m, y1, y2, z, b) => g.mat(2, 8, false, (u, v) => [(u - .5) * (b || .020), y1 + (y2 - y1) * v, zT(y1 + (y2 - y1) * v) + .0052], (x, y) => than(x, y), m);

@@ -33,6 +33,7 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 - Điện thoại: khi nút trên đầu em đang hiện thì cất các nhãn khác quanh đó, nút Vào hàng rồng rắn nằm ở góc trên bên phải; nhãn không còn đè nhau che mất em.
 - Áo dài trắng thêu sen hồng, áo dài Tết thêu mai vàng dọc tà; yukata có hoa anh đào và đai vàng rõ nét; áo trượt ván liền sọc ngực.
 - Thầy cô, cô bác: cổ áo sơ mi sáng đều, không còn xám một mảng; tạp dề cô căn-tin có yếm, dây eo, túi, mép gọn; cô chủ nhiệm mặc áo dài thêu sen, các cô đi giày vải thay giày thể thao.
+- Khăn quàng đỏ có đủ tam giác sau lưng, không còn lún vào áo. Trong toà nhà: khung giới thiệu phòng không đè lên hàng nút.
 - Bạn trong sân và khán giả các trò chơi có người để tóc mới: Thư mặc áo giao lĩnh, Khoa để tóc Kiếm khách, Thảo để tóc Tiên nữ.
 - Mặt học sinh thon hơn, mắt và tròng mắt to, mày gọn, mũi và miệng nhỏ; da sáng hơn. Phần này thay cho mặt theo số đo người thật ở mục dưới. Thầy cô giữ nét người lớn, tóc mới.
 - Bản tranh cho máy yếu, ảnh trang chủ và ảnh nền trận đổi theo.
