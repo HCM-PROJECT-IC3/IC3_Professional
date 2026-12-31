@@ -10,9 +10,9 @@
 (function (global) {
   'use strict';
   const KHO = {
-    toc: { name: 'Tóc', items: [['dinh', 'Đầu đinh', 0], ['ngan', 'Mái bằng', 0], ['re', 'Rẽ ngôi', 0], ['xoan', 'Tóc xoăn', 0], ['bob', 'Tóc ngắn', 0], ['bim', 'Hai bím', 0], ['duoi', 'Đuôi ngựa', 0], ['dai', 'Tóc dài', 0], ['kim', 'Tóc bạch kim', 40], ['khoi', 'Tóc xanh khói', 40]] },
+    toc: { name: 'Tóc', items: [['dinh', 'Đầu đinh', 0], ['ngan', 'Mái bằng', 0], ['re', 'Rẽ ngôi', 0], ['xoan', 'Tóc xoăn', 0], ['bob', 'Tóc ngắn', 0], ['bim', 'Hai bím', 0], ['duoi', 'Đuôi ngựa', 0], ['dai', 'Tóc dài', 0], ['kim', 'Tóc bạch kim', 40], ['khoi', 'Tóc xanh khói', 40], ['kiem', 'Kiếm khách', 0], ['tien', 'Tiên nữ', 0]] },
     da: { name: 'Màu da', items: [['a', 'Sáng', 0], ['b', 'Vừa', 0], ['c', 'Bánh mật', 0], ['d', 'Nâu', 0]] },
-    ao: { name: 'Quần áo', items: [['dongphuc', 'Đồng phục quần', 0], ['vay', 'Đồng phục váy', 0], ['theduc', 'Đồ thể dục', 0], ['daban', 'Áo đá bóng', 25], ['codo', 'Áo cờ đỏ sao vàng', 30], ['baba', 'Áo bà ba', 30], ['hoodie', 'Áo có mũ', 35], ['aodai', 'Áo dài trắng', 45], ['aodaido', 'Áo dài Tết', 60], ['thuythu', 'Đồng phục thủy thủ', 50], ['vest', 'Đồng phục vest', 50], ['yukata', 'Áo yukata lễ hội', 55], ['lan', 'Đồ múa lân Trung thu', 60], ['noel', 'Đồ Giáng sinh', 55], ['ninja', 'Đồ ninja', 65], ['phep', 'Áo choàng phép thuật', 70], ['congnghe', 'Đồ phố công nghệ', 75], ['truot', 'Đồ trượt ván', 55], ['khoac', 'Áo khoác bóng chày', 55], ['thamhiem', 'Đồ thám hiểm', 60]] }, /* 26/12/2026: thêm đồ lễ hội và đồ kiểu phim hoạt hình anime (tự vẽ, không dùng nhân vật có bản quyền) */
+    ao: { name: 'Quần áo', items: [['dongphuc', 'Đồng phục quần', 0], ['vay', 'Đồng phục váy', 0], ['theduc', 'Đồ thể dục', 0], ['daban', 'Áo đá bóng', 25], ['codo', 'Áo cờ đỏ sao vàng', 30], ['baba', 'Áo bà ba', 30], ['hoodie', 'Áo có mũ', 35], ['aodai', 'Áo dài trắng', 45], ['aodaido', 'Áo dài Tết', 60], ['thuythu', 'Đồng phục thủy thủ', 50], ['vest', 'Đồng phục vest', 50], ['yukata', 'Áo yukata lễ hội', 55], ['lan', 'Đồ múa lân Trung thu', 60], ['noel', 'Đồ Giáng sinh', 55], ['ninja', 'Đồ ninja', 65], ['phep', 'Áo choàng phép thuật', 70], ['congnghe', 'Đồ phố công nghệ', 75], ['truot', 'Đồ trượt ván', 55], ['khoac', 'Áo khoác bóng chày', 55], ['thamhiem', 'Đồ thám hiểm', 60], ['giaolinh', 'Áo giao lĩnh', 60]] }, /* 26/12/2026: thêm đồ lễ hội và đồ kiểu phim hoạt hình anime (tự vẽ, không dùng nhân vật có bản quyền) */
     dau: { name: 'Đội đầu', items: [['khong', 'Không đội', 0], ['bang', 'Băng đỏ', 15], ['luoi', 'Mũ lưỡi trai', 20], ['tai', 'Mũ tai bèo', 25], ['non', 'Nón lá', 25], ['hoa', 'Hoa cài tóc', 25], ['no', 'Nơ cài tóc', 20], ['bh', 'Mũ bảo hiểm', 30], ['len', 'Mũ len', 30], ['nghe', 'Tai nghe', 40], ['noel', 'Mũ Noel', 25], ['meo', 'Tai mèo', 30], ['vm', 'Vương miện', 35], ['phuthuy', 'Mũ phù thủy', 35], ['lencn', 'Mũ len công nghệ', 45]] },
     mat: { name: 'Kính', items: [['khong', 'Không đeo', 0], ['kinh', 'Kính cận', 0], ['ram', 'Kính râm', 30], ['tim', 'Kính trái tim', 35]] },
     tay: { name: 'Cầm tay', items: [['khong', 'Không cầm', 0], ['sach', 'Quyển sách', 0], ['bmi', 'Ổ bánh mì', 15], ['bong', 'Kẹo bông', 20], ['cc', 'Chong chóng', 20], ['co', 'Cờ Tổ quốc', 20], ['bohoa', 'Bó hoa', 25], ['banh', 'Quả bóng', 30], ['vot', 'Vợt cầu lông', 30], ['may', 'Máy tính', 50], ['quat', 'Quạt giấy', 20], ['longden', 'Đèn ông sao', 25], ['lixi', 'Bao lì xì', 15], ['hopqua', 'Hộp quà', 20], ['dua', 'Đũa phép', 30]] },
@@ -35,6 +35,8 @@
     dai: { mo: 1, xech: -.2, may: .9, mayN: -.2, mieng: 1, lech: 0, ha: 0, rang: '', dau: 'lum', ma: 1.1 },
     kim: { mo: .98, xech: 1, may: 1, mayN: .4, mieng: 1.04, lech: .5, ha: 0, rang: '', dau: 'ruoi', ma: 1 },
     khoi: { mo: .98, xech: -.6, may: 1, mayN: -.2, mieng: 1.1, lech: -.45, ha: .45, rang: 'khenh', dau: '', ma: .9 },
+    kiem: { mo: .96, xech: 1.1, may: 1.15, mayN: .9, mieng: 1, lech: .4, ha: 0, rang: '', dau: '', ma: .7 },
+    tien: { mo: 1.04, xech: .4, may: .85, mayN: -.3, mieng: .92, lech: 0, ha: 0, rang: '', dau: 'ruoi', ma: 1.2 },
   };
   /**
    * Khuôn mặt riêng (0 là trung bình): ham hàm vuông · cam cằm dài · nhon cằm nhọn · ma má đầy · go gò má · song sống mũi · rong cánh mũi rộng · hech mũi hếch
@@ -51,6 +53,8 @@
     duoi: { ham: .2, cam: .5, nhon: .2, ma: -.25, go: .7, song: 1.2, rong: 1.1, hech: -.1, moiT: 1.2, moiD: 1.35, mi: .55, long: 1, cong: .75, gan: -.6, taiTo: 1, venh: 1, to: .92, iris: .96 },
     dai: { ham: -.6, cam: .35, nhon: .7, ma: .05, song: 1.1, rong: .82, moiT: 1.05, moiD: 1.15, cach: -.0004, mi: 1.1, long: 1.25, cong: 1.15, taiTo: .92, venh: .6 },
     kim: { ham: -.25, cam: .1, nhon: .3, ma: -.1, go: 1.1, song: 1.6, rong: .88, hech: .5, moiT: .85, moiD: 1.2, cach: .0004, mi: 1.2, long: 1.2, cong: .9, taiTo: 1, venh: 1, dai: 1.03 },
+    kiem: { ham: -.5, cam: .55, nhon: .8, ma: -.5, go: .6, song: 1.5, rong: .82, hech: -.2, moiT: .75, moiD: .9, mi: .9, long: 1, cong: .6, gan: .3, taiTo: 1, venh: .8, iris: .95, to: .94 },
+    tien: { ham: -.7, cam: .2, nhon: .85, ma: .15, song: 1.2, rong: .78, hech: .1, moiT: 1.1, moiD: 1.2, mi: 1.2, long: 1.35, cong: 1.25, taiTo: .9, venh: .5, to: 1.03 },
     /* người lớn */
     tpt: { ham: .15, cam: 0, nhon: .1, ma: .55, song: 1, rong: 1, hech: .3, moiT: 1.05, moiD: 1.2, mi: 1, long: 1.1, cong: 1.2, net: { mo: 1.06, xech: .3, may: 1, mieng: 1.14 } },
     chunhiem: { ham: -.65, cam: .4, nhon: .7, ma: -.2, go: .4, song: 1.25, rong: .84, moiT: .95, moiD: 1.1, mi: 1.2, long: 1.3, cong: 1, net: { mo: 1, xech: .1, may: .85, mieng: .98 } },

@@ -39,8 +39,9 @@
 
   const DA = { a: ['#f6dcc8', '#e2b79d'], b: ['#eccaae', '#d3a283'], c: ['#d6a681', '#b58160'], d: ['#ab7a58', '#885c42'] };
   // tóc: [màu chính, phần khuất, vệt sáng]
-  const NAU = ['#45291f', '#2c1814', '#8a5842'], DEN = ['#33211d', '#1f1311', '#6f4a3c'], HAT = ['#5a3626', '#3a2119', '#a06a4a'];
-  const TOC = { dinh: DEN, ngan: NAU, re: HAT, xoan: DEN, bob: HAT, bim: NAU, duoi: HAT, dai: NAU, kim: ['#e8d5a6', '#bfa676', '#fcf4dc'], khoi: ['#5f7398', '#3c4a6b', '#9db2d3'] };
+    const TOC = { dinh: ['#332d3a', '#1d1922', '#6d6478'], ngan: ['#5a3a28', '#38221a', '#a87650'], re: ['#74452a', '#472818', '#c08654'], xoan: ['#4a2e24', '#2a1814', '#8e5e48'], bob: ['#6e3a34', '#44211f', '#b06e62'], bim: ['#5e3c26', '#3a2316', '#a87648'], duoi: ['#80502e', '#4e2e1a', '#c99458'], dai: ['#322c48', '#1d1a2c', '#6c64a0'], kim: ['#efe4d6', '#c5b3b0', '#ffffff'], khoi: ['#7fa6d0', '#5277a8', '#c4e4f0'], kiem: ['#28304a', '#171b2c', '#5a70a4'], tien: ['#3c2838', '#24161f', '#8a5f80'] };
+  /** Người lớn: tóc đen, nâu tự nhiên. */
+  const NAU = ['#45291f', '#2c1814', '#8a5842'], DEN = ['#33211d', '#1f1311', '#6f4a3c'], HAT = ['#5a3626', '#3a2119', '#a06a4a'], TOC_LON = { dinh: DEN, ngan: NAU, re: HAT, xoan: DEN, bob: HAT, bim: NAU, duoi: HAT, dai: NAU };
   /** Màu tròng mắt [tối, sáng]: hai kiểu tóc nhuộm có mắt riêng, còn lại là nâu. */
   const TRONG = { kim: ['#1f5590', '#7cc4ee'], khoi: ['#1f6a68', '#7fd6bd'] }, TRONG_NAU = ['#4a2517', '#b06a3a'], TRONG4 = [TRONG_NAU, ['#33190f', '#8a4e2c'], ['#5e3218', '#c98149'], ['#3d2412', '#9c6a34']];
   const BAC = ['#c3c1ba', '#96938c', '#e9e7e1'];
@@ -57,6 +58,8 @@
     duoi: [MOC, [52, 43], [49.2, 22], [46.8, 25], [42.4, 10], [38, 25.4], [36, 17], [31, 28], [29.4, 19], [24.4, 30], [22.6, 23], [19.4, 45], VE],
     kim: [MOC, [52.4, 47], [49.4, 23], [47.4, 30], [41.8, 9.4], [37.6, 27], [35.4, 17.6], [30.6, 30.6], [28.8, 20], [23.6, 33], [21.8, 25], [18, 60], VE],
     khoi: [MOC, [52.4, 40], [49, 20], [46.6, 28.4], [43.8, 18], [40.4, 29.6], [37.8, 18.6], [33.6, 30.4], [31.4, 19], [26.4, 30], [24.4, 20], [20.2, 32], [19, 24], [15.6, 42], VE],
+    kiem: [MOC, [52.4, 50], [49.6, 20], [47.6, 34], [44.6, 14], [40.4, 22], [37, 9], [33, 30], [31, 16], [25.4, 33], [24, 20], [18.6, 52], VE],
+    tien: [MOC, [52.2, 54], [49.8, 20], [47.4, 35], [34.6, 8.6], [23.4, 33], [22, 20], [18.2, 58], VE],
     ngan: [MOC, [51.8, 33.6], [49.4, 21], [48.6, 26], [44.6, 15.6], [41.2, 28.6], [39.2, 20.4], [37.6, 25], [34.8, 16.4], [28.4, 29], [27, 21.4], [24.6, 25.6], [22.4, 18], [18.6, 30], [18.2, 23], [16, 35], VE],
     dinh: [MOC, [50.8, 30], [48, 17], [45.4, 21.6], [43, 14.6], [40.4, 22.4], [37.4, 14.6], [34.6, 23.4], [31.4, 15], [28, 23.8], [25.4, 16], [22, 24.4], [19.4, 18], [16.6, 32], VE],
     re: [MOC, [51.6, 34], [48.8, 19], [47.6, 23], [41.4, 7.6], [37.6, 19.6], [34.6, 16.6], [29.4, 25], [27.6, 20], [22, 28.6], [20.4, 22.6], [16.6, 34], VE],
@@ -76,10 +79,11 @@
     const v = LON_TOC[k];
     let r = (!mu && VENH[k] ? m(VENH[k], t[0]) : '') + m('M' + VE.join(' ') + CHOM + rang(v) + 'z', t[0]) + (k === 'dinh' ? '' : soi(v, t));
     if (k === 'dinh') { const c = 'M12.400 21Q9 18 6.600 17.600 10 14.800 12.600 14.600 9.600 10 9 6.400 14 7.400 17 8.600 16.200 3.400 18-.6 22 1.600 24.400 4 26.600-1.600 31.400-4 32.200 0 33.400 2.200 37.400-1.800 43-2.200 41.800 1.800 42.400 4.600 47 3 51.600 4.600 48.800 7.600 48.600 10.200 52.600 11.600 55.400 15.400 52.400 16 52 19'; r += b(c + 'L44 16 32 12 20 16z', t[0]) + n(c, .85) + n('M24.400 4Q26 7 26 9M33.400 2.200Q34 5 33.600 7M42.400 4.600Q41 7 39.400 8.400M17 8.600q2 1 3 2.600', .6); }
+    if (k === 'tien' && !mu) r = '<g transform="translate(3.200 4.600) scale(.900)">' + m('M31 2.600Q20.600 4.600 18.600-2.400 18.800-9.400 25.400-9.600 31-8.400 32.600-1.600 34.600-8.600 40-9.400 46.400-9 46.200-2 44 4.600 34 2.600z', t[0]) + b('M22.600-2.600q.4-3.600 3.200-3.800 3 .8 3.600 4.600-5 2-6.800-.8zM36 -1.800q1-3.800 3.800-4.400 2.800.4 2.600 3.600-2 2.600-6.400.8z', t[1]) + n('M15.400 4.200L48-5.600', 1.3, '#d9b45a') + [0, 1, 2, 3, 4].map((x) => cham(15.6 + 2.3 * Math.cos(x * 1.257), 4.2 + 2.3 * Math.sin(x * 1.257), 1.8, '#f4c0cd')).join('') + cham(15.6, 4.2, 1.2, '#d9b45a') + n('M14.600 7v5', .7, '#e58fa4') + '</g>' + r;
     if (k === 're') r += n('M41.400 7.600Q36 5 30 .8', .7, t[1]);
-    if (k === 'duoi' || k === 'kim') r += n('M42.400 10Q36 5.600 28 6.600', .7, t[1]);
-    return r + (k === 're' || k === 'duoi' || k === 'kim' ? b('M15.400 19Q20 11 33 9.600l-3.600 3.600-1.800-.6-2.800 3.600-1.800-1-3 4.200-1.200-1.600-2.200 4.600zM45 9.600q4 2.600 5.400 9.400L46 13z', t[2]) : sang(t))
-      + (k === 're' || k === 'duoi' || k === 'kim' ? '' : n('M31.600 1.600Q28.600 4 27 8M34.400 1.600Q37 4 38.200 7.600', .6, t[1]));
+    if (k === 'duoi' || k === 'kim' || k === 'kiem') r += n('M42.400 10Q36 5.600 28 6.600', .7, t[1]);
+    return r + (k === 're' || k === 'duoi' || k === 'kim' || k === 'kiem' || k === 'tien' ? b('M15.400 19Q20 11 33 9.600l-3.600 3.600-1.800-.6-2.800 3.600-1.800-1-3 4.200-1.200-1.600-2.200 4.600zM45 9.600q4 2.600 5.400 9.400L46 13z', t[2]) : sang(t))
+      + (k === 're' || k === 'duoi' || k === 'kim' || k === 'kiem' || k === 'tien' ? '' : n('M31.600 1.600Q28.600 4 27 8M34.400 1.600Q37 4 38.200 7.600', .6, t[1]));
   }
   /** Bóng mái đổ xuống trán: lấy lại các lọn nằm trên trán, hạ xuống một chút. */
   function bongMai(kieu, c, mu) {
@@ -96,6 +100,8 @@
     kim: (t) => m('M12 20Q6.600 42 9 64q.6 9 3 17l2-5.400 2.200 8.400 2.200-6 2.800 6L25 60h16l1.200 16 2.200-4 2 5.600 2-7 1.800 3.600q4-24 2.800-50z', t[1]) + b('M12 24Q8.600 44 10.800 63q.4 6 1.600 11l2.600-12Q13.600 44 15.600 30zM52.600 28q.8 20-1.800 38l-2.200-8Q50.600 44 50 32z', t[0]),
     khoi: (t) => m('M12.400 22Q8.600 38 10 49.600l3.600-2.600.2 8.600 4-3.800 1 6.600 4.400-5L46 46l1.600 6 3-4.200 2.600 2.600Q55.600 36 52.600 20z', t[1]) + b('M12.400 28Q10 38 10.800 47.400l3.400-2.800.4 7.800 2.400-2.400Q14 40 15.600 32z', t[0]),
     bim: (t) => m('M14.500 35.500Q8 36 7.200 46q-.6 12 2.800 23l1.400-4 2 6.400 1.400-5 2 3.400q3.600-14 1.200-26-.8-6-3.500-8.300zM50.500 34q5 1 6 10 .8 11-1.800 21l-1.400-3.600-1.600 5.400-1.200-4.400-1.600 2.800q-2.600-12-1.200-22 .6-7 2.800-9.200z', t[0]) + n('M11 45q-1 9 .4 18M53.600 43q1 8-.2 16', 1, t[2]) + m('M11.600 37.600q2.200-4.200 6.600-2.400l-.4 4.200q-3.200 1.400-6.200-1.800zM48 35.400q3-3 6 .2l-.8 3.400q-3 1-5.200-.6z', NO_TOC),
+    tien: (t) => m('M12 20Q6 42 8.400 66q.8 9 3.400 18l1.800-5.600 2.400 8.600 2-6.200 3 6.400L25 60h16l1.400 17 2-4 2.200 6 1.800-7.200 2 4q3.800-25 2.400-54z', t[1]) + b('M12 24Q8 46 10.400 66q.4 6 1.800 12l2.400-12Q13.600 44 15.600 30z', t[0]),
+    kiem: (t) => m('M17 4Q1 1 .2 20-.8 40 5.400 62l1.600-5 3.200 8.400 1-6.400 3.200 4.800Q17.600 46 14 32q-1.600-8 5.600-17z', t[0]) + n('M10.400 9Q4 18 5.200 40M13.600 13q-4.400 10-2.200 30', 1.1, t[2]) + m('M13 5.400Q4 18 8.600 36.600l2.600-3.600Q8.400 18 16.400 8zM15.600 6Q9.600 20 14.800 44l2.400-3.400Q13.200 22 18.600 9z', '#c2343c') + m('M13.400 3.400q3.600-1.600 5.800 1.800 1.200 4.600-.8 8.600-3 .6-4.800-1.800 1.600-4.400-.2-8.600z', '#a12a32'),
     duoi: (t) => m('M15 11Q1 10 .6 27-.2 43 6.600 58l1.200-4.600 3.200 6.800.8-5.600 3 4Q17 46 13.400 36q-2-7 3.600-14z', t[0]) + n('M9 17Q4 24 5.400 38M12 20q-4 8-1.800 18', 1.1, t[2]) + m('M12.600 9.800q3.400-1.800 5.400 1.400 1.400 5-.6 9.600-3 .8-4.800-1.600 1.800-5 0-9.400z', NO_TOC),
   };
   const GAY = 'M32 0C17 0 10.400 10 11.200 24q.4 9 4 15.400l3-1.400 2 4 3.400-2.400 3 3.400 3.600-3.200 3.600 3.400 3.400-3.400 3.400 2.600 2.600-3.800 3.200 1.200Q53.200 33 53 23 53 0 32 0z';
@@ -105,7 +111,7 @@
   const nhoG = {};
   function guong(L, lon) {
     const k = lon ? L.guong || 'tin' : L.toc + L.da; if (nhoG[k]) return nhoG[k]; const M = { ham: 0, cam: 0, nhon: 0, ma: 0, go: 0, song: 1, rong: 1, hech: 0, moiT: 1, moiD: 1, cach: 0, mi: .8, iris: 1, taiTo: 1, venh: 1, thuy: 1, tuoi: 0, rau: 0, chan: 0 }, g = Object.assign({}, M, C.GUONG[lon ? k : L.toc]);
-    if (lon) g.N = g.net || {}; else { const bo = L.toc in NU ? ['bob', 'bim', 'duoi', 'dai', 'kim'] : ['dinh', 'ngan', 're', 'xoan', 'khoi'], j = 'badc'.indexOf(L.da), goc = bo[(bo.indexOf(L.toc) + j * 2) % 5], o = Object.assign({}, M, C.GUONG[goc]); if (j) for (const x in M) g[x] += (o[x] - g[x]) * .8; g.N = C.NET[goc] || {}; g.nau = TRONG4[(bo.indexOf(L.toc) + j) % 4]; }
+    if (lon) g.N = g.net || {}; else { const bo = L.toc in NU ? ['bob', 'bim', 'duoi', 'dai', 'kim'] : ['dinh', 'ngan', 're', 'xoan', 'khoi'], j = 'badc'.indexOf(L.da), ib = L.toc === 'tien' || L.toc === 'kiem' ? 5 : bo.indexOf(L.toc), goc = ib > 4 && !j ? L.toc : bo[(ib + j * 2) % 5], o = Object.assign({}, M, C.GUONG[goc]); if (j) for (const x in M) g[x] += (o[x] - g[x]) * .8; g.N = C.NET[goc] || {}; g.nau = TRONG4[(ib + j) % 4]; }
     return (nhoG[k] = g);
   }
   /** Đường mặt và mảng tối bên phải: hàm vuông hay thon, cằm dài hay ngắn, má đầy hay hóp. */
@@ -124,12 +130,12 @@
   }
   const MAT_TRANG = 'M-5.400.8C-4-3.200-1-4.600 1.600-4.200 4-3.800 5.200-1.600 5.400.8 4.400 3.600 2 4.500-.6 4.300-3 4-4.600 2.700-5.400.8z';
   /** Một mắt. nu = mi cong có đuôi; i = màu tròng; d = màu da (vẽ mí khép xuống một chút: nhìn điềm, có thần). */
-  const mot = (x, y, sx, nu, i, d, ng, mo, mi) => `<g transform="translate(${x} ${y}) rotate(${ng || 0}) scale(${sx} ${+(.900 * (mo || 1)).toFixed(3)})">${b(MAT_TRANG, '#fffdfb')}${cham(.6, -.1, 2.75, i[0], 3.6)}${cham(.6, .9, 2.2, i[1], 2)}${cham(.6, -.1, 1.15, '#1d0f0b', 1.5)}${b('M-5.400 0Q-2.600-3 1.600-2.900 4.200-2.700 5.400 0 5-6 .4-6-4.400-6-5.400 0z', d[0])}${b('M-4.800-.4Q-2-2.700 1.600-2.600 4-2.400 5.200-.2L5.200.9Q3.800-1.200 1.600-1.400-2-1.500-4.800.9z', '#3a1f1755')}${cham(-.5, -1.2, .8, '#fff', 1)}`
+  const mot = (x, y, sx, nu, i, d, ng, mo, mi) => `<g transform="translate(${x} ${y}) rotate(${ng || 0}) scale(${sx} ${+(.900 * (mo || 1)).toFixed(3)})">${b(MAT_TRANG, '#fffdfb')}${cham(.6, -.1, 3.35, i[0], 3.9)}${cham(.6, 1, 2.7, i[1], 2.3)}${cham(.6, -.1, 1.35, '#1d0f0b', 1.7)}${b('M-5.400 0Q-2.600-3 1.600-2.900 4.200-2.700 5.400 0 5-6 .4-6-4.400-6-5.400 0z', d[0])}${b('M-4.800-.4Q-2-2.700 1.600-2.600 4-2.400 5.200-.2L5.200.9Q3.800-1.200 1.600-1.400-2-1.500-4.800.9z', '#3a1f1755')}${cham(-.5, -1.2, .8, '#fff', 1)}`
     + b(nu ? 'M-8.800-1.900L-6-.9C-4.200-3.600-1.400-4.500 1.700-4.200 4.600-3.900 5.900-1.700 6.100 1 5-1 3.700-2.300 1.400-2.600-1.400-2.900-3.800-1.700-5.100 1.300-6.400.9-7.900-.2-8.800-1.900z' : 'M-6.600.3C-4.600-3.300-1.400-4.200 1.700-4 4.500-3.700 5.800-1.700 6 .8 5-1.100 3.700-2.200 1.400-2.500-1.400-2.800-3.900-1.600-5.200 1.300z', '#26150f')
     + (mi > .45 ? n(mi > .9 ? 'M-5-4.200Q-1.600-6.900 4.600-4.700' : 'M-3.600-5.200Q-.6-6.300 3-5.500', mi > .9 ? .6 : .45, bong(d[1], .1)) : '') + n(nu ? 'M-3.200 4.300Q0 5.600 3.200 4M-4.600 3.400l-1.200 1' : 'M-1.600 4.700Q1 5.200 3.200 4.200', .55, '#8a5444') + '</g>';
   const NHAM = { vui: 'M-5 1.200Q0-5.800 5 1.200', cui: 'M-5.200-.6Q0 3.600 5.200-.6' };
   const nham = (x, y, sx, k) => `<g transform="translate(${x} ${y}) scale(${sx} 1)">${n(NHAM[k], 1.5, '#26150f')}${k === 'cui' ? n('M-4.400.8l-1.200 1.200M-2.400 2l-.6 1.400', .7, '#26150f') : ''}</g>`;
-  const NU = { bob: 1, bim: 1, duoi: 1, dai: 1, kim: 1 };
+  const NU = { bob: 1, bim: 1, duoi: 1, dai: 1, kim: 1, tien: 1 };
   /** kieu: '' nhìn thẳng · 'cui' nhìn xuống (đọc sách) · 'vui' cười híp mắt. ho = miệng cười hé. */
   function mat(L, d, kieu, ho, may, lon) {
     const G = guong(L, lon), N = G.N, xe = (N.xech || 0) * 4.5, nu = L.nu, i = TRONG[L.toc] || G.nau || TRONG_NAU, cx = G.cach * 900, hai = kieu ? nham(28.6, 36.6, 1, kieu) + nham(44.2, 36, .7, kieu) : `<g class="bn-mat">${lon ? `<g transform="translate(5.400 6.800) scale(.840 .800)">${mot(28, 36, 1.04, nu, i, d, xe, N.mo, G.mi)}${mot(44.8, 35.5, .7, 0, i, d, -xe, N.mo, G.mi)}</g>` : mot(28 - cx, 36.6, .985 * (1 + ((G.to || 1) - 1) * 1.5), nu, i, d, xe, N.mo, G.mi) + mot(44.4 + cx * .6, 36.1, .690 * (1 + ((G.to || 1) - 1) * 1.5), 0, i, d, -xe, N.mo, G.mi)}</g>`;
@@ -183,7 +189,7 @@
 
   /** Đầu quay nghiêng. q: { kieu, ho, bac, lop, mu (mũ thay thế) } */
   function dau(L, q) {
-    const d = DA[L.da], t = q.bac ? BAC : TOC[L.toc], mu = q.mu || DAU[L.dau] || '', trum = !!q.mu || TRUM[L.dau], tai = !(L.toc in NU) || L.toc === 'duoi', G = guong(L, q.lon), km = khuonMat(G), to = G.taiTo * (.92 + .1 * G.venh);
+    const d = DA[L.da], t = q.bac ? BAC : (q.lon && TOC_LON[L.toc]) || TOC[L.toc], mu = q.mu || DAU[L.dau] || '', trum = !!q.mu || TRUM[L.dau], tai = !(L.toc in NU) || L.toc === 'duoi', G = guong(L, q.lon), km = khuonMat(G), to = G.taiTo * (.92 + .1 * G.venh);
     return `<g class="np-head${q.lop || ''}">${nhom(gocToc(t) + (tai ? `<g transform="translate(18 37) rotate(${(-(G.venh - 1) * 9).toFixed(1)}) scale(${to.toFixed(2)} ${(G.taiTo * (1 + (G.thuy - 1) * .25)).toFixed(2)}) translate(-18 -37)">` + m('M18.400 32.200Q16.400 29.900 14.200 31.200 12.300 32.800 13 36.200 13.500 38.600 14.900 40.200 15.600 42.600 17.400 42.300 18.600 41.900 18.800 40z', d[0]) + b('M17.800 34.200Q16 32.700 15 34 14.500 35.600 15.400 37.200 16.600 36.600 16.200 38.400 16.800 39.800 18 39.600z', d[1]) + n('M17.200 32.900Q15 31.700 14.200 33.400', .45, '#ffffff66') + n('M17 34.900q-1.300.3-1 1.900', .4, bong(d[1], .2)) + '</g>' : '')
       + m(km[0], d[0]) + b(km[1], d[1]) + bongMai(L.toc, d[1], trum) + mat(L, d, q.kieu || '', q.ho, q.bac ? '#8d8a83' : '', q.lon)
       + (q.bac ? n('M20.600 41q1.400 2 3.400 2.600M31.400 43q-.8 2 0 3.600', .6, d[1]) : ''), .85)}${nhomToc(mai(L.toc, t, trum), t)}${MAT[L.mat] || mu ? nhom((MAT[L.mat] || '') + mu, .95) : ''}</g>`;
@@ -253,6 +259,7 @@
     aodaido: { c: '#d8362d', dai: 1, vien: '#f2c230', duoi: 'ta', quan: '#fbf1de', giay: '#c79a3a', ve: '' },
     thuythu: { c: '#ffffff', duoi: 'sooc', quan: '#26406f', vien: '#26406f', giay: '#7a4d33', ve: m('M27.800 40.900L24.900 45 32.200 53.200 39.200 45 36.200 40.900 32.200 48.800z', '#26406f') + n('M26 45.200L32.200 52 38.200 45.200', .5, '#ffffff') + m('M32.200 53q-4.600-2.600-5 .4.600 3 5 1.200 4.600 1.800 5.200-1 0-3.200-5.200-.6z', '#df3a30') + m('M31.700 54.400l-1.600 5.200 2.200-1 1.900 1-1.200-5.200z', '#c72b24') },
     vest: { c: '#2c4272', dai: 1, duoi: 'quan', quan: '#565b68', giay: '#2b2430', ve: b('M28.200 41.600L32.200 56 36.200 41.600Q32 44 28.200 41.600z', '#ffffff') + b('M31.400 45.600h1.800l.7 7.800-1.700 2.200-1.500-2.200z', '#d0342b') + CO_AO + n('M27.800 42.600L32.200 57V66.900M36.700 42.600L32.200 57', .8, '#1a2a4d') + cham(33.6, 59.6, .6, '#eacb79') + cham(33.6, 63, .6, '#eacb79') + b('M35.800 50.500h2.900l-.2 3.400-1.300.8-1.300-.8z', '#eacb79') },
+    giaolinh: { c: '#eef2f5', dai: 1, vien: '#5f8fb8', duoi: 'ta', quan: '#a9c4da', giay: '#efe6dc', kin: 1, ve: '' },
     yukata: { c: '#34558c', dai: 1, duoi: 'ta', quan: '#2b477a', giay: '#a06a42', kin: 1, ve: '' },
     lan: { c: '#d3322a', dai: 1, vien: '#f7c83c', duoi: 'quan', quan: '#d3322a', socQ: '#f7c83c', giay: '#f7c83c', de: '#d3322a', ve: b('M24.500 63.500Q32 65.400 39.500 63.500L39.700 66.600Q32 68.500 24.300 66.600z', '#f7c83c') + n('M26 65.500v3.200M29 66v3.600M32 66.400v3.600M35 66v3.600M38 65.500v3.200', .9, '#eaa92a') + m('M24.900 57.400Q32 59.200 39.100 57.400L39.200 60Q32 61.800 24.800 60z', '#f7c83c') + `<g stroke="none">${SAO(32.2, 51.5, 3.8)}</g>` + n('M28.200 41.800Q32 45.800 36 41.800', 1.4, '#f7c83c') },
     noel: { c: '#d0342b', dai: 1, vien: '#ffffff', duoi: 'quan', quan: '#d0342b', giay: '#2b2430', ve: b('M31 44h2.600v22H31z', '#ffffff') + b('M24.500 63.200Q32 65 39.500 63.200L39.700 66.800Q32 68.700 24.300 66.800z', '#ffffff') + m('M24.900 57.600Q32 59.400 39.100 57.600L39.200 60.400Q32 62.200 24.800 60.400z', '#2b2430') + n('M30.600 58.500h3.400v2.600h-3.400z', .8, '#f2c84b') + m('M27.600 41Q32 44.400 36.600 41L37.600 44Q32 47.800 26.600 44z', '#ffffff') },
@@ -272,6 +279,7 @@
       const hv = id === 'aodaido' ? '#ffd257' : '';
       r = m(TA, c) + b('M38.800 57L43 92.600q-3.400 1-6.800 1.400Q38 74 36 58z', s) + m(THAN_NU, c).replace('/>', ' stroke="none"/>') + n('M24 44.800L25.800 55.500 25.200 58M40 44.800L38.200 55.500 38.800 58', .62) + b('M40 44.800L38.200 55.500 38.800 60.500H35.600q.4-9 2.200-17.200z', s);
       if (id === 'yukata') r += n('M28.200 41.800L35 56M36.200 41.800L30 53', 1.3, '#f4f1ea') + m('M25.200 54.600Q32 56.400 38.800 54.600L39 60.600Q32 62.400 25 60.600z', '#f0b445') + n('M25.200 57.700Q32 59.400 38.900 57.700', .8, '#d0483f') + n('M34 62Q33 78 33.600 94.500', .7, bong(c, .5)) + [[28, 68], [37, 72], [26, 79], [36.6, 84], [29.6, 88], [27, 49], [37, 48]].map(([x, y], k) => cham(x, y, 1.5, k % 3 ? '#f4f1ea' : '#f3a9bf')).join('');
+      else if (id === 'giaolinh') r += n('M28.200 41.800L35.400 55.600M36.200 41.800L29.600 53', 2.4, '#5f8fb8') + n('M28.600 42L35.200 55', .8, '#ffffff') + b('M21.300 89.400Q32 92.600 42.700 89.400L43 92.600Q32 95.800 21 92.600z', '#5f8fb8') + m('M25.200 54.600Q32 56.400 38.800 54.600L39 60.800Q32 62.600 25 60.800z', '#33567e') + n('M25.200 57.700Q32 59.400 38.900 57.700', 1, '#d9b45a') + b('M33 61.600h3l1.400 21.400-3.600.4z', '#7fa8c9') + n('M28.400 62v5.200M28.400 72.400v5', .9, '#b8323a') + `<circle cx="28.400" cy="69.800" r="2" fill="none" stroke="#7cbf98" stroke-width="1.300"/>`;
       else r += m('M29 38.800Q32 40.800 35.400 38.800L36 42.400Q32 44.800 28.200 42.400z', c) + n('M33.400 43.600q4.200 2 5.400 7', .7, hv || bong(c, .32)) + (hv ? [[29.5, 66], [35, 74], [28, 80], [35, 87], [28.4, 53]].map(([x, y]) => cham(x, y, 1.5, hv) + cham(x, y, .6, '#d8362d')).join('') : n('M28.600 66q-1.400 14-1.200 26M35.600 66q1 14 1.400 26', .5, '#c9ccd8'));
     } else r = m(THAN, c) + b(BONG_THAN, s) + (A.boDay ? n('M32.300 45v22', .7, bong(c, .35)) : '');
     return (A.ngan ? r.replace(THAN, THAN_NU).replace(BONG_THAN, 'M40 44.800L38.200 55.500 38.800 60.500H35q.6-5 .4-9 .4-4 2.400-8.200z') : r) + b('M28 41.700Q32 44 36 41.700L37 44.200Q32.600 48.400 27.200 44.400z', s) + (A.ve || '');
@@ -303,7 +311,7 @@
   };
   const manh = (v) => v.replace(/stroke="#3a2a1e" stroke-width="([\d.]+)"/g, (x, w) => `stroke="${NET}" stroke-width="${+(w * .45).toFixed(2)}"`);
   /** Dáng tay trái theo từng bạn, dùng ở tủ đồ và thẻ phòng. */
-  const DANG_TAY = { dinh: 'chao', xoan: 'chao', bob: 'chao', re: 'hong', duoi: 'hong', kim: 'hong', khoi: 'hong' };
+  const DANG_TAY = { dinh: 'chao', xoan: 'chao', bob: 'chao', re: 'hong', duoi: 'hong', kim: 'hong', khoi: 'hong', kiem: 'hong' };
   const doCam = (id) => (TAY[id] ? `<g transform="translate(6 10) scale(.8)">${manh(TAY[id])}</g>` : ''); // vẽ trong khung của tay phải
   const SACH_MO = m('M32.200 58.600Q27 55.800 20.800 57.200V67.200Q27 66 32.200 68.800 37.600 66 43.600 67.200V57.200Q37.400 55.800 32.200 58.600z', '#fffdf6') + n('M32.200 58.600v10.200M23.600 60.200q3.400-.4 6 .8M23.600 63q3.400-.4 6 .8M40.800 60.200q-3.400-.4-6 .8M40.800 63q-3.400-.4-6 .8', .6, '#a9adb8') + n('M20.800 57.200l-1 11.600q7-1 12.400 1.800 5.600-2.800 12.400-1.800l-1-11.600', 1, '#c8402f');
 
@@ -316,22 +324,23 @@
     return mot(27.6) + mot(37.4) + dui(27.6, 0) + dui(37.4, 1);
   }
 
-  const NGHIENG = { dinh: 2.5, xoan: -4, bob: 3.5, bim: -4, duoi: 3, dai: -3, re: -2, kim: 3, khoi: -3.5 }; /* đầu nghiêng nhẹ mỗi bạn một phía, không thẳng hàng như tem */
+  const NGHIENG = { dinh: 2.5, xoan: -4, bob: 3.5, bim: -4, duoi: 3, dai: -3, re: -2, kim: 3, khoi: -3.5, kiem: -2, tien: 3 }; /* đầu nghiêng nhẹ mỗi bạn một phía, không thẳng hàng như tem */
   /** Cả người. q: { co: cỡ đầu, dang, doc, cap, lat, vui, ho, bac, A: bộ đồ riêng, lon } — chân chạm y=104.5. */
   function nguoi(L, q) {
-    const id = L.ao, A = q.A || AO[id], d = DA[L.da], t = q.bac ? BAC : TOC[L.toc], s = SAU[L.toc];
+    const id = L.ao, A = q.A || AO[id], d = DA[L.da], t = q.bac ? BAC : (q.lon && TOC_LON[L.toc]) || TOC[L.toc], s = SAU[L.toc];
     const xom = q.dang === 'xom', ngoi = q.dang === 'ngoi', cui = xom || ngoi || q.doc, ha = xom ? 26 : ngoi ? 19.5 : 0, cam = q.doc ? '' : TAY[L.tay] ? L.tay : '';
     const dauO = (v) => `<g transform="translate(32 39) rotate(${cui ? 6 : q.lon ? 2 : 2 + (NGHIENG[L.toc] || 0)}) scale(${q.co}) translate(-32.600 -49.500)">${v}</g>`;
     const A2 = A.duoi === 'ta' ? Object.assign({}, A, { duoi: 'quan' }) : A, chanO = q.lon ? `<g class="leg">${chan(A2, d, 0)}${chan(A2, d, 5.4)}</g>` : `<g class="leg leg-l">${chan(A2, d, 0)}</g><g class="leg leg-r">${chan(A2, d, 5.4)}</g>`;
     // ngồi thì tà áo, váy đã nằm ở chân: thân chỉ còn tới hông
-    const At = cui && (xom || ngoi) && (A.duoi === 'vay' || A.duoi === 'ta') ? Object.assign({}, A, { duoi: 'quan', ngan: 1, ve: A.ve || (id === 'yukata' ? n('M28.200 41.800L35 56M36.200 41.800L30 53', 1.3, '#f4f1ea') + b('M25 56h14v5H25z', '#f0b445') : m('M29 38.800Q32 40.800 35.400 38.800L36 42.400Q32 44.800 28.200 42.400z', A.c)) }) : A;
+    const At = cui && (xom || ngoi) && (A.duoi === 'vay' || A.duoi === 'ta') ? Object.assign({}, A, { duoi: 'quan', ngan: 1, ve: A.ve || (id === 'giaolinh' ? n('M28.200 41.800L35 56M36.200 41.800L30 53', 2.2, '#5f8fb8') + b('M25 56h14v5H25z', '#33567e') : id === 'yukata' ? n('M28.200 41.800L35 56M36.200 41.800L30 53', 1.3, '#f4f1ea') + b('M25 56h14v5H25z', '#f0b445') : m('M29 38.800Q32 40.800 35.400 38.800L36 42.400Q32 44.800 28.200 42.400z', A.c)) }) : A;
     const vong = (v) => q.lat ? `<g class="bn-truoc">${v}</g>` : v;
+    const sacNu = (v) => (id === 'giaolinh' && L.nu ? v.split('#5f8fb8').join('#d79ab0').split('#33567e').join('#a8647e').split('#7fa8c9').join('#e3b6c6').split('#a9c4da').join('#ecccd7') : v); /* áo giao lĩnh: nam lam, nữ hồng, như bản 3D */
     const thanO = nhom((id === 'phep' && !q.A && !ha ? AO_CHOANG : '') + CO(d) + than(id, At, d) + (q.cap ? vong(QUAI) : '') + (q.lat ? lung(id, A, q.cap) : '') + (q.doc ? vong(SACH_MO) : ''), .62);
     const kt = q.doc || xom ? 'gap' : '';
     const tayO = nhom(vaiTay(tay(A, d, kt || (q.tuoi && DANG_TAY[L.toc]) || '')) + vaiTay(tay(A, d, cam ? 'cam' : kt), 1).replace(/<\/g><\/g>$/, `</g>${doCam(cam)}</g>`), .62);
-    return (ha ? '' : nhom(chanO, .62)) + (ngoi ? nhom(chanNgoi(A, d, false), .62) : '')
+    return sacNu((ha ? '' : nhom(chanO, .62)) + (ngoi ? nhom(chanNgoi(A, d, false), .62) : '')
       + `${ha ? `<g transform="translate(0 ${ha})">` : ''}${s ? dauO(vong(nhomToc(s(t), t))) : ''}${thanO}${xom ? '' : tayO}${dauO(dau(L, { kieu: q.vui ? 'vui' : cui ? 'cui' : '', ho: q.ho, bac: q.bac, lon: q.lon, lop: q.lat ? ' bn-truoc' : '', mu: q.mu }) + (q.lat ? dauSau(L, t) : ''))}${ha ? '</g>' : ''}`
-      + (xom ? nhom(chanNgoi(A, d, true), .62) + `<g transform="translate(0 ${ha})">${tayO}</g>` : '');
+      + (xom ? nhom(chanNgoi(A, d, true), .62) + `<g transform="translate(0 ${ha})">${tayO}</g>` : ''));
   }
   const chuan = (look) => { const L = C.norm(look); L.nu = L.toc in NU; return L; };
   const KHUNG = (lop, vb, v) => `<svg class="np-kid bn${lop}" viewBox="${vb}" aria-hidden="true" focusable="false"><g class="np-kid-body"><g class="np-pose np-pose-stand">${v}</g></g></svg>`;

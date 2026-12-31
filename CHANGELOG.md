@@ -23,6 +23,15 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 31/12/2026 (lần 2): tóc và mặt nhân vật theo nét anime, tiên hiệp
+
+- Tóc dựng lại toàn bộ: lọn bản rộng cong mềm, có độ bồng, mái và lọn ôm má riêng từng kiểu, ngọn tóc đổi sắc nhẹ, có vòng sáng. Tóc dài chảy liền từ đỉnh đầu xuống ngọn và bay theo bước chân.
+- Hai kiểu tóc mới, miễn phí: Kiếm khách (đuôi ngựa cao, dải lụa đỏ) và Tiên nữ (búi đôi cài trâm hoa, tóc buông dài).
+- Trang phục mới: Áo giao lĩnh (60 xu), tay thụng, đai lưng, ngọc bội; nam màu lam, nữ màu hồng.
+- Mặt học sinh thon hơn, mắt và tròng mắt to, mày gọn, mũi và miệng nhỏ; da sáng hơn. Phần này thay cho mặt theo số đo người thật ở mục dưới. Thầy cô giữ nét người lớn, tóc mới.
+- Bản tranh cho máy yếu, ảnh trang chủ và ảnh nền trận đổi theo.
+- Tóc dài nhẹ hơn bản trước (ít hơn khoảng 40% số tam giác). Không thêm lượt gọi Firestore hay Apps Script.
+
 ## 31/12/2026: mỗi nhân vật một khuôn mặt, bóng theo từng cử động, trời và nước thật hơn
 
 **Nhân vật (bản 3D và bản tranh)**

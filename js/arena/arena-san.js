@@ -153,9 +153,9 @@
   /** Trang chủ không tải bộ 3D: lưu sẵn ảnh nhân vật của em (bộ đồ đã đổi) trên máy để trang chủ dùng. Đồng phục thường thì trang chủ có ảnh sẵn. */
   function luuEm() {
     const l = myLook(), k = BC.pack(l); if (!ba()) return;
-    try { const cu = JSON.parse(localStorage.getItem('arena_em_anh5') || 'null'); if (cu && cu.k === k) return; } catch (e) { /* ghi lại */ }
+    try { const cu = JSON.parse(localStorage.getItem('arena_em_anh6') || 'null'); if (cu && cu.k === k) return; } catch (e) { /* ghi lại */ }
     if (l.dau === 'khong' && l.tay === 'khong' && l.da !== 'd' && l.mat !== 'ram' && !/^(kim|khoi)$/.test(l.toc) && /^(dongphuc|vay)$/.test(l.ao) && (l.ao === 'vay') === ['bob', 'bim', 'duoi', 'dai'].includes(l.toc)) return;
-    tai3D(TEP_ANH).then((S3) => S3.chanDung(l, { kieu: 'nguoi' })).then((a) => { try { localStorage.removeItem('arena_em_anh4'); localStorage.setItem('arena_em_anh5', JSON.stringify({ k, a })); } catch (e) { /* máy đầy: thôi */ } }).catch(() => {});
+    tai3D(TEP_ANH).then((S3) => S3.chanDung(l, { kieu: 'nguoi' })).then((a) => { try { localStorage.removeItem('arena_em_anh4'); localStorage.setItem('arena_em_anh6', JSON.stringify({ k, a })); } catch (e) { /* máy đầy: thôi */ } }).catch(() => {});
   }
   const KY = 3.195; // một đơn vị tranh theo chiều sâu dài bằng mấy đơn vị theo chiều ngang (0,085 m / 0,0266 m)
   function bo3(luu) { tt3 = 'khong'; if (luu) nho3('0'); if (M3) M3.dung(); box.classList.remove('is-3d', 'is-cho3d'); if (S && S.khung) ve(S.khu, true); }
