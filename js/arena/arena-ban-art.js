@@ -330,7 +330,7 @@
     const id = L.ao, A = q.A || AO[id], d = DA[L.da], t = q.bac ? BAC : (q.lon && TOC_LON[L.toc]) || TOC[L.toc], s = SAU[L.toc];
     const xom = q.dang === 'xom', ngoi = q.dang === 'ngoi', cui = xom || ngoi || q.doc, ha = xom ? 26 : ngoi ? 19.5 : 0, cam = q.doc ? '' : TAY[L.tay] ? L.tay : '';
     const dauO = (v) => `<g transform="translate(32 39) rotate(${cui ? 6 : q.lon ? 2 : 2 + (NGHIENG[L.toc] || 0)}) scale(${q.co}) translate(-32.600 -49.500)">${v}</g>`;
-    const A2 = A.duoi === 'ta' ? Object.assign({}, A, { duoi: 'quan' }) : A, chanO = q.lon ? `<g class="leg">${chan(A2, d, 0)}${chan(A2, d, 5.4)}</g>` : `<g class="leg leg-l">${chan(A2, d, 0)}</g><g class="leg leg-r">${chan(A2, d, 5.4)}</g>`;
+    const A2 = A.duoi === 'ta' ? Object.assign({}, A, { duoi: 'quan' }) : A, chanO = q.lon ? `<g class="leg leg-l">${chan(A2, d, 0)}</g><g class="leg leg-r">${chan(A2, d, 5.4)}</g>` : `<g class="leg leg-l">${chan(A2, d, 0)}</g><g class="leg leg-r">${chan(A2, d, 5.4)}</g>`;
     // ngồi thì tà áo, váy đã nằm ở chân: thân chỉ còn tới hông
     const At = cui && (xom || ngoi) && (A.duoi === 'vay' || A.duoi === 'ta') ? Object.assign({}, A, { duoi: 'quan', ngan: 1, ve: A.ve || (id === 'giaolinh' ? n('M28.200 41.800L35 56M36.200 41.800L30 53', 2.2, '#5f8fb8') + b('M25 56h14v5H25z', '#33567e') : id === 'yukata' ? n('M28.200 41.800L35 56M36.200 41.800L30 53', 1.3, '#f4f1ea') + b('M25 56h14v5H25z', '#f0b445') : m('M29 38.800Q32 40.800 35.400 38.800L36 42.400Q32 44.800 28.200 42.400z', A.c)) }) : A;
     const vong = (v) => q.lat ? `<g class="bn-truoc">${v}</g>` : v;

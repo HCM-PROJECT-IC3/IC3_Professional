@@ -23,6 +23,12 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 01/01/2027: dáng đi như người thật
+
+- Nhân vật 3D đi, chạy theo nhịp bước của người thật: gót chạm trước, bàn chân đứng yên trên sàn, nhấc gót rồi đẩy mũi; hông và vai xoay ngược nhau, tay đánh chậm sau chân. Bàn chân đang chống gần như không trượt nữa.
+- Học sinh 3D đứng chạm đất, trước đây hở khoảng 2,6 cm. Váy, áo dài, áo giao lĩnh đi theo chân: đầu gối và ống quần không còn xuyên qua vải khi bước; ngồi thì tà áo gập ở gối và rủ xuống.
+- Tranh vẽ: chân đưa tới thì co gối nhấc lên; thầy cô đi cũng bước từng chân.
+
 ## 31/12/2026 (lần 3): Sân trường ở chế độ Tranh vẽ có chiều sâu
 
 - Người trong sân to nhỏ theo đúng điểm tụ của nền gạch: đứng gần thì to, đứng xa thì nhỏ.

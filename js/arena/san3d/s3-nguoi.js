@@ -151,16 +151,19 @@
       [-1, 1].forEach((s) => g.ong([[.668, .050 * eo, .072 * eo, s * .052, 0], [.625, .060 * eo, .077 * eo, s * .055, 0], [.58, .062, .073, s * .058, 0], [.50, .058 * r, .064 * r, s * .061, .001], [.36, .050 * r, .054 * r, s * .062, .004], [.22, .047 * r, .052 * r, s * .062, -.006], [.10, .046 * r, .052 * r, s * .062, -.008], [.052, .047 * r, .054 * r, s * .062, -.006], [.058, .034, .038, s * .062, -.008]], chan ? 20 : 14, chanW(s), chan ? chan(s) : nhan(m, .2), { f: (a, v) => 1 + .022 * Math.sin(a * 2 + v * 26) * em(.3, .9, v) })); };
     const quanDui = (m, dai) => { g.ong([[.765, .090, .066, 0, 0], [.72, .100, .075, 0, 0], [.66, .110, .084, 0, 0], [.632, .108, .083, 0, 0], [.612, .080, .068, 0, 0]], 20, (x, y) => [[B.hong, 1], [x > 0 ? B.dui1 : B.dui2, Math.abs(x) * 5 * em(.70, .58, y)]], m);
       [-1, 1].forEach((s) => g.ong([[.668, .052, .074, s * .053, 0], [.625, .063, .080, s * .056, 0], [.58, .068, .079, s * .060, 0], [.50, .070, .076, s * .064, .001], [dai, .072, .077, s * .066, .003], [dai + .006, .050, .055, s * .064, .003]], 16, chanW(s), nhan(m, .2), { f: (a, v) => 1 + .02 * Math.sin(a * 3 + v * 11) })); };
-    const vay = (m, gau, x2, xep) => g.ong([[.792, .109 * rong, .086 * rong, 0, .004], [.765, .112 * rong, .089 * rong, 0, .003], [.72, .118 * rong, .096 * rong, 0, .002], [.64, .131 * rong, .107 * rong, 0, 0], [(.64 + gau) / 2, .128 + x2 * .5, .106 + x2 * .5, 0, 0], [gau, .134 + x2, .114 + x2, 0, 0], [gau + .008, .118 + x2, .100 + x2, 0, 0]], xep ? 72 : 30,
-      (x, y) => { const t = em(.70, .53, y) * .97, s = em(-.055, .055, x); // váy đi theo đùi: nhấc gối thì vải trùm lên gối, chân không đâm qua váy
-        const h = .30 * em(.70, gau, y), e = 1 - h; return [[B.hong, (1 - t) * e], [B.dui1, t * s * e], [B.dui2, t * (1 - s) * e], [B.vay, h]]; }, (u, v) => { const c = typeof m === 'function' ? m(u, v) : m; return xep && Math.cos(u * Math.PI * 2 * 18) < -.1 ? tronMau(c, '#000000', .30) : c; }, { min: 4, f: (a, v) => 1 + (xep ? .040 * Math.cos(a * 18) : .028 * Math.sin(a * 6 + 1)) * em(.12, .8, v) });
+    /** Tà áo dài đi theo chân: trên gối bám đùi, dưới gối bám cẳng chân (ngồi thì tà gập ở gối và rủ xuống, không chìa ra). Giữ 4 xương nặng nhất. */
+    const theoChan = (x, y) => { const t = em(.72, .56, y) * .96, p = em(-.05, .05, x), h = .16 * em(.60, .25, y), e = 1 - h, c = em(.375, .305, y) * .92, d = t * e * (1 - c), q = t * e * c;
+      const w = [[B.hong, (1 - t) * e], [B.dui1, d * p], [B.dui2, d * (1 - p)], [B.goi1, q * p], [B.goi2, q * (1 - p)], [B.vay, h]].sort((a, b) => b[1] - a[1]).slice(0, 4), s = w.reduce((a, b) => a + b[1], 0); return w.map((k) => [k[0], k[1] / s]); };
+    const vay = (m, gau, x2, xep, trong) => g.ong([[.792, .109 * rong, .086 * rong, 0, .004], [.765, .112 * rong, .089 * rong, 0, .003], [.72, .118 * rong, .096 * rong, 0, .002], [.64, .131 * rong, .107 * rong, 0, 0], [(.64 + gau) / 2, .128 + x2 * .5, .106 + x2 * .5, 0, 0], [gau, .134 + x2, .114 + x2, 0, 0], [gau + .008, .118 + x2, .100 + x2, 0, 0]], xep ? 72 : 30,
+      (x, y) => { if (trong) return theoChan(x, y); /* váy lót dưới tà: đi y như tà để không đâm xuyên ra */ const t = em(.70, .53, y) * .99, s = em(-.042, .042, x); // váy đi theo đùi: nhấc gối thì vải trùm lên gối, chân không đâm qua váy
+        const h = .14 * em(.70, gau, y), e = 1 - h; return [[B.hong, (1 - t) * e], [B.dui1, t * s * e], [B.dui2, t * (1 - s) * e], [B.vay, h]]; }, (u, v) => { const c = typeof m === 'function' ? m(u, v) : m; return xep && Math.cos(u * Math.PI * 2 * 18) < -.1 ? tronMau(c, '#000000', .30) : c; }, { min: 4, f: (a, v) => (trong ? .93 : 1) + (xep ? .040 * Math.cos(a * 18) : .028 * Math.sin(a * 6 + 1)) * em(.12, .8, v) });
     /** Tà áo dài trước, sau. */
-    const ta = (m, gau) => [1, -1].forEach((s) => g.mat(14, 14, false, (u, v) => { const a = (u - .5) * 2.75, y = .80 + (gau - .80) * v, r = (.110 + .016 * em(0, .25, v)) * rong + .022 * v; return [Math.sin(a) * r * (1.02), y, s * (Math.cos(a) * (.087 + .014 * em(0, .25, v) + .030 * v) * rong + .006 * Math.sin(u * 14 + v * 4) * v)]; }, (x, y) => { const t = em(.62, .2, y) * .55, p = em(-.06, .06, x), h = .42 * em(.70, .25, y), e = 1 - h; return [[B.hong, (1 - t) * e], [B.dui1, t * p * e], [B.dui2, t * (1 - p) * e], [B.vay, h]]; }, typeof m === 'function' ? m : nhan(m, .10), { lat: s < 0 }));
+    const ta = (m, gau) => [1, -1].forEach((s) => g.mat(14, 14, false, (u, v) => { const a = (u - .5) * 2.75, y = .80 + (gau - .80) * v, r = (.110 + .016 * em(0, .25, v)) * rong + .022 * v; return [Math.sin(a) * r * (1.02), y, s * (Math.cos(a) * (.090 + .022 * em(0, .25, v) + .030 * v) * rong + .006 * Math.sin(u * 14 + v * 4) * v)]; }, theoChan, typeof m === 'function' ? m : nhan(m, .10), { lat: s < 0 }));
     /** Hoa năm cánh khâu nổi trên vải: vị trí, cỡ, xương, màu cánh, nhụy; dz: phía trước (1) hay sau (-1). */
     const hoaVai = (X, y, Z, r, W2, m, nhuy, dz) => { for (let j = 0; j < 5; j++) { const b = j * 1.2566 + X * 40; g.cau(X + Math.cos(b) * r, y + Math.sin(b) * r, Z, r * .86, r * .86, .0022, W2, m, 6); } g.cau(X, y, Z + dz * .0016, r * .48, r * .48, .0022, W2, nhuy, 5); };
     const laVai = (X, y, Z, g0, l0, W2, m, dz) => g.mat(4, 5, false, (u, t) => { const l = l0 * t, w2 = (u - .5) * l0 * .28 * Math.sin(Math.min(1, t * 1.05) * Math.PI); return [X + Math.sin(g0) * l + Math.cos(g0) * w2, y - Math.cos(g0) * l + Math.sin(g0) * w2, Z + dz * .002]; }, W2, m);
     /** Rải hoạ tiết lên hai tà (trước, sau): n chỗ, từ v1 tới v2 dọc tà; ve(X, y, Z, W2, s, i). Vị trí, xương đi theo đúng mặt tà của ta(). */
-    const theuTa = (n, gau, v1, v2, ve) => { for (let i = 0; i < n; i++) { const s = i % 2 ? -1 : 1, v = v1 + (i * .618 % 1) * (v2 - v1), a = ((i * .382 % 1) - .5) * 1.9, y = .80 + (gau - .80) * v, k0 = em(0, .25, v), X = Math.sin(a) * ((.110 + .016 * k0) * rong + .022 * v) * 1.02, Z = s * (Math.cos(a) * (.087 + .014 * k0 + .030 * v) * rong + .006 * Math.sin((a / 2.75 + .5) * 14 + v * 4) * v + .003), t = em(.62, .2, y) * .55, p = em(-.06, .06, X), h = .42 * em(.70, .25, y), e = 1 - h; ve(X, y, Z, () => [[B.hong, (1 - t) * e], [B.dui1, t * p * e], [B.dui2, t * (1 - p) * e], [B.vay, h]], s, i); } };
+    const theuTa = (n, gau, v1, v2, ve) => { for (let i = 0; i < n; i++) { const s = i % 2 ? -1 : 1, v = v1 + (i * .618 % 1) * (v2 - v1), a = ((i * .382 % 1) - .5) * 1.9, y = .80 + (gau - .80) * v, k0 = em(0, .25, v), X = Math.sin(a) * ((.110 + .016 * k0) * rong + .022 * v) * 1.02, Z = s * (Math.cos(a) * (.090 + .022 * k0 + .030 * v) * rong + .006 * Math.sin((a / 2.75 + .5) * 14 + v * 4) * v + .003); ve(X, y, Z, () => theoChan(X, y), s, i); } };
     /** Giày: đế dày, mũi tròn to như giày nhân vật game. M: [thân, đế, mũi, vạch đế]. */
     const giay = (s, kieu, mauHai) => { const w = s > 0 ? B.ban1 : B.ban2, M = { the: ['#f1efe9', '#d6d3cb', '#2f66a6', '#2f66a6'], den: ['#2b2a35', '#e9e6df', '#3b3a48', '#8e8a96'], dep: ['#6b4a34', '#2d211a'], xd: ['#3f74b4', '#f1efe9', '#f1efe9', '#e2a63a'], hong: ['#c98a80', '#f0e6df', '#dba79d', '#a9675c'], cn: ['#1d2440', '#141a30', '#2c3764', '#35d6f0'], van: ['#1f8f86', '#f4efe2', '#f4efe2', '#ff7a45'], bot: ['#8a5a38', '#3b2a20', '#75492c', '#d8b26a'], do: ['#c4383a', '#f4efe2', '#f4efe2', '#7d1f26'] }[kieu] || ['#2b2a35', '#e9e6df', '#3b3a48', '#8e8a96'];
       const to = lon ? 1.08 : 1.24, de = lon ? .020 : .036, dz = lon ? 1 : 1.16, cx = s * .062;
@@ -244,7 +247,7 @@
       dai(.812, .722, '#e0a33a', 1.27); dai(.774, .760, '#b8323a', 1.30); g.cau(0, .77, -vo(.77)[1] * 1.27 - .012, .050, .030, .022, B.hong, '#d0902c', 8); [-1, 1].forEach((s) => g.cau(s * .045, .77, -vo(.77)[1] * 1.27 - .010, .034, .028, .016, B.hong, '#e0a33a', 8));
       [-1, 1].forEach((s) => giay(s, 'dep')); }
     else if (A === 'giaolinh') { /* áo giao lĩnh cổ phong: vạt chéo, tay thụng, tà dài nhiều lớp, đai lưng, ngọc bội */ const NEN2 = nu ? '#f8e9ee' : '#e4edf5', M1 = nu ? '#d79ab0' : '#5f8fb8', M2 = nu ? '#a8647e' : '#33567e', VANG = '#d9b45a';
-      quanDai(tronMau(M1, '#ffffff', .35), 1.02, .9); vay((u, v) => tronMau(M1, NEN2, .75 * (1 - em(.15, .95, v))), .115, .010); thanAo(NEN2, .72, { no: 1.0 }); ta((u, v) => (v > .965 ? VANG : v > .90 ? M1 : tronMau(NEN2, M1, .62 * em(.45, .92, v))), .15);
+      quanDai(tronMau(M1, '#ffffff', .35), 1.02, .9); vay((u, v) => tronMau(M1, NEN2, .75 * (1 - em(.15, .95, v))), .115, .010, false, true); thanAo(NEN2, .72, { no: 1.0 }); ta((u, v) => (v > .965 ? VANG : v > .90 ? M1 : tronMau(NEN2, M1, .62 * em(.45, .92, v))), .15);
       theuTa(16, .15, .60, .87, (X, y, Z, W2, s) => { if (nu) hoaVai(X, y, Z, .0072, W2, '#fff6f4', VANG, s); else [-1, 0, 1].forEach((j) => laVai(X, y, Z, j * .62 + s * .5, .036, W2, M2, s)); }); /* thêu ở gấu tà: hoa mai (nữ), lá trúc (nam) */
       [-1, 1].forEach((s) => { ongTay(s, .845, NEN2, 1.1); g.ong([[.862, .0415, .0445, s * .140, -.005], [.80, .046, .052, s * .146, -.006], [.74, .055, .068, s * .149, -.010], [.69, .064, .086, s * .150, -.018], [.655, .069, .098, s * .150, -.024], [.650, .066, .094, s * .150, -.024], [.70, .046, .060, s * .150, -.012]], 22, tayW(s), (u, v, q2) => (q2[1] < .682 ? M1 : q2[1] < .690 ? VANG : NEN2), { min: 3, f: (a, v) => 1 + .05 * Math.sin(a * 3 + v * 5) * em(.2, .7, v) }); });
       giao(M1, .17); giao(tronMau(NEN2, '#ffffff', .6), .055); dai(.812, .722, M2, 1.27); dai(.776, .756, VANG, 1.30); g.mat(3, 12, false, (u, v) => [.030 + (u - .5) * .026 + .008 * Math.sin(v * 4), .750 - .36 * v, zT(.75) + .030 + .026 * v + .006 * Math.sin(v * 7)], (x, y) => { const h = .5 * em(.74, .40, y); return [[B.hong, 1 - h], [B.vay, h]]; }, (u, v) => (v > .94 ? VANG : M1));
@@ -365,7 +368,7 @@
     mat3.castShadow = !lon;
     const luoi = goc.children.filter((m) => m.isSkinnedMesh).map((m) => ({ m, gan: m.geometry, xa: m.geometry.userData.xa }));
     goc.scale.setScalar(ti); goc.rotation.order = 'YXZ';
-    return new Nguoi(goc, xs, tx2, { ti, luoi, chopMi: mat2.chop, nm: mat2, treo: Object.keys(treo.diem), treoDau, rieng, hat: o.hat || 1, cam, lon, cao: 1.34 * ti * (lon ? 1.03 : 1.06), bu: HH * (CH - .84), nu, dai: lon ? k.duoi === 'aodai' : /^aodai/.test(L.ao) });
+    return new Nguoi(goc, xs, tx2, { ti, tl: xs[0].position.y / XUONG[0][3], /* chân dài bằng mấy phần cỡ chuẩn (học sinh .96) */ luoi, chopMi: mat2.chop, nm: mat2, treo: Object.keys(treo.diem), treoDau, rieng, hat: o.hat || 1, cam, lon, cao: 1.34 * ti * (lon ? 1.03 : 1.06), bu: HH * (CH - .84), nu, dai: lon ? k.duoi === 'aodai' : /^aodai/.test(L.ao) });
   }
 
   // ── Cử động: mọi dáng tính bằng góc khớp, đổi dáng thì trôi mềm sang dáng mới ──
@@ -390,6 +393,25 @@
     thap: { hong: [[.12, -.25, 0], [.22, .10, 0], [.05, .2, 0]], nguc: [[.16, -.2, 0], [.14, .1, 0], [-.05, .15, 0]], dui1: [[-.35, 0, 0], [-.55, 0, 0], [-.2, 0, 0]], goi1: [[.4, 0, 0], [.6, 0, 0], [.3, 0, 0]], vaiP: [[.55, 0, -.30], [-.62, 0, -.14], [-2.2, 0, .22]], khuyuP: [[-.35, 0, 0], [-.05, 0, 0], [-.55, 0, 0]], y: [-.05, -.09, 0] },
     lao: { hong: [[.35, 0, 0], [1.02, 0, 0], [1.10, 0, 0]], nguc: [[.10, 0, 0], [.18, 0, 0], [.20, 0, 0]], dau: [[-.3, 0, 0], [-.75, 0, 0], [-.6, 0, 0]], vaiP: [[-1.2, 0, -.2], [-2.35, 0, -.05], [-2.2, 0, .1]], khuyuP: [[-.7, 0, 0], [-.04, 0, 0], [-.3, 0, 0]], vaiT: [[-.9, 0, .4], [-1.6, 0, .5], [-1.9, 0, .3]], dui1: [[-.6, 0, 0], [-1.35, 0, .1], [-1.5, 0, .1]], goi1: [[.7, 0, 0], [1.5, 0, 0], [1.7, 0, 0]], dui2: [[.2, 0, 0], [.35, 0, 0], [.2, 0, 0]], goi2: [[.4, 0, 0], [.25, 0, 0], [.5, 0, 0]], y: [-.10, -.36, -.38] },
   };
+  /* ── Dáng đi (01/2027) ── Chu kỳ bước của người thật: gót chạm trước, cả bàn chân đứng yên trên sàn, nhấc gót, đẩy mũi, đưa chân qua sát đất.
+     Vẽ đường đi của mắt cá trước rồi mới tính ngược góc háng và gối, nên bàn chân đang chống không trượt trên mặt sân. */
+  const DUI = .29, CANG = .293, HANG = .645, CO_CHAN = .062, GOT = .048, UC = .080;
+  /** Mắt cá khi bàn chân nghiêng góc g quanh gót (g < 0) hoặc quanh ức bàn chân (g > 0); n: chỗ mắt cá nếu đặt phẳng. → ghi vào o: [trước sau, cao, góc bàn chân] */
+  function datChan(o, n, g) { const s = Math.sin(g), k = Math.cos(g), d = g > 0 ? UC : -GOT; o[0] = n + d - d * k + CO_CHAN * s; o[1] = CO_CHAN * k + d * s; o[2] = g; }
+  const _m0 = [0, 0, 0], _m1 = [0, 0, 0];
+  /** u: 0..1 tính từ lúc gót chạm đất, L: một chu kỳ đi được bao xa, c: 0 đi, 1 chạy. */
+  function quyDao(o, u, L, c) {
+    const D = .62 - .26 * c, s0 = D * (.40 - .05 * c), gm = -.34 * (1 - .85 * c), gd = 1.02;
+    if (u < D) { const w = u / D, a = Math.max(0, 1 - w / .17), b = Math.max(0, (w - .54) / .46); datChan(o, L * (s0 - u), a > 0 ? gm * a * a : gd * Math.pow(b, 1.9)); return; }
+    datChan(_m0, L * (s0 - D), gd); datChan(_m1, L * s0, gm);
+    const w = (u - D) / (1 - D), w2 = w * w, w3 = w2 * w, v1 = -L * (1 - D), v0 = v1 * .15;
+    o[0] = _m0[0] * (2 * w3 - 3 * w2 + 1) + v0 * (w3 - 2 * w2 + w) + _m1[0] * (3 * w2 - 2 * w3) + v1 * (w3 - w2);
+    const e = w2 * (3 - 2 * w); o[1] = _m0[1] * (1 - e) + _m1[1] * e + (.010 + .19 * c) * Math.sin(Math.PI * Math.pow(w, .72)) + .034 * Math.pow(Math.sin(Math.PI * Math.min(1, w * 1.08)), 1.3); /* mũi giày qua sát đất mà không quẹt */
+    const h = em(0, .66, w); o[2] = gd * (1 - h) + gm * em(.45, .96, w) + .22 * Math.sin(Math.PI * Math.min(1, w * 2.4)) * (1 - w);
+  }
+  const _q = [0, 0, 0];
+  /** Hông phải hạ bao nhiêu để hai chân vừa tới đất. */
+  const haHong = (L, c) => { let m = 0; const T2 = (DUI + CANG) * .994, D = .62 - .26 * c; for (const u of [0, .03, D * .9, D - .02]) { quyDao(_q, u, L, c); const z = Math.min(Math.abs(_q[0]), T2 * .9); m = Math.max(m, HANG - _q[1] - Math.sqrt(T2 * T2 - z * z)); } return m; };
   function Nguoi(goc, xs, tex, o) { Object.assign(this, o); this.goc = goc; this.xs = xs; this.tex = tex; this.tu = 'dung'; this.ph = 0; this.v = 0; this.t = o.hat * 1.7; this.gocQuay = 0; this.muon = 0; this.r = new Float32Array(N * 3); this.vr = new Float32Array(N * 3); this.y = 0; this.xx = 0; this.lan = 0; this.liec = .4 + (o.hat % 5) * .5; this.nd = [.02, 0]; this.buocX = 0; this.chop = 1 + o.hat % 4; this.lam = null; this.doc = false; this.lx = new Float32Array(32); this.net2 = [0, .3, 0, 0, 0, 0]; this.toi = [0, 0, 0]; }
   Nguoi.prototype = {
     /** Một động tác ngắn chồng lên dáng đang có: 'vay' (vẫy tay), 'da' (đá cầu), 'noi' (nói chuyện), 'quet'. */
@@ -421,13 +443,18 @@
         const kx = this.lam ? 0 : em(.30, .75, Math.abs(lech)); if (kx > 0) { this.buocX += dt * 10; const s = Math.sin(this.buocX), c1 = Math.max(0, s) * kx, c2 = Math.max(0, -s) * kx; R('dui1', -.30 * c1); R('goi1', .58 * c1); R('ban1', -.12 * c1); R('dui2', -.30 * c2); R('goi2', .58 * c2); R('ban2', -.12 * c2); y -= .010 * kx; } else this.buocX = 0;
         { const lu = Math.sin(t * .61 + this.hat * 2) * .012; const xt = this.lon ? .125 : .165; R('vaiT', .06 + tho * .012 + lu, -.10, xt + l * .02 * m); R('vaiP', .06 + tho * .012 - lu, .10, -xt + l * .02 * m); R('khuyuT', -.30 - (l > 0 ? .06 : 0) * m); R('khuyuP', -.30 - (l < 0 ? .06 : 0) * m); } /* tay thả lỏng: khuỷu hơi gập, cánh tay hơi xa thân, lòng bàn tay quay vào đùi */
       } else if (this.tu === 'di') {
-        const v = this.v, c = em(2.4, 5.2, v), b = .40 + .30 * c, p = this.ph, sn = Math.sin(p), co = Math.cos(p), k = Math.min(1, v / .9);
+        const v = this.v, c = em(2.4, 5.2, v), b = .40 + .30 * c, p = this.ph, nuD = this.nu ? 1 : 0, L = this.sai(c) / this.tl, sn = Math.sin(p), co = Math.cos(p), k = Math.min(1, v / .9);
         R('dui1', (-sn * b - .10 * c) * k, 0, this.lon || this.dai ? 0 : .035); R('dui2', (sn * b - .10 * c) * k, 0, this.lon || this.dai ? 0 : -.035);
         R('goi1', (.12 + (.62 + .75 * c) * Math.max(0, co * .85 - sn * .25) ** 1.2) * k); R('goi2', (.12 + (.62 + .75 * c) * Math.max(0, -co * .85 + sn * .25) ** 1.2) * k);
         R('ban1', (.10 * sn - .18 * Math.max(0, co)) * k); R('ban2', (-.10 * sn - .18 * Math.max(0, -co)) * k);
-        R('vaiT', sn * (.42 + .28 * c) * k, 0, .09); R('vaiP', -sn * (.42 + .28 * c) * k, 0, -.09); R('khuyuT', -(.22 + 1.05 * c + .16 * Math.max(0, -sn)) * k); R('khuyuP', -(.22 + 1.05 * c + .16 * Math.max(0, sn)) * k);
-        R('hong', .03 + .05 * c, sn * .10 * k, co * .030 * k); R('nguc', .05 + .10 * c, -sn * .17 * k, -co * .035 * k); R('dau', -.05 - .10 * c, sn * .06 * k, 0);
-        y = ((1 - Math.cos(p * 2)) * .5 - .5) * (this.lon ? .018 + .030 * c : .026 + .032 * c) * k - .010 * k;
+        /* tay đánh ngược chân, chậm sau hông một nhịp; tay ra trước thì khuỷu gập thêm và hơi khép vào thân */
+        const sa = Math.sin(p - .22), t1 = Math.max(0, -Math.sin(p - .55)), t2 = Math.max(0, Math.sin(p - .55)), ta = .36 + .30 * c;
+        R('vaiT', (sa * ta - .04) * k, 0, .10 - .07 * t1); R('vaiP', (-sa * ta - .04) * k, 0, -.10 + .07 * t2); R('khuyuT', -(.20 + 1.05 * c + .34 * t1 * (1 - c * .5)) * k); R('khuyuP', -(.20 + 1.05 * c + .34 * t2 * (1 - c * .5)) * k);
+        /* hông đưa theo chân bước và nghiêng về chân trụ, vai xoay ngược lại, đầu giữ thẳng nhìn trước */
+        const xo = -(.13 + .05 * nuD) * sn * k, ng = (.040 + .028 * nuD) * Math.sin(p - 1.13) * k, vai = (.09 + .06 * c) * sn * k;
+        R('hong', .02 + .08 * c, xo, ng); R('nguc', .025 + .11 * c, vai - xo, -ng * 1.3); R('dau', -.03 - .13 * c - .014 * Math.cos(p * 2) * k, -vai * .85, ng * .25);
+        { const u = p / (Math.PI * 2) - .25, D = .62 - .26 * c, h = haHong(L, c); x = .015 * (1 - c * .6) * Math.sin(p - 1.89) * k;
+          y = -(.004 + h * (.57 + .43 * Math.cos((u - .05) * Math.PI * 4))) * (1 - c) - (.030 + h * .5 + .032 * Math.cos((u - D / 2) * Math.PI * 4)) * c; y *= this.tl; }
       } else if (this.tu === 'ngoi') { // ngồi trên thành bồn cây, ghế nhựa
         y = -((this.ngoi || .30) + (this.bu || 0)); /* chân dài hơn dáng chibi cũ: hạ hông thêm để vẫn ngồi đúng mặt ghế */ R('hong', -.04); R('dui1', -1.48, -.10, 0); R('dui2', -1.48, .10, 0); R('goi1', 1.42); R('goi2', 1.36); R('nguc', .16 + tho * .012); R('dau', this.doc ? .34 : .03 + nd[0], this.doc ? 0 : nd[1] * .85);
         if (this.doc) { R('vaiT', -.62, 0, -.10); R('vaiP', -.62, 0, .10); R('khuyuT', -1.10, 0, -.30); R('khuyuP', -1.10, 0, .30); } else if (this.go) { const g = Math.max(0, Math.sin(t * .7 + this.hat)) * .05; R('vaiT', -.58, 0, .02); R('vaiP', -.58, 0, -.02); R('khuyuT', -.98 + Math.sin(t * 9) * g, 0, -.10); R('khuyuP', -.98 + Math.sin(t * 8 + 1) * g, 0, .10); } else { R('vaiT', -.42, 0, .04); R('vaiP', -.42, 0, -.04); R('khuyuT', -.72); R('khuyuP', -.72); }
@@ -475,17 +502,41 @@
       }
       if (this.cam && !this.doc && (!L || L.kieu !== 'quet') && this.tu !== 'xom') { const i = B.khuyuT * 3; if (CAM_NHE[this.cam]) { if (this.cam === 'bh') a[i] -= .15; else if (this.tu !== 'di') { a[i] -= .30; } } else if (this.cam === 'choi') { R('vaiT', -.34, 0, -.04); R('khuyuT', -.25); } else if (this.tu !== 'ngoi') { a[i] -= .95; R('vaiT', -.10); } else a[i] -= .35; }
       // trôi mềm
+      if (!/^(ngoi|xom|thu|keo)$/.test(this.tu)) y -= XUONG[0][3] * (1 - this.tl); /* chân học sinh ngắn hơn cỡ chuẩn: hạ hông theo, bàn chân chạm đất chứ không lơ lửng */
       // lò xo tắt dần (không nảy): khớp tăng tốc rồi hãm êm khi đổi dáng, không giật ở đầu động tác như cách đuổi theo đơn thuần
       const w = this.lam && VOT[this.lam.kieu] ? 72 : this.lam && DB[this.lam.kieu] ? 38 : this.tu === 'rieng' ? (this.nhanh || 14) * 1.8 : this.tu === 'di' ? 34 : 15, r = this.r, vr = this.vr;
       if (!this.moi) { r.set(a); vr.fill(0); this.moi = true; this.yy = y; this.xx = x; }
       else if (dt > 0) { const deu = (this.lam && VOT[this.lam.kieu]) || this.tu === 'rieng'; for (let b = 0; b < N; b++) EB[b] = deu ? w : w * MEM[b]; for (let i = 0; i < a.length; i++) { const w = EB[(i / 3) | 0], e = Math.exp(-w * dt), d = r[i] - a[i], v = vr[i], j = (v + w * d) * dt; r[i] = a[i] + (d + j) * e; vr[i] = (v - w * j) * e; } }
       if (this.giay && this.lam && DB[this.lam.kieu]) { r.set(a); vr.fill(0); this.yy = y; this.xx = x; } /* kiểu phim giấy: tư thế nhảy nấc, không trôi mềm qua lò xo */
       else { const m = 1 - Math.exp(-dt * w * .6); this.yy += (y - this.yy) * m; this.xx += (x - this.xx) * m; }
+      this.buocDat(dt, y, x);
       for (let i = 0; i < N; i++) this.xs[i].rotation.set(this.r[i * 3], this.r[i * 3 + 1], this.r[i * 3 + 2]);
       this.xs[0].position.y = XUONG[0][3] + this.yy; this.xs[0].position.x = this.xx;
       let d = this.muon - this.gocQuay; d = Math.atan2(Math.sin(d), Math.cos(d)); this.gocQuay += d * (1 - Math.exp(-dt * 9)); this.goc.rotation.y = this.gocQuay;
       this.chop -= dt; { const c = this.chop, k0 = c > 0 ? 0 : c > -.075 ? -c / .075 : c > -.135 ? 1 : c > -.30 ? 1 - (-.135 - c) / .165 : 0, k = k0 * k0 * (3 - 2 * k0); if (c < -.30) { const h = (t * 7.3 + this.hat) % 3.6; this.chop = h < .6 && !this.kep ? .10 : 1.8 + h; this.kep = this.chop < 1; } this.mi = k; } // mí hạ nhanh, nghỉ, mở chậm; đôi khi chớp hai cái liền
       this.netMat(dt); this.loXo(dt);
+    },
+    /** Một chu kỳ bước (2π của ph) đi được bao xa: đo từ quãng đường thật để chân khớp với sàn, mỗi nơi gọi có nhịp riêng; đứng tại chỗ thì lấy cỡ thường. */
+    sai(c) {
+      const P = this.goc.position, dp = this.ph - this.phC, d = Math.hypot(P.x - this.pX, P.z - this.pZ), n = this.goc.scale.x || 1; this.phC = this.ph; this.pX = P.x; this.pZ = P.z;
+      if (!this.Lb) this.Lb = (1.05 + .55 * c) / n;
+      if (dp > .004 && dp < 2 && d > .001 && d < .8) this.Lb += (Math.max(.55, Math.min(2.3, d / dp * Math.PI * 2 / n)) - this.Lb) * .25;
+      return this.Lb;
+    },
+    /** Sau lò xo: khoá bàn chân vào chỗ đã đặt, tính ngược góc háng, gối, cổ chân từ vị trí hông thật. Vào nhịp đi trong khoảng 1/5 giây. */
+    buocDat(dt, y, x) {
+      /* hông xoay kéo cả chân sang ngang: bù lại trong 'ngang' để bàn chân đi thẳng */
+      const L = this.lam, tuDo = this.tu !== 'di' || (L && (DB[L.kieu] || VOT[L.kieu] || /^(da|mung|so|trung|nem)$/.test(L.kieu)));
+      this.kd = dt > 0 ? Math.max(0, Math.min(1, (this.kd || 0) + (tuDo ? -dt / .12 : dt / .18))) : this.kd || 0;
+      if (tuDo || !this.kd || !this.Lb) return;
+      const r = this.r, vr = this.vr, k = this.kd * this.kd * (3 - 2 * this.kd), c = em(2.4, 5.2, this.v), h = B.hong * 3, T2 = DUI + CANG; this.yy += (y - this.yy) * k; this.xx += (x - this.xx) * k;
+      for (let i = 0; i < 2; i++) {
+        const s = i ? -1 : 1, D = (i ? B.dui2 : B.dui1) * 3, u0 = this.ph / (Math.PI * 2) - .25 + i * .5, u = u0 - Math.floor(u0); quyDao(_q, u, this.Lb / this.tl, c);
+        const hz = -s * .056 * Math.sin(r[h + 1]), hy = (XUONG[0][3] + this.yy) / this.tl - .015 + s * .056 * Math.sin(r[h + 2]), z = _q[0] - hz, cao = hy - _q[1], d = Math.min(T2 * .9985, Math.hypot(z, cao)), g = Math.atan2(-z, cao);
+        const cb = Math.max(-1, Math.min(1, (d * d - DUI * DUI - CANG * CANG) / (2 * DUI * CANG))), be = Math.acos(cb), al = g - Math.atan2(CANG * Math.sin(be), DUI + CANG * cb);
+        const ngang = (s * (this.nu ? .036 : .046) - s * .056 - this.xx / this.tl - Math.sin(r[h + 1]) * z + CANG * Math.sin(be) * Math.sin(s * .06 - r[h + 1])) / d, dat = (j, v) => { r[j] += (v - r[j]) * k; vr[j] *= 1 - k; };
+        const du = al + .0138, go = be - .0684; dat(D, du - r[h]); dat(D + 1, -r[h + 1] + s * .06); dat(D + 2, ngang - r[h + 2]); dat(D + 3, go); dat(D + 6, _q[2] - du - go); dat(D + 8, -ngang);
+      }
     },
     /** Nét mặt: vui, há miệng, mắt cười, nhướn mày theo động tác; mắt liếc trước, đầu quay theo sau. */
     netMat(dt) {

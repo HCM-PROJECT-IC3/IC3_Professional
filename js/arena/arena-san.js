@@ -1111,7 +1111,10 @@
         if (v > 150 && Math.floor(me.ph / nua) > nhip0) bui(me.x - me.huong * 10, me.y + 1);
         const bien = dung ? 0 : Math.min(1.4, v / VMAX), sw = Math.sin(me.ph);
         me.em.style.setProperty('--w', (sw * 26 * Math.min(bien, 1.25)).toFixed(2) + 'deg');
-        me.em.style.setProperty('--b', (-Math.abs(sw) * 3.2 * bien).toFixed(2) + 'px');
+        const cs = Math.cos(me.ph), nhac = (v) => (1 - .15 * Math.max(0, v) * Math.min(bien, 1)).toFixed(3);
+        me.em.style.setProperty('--wt', (((v) => (v > 0 ? v * .42 : v))(Math.sin(me.ph - .35)) * 24 * Math.min(bien, 1.25)).toFixed(2) + 'deg'); /* đánh vào trong ít hơn ra ngoài: hai tay không chụm trước bụng */ me.em.style.setProperty('--cl', nhac(-cs)); me.em.style.setProperty('--cr', nhac(cs));
+        /* người cao nhất lúc hai chân qua nhau, thấp nhất lúc hai chân dang rộng: như người thật */
+        me.em.style.setProperty('--b', ((Math.abs(sw) * 1.2 - cs * cs * 2.6) * bien).toFixed(2) + 'px');
         // nghiêng người về phía trước theo tốc độ (chạy nghiêng nhiều hơn), về thẳng mềm khi dừng
         const ng = dung ? 0 : Math.min(9, Math.abs(me.vx) / VMAX * 5 + (chayNhanh ? 2.5 : 0));
         me.nghieng += (ng - me.nghieng) * Math.min(1, dt * 12);
