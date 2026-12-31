@@ -31,6 +31,7 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 - Tóc chải ngược (đuôi ngựa, Kiếm khách, Tiên nữ) mượt, gom về chỗ buộc, không còn gồ thành múi; chân tóc gọn, nhọn giữa trán.
 - Da phần khuất nắng ngả hồng, không còn cam đục. Mắt có đốm sáng to hơn, đáy tròng hứng sáng, mi trên đậm hơn; lông mày theo màu tóc. Vải có nếp gấp, áo trắng thấy khối.
 - Điện thoại: khi nút trên đầu em đang hiện thì cất các nhãn khác quanh đó, nút Vào hàng rồng rắn nằm ở góc trên bên phải; nhãn không còn đè nhau che mất em.
+- Áo dài trắng thêu sen hồng, áo dài Tết thêu mai vàng dọc tà; yukata có hoa anh đào và đai vàng rõ nét; áo trượt ván liền sọc ngực.
 - Bạn trong sân và khán giả các trò chơi có người để tóc mới: Thư mặc áo giao lĩnh, Khoa để tóc Kiếm khách, Thảo để tóc Tiên nữ.
 - Mặt học sinh thon hơn, mắt và tròng mắt to, mày gọn, mũi và miệng nhỏ; da sáng hơn. Phần này thay cho mặt theo số đo người thật ở mục dưới. Thầy cô giữ nét người lớn, tóc mới.
 - Bản tranh cho máy yếu, ảnh trang chủ và ảnh nền trận đổi theo.
