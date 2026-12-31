@@ -340,6 +340,8 @@ button.sn-than:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .sn-viec.is-co { background: #ffd96b; font-size: 19px; } .sn-viec:active { transform: translateY(4px); box-shadow: 0 1px 0 #33404d; } .sn-viec:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .sn-tay-meo { flex: 0 1 8.5rem; margin: 0 0 14px; padding: .4rem .6rem; border: 2px solid #33404d; border-radius: 6px; background: #fffcf5; color: #2b2118; font: 500 14px/1.35 Inter, system-ui, sans-serif; text-align: center; }
 .sn.co-tay:not(.is-ban) .sn-vaohang { bottom: 146px; }
+@media (max-width: 600px) { .sn.co-tay:not(.is-ban) .sn-vaohang { top: 118px; right: 8px; bottom: auto; left: auto; transform: none; } } /* điện thoại đứng: nút ở góc trên phải, không che người */
+.sn.mot-loi:not(.is-ban) :is(.sn-cho .sn-nhan, .sn-hoi) { opacity: 0; visibility: hidden; } /* nút trên đầu em đang hiện: cất nhãn chỗ khác */
 @media (max-width: 760px) { /* trong phòng: thẻ phòng lên đầu khung, chừa đáy khung cho phím ảo */
   .sn.co-tay .sn-dangphong { inset: .5rem .5rem auto .5rem; } .sn.co-tay .sn-dangphong-the { padding: .5rem .7rem .6rem; }
 }
