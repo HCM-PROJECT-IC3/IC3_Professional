@@ -46,7 +46,7 @@
     : d.replace(/(fill|stroke)="(#[0-9a-f]{6}|#[0-9a-f]{3})"/gi, (m, t, h) => `${t}="${tron(dai(h), mau, a)}"`))).join('');
   const gon = (v) => v.replace(/<!--\/?s-->/g, '');
   /** Ánh sáng của buổi phủ lên một lớp tranh; dem = độ tối ban đêm. */
-  const anhSang = (v, dem) => (DEM() ? doiMau(v, '#0f1c38', dem) : XAM() ? doiMau(v, '#7f929c', .2) : CANH.buoi === 'chieu' ? doiMau(v, '#e8963e', .1) : v);
+  const anhSang = (v, dem) => (DEM() ? doiMau(v, '#0d1c4a', dem) : XAM() ? doiMau(v, '#7f929c', .2) : CANH.buoi === 'chieu' ? doiMau(v, '#e8963e', .1) : v);
   /** Viền: gần thì nâu rõ, xa thì nhạt và mảnh. */
   const vien = (v, mau, he) => v.replace(/stroke="#3a2a1e" stroke-width="([\d.]+)"/g, (m, w) => `stroke="${mau}" stroke-width="${so(w * he)}"`);
 
@@ -114,15 +114,17 @@
   /** Mặt sân lát theo phối cảnh, điểm tụ (vx, vy): ô xi măng sậm nhạt khác nhau. tu..den: khoảng bỏ trống (lòng đường). */
   function lat(vx, vy, y0, nen, dam, nhat, khe, h, tu, den) {
     const q = ngau(h), ys = [0, .06, .14, .25, .4, .6, .8, 1.050].map((t) => y0 + (430 - y0) * t), X = (xb, y) => so(vx + (xb - vx) * (y - vy) / (430 - vy));
-    let a = '', b = '', doc = '';
+    let a = '', b = '', doc = '', bac = '', gan = '';
+    const nhin = (c, j) => (j < 3 ? tron(c, MAU_TROI(), .3 - j * .1) : tron(c, DEM() ? '#1c2a55' : '#5b4a3c', (j - 3) * (DEM() ? .13 : .075))); /* xa nhạt, gần đậm */
+    for (let j = 0; j < ys.length - 1; j++) bac += R(-60, so(ys[j]), 1400, so(ys[j + 1] - ys[j]) + 1, nhin(nen, j), 0);
     for (let j = 0; j < ys.length - 1; j++) for (let k = -14; k < 24; k++) {
       const x0 = k * 92 + (j % 2) * 46, y1 = so(ys[j]), y2 = so(ys[j + 1]), u = q();
       if (tu != null && x0 + 92 > tu && x0 < den) continue;
-      doc += `M${X(x0, y1)} ${y1}L${X(x0, y2)} ${y2}`;
+      doc += `M${X(x0, y1)} ${y1}L${X(x0, y2)} ${y2}`; if (j > 3) gan += `M${X(x0, y1)} ${y1}L${X(x0, y2)} ${y2}`;
       const o1 = `M${X(x0, y1)} ${y1}H${X(x0 + 92, y1)}L${X(x0 + 92, y2)} ${y2}H${X(x0, y2)}z`;
       if (u < .16) a += o1; else if (u > .86) b += o1;
     }
-    return R(-60, y0, 1400, 440 - y0, nen, 0) + f(a, dam) + f(b, nhat) + l(ys.slice(1, -1).map((y) => `M-60 ${so(y)}h1400`).join('') + doc, .9, khe);
+    return bac + mo_(f(a, dam), .55) + mo_(f(b, nhat), .55) + l(gan, 1.9, tron(khe, '#5b4a3c', .25)) + l(ys.slice(1, -1).map((y) => `M-60 ${so(y)}h1400`).join('') + doc, .9, khe);
   }
   /** Bậc hè: mặt trên, mặt đứng tối hơn, bóng hắt xuống sân. */
   const he = (x1, x2, y, sau, cao, tren, dung) => f(`M${x1} ${y - sau}H${x2}l${sau * 1.4} ${sau}H${x1 - sau * 1.4}z`, tren) + R(x1 - sau * 1.4, y, x2 - x1 + sau * 2.8, cao, dung, 1.4) + mo_(f(`M${x1 - sau * 1.4} ${y + cao}h${x2 - x1 + sau * 2.8}l-10 9H${x1 - sau * 1.4 + 10}z`, BONG), .16);
@@ -130,6 +132,26 @@
   const cot = (x, y, h) => R(x + 3, y, 6, h, '#3d4247', 1.1); /* 12/2026 trường hiện đại: cột thép mảnh */
   /** Mái bằng mỏng: tấm trắng, viền mép xám đậm, trần hiên ốp gỗ có nan và đèn âm trần. y: mép dưới tấm mái. */
   const maiBang = (x1, x2, y) => R(x1, y - 14, x2 - x1, 14, '#f7f5f0', 1.6) + R(x1, y - 16, x2 - x1, 4, '#3d4247', 0) + R(x1 + 6, y, x2 - x1 - 12, 8, '#b98552', 1.2) + l(N(Math.floor((x2 - x1 - 12) / 9), (k) => `M${x1 + 10 + k * 9} ${y}v8`), .7, '#8f6440') + N(Math.floor((x2 - x1) / 120), (k) => R(x1 + 56 + k * 120, y + 7, 10, 2.5, DEM() ? '#fff3d6' : '#f2efe6', 0));
+  /** Mặt trên của mái bằng (tầm mắt cao hơn mái nên thấy được), gờ sau, bồn nước, cục nóng máy lạnh: dãy nhà thành khối, không còn là tấm bìa. */
+  const matMai = (x1, x2, y) => f(`M${x1 + 26} ${y - 11}H${x2 - 26}L${x2} ${y}H${x1}z`, '#d5d8d6') + R(x1 + 26, y - 14, x2 - x1 - 52, 4, '#b9bec0', 0) + mo_(f(`M${x1 + 26} ${y - 10}H${x2 - 26}l5 4H${x1 + 20}z`, BONG), .16)
+    + [150, 420, 850, 1160].map((x) => R(x, y - 20, 26, 15, '#c4cacd', .9) + R(x + 26, y - 20, 7, 15, '#8e979c', 0) + l(`M${x + 4} ${y - 16}h18M${x + 4} ${y - 12}h18`, .8, '#8e979c')).join('');
+  /** Lối đi lát đá giữa sân, hai mép chụm về cổng: đường dẫn mắt vào sâu. (640, 110) là điểm tụ của cả sân. */
+  const TU_X = 640, TU_Y = 110, px = (xb, y) => so(TU_X + (xb - TU_X) * (y - TU_Y) / (430 - TU_Y));
+  function loiDi(y0, r) {
+    const dai_ = (a, b, y1, y2) => `M${px(a, y1)} ${y1}H${px(b, y1)}L${px(b, y2)} ${y2}H${px(a, y2)}z`, ys = [y0, 281, 290, 301, 315, 333, 356, 386, 440];
+    return ys.slice(0, -1).map((y, j) => f(dai_(TU_X - r, TU_X + r, y, ys[j + 1]), tron(j % 2 ? '#efe6d5' : '#e4d9c4', j < 3 ? MAU_TROI() : DEM() ? '#3f4a63' : '#5b4a3c', j < 3 ? .24 - j * .08 : (j - 3) * .06))).join('')
+      + f(dai_(TU_X - r - 13, TU_X - r, y0, 440) + dai_(TU_X + r, TU_X + r + 13, y0, 440), '#94735a') + l([-.5, 0, .5].map((k) => `M${px(TU_X + r * k, y0)} ${y0}L${px(TU_X + r * k, 440)} 440`).join(''), 1, '#b5a58c');
+  }
+  /** Khối nhà nhiều tầng phía sau: mặt trước và mặt bên chạy về điểm tụ, tầng tầng cửa kính; đêm có vài phòng sáng đèn. ben: 1 thấy mặt phải, -1 thấy mặt trái. */
+  function khoiLop(x1, x2, top, n, ben, h) {
+    const q = ngau(h), K = .8, xm = ben > 0 ? x2 : x1, xs = so(TU_X + (xm - TU_X) * K), ys = (y) => so(TU_Y + (y - TU_Y) * K), cao = (128 - top) / n, o = (x2 - x1) / Math.round((x2 - x1) / 24);
+    let v = f(`M${x1} ${top}H${x2}V130H${x1}z`, '#f1f0ea') + f(`M${xm} ${top}L${xs} ${ys(top)}V130H${xm}z`, '#a9b0b1'), den = '', kinh = '', kb = '';
+    for (let k = 0; k < n; k++) { const y = top + k * cao + 6, c = cao - 11;
+      kb += `M${so(xm + (xs - xm) * .18)} ${so(y + (ys(y) - y) * .18)}L${so(xm + (xs - xm) * .86)} ${so(y + (ys(y) - y) * .86)}V${so(y + c + (ys(y + c) - y - c) * .86)}L${so(xm + (xs - xm) * .18)} ${so(y + c + (ys(y + c) - y - c) * .18)}z`;
+      for (let x = x1 + 4; x < x2 - o + 6; x += o) { const d = `M${so(x)} ${so(y)}h${so(o - 5)}v${so(c)}h${so(5 - o)}z`; if (DEM() && q() < .42) den += d; else kinh += d; } }
+    v += f(kinh, '#7f9fae') + f(kb, '#6f8894') + f(Array.from({ length: n }, (_, k) => `M${x1 - 3} ${so(top + k * cao + cao - 5)}H${x2 + 3}v3H${x1 - 3}z`).join(''), '#c3c3bb') + f(`M${x1 - 6} ${top - 5}H${x2 + 6}v5H${x1 - 6}z`, '#5b646a') + f(`M${xm + ben * 6} ${top - 5}L${xs + ben * 2} ${so(ys(top - 5))}v4L${xm + ben * 6} ${top}z`, '#454d53');
+    return nhat_(v, DEM() ? .16 : .34) + (den ? sang(f(den, '#c9a35c')) : '');
+  }
   /** Lam gỗ đứng trên mảng tường trắng. */
   const lamGo = (x1, x2, y1, y2) => R(x1, y1, x2 - x1, y2 - y1, '#a8744a', 0) + N(Math.floor((x2 - x1) / 7), (k) => R(x1 + 1 + k * 7, y1, 4, y2 - y1, k % 3 ? '#c48d5a' : '#b47e4e', 0)) + l(`M${x1} ${y1}h${x2 - x1}M${x1} ${y2}h${x2 - x1}`, 1.1, '#5d3d26');
   const laco = (x, y, cao, s) => G(x, y, R(-2.500, -cao, 5, cao, '#b3bcc2', 1.4) + e(0, -cao - 3, 4, 3.600, '#d9b54a', 1.2) + `<g class="sn-co">${p(`M3-${cao - 4}q16-7 32 0t31-1l-1 43q-15 6-31 0t-31 1z`, '#da251d', 1.4) + f(`M35-${cao - 4}q8 3 15 2.600l-1 43q-7-.6-14-2.600z`, '#b91d17') + SAO(34, -cao + 25, 12)}</g>` + l(`M2.500-${cao - 2}V-14`, .7, '#e8ecee'), s);
@@ -157,6 +179,7 @@
       + nhat_([[40, 1], [116, 1.150], [420, 1], [520, 1.100], [830, 1.200], [900, 1], [1180, 1.100], [1262, 1.200]].map(([x, s], k) => tre(x, 138, s, 40 + k, '#5f8f4a', '#8c9a58')).join(''), .34)
       + nhat_(f('M176 120l30-20h58l28 20zM940 118l34-22h60l30 22z', '#a8583f') + R(184, 120, 100, 30, '#e8dcc0', 0) + R(950, 118, 106, 30, '#e8dcc0', 0), .36) // nhà ngói trong làng
       + nhat_(hangCau([[460, 150, 92], [484, 150, 108], [508, 150, 84], [860, 150, 98], [886, 150, 84]]), .22)
+      + khoiLop(150, 452, 38, 3, 1, 71) + khoiLop(838, 1172, 26, 3, -1, 77)
       + (CO_NANG() && CANH.buoi !== 'trua' ? DIEU(780, 44) : '')
       // sau trường, nhìn qua lối thông giữa hai dãy: vườn trường có bụi chuối, bể nước, tường rào
       + nhat_(R(540, 150, 200, 92, '#7fae6a', 0) + tre(580, 236, 1, 81, '#5f8f4a', '#8c9a58') + tre(700, 236, 1.100, 84, '#5f8f4a', '#8c9a58'), .24)
@@ -283,20 +306,20 @@
   const GOC = [[284, 296], [1046, 296]]; // gốc cây bàng, gốc cây phượng
   function san(mo) {
     const m = mo || {}, COTX = [14, 254, 488, 780, 1014, 1254], h = HUONG();
-    return f('M14 138H1266V262H14zM578 172V262H702V172z', '#f4f2ec').replace('/>', ' fill-rule="evenodd"/>') // lối thông là ô trống, nhìn ra vườn sau ở lớp xa
+    return nhat_(f('M14 138H1266V262H14zM578 172V262H702V172z', '#f4f2ec').replace('/>', ' fill-rule="evenodd"/>') // lối thông là ô trống, nhìn ra vườn sau ở lớp xa
       + f('M578 172l24 16v66l-24 8z', '#d9d6cf') + f('M702 172l-24 16v66l24 8z', '#e6e3dc') + f('M578 172h124l-24 16h-76z', '#b98552') + f('M578 262l24-8h76l24 8z', '#d8d5ce') + p('M578 262v-90h124v90', 'none', 1.8)
       + R(14, 250, 564, 12, '#4b5056', 0) + R(702, 250, 564, 12, '#4b5056', 0) + l('M14 250h564M702 250h564', 1.200, '#2b2f33')
       + [[14, 53], [209, 283], [439, 578], [702, 775], [969, 1043], [1199, 1266]].filter(([a, b]) => b - a > 14).map(([a, b]) => lamGo(a + 4, b - 4, 156, 250)).join('') /* lam gỗ ở mảng tường giữa các phòng */
       + mo_(f('M14 138H1266V158H14z', BONG), .22) + (CO_NANG() && CANH.buoi !== 'trua' ? mo_(f(COTX.map((x) => `M${x + 6} 158h${26 * h}v104h${-26 * h}z`).join(''), BONG), .1) : '')
-      + Object.keys(PHONG).map((id) => phong(id, m[id])).join('') + (BANG_SAN[CANH.dip] ? '' : DIEU5) // ngày lễ: băng rôn treo ở chỗ này
+      + Object.keys(PHONG).map((id) => phong(id, m[id])).join('') + (BANG_SAN[CANH.dip] ? '' : DIEU5), DEM() ? .06 : .13) // ngày lễ: băng rôn treo ở chỗ này
       // sân xi măng, hiên gạch tàu, bậc tam cấp
-      + lat(640, 110, 274, SAN, '#bfb097', '#d2c5af', '#b09f86', 21) + he(14, 1266, 262, 9, 12, '#eceae4', '#c9c6bf') + l(N(42, (k) => `M${18 + k * 30} 253l${so((k * 30 - 622) * .018)} 9`), .7, '#d2cfc8') + he(566, 714, 282, 8, 8, '#e2dfd8', '#bdb9b1')
+      + lat(640, 110, 274, SAN, '#bfb097', '#d2c5af', '#b09f86', 21) + loiDi(274, 104) + mo_(f('M-60 274H1340V' + (CO_NANG() ? 290 : 284) + 'H-60z', BONG), .16) + he(14, 1266, 262, 9, 12, '#eceae4', '#c9c6bf') + l(N(42, (k) => `M${18 + k * 30} 253l${so((k * 30 - 622) * .018)} 9`), .7, '#d2cfc8') + he(566, 714, 282, 8, 8, '#e2dfd8', '#bdb9b1')
       + [[394, 258], [405, 259], [420, 258], [431, 259]].map(([x, y], k) => dep(x, y, ['#3a78a8', '#c8573c', '#4a8a5c', '#6b5a8c'][k])).join('')
       + COTX.map((x) => cot(x, 138, 122)).join('')
       // mái bằng, cổng giữa dạng khung chữ nhật trên lối thông
-      + maiBang(-6, 1286, 140) + R(562, 92, 156, 34, '#fbfaf6', 1.6) + R(562, 92, 14, 170, '#fbfaf6', 1.6) + R(704, 92, 14, 170, '#fbfaf6', 1.6) + R(566, 150, 6, 96, '#b98552', 0) + R(708, 150, 6, 96, '#b98552', 0)
+      + matMai(-6, 1286, 125) + maiBang(-6, 1286, 140) + R(562, 92, 156, 34, '#fbfaf6', 1.6) + R(562, 92, 14, 170, '#fbfaf6', 1.6) + R(704, 92, 14, 170, '#fbfaf6', 1.6) + R(566, 150, 6, 96, '#b98552', 0) + R(708, 150, 6, 96, '#b98552', 0)
       + R(514, 140, 252, 26, '#b3342a', 1.6) + VIENTRONG(517, 143, 246, 20, '#f2c14f', 1) + chu(577, 158, 14, 'TIÊN HỌC LỄ', '#ffe28a', 800) + chu(703, 158, 14, 'HẬU HỌC VĂN', '#ffe28a', 800) // cột cờ đứng giữa hai vế
-      + (DEM() ? sang(Object.keys(PHONG).map((id) => { const x = PHONG[id].x; return mo_(f(`M${x - 88} 274h72l34 44H${x - 122}z`, '#ffd96b'), .16) + (m[id] ? mo_(f(`M${x + 12} 274h50l24 36H${x - 12}z`, '#ffd96b'), .14) : ''); }).join('')) : '') // đèn trong phòng hắt xuống sân
+      + (DEM() ? sang(Object.keys(PHONG).map((id) => { const x = PHONG[id].x; const v = (a, b, y) => `M${x + a} 274H${x + b}L${so(px(640 + (x + b - 640) * 1.95, y))} ${y}H${so(px(640 + (x + a - 640) * 1.95, y))}z`; return mo_(f(v(-96, -8, 352), '#ff9f3a'), .2) + mo_(f(v(-90, -14, 318), '#ffc864'), .34) + (m[id] ? mo_(f(`M${x + 12} 274h50l24 36H${x - 12}z`, '#ffd96b'), .14) : ''); }).join('')) : '') // đèn trong phòng hắt xuống sân
       + TRONG + PHONG_THAY + dipSan() + datMua(GOC.map((g) => g[0])) + bongCay(284, 296, 190, 51) + bongCay(1046, 296, 200, 61) + O_AN_QUAN(470, 404) + LO_CO(766, 372) + SAN_CAU(1014, 394) + SAN_RO(1188, 372) + GOC_DAY + GON(150, 360) + DUONG_CHAY
       + co(20, 278, 1.1) + co(492, 280, .8) + co(812, 280) + co(1258, 284, 1.2) + co(664, 352, .7) + co(90, 420, 1.300) + co(880, 426, 1.200)
       + BANGTIN + bong(640 + 10 * h, 309, 60, 6) + he(604, 676, 298, 6, 9, '#e6dfd2', '#b9ad99') + he(620, 660, 289, 5, 7, '#efe9de', '#c8bda9') + laco(640, 290, 206) + bangSan()
@@ -361,6 +384,11 @@
     const goc = (x, h, k) => l(`M${x} -6q${k * 44} 14 ${k * 96} 12M${x + k * 30} 2q${k * 22} 16 ${k * 34} 26`, 3.400, '#54402f') + f(rai(x + k * 20, 2, 62, 19, to ? 34 : 110, d, r, h) + rai(x + k * 78, 4, 46, 11, to ? 16 : 60, d, r, h + 2) + rai(x + k * 52, 18, 22, 9, to ? 9 : 34, d, r, h + 4), tron(c[0], '#1f2a1c', .34)) + f(rai(x + k * 30, -2, 56, 11, to ? 15 : 60, d * .9, r * .9, h + 6), c[0]);
     return goc(70, 5, 1) + goc(1210, 8, -1);
   }
+  /** Tiền cảnh sát mắt (12/2026): bụi lá sẫm ở mép dưới khung, trôi nhanh nhất. Thấp, chừa khoảng giữa để không che người và chỗ bấm. */
+  function truoc() {
+    const c = mauLa('phuong'), buiLa = (x, r, cao, h) => { const q = ngau(h), la = (n, d, w) => f(N(n, () => { const u = (q() - .5) * 2; return motLa(x + u * r, 442, -Math.PI / 2 + u * .75 + (q() - .5) * .5, (cao * (1 - u * u * .55)) * (.7 + q() * .45), w); }), '#000000'); return la(26, 0, 9).replace('#000000', tron(c[0], '#141f1c', .62)) + la(15, 0, 6.5).replace('#000000', tron(c[0], '#141f1c', .4)); };
+    return buiLa(120, 92, 62, 5) + buiLa(262, 48, 34, 9) + buiLa(1168, 96, 64, 12) + buiLa(1030, 46, 32, 15);
+  }
 
   // ── XÂY TRƯỜNG: 5 công trình em góp xu xây dần trên sân. Mỗi món vẽ quanh gốc (0, 0) = điểm chạm đất. ──
   const den1 = (x, toi) => G(x, 0, (toi ? sang(mo_(e(8, 4, 52, 10, '#ffd96b', 0), .28)) : '') + bong(0, 2, 10, 3) + R(-5, -8, 10, 8, '#4b555e', 1.3) + R(-2, -104, 4, 98, '#5b6670', 1.1) + l('M0-100q0-8 10-10', 2, '#5b6670') + p('M2-118h16l-3 10H5z', '#33424f', 1.300) + (toi ? sang(R(5, -108, 10, 8, '#ffd96b', 0)) : R(5, -108, 10, 8, '#f4ead2', 1)));
@@ -402,7 +430,7 @@
   const XA = { san: xaSan, cong: xaCong }, NEN = { san, cong };
   const veLop = veCanh((id, mo) => {
     const k = NEN[id] ? id : 'san';
-    return { xa: gon(anhSang(vien(XA[k](), '#8a7660', .5), .42)), nen: gon(anhSang(vien(NEN[k](mo), '#6a4f3a', .8), .5)), can: gon(anhSang(can(k), .5)) };
+    return { xa: gon(anhSang(vien(XA[k](), '#8a7660', .5), .42)), nen: gon(anhSang(vien(NEN[k](mo), '#6a4f3a', .8), .5)), can: gon(anhSang(can(k), .5)), truoc: k === 'san' ? gon(anhSang(truoc(), .45)) : '' };
   });
   // Nhớ 2 bộ lớp vẽ gần nhất (sân và cổng): vào lại sân, xây công trình, đổi nhiệm vụ thì khỏi vẽ lại hàng nghìn chiếc lá
   const nho = [];

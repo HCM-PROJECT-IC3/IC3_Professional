@@ -23,6 +23,16 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 31/12/2026 (lần 3): Sân trường ở chế độ Tranh vẽ có chiều sâu
+
+- Người trong sân to nhỏ theo đúng điểm tụ của nền gạch: đứng gần thì to, đứng xa thì nhỏ.
+- Phía sau có hai khối nhà nhiều tầng thấy cả mặt bên, buổi tối có phòng sáng đèn. Mái dãy phòng học có mặt trên và cục nóng máy lạnh.
+- Lối đi lát đá giữa sân chụm về cổng; gạch xa nhạt, gạch gần đậm.
+- Bụi lá sát mắt ở mép dưới tranh. Em đi thì bốn lớp trôi nhanh chậm khác nhau.
+- Trời nắng: bóng người nằm dài trên sân, sáng ngả phải, chiều ngả trái. Buổi tối: ánh đèn các phòng hắt thành vệt trên sân.
+- Đi lại trong Tranh vẽ mượt hơn nhiều: trên máy đang bận, mỗi khung hình từ khoảng 175 ms còn khoảng 20 ms.
+- Em đứng sát mép dưới thì thẻ tên không còn bị cắt.
+
 ## 31/12/2026 (lần 2): tóc và mặt nhân vật theo nét anime, tiên hiệp
 
 - Tóc dựng lại toàn bộ: lọn bản rộng cong mềm, có độ bồng, mái và lọn ôm má riêng từng kiểu, ngọn tóc đổi sắc nhẹ, có vòng sáng. Tóc dài chảy liền từ đỉnh đầu xuống ngọn và bay theo bước chân.
@@ -34,6 +44,7 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 - Áo dài trắng thêu sen hồng, áo dài Tết thêu mai vàng dọc tà; yukata có hoa anh đào và đai vàng rõ nét; áo trượt ván liền sọc ngực.
 - Thầy cô, cô bác: cổ áo sơ mi sáng đều, không còn xám một mảng; tạp dề cô căn-tin có yếm, dây eo, túi, mép gọn; cô chủ nhiệm mặc áo dài thêu sen, các cô đi giày vải thay giày thể thao.
 - Khăn quàng đỏ có đủ tam giác sau lưng, không còn lún vào áo. Trong toà nhà: khung giới thiệu phòng không đè lên hàng nút.
+- Toà nhà: cô căn tin đứng sau quầy, cô thủ thư ở bàn mượn sách; em lại gần thì các cô vẫy tay chào. Bảng giá căn tin không còn bị rèm che.
 - Bạn trong sân và khán giả các trò chơi có người để tóc mới: Thư mặc áo giao lĩnh, Khoa để tóc Kiếm khách, Thảo để tóc Tiên nữ.
 - Mặt học sinh thon hơn, mắt và tròng mắt to, mày gọn, mũi và miệng nhỏ; da sáng hơn. Phần này thay cho mặt theo số đo người thật ở mục dưới. Thầy cô giữ nét người lớn, tóc mới.
 - Bản tranh cho máy yếu, ảnh trang chủ và ảnh nền trận đổi theo.

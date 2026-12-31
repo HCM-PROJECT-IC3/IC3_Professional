@@ -25,6 +25,8 @@
 .sn-dat > .sn-nen { position: absolute; left: -20px; top: 0; width: 1320px; height: 430px; display: block; }
 /* Ba lớp gần xa (js may() đặt transform): trời và làng ở sau, cành lá sát mắt ở trước cùng; mở Bản đồ thì cất cành lá */
 .sn-lop { position: absolute; left: 0; top: 0; width: 1400px; height: 430px; display: block; transform-origin: 0 0; pointer-events: none; overflow: visible; }
+/* mỗi lớp tranh vẽ một lần rồi để card hình trượt: đi lại không phải vẽ lại hàng nghìn chiếc lá */
+.sn:not(.is-3d) :is(.sn-lop, .sn-dat, .sn-nen) { will-change: transform; }
 .sn-can { z-index: 2; transition: opacity .25s; } .sn.is-ban .sn-can { opacity: 0; }
 /* Nhân vật: chân đặt đúng điểm (left, top), xa thì nhỏ, gần thì to */
 .sn-nguoi { position: absolute; width: 72px; margin-left: -36px; transform: translateY(-100%) scale(var(--s)); transform-origin: 50% 100%; pointer-events: none; }
@@ -33,6 +35,9 @@
 .sn-nguoi::after { content: ''; position: absolute; left: 24%; right: 24%; bottom: 3px; height: 7px; border-radius: 50%; background: rgba(40, 30, 20, .22); pointer-events: none; }
 .sn-than { position: relative; transition: transform .18s ease-out; } .sn-than svg { width: 72px; height: 117px; margin-bottom: -5px; }
 .sn-ten { display: block; width: max-content; max-width: 130px; margin: 3px auto 0; padding: 0 6px; border-radius: 4px; background: rgba(31, 42, 55, .82); color: #fff; font: 600 13px/1.45 Inter, system-ui, sans-serif; text-align: center; }
+/* Trời nắng: bóng người nằm dài trên sân, sáng ngả phải, chiều ngả trái; hình phẳng, đứng yên, không tính lại mỗi khung hình */
+.sn-khung.is-nang:is(.is-sang, .is-chieu) .sn-nguoi::before { left: 46%; right: auto; bottom: -1px; width: 100px; height: 24px; border-radius: 0; background: rgba(44, 32, 40, .24); clip-path: polygon(0 88%, 34% 62%, 38% 40%, 66% 22%, 74% 26%, 80% 6%, 92% 0, 100% 14%, 97% 34%, 86% 44%, 78% 42%, 74% 62%, 48% 78%, 10% 100%); }
+.sn-khung.is-nang.is-chieu .sn-nguoi::before { left: auto; right: 46%; transform: scaleX(-1); }
 .sn-nguoi .sn-ten { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); }
 /* Nhìn từ sau lưng (đi vào phía trong, ngó vào lớp) */
 .bn-sau { display: none; } .is-lung .bn-sau { display: inline; } .is-lung .bn-truoc { display: none; }
@@ -40,6 +45,7 @@
 .sn-trong { transform-box: fill-box; transform-origin: 50% 100%; }
 .sn-nguoi.sn-tieng::before, .sn-nguoi.sn-tieng::after { display: none; }
 .sn-em .sn-ten { background: #ffd96b; color: #3b2a00; }
+.sn:not(.is-3d) .sn-em.is-day .sn-ten { top: calc(100% - 19px); } /* em đứng sát mép dưới tranh: thẻ tên nhích lên, không bị khung cắt */
 /* Em: vị trí đặt bằng transform (js), chân tay đánh theo quãng đường đã đi (--w), người nhún theo nhịp bước (--b) */
 .sn-em { will-change: transform; }
 .sn-em :is(.leg-l, .arm-r) { transform: rotate(var(--w, 0deg)); }

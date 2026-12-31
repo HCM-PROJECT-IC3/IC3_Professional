@@ -36,7 +36,7 @@
   // Camera góc nhìn thứ ba: phóng quanh em (máy tính / điện thoại), em đứng thấp trong khung để còn thấy mái ngói, ngọn cây, bầu trời
   const ZOOM_PC = 1.2, ZOOM_DT = 1, MAT = .9;
   // Lớp xa (trời, làng) trôi chậm hơn sân, lớp cận (cành lá sát mắt) trôi nhanh hơn: đi ngang là thấy chiều sâu
-  const TROI_XA = .78, TROI_CAN = 1.4;
+  const TROI_XA = .78, TROI_CAN = 1.4, TROI_TRUOC = 1.65;
   let banMo = false; // đang mở Bản đồ (toàn cảnh)
   const PH = ART.PHONG, P = BC.PHONG, TQ = global.EduArenaTq; // TQ: tham quan phòng 3D (không có file đó thì vào phòng như cũ)
   const phongCho = (id) => { const x = PH[id].x; return { id, phong: id, x: x + 37, y: Y0, hop: [x - 106, 148, 212, 114], cua: [x + 10, 196, 54, 66], den: [x + 37, 230], chu: P[id].ten }; }; // "Đến đây" ngay trên cửa (camera phóng to vẫn thấy)
@@ -280,7 +280,7 @@
     o.forEach((x) => { x.e.style.translate = `${x.dx.toFixed(1)}px ${x.dy.toFixed(1)}px`; x.e.classList.toggle('is-doi', x.dy > 4); });
   }
 
-  const tiLe = (y) => 0.82 + (y - 300) / 118 * 0.3; // xa thì nhỏ, gần thì to
+  const tiLe = (y) => (y - 110) / 262; // cùng điểm tụ (y = 110) với gạch lát sân: xa nhỏ, gần to, đứng đúng trên nền
   const cho = (x, y) => `left:${x}px;top:${y}px;z-index:${Math.round(y)};--s:${tiLe(y).toFixed(3)}`;
   /** Em: đặt bằng transform (không tính lại bố cục mỗi khung hình), số lẻ để đi không bị nấc từng điểm ảnh. */
   const choEm = (x, y) => `left:0;top:0;z-index:${Math.round(y)};transform:translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) translateY(-100%) scale(${tiLe(y).toFixed(4)})`;
@@ -547,14 +547,14 @@
     const aiHtml = k.ai.map((a) => nguoi(hinhOf(a, id), a.ten, 'sn-ban' + (a.lon ? ' sn-lon' : ''), a.x, a.y,
       a.do ? `<button type="button" class="sn-do" data-do>${con ? 'Đố bạn' : 'Mai đố tiếp'}</button>` : '', a.id, a.trai)).join('')
       + (k.phu || []).map((a) => nguoi(hinhOf(a, id), '', 'sn-phu' + (a.lon ? ' sn-lon' : '') + (a.lung ? ' is-lung' : ''), a.x, a.y, '', '', a.trai)).join('');
-    const lop = ba() ? { xa: '', nen: '', can: '' } : ART.lop(id, mo, cn); // cảnh 3D thì khỏi dựng tranh
+    const lop = ba() ? { xa: '', nen: '', can: '', truoc: '' } : ART.lop(id, mo, cn); // cảnh 3D thì khỏi dựng tranh
     box.classList.toggle('is-3d', ba()); box.classList.toggle('is-cho3d', ba() && !(M3 && M3.kho[id])); // khu đã dựng rồi thì hiện ngay
     box.innerHTML = `<div class="sn-khung${cn ? ` is-${cn.mua} is-${cn.buoi} is-${cn.troi}` : ''}" tabindex="0" role="group" aria-label="${k.ten}. Bấm vào cửa phòng để vào, bấm vào thầy cô hay các bạn để hỏi chuyện. Phím mũi tên để đi.">
       <svg class="sn-lop sn-xa" viewBox="-60 0 1400 430" aria-hidden="true">${lop.xa}</svg>
       <div class="sn-dat"><svg class="sn-nen" viewBox="-20 0 1320 430" aria-hidden="true">${lop.nen}</svg>${id === 'san' && !ba() ? daXay(p).map((x) => xayHtml(x, cn, x === moiXay)).join('') : ''}
         <svg class="sn-duong" viewBox="0 0 1280 430" aria-hidden="true"><path/></svg>
         ${choHtml}${aiHtml}${nguoi(emSvg(), 'Em', 'sn-em', S.x, S.y)}${id === 'san' && !ba() ? (reduced() ? '' : `<i class="sn-bong" style="visibility:hidden">${global.EduArenaDoiSong ? global.EduArenaDoiSong.CAU_SVG : ''}</i>`) + seHtml() : ''}
-      </div><svg class="sn-lop sn-can" viewBox="-60 0 1400 430" aria-hidden="true">${lop.can}</svg>${!reduced() && !ba() && ART.hat ? ART.hat(cn) : ''}${ba() ? '<p class="sn-dung">Đang dựng sân trường</p>' : ''}${cn ? `<span class="sn-mua">${esc(cn.ten)}</span>` : ''}${ba() && id === 'san' ? '<div class="sn-dangphong" hidden></div><div class="sn-laban" hidden aria-hidden="true"><i></i><span></span></div>' : ''}<div class="sn-loi" role="dialog" aria-live="polite" hidden></div></div>
+      </div><svg class="sn-lop sn-can" viewBox="-60 0 1400 430" aria-hidden="true">${lop.can}</svg>${lop.truoc ? `<svg class="sn-lop sn-can sn-truoc" viewBox="-60 0 1400 430" aria-hidden="true">${lop.truoc}</svg>` : ''}${!reduced() && !ba() && ART.hat ? ART.hat(cn) : ''}${ba() ? '<p class="sn-dung">Đang dựng sân trường</p>' : ''}${cn ? `<span class="sn-mua">${esc(cn.ten)}</span>` : ''}${ba() && id === 'san' ? '<div class="sn-dangphong" hidden></div><div class="sn-laban" hidden aria-hidden="true"><i></i><span></span></div>' : ''}<div class="sn-loi" role="dialog" aria-live="polite" hidden></div></div>
       ${tayHtml()}<div class="sn-duoi"><p class="sn-nv" role="status" title="${esc(nv.viec)}"><b>${nv.phong ? 'Việc của em' : 'Xong việc'}</b>${buocHtml(nv)} <span>${esc(nv.ngan || nv.viec)}</span></p>
         ${tienHtml(nv)}${nv.phong ? `<button type="button" class="sn-dua" data-dua>Vào ${esc(P[nv.phong].ten)}</button>` : ''}
         <div class="sn-nut"><button type="button" class="sn-bd sn-emten" data-doiten title="Biệt danh: xu và kỷ lục lưu theo tên này trên máy. Bấm để đổi">${esc(tenEm() || 'Đặt biệt danh')}</button>
@@ -569,7 +569,7 @@
             <button type="button" data-gv>Thầy cô: mở phòng cho cả lớp</button></div></details></div>${diNhanhHtml(id, mo)}</div>`;
     thuGonTen();
     box.classList.toggle('is-ban', banMo); box.classList.toggle('co-tay', !!box.querySelector('.sn-tay'));
-    S.khung = box.querySelector('.sn-khung'); S.dat = box.querySelector('.sn-dat'); S.xaLop = box.querySelector('.sn-xa'); S.canLop = box.querySelector('.sn-can'); S.em = box.querySelector('.sn-em'); S.loi = box.querySelector('.sn-loi'); S.duong = box.querySelector('.sn-duong path');
+    S.khung = box.querySelector('.sn-khung'); S.dat = box.querySelector('.sn-dat'); S.xaLop = box.querySelector('.sn-xa'); S.canLop = box.querySelector('.sn-can'); S.truocLop = box.querySelector('.sn-truoc'); S.em = box.querySelector('.sn-em'); S.loi = box.querySelector('.sn-loi'); S.duong = box.querySelector('.sn-duong path');
     S.em.insertAdjacentHTML('beforeend', '<button type="button" class="sn-gan" data-gan hidden></button>'); S.gan = S.em.querySelector('.sn-gan');
     /* Bản đồ kiểu nhà búp bê (3D, khung rộng): mỗi phòng một thẻ giấy dán nổi trên phòng đã nhấc mái; đọc hồ sơ trên máy, 0 Firebase */
     S.bb = null;
@@ -662,8 +662,9 @@
     S.tx = con ? S.tx + (dx - S.tx) * k : dx; S.ty = con ? S.ty + (dy - S.ty) * k : dy; S.lech = S.ty;
     S.dat.style.transform = `translate3d(${S.tx.toFixed(2)}px, ${S.ty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
     const giua = -thuaX / 2; // lớp xa, lớp cận lệch quanh điểm giữa sân: đứng giữa thì ba lớp khớp nhau
-    S.xaLop.style.transform = `translate3d(${(giua + (S.tx - giua) * TROI_XA - 60 * sc).toFixed(2)}px, ${S.ty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+    S.xaLop.style.transform = `translate3d(${(giua + (S.tx - giua) * TROI_XA - 60 * sc).toFixed(2)}px, ${(S.ty * .9).toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
     S.canLop.style.transform = `translate3d(${(giua + (S.tx - giua) * TROI_CAN - 60 * sc).toFixed(2)}px, 0, 0) scale(${sc.toFixed(4)})`;
+    if (S.truocLop) S.truocLop.style.transform = `translate3d(${(giua + (S.tx - giua) * TROI_TRUOC - 60 * sc).toFixed(2)}px, ${(S.cao - H * sc).toFixed(2)}px, 0) scale(${sc.toFixed(4)})`; /* neo mép dưới khung */
     duong();
     if (con) { box.querySelectorAll('.sn-mieng').forEach(kepMieng); if (S.loi && !S.loi.hidden) datLoi(); }
     return con;
@@ -1116,7 +1117,7 @@
         me.nghieng += (ng - me.nghieng) * Math.min(1, dt * 12);
         const hinh = me.em.querySelector('.sn-than > svg'); if (hinh) hinh.style.transform = Math.abs(me.nghieng) > .15 ? `rotate(${me.nghieng.toFixed(2)}deg)` : '';
         const z = me.em.style.zIndex;
-        me.em.style.transform = `translate3d(${me.x.toFixed(2)}px,${me.y.toFixed(2)}px,0) translateY(-100%) scale(${tiLe(me.y).toFixed(4)})`;
+        me.em.style.transform = `translate3d(${me.x.toFixed(2)}px,${me.y.toFixed(2)}px,0) translateY(-100%) scale(${tiLe(me.y).toFixed(4)})`; me.em.classList.toggle('is-day', me.y > 398);
         me.em.style.zIndex = Math.round(me.y);
         if (z !== me.em.style.zIndex) ngo();
       }

@@ -325,7 +325,7 @@ export default async function (ctx) {
     const m = await p.evaluate(() => ({ lop: document.querySelector('.sn-khung').className, hat: document.querySelectorAll('.sn-hat.is-mua i').length, nhan: document.querySelector('.sn-mua')?.textContent,
       dem: !document.querySelector('.sn-nen').innerHTML.includes('#e8c47c'), den: document.querySelector('.sn-nen').innerHTML.includes('#f2c765'), xa: document.querySelectorAll('.sn-khung > .sn-lop').length,
       chay: document.getAnimations().filter((a) => a.effect && a.effect.getTiming().iterations === Infinity && a.effect.target && a.effect.target.closest && a.effect.target.closest('.sn-hat')).length }));
-    check('?canh=thu,toi,mua,trungthu → trời đêm có mưa, nhãn mùa; tường tối đi mà đèn trong phòng vẫn sáng; đủ lớp xa và lớp cận', /is-thu/.test(m.lop) && /is-toi/.test(m.lop) && /is-mua/.test(m.lop) && m.hat >= 20 && m.nhan === 'Mùa thu · Buổi tối · Mưa rào · Tết Trung thu' && m.dem && m.den && m.xa === 2, m);
+    check('?canh=thu,toi,mua,trungthu → trời đêm có mưa, nhãn mùa; tường tối đi mà đèn trong phòng vẫn sáng; đủ lớp xa, lớp cận và bụi lá sát mắt', /is-thu/.test(m.lop) && /is-toi/.test(m.lop) && /is-mua/.test(m.lop) && m.hat >= 20 && m.nhan === 'Mùa thu · Buổi tối · Mưa rào · Tết Trung thu' && m.dem && m.den && m.xa === 3, m);
     check('hạt mưa/lá không chạy mãi (vài chục giây rồi dừng)', m.chay === 0, m);
     // Lỗi cũ: dt âm + đứng đúng đích → 0/0 = NaN → em bị vẽ ở góc trái trên mái nhà
     await p.evaluate(() => { const S = EduArenaSan.state(); S.x = NaN; S.y = NaN; });
