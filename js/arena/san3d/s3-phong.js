@@ -122,7 +122,7 @@
     const cau = manHinh(F, .525, .315, (g, W, H) => { g.fillStyle = '#f7f9fa'; g.fillRect(0, 0, W, H); g.fillStyle = '#1f5f96'; g.fillRect(0, 0, W, H * .10); g.fillStyle = '#fff'; co(g, H * .055, 600); g.fillText('Luyện tập · Câu 1', W * .03, H * .070); g.fillStyle = '#1d2936'; co(g, H * .098, 700); g.fillText('Thiết bị nào là thiết bị vào?', W * .05, H * .27); ['A. Màn hình', 'B. Bàn phím', 'C. Loa', 'D. Máy in'].forEach((t, i) => { const x = W * (.05 + (i % 2) * .46), y = H * (.38 + (i >> 1) * .27), d = i === 1; g.fillStyle = d ? '#d9eedf' : '#fff'; g.strokeStyle = d ? '#1f7a43' : '#a9b6c2'; g.lineWidth = H * .008; g.beginPath(); g.rect(x, y, W * .43, H * .21); g.fill(); g.stroke(); g.fillStyle = '#1d2936'; co(g, H * .082, 600); g.fillText(t, x + W * .025, y + H * .13); }); });
     mayTinh(F, -3.6, .772, -6.80, nen); nguoi(F, null, -2.5, -7.25, { lon: 'tin', quay: .25 });
     // hai dãy, hai hàng bàn máy
-    const vai = ['ngan.b.dongphuc', 'bim.a.vay', 're.c.dongphuc.khong.kinh', 'duoi.b.vay', 'dinh.c.theduc', 'bob.a.dongphuc']; let k = 0;
+    const vai = ['ngan.b.dongphuc', 'bim.a.vay', 're.c.dongphuc.khong.kinh', 'tien.b.vay', 'dinh.c.theduc', 'bob.a.dongphuc']; let k = 0;
     [-2.6, -4.4].forEach((z, hang) => [-2.6, 2.6].forEach((x, cot) => {
       lo.bo('ban', x, .715, z, 3.6, .026, .70, GO, .007); [-1.775, 0, 1.775].forEach((d) => lo.bo('ban', x + d, 0, z, .026, .715, .62, GO2, .005)); lo.bo('ban', x, .25, z - .30, 3.5, .46, .016, GO2, .004); F.bong.push([x, z, 3.6, .68, .72, 36]);
       [-1.2, 0, 1.2].forEach((dx) => {

@@ -68,7 +68,7 @@
       { id: 'hoa', ten: 'Hoa', x: 906, y: 334, ve: { toc: 'bim', da: 'a', ao: 'theduc', dau: 'hoa' }, song: 1, tt: 'chay', noi: 'Đường chạy có hai làn rào thấp. Bọn mình sắp chạy vượt rào, bạn chạy cùng nhé.' },
       { id: 'quet', lon: 'laocong', ten: 'Cô lao công', x: 40, y: 408, song: 1, noi: 'Lá rụng cả sân, sáng nào cô cũng quét một lượt. Ăn quà xong em bỏ vỏ vào thùng rác giúp cô nhé.' },
       { id: 'khang', ten: 'Khang', x: 540, y: 396, ve: { toc: 'xoan', da: 'c', ao: 'thamhiem' }, trai: 1, song: 1, noi: 'Lò cò phải đứng một chân, không được chạm vạch. Mình tập cả tuần mới đi hết các ô đấy.' },
-      { id: 'thu', ten: 'Thư', x: 960, y: 350, ve: { toc: 'bob', da: 'a', ao: 'vay', mat: 'kinh', tay: 'sach' }, song: 1, noi: 'Mình đang tìm truyện dân gian để kể cho em mình nghe. Bạn thích Thánh Gióng hay Tấm Cám?' },
+      { id: 'thu', ten: 'Thư', x: 960, y: 350, ve: { toc: 'tien', da: 'a', ao: 'giaolinh', mat: 'kinh', tay: 'sach' }, song: 1, noi: 'Mình đang tìm truyện dân gian để kể cho em mình nghe. Bạn thích Thánh Gióng hay Tấm Cám?' },
       { id: 'mia', ten: 'Mia', x: 690, y: 396, ve: { toc: 'duoi', da: 'a', ao: 'khoac' }, trai: 1, song: 1, get noi() { return DS ? DS.loiMia() : 'Xin chào. Mình là Mia.'; } },
     ], phu: [ // người trong cảnh, không bấm được: hai bạn ngó vào lớp
       { id: 'ngo1', x: 98, y: 266, ve: { toc: 'dai', da: 'a', ao: 'vay' }, lung: 1 }, { id: 'ngo2', x: 122, y: 267, ve: { toc: 'ngan', da: 'c', ao: 'dongphuc' }, lung: 1, cap: 1 }, /* id: để Tham quan trường gọi động tác giơ tay */
@@ -84,8 +84,8 @@
       { id: 'ti', ten: 'Tí', x: 462, y: 350, ve: { toc: 'dinh', da: 'c', ao: 'dongphuc' }, cap: 1, trai: 1, song: 1, noi: 'Muốn thay đồ thì vào Phòng thay đồ trong sân, cạnh Thư viện. Còn xe buýt tham quan ở đây, lên xe là chọn cảnh cho trận đấu.' },
       { id: 'hoa', ten: 'Hoa', x: 930, y: 354, ve: { toc: 'bim', da: 'a', ao: 'vay' }, cap: 1, song: 1, noi: 'Lần đầu vào trường à? Bấm vào cổng để vào sân, các phòng học và sân chơi ở trong đó.' },
       { id: 'ong', lon: 'ongba', ten: 'Ông Tư', x: 54, y: 392, noi: '' },
-      { id: 'khoa', ten: 'Khoa', x: 250, y: 398, ve: { toc: 'ngan', da: 'b', ao: 'dongphuc', tay: 'bmi' }, trai: 1, song: 1, noi: 'Bánh mì của cô ngon lắm. Mình mua thêm một ổ cho em mình, chiều mang về.' },
-      { id: 'thao', ten: 'Thảo', x: 700, y: 352, ve: { toc: 'duoi', da: 'b', ao: 'vay' }, cap: 1, song: 1, noi: 'Sáng nào mình cũng chào bác bảo vệ trước khi vào lớp. Bác nhớ tên cả trường luôn.' },
+      { id: 'khoa', ten: 'Khoa', x: 250, y: 398, ve: { toc: 'kiem', da: 'b', ao: 'dongphuc', tay: 'bmi' }, trai: 1, song: 1, noi: 'Bánh mì của cô ngon lắm. Mình mua thêm một ổ cho em mình, chiều mang về.' },
+      { id: 'thao', ten: 'Thảo', x: 700, y: 352, ve: { toc: 'tien', da: 'b', ao: 'vay' }, cap: 1, song: 1, noi: 'Sáng nào mình cũng chào bác bảo vệ trước khi vào lớp. Bác nhớ tên cả trường luôn.' },
       { id: 'mia', ten: 'Mia', x: 600, y: 396, ve: { toc: 'duoi', da: 'a', ao: 'khoac' }, song: 1, get noi() { return DS ? DS.loiMia() : 'Xin chào. Mình là Mia.'; } },
     ], phu: [ // phụ huynh đưa con đi học
       { x: 1176, y: 326, lon: 'phuhuynh', trai: 1 },

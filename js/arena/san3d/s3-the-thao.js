@@ -126,9 +126,9 @@
   const NEN = { ro: 'truong', day: 'truong', sut: 'bai', chay: 'duong' };
   /* Học sinh đứng cổ động / cầm dây (12/2026): lấy từ bộ 10 dáng khác tóc, màu da, quần áo; đổi theo ngày và môn,
      không trùng kiểu tóc với bạn đấu → không còn hai bạn giống hệt nhau */
-  const DA_DANG = ['xoan.c.hoodie', 're.a.khoac', 'bob.d.vay', 'dinh.b.daban', 'dai.b.truot', 'ngan.c.codo', 'kim.a.congnghe', 'bim.d.thamhiem', 're.d.theduc', 'bob.b.hoodie'];
+  const DA_DANG = ['xoan.c.hoodie', 're.a.khoac', 'bob.d.vay', 'dinh.b.daban', 'dai.b.truot', 'ngan.c.codo', 'kim.a.congnghe', 'bim.d.thamhiem', 're.d.theduc', 'bob.b.hoodie', 'kiem.b.theduc', 'tien.a.khoac'];
   const chonBan = (mon, tocTranh) => { const d = new Date(), h = (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 7 + mon.length * 13 + mon.charCodeAt(0); const ds = DA_DANG.filter((l) => l.split('.')[0] !== tocTranh); return (i) => ds[(h + i * 3) % ds.length]; };
-  const XEM = { ro: [['bim.a.vay', -5.6, -2.6, 1.2], ['dinh.b.dongphuc', 5.7, -2.4, -1.2]], day: [['xoan.b.theduc', 3.5, -2.36, 0, 1], ['dai.a.vay', 4.1, -2.36, 0, 1]], sut: [['bim.a.vay', -6.0, -4, PI / 2, 1], ['dinh.b.dongphuc', -6.0, -2.4, PI / 2, 1], ['duoi.c.theduc', 6.0, -3.4, -PI / 2, 1]], chay: [['bim.a.vay', -4.5, -CHAY.dai - 1.4, 1.0], ['xoan.b.dongphuc', 4.5, -CHAY.dai - 1.6, -1.0]] };
+  const XEM = { ro: [['bim.a.vay', -5.6, -2.6, 1.2], ['dinh.b.dongphuc', 5.7, -2.4, -1.2]], day: [['xoan.b.theduc', 3.5, -2.36, 0, 1], ['tien.a.vay', 4.1, -2.36, 0, 1]], sut: [['bim.a.vay', -6.0, -4, PI / 2, 1], ['dinh.b.dongphuc', -6.0, -2.4, PI / 2, 1], ['duoi.c.theduc', 6.0, -3.4, -PI / 2, 1]], chay: [['bim.a.vay', -4.5, -CHAY.dai - 1.4, 1.0], ['kiem.b.dongphuc', 4.5, -CHAY.dai - 1.6, -1.0]] };
 
   S3.theThao = async function (o) {
     const k = o.khung, mon = o.mon, cv = document.createElement('canvas'); cv.className = 'cl-3d'; cv.setAttribute('aria-hidden', 'true');
