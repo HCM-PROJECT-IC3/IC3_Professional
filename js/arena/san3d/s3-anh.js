@@ -39,18 +39,23 @@
     if (P.cv.width !== w || P.cv.height !== h) { P.ren.setPixelRatio(1); P.ren.setSize(w, h, false); }
     P.ren.toneMappingExposure = x.phoi; return x;
   }
-  const nho = new Map(), hang = [];
+  const nho = new Map(), hang = [], nghi = (ms) => new Promise((r) => setTimeout(r, ms || 0));
   let dangChup = false;
-  function mot(v) {
+  async function mot(v) {
     const w = v.kieu === 'dau' ? 220 : v.kieu === 'nua' ? 240 : 250, h = v.kieu === 'dau' ? 220 : v.kieu === 'nua' ? 260 : 406, x = ngam(v.kieu, w, h, v.lon), P = S3.phuVe(), n = S3.nguoi(v.look, { lon: v.lon, hat: 5 });
     n.tinh = true; /* ảnh chụp: không bắt trúng lúc đang gãi đầu */ n.quay(v.xoay, true); for (let i = 0; i < 30; i++) n.khung(.05); n.chopMi(0);
-    x.sc.add(n.goc); P.ren.render(x.sc, x.cam); const a = P.cv.toDataURL('image/webp', .9); n.bo(); return a;
+    /* biên dịch shader ở nền rồi mới vẽ: tấm đầu tiên không làm đứng trang. Trong lúc chờ, chỗ khác có thể đã đổi khung bộ vẽ nên ngắm lại; bộ vẽ bị mất hoặc bận thì để lượt sau */
+    try {
+      if (P.ren.compileAsync) { await P.ren.compileAsync(n.goc, x.cam, x.sc); for (let i = 0; phu === P && P.ban && i < 100; i++) await nghi(400); }
+      if (phu !== P) throw new Error('mất bộ vẽ phụ');
+      x.sc.add(n.goc); ngam(v.kieu, w, h, v.lon); P.ren.render(x.sc, x.cam); return P.cv.toDataURL('image/webp', .9);
+    } finally { x.sc.remove(n.goc); n.bo(); }
   }
-  function chay() {
+  async function chay() {
     const v = hang[0]; if (!v) { dangChup = false; return; }
     if (phu && phu.ban) { setTimeout(chay, 400); return; } // Tham quan phòng đang dùng bộ vẽ
     hang.shift();
-    try { if (!nho.has(v.khoa)) nho.set(v.khoa, mot(v)); v.xong(nho.get(v.khoa)); } catch (e) { v.hong(e); }
+    try { if (!nho.has(v.khoa)) nho.set(v.khoa, await mot(v)); v.xong(nho.get(v.khoa)); } catch (e) { v.hong(e); }
     requestAnimationFrame(chay);
   }
   S3.chanDung = (look, o) => new Promise((xong, hong) => {
@@ -90,13 +95,15 @@
   S3.anhSan = async function (canh, o) {
     o = o || {}; const khoa = JSON.stringify([canh && [canh.mua, canh.buoi, canh.troi, canh.dip, canh.sk], o]);
     if (nhoSan.has(khoa)) return nhoSan.get(khoa);
-    const P = S3.phuVe(), L = S3.sang(canh); S3.demNay = !!L.dem; const sc = new T.Scene(), tr = S3.troi(P.ren, L), D = S3.canhSan({ canh, mo: o.mo || { lop: 1, tin: 1, tv: 1, tt: 1, bt: 1 }, xay: o.xay || [], L });
+    const P = S3.phuVe(), L = S3.sang(canh); const sc = new T.Scene(), tr = S3.troi(P.ren, L); await nghi(); /* nhường máy giữa các phần nặng, trang vẫn bấm được */ S3.demNay = !!L.dem; const D = S3.canhSan({ canh, mo: o.mo || { lop: 1, tin: 1, tv: 1, tt: 1, bt: 1 }, xay: o.xay || [], L });
     sc.background = tr.nen; sc.environment = tr.env; sc.environmentIntensity = L.moi; sc.fog = new T.FogExp2(L.suong, L.mu * .55); sc.add(D.nhom);
     const mt = new T.DirectionalLight(L.nang, L.luc); mt.castShadow = true; mt.shadow.mapSize.set(4096, 4096); Object.assign(mt.shadow.camera, { left: -23, right: 23, top: 20, bottom: -18, near: 1, far: 80 }); mt.shadow.bias = -.0004; mt.shadow.normalBias = .035; mt.shadow.radius = L.xam ? 5 : 2; mt.position.copy(L.huong).multiplyScalar(36); sc.add(mt, mt.target, new T.HemisphereLight(L.troi, L.dat, L.dem ? 1.7 : .95));
     S3.chung.uUot.value = canh && /mua|phun/.test(canh.troi) ? (canh.troi === 'mua' ? 1 : .6) : 0; D.co.forEach((c) => S3.layCo(c, 1.2, 1));
+    await nghi();
     const ng = (o.nguoi || []).map((a, i) => { const n = S3.nguoi(a.look ? global.EduArenaBanCore.norm(a.look) : null, { lon: a.lon, hat: i + 2, net: .6 }); n.tu = a.tu || 'dung'; n.ngoi = a.ngoi || 0; if (a.tu === 'di') { n.v = a.v || 1.3; n.ph = i * 1.9 + 1; } n.goc.position.set(a.x, D.caoNen(a.z), a.z); n.quay(a.quay || 0, true); if (a.dien) n.dien(a.dien, 4000); for (let k = 0; k < 40; k++) n.khung(.04); sc.add(n.goc); return n; });
     const cam = new T.PerspectiveCamera(o.goc || 30, o.w / o.h, .2, 420); cam.position.set(...o.mat); cam.lookAt(...o.nhin); if (o.lech) cam.setViewOffset(o.w, o.h, o.lech[0] * o.w, o.lech[1] * o.h, o.w, o.h); cam.updateMatrixWorld();
     await Promise.all(S3.cho); if (P.ren.compileAsync) await P.ren.compileAsync(sc, cam);
+    S3.chung.uUot.value = canh && /mua|phun/.test(canh.troi) ? (canh.troi === 'mua' ? 1 : .6) : 0;
     P.ren.setPixelRatio(1); P.ren.setSize(o.w, o.h, false); P.ren.toneMappingExposure = L.phoi * (L.dem ? 1.4 : 1); P.ren.render(sc, cam);
     const a = P.cv.toDataURL('image/webp', o.net || .84), diem = (o.diem || []).map((d) => { const v = new T.Vector3(...d).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; });
     ng.forEach((n) => n.bo()); sc.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && m.material.map.isCanvasTexture && !m.material.alphaTest) m.material.map.dispose(); }); tr.bo(); mt.shadow.dispose();

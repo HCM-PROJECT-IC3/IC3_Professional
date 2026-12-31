@@ -32,6 +32,7 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
 - Trời nắng: bóng người nằm dài trên sân, sáng ngả phải, chiều ngả trái. Buổi tối: ánh đèn các phòng hắt thành vệt trên sân.
 - Đi lại trong Tranh vẽ mượt hơn nhiều: trên máy đang bận, mỗi khung hình từ khoảng 175 ms còn khoảng 20 ms.
 - Em đứng sát mép dưới thì thẻ tên không còn bị cắt.
+- Mở phòng cho cả lớp: màn của thầy cô không còn đứng hình khoảng 8 giây lúc dựng hình các em; mỗi đoạn chờ còn khoảng 2 giây, hình hiện đủ sớm hơn khoảng 10 giây.
 
 ## 31/12/2026 (lần 2): tóc và mặt nhân vật theo nét anime, tiên hiệp
 
