@@ -33,7 +33,7 @@
   const CANH0 = { mua: 'he', buoi: 'sang', troi: 'nang', dip: '' };
   let CANH = CANH0;
   const DEM = () => CANH.buoi === 'toi', XAM = () => /mua|phun/.test(CANH.troi), CO_NANG = () => !DEM() && !XAM() && CANH.troi !== 'may';
-  const MAU_TROI = () => DEM() ? (XAM() ? '#1c2738' : '#1f3050')
+  const MAU_TROI = () => DEM() ? (XAM() ? '#233252' : '#294580')
     : XAM() ? '#b9c6cb' : CANH.troi === 'may' ? '#c9d8dc' : CANH.buoi === 'chieu' ? '#f3d9b0' : CANH.buoi === 'trua' ? '#9fd4e8' : '#b4e0e6';
   /** Hướng bóng đổ: sáng nắng từ bên trái nên bóng ngả phải, chiều ngả trái, trưa nằm ngay dưới chân. */
   const HUONG = () => (CANH.buoi === 'sang' ? 1 : CANH.buoi === 'chieu' ? -1 : .15);
@@ -46,7 +46,7 @@
     : d.replace(/(fill|stroke)="(#[0-9a-f]{6}|#[0-9a-f]{3})"/gi, (m, t, h) => `${t}="${tron(dai(h), mau, a)}"`))).join('');
   const gon = (v) => v.replace(/<!--\/?s-->/g, '');
   /** Ánh sáng của buổi phủ lên một lớp tranh; dem = độ tối ban đêm. */
-  const anhSang = (v, dem) => (DEM() ? doiMau(v, '#0d1c4a', dem) : XAM() ? doiMau(v, '#7f929c', .2) : CANH.buoi === 'chieu' ? doiMau(v, '#e8963e', .1) : v);
+  const anhSang = (v, dem) => (DEM() ? doiMau(v, '#1a2f74', dem * .78) : XAM() ? doiMau(v, '#7f929c', .2) : CANH.buoi === 'chieu' ? doiMau(v, '#e8963e', .1) : v);
   /** Viền: gần thì nâu rõ, xa thì nhạt và mảnh. */
   const vien = (v, mau, he) => v.replace(/stroke="#3a2a1e" stroke-width="([\d.]+)"/g, (m, w) => `stroke="${mau}" stroke-width="${so(w * he)}"`);
 
@@ -378,6 +378,14 @@
       + bang(16, 306, 1.020, 301) + TRA_DA(96, 392) + dipCong();
   }
 
+  /** Buổi tối: dây đèn lồng giấy căng giữa hai cây (hoặc hai bên cổng), chừa khoảng lá cờ, không đèn nào che cờ; vệt đèn trên gạch là mảng phẳng. Cùng cảnh với bản 3D (s3-canh.js). */
+  function denLong(id) {
+    if (!DEM()) return '';
+    const s = id === 'san', day = s ? [[-40, 84, 284, 76, 22, 7], [284, 76, 571, 93, 14, 6], [712, 93, 1046, 74, 14, 7], [1046, 74, 1320, 88, 20, 5]] : [[-40, 80, 462, 95, 6, 9], [861, 82, 1320, 84, 7, 8]], M = ['#ffd27a', '#ffb45e', '#ffe0a0', '#f0784a'];
+    return sang('<g class="sn-denlong">' + day.map(([a, b, c, d, v, n]) => l(`M${a} ${b}Q${(a + c) / 2} ${(b + d) / 2 + v * 2} ${c} ${d}`, 1.3, '#1d2238') + N(n, (i) => { const t = (i + .5) / n, x = so(a + (c - a) * t), y = so(b + (d - b) * t + v * 4 * t * (1 - t) + 11), k = i % 3 === 1 ? 1.18 : 1, m = M[i % 4]; return G(x, y, R(-3.5, -10.5, 7, 3, '#7a3322', 0) + e(0, 0, 8.5, 9.2, m, 0) + mo_(e(0, 0, 4.6, 8.8, '#fff6d8', 0), .6) + l('M-7.9-3.400h15.800M-7.9 3.400h15.800', .7, '#b8642c') + R(-3.5, 7.8, 7, 2.6, '#7a3322', 0) + l('M0 10v6', 1.4, '#c8452c'), k); })).join('') + '</g>'
+      + (s ? [212, 420, 875, 1120] : []).map((x) => mo_(e(x, 300, 118, 17, '#ffb257', 0), .2) + mo_(e(x, 298, 66, 9, '#ffd27a', 0), .2)).join(''));
+  }
+
   /** Cành lá sát mắt ở hai góc trên, trôi nhanh hơn cảnh: như đang đứng dưới bóng cây. */
   function can(id) {
     const c = mauLa(id === 'san' ? 'bang' : 'phuong'), to = id === 'san', d = to ? 25 : 12, r = to ? 9 : 3.200;
@@ -430,7 +438,7 @@
   const XA = { san: xaSan, cong: xaCong }, NEN = { san, cong };
   const veLop = veCanh((id, mo) => {
     const k = NEN[id] ? id : 'san';
-    return { xa: gon(anhSang(vien(XA[k](), '#8a7660', .5), .42)), nen: gon(anhSang(vien(NEN[k](mo), '#6a4f3a', .8), .5)), can: gon(anhSang(can(k), .5)), truoc: k === 'san' ? gon(anhSang(truoc(), .45)) : '' };
+    return { xa: gon(anhSang(vien(XA[k](), '#8a7660', .5), .42)), nen: gon(anhSang(vien(NEN[k](mo), '#6a4f3a', .8), .5)) + gon(denLong(k)), can: gon(anhSang(can(k), .5)), truoc: k === 'san' ? gon(anhSang(truoc(), .45)) : '' };
   });
   // Nhớ 2 bộ lớp vẽ gần nhất (sân và cổng): vào lại sân, xây công trình, đổi nhiệm vụ thì khỏi vẽ lại hàng nghìn chiếc lá
   const nho = [];
@@ -444,7 +452,7 @@
   // Không truyền canh → mùa hè, buổi sáng, trời nắng
   const bg = (id, mo, c) => { const v = lop(id, mo, c); return v.xa + v.nen; };
   /** Người trong cảnh cũng ngả theo ánh sáng của buổi (đêm thì nhẹ hơn cảnh, để còn nhìn rõ mặt). */
-  const nguoi = veCanh((v) => anhSang(v, .3)), toDat = veCanh((v) => anhSang(v, .5));
+  const nguoi = veCanh((v) => anhSang(v, .17)), toDat = veCanh((v) => anhSang(v, .5));
   /** Màu mặt sân theo buổi: màn chiếu nối tiếp mặt sân xuống dưới tranh, không lộ đường ghép. */
   const matDat = (c) => toDat(`fill="${SAN}"`, null, c).slice(6, 13);
   global.EduArenaSanArt = { bg, lop, matDat, nguoi: (v, c) => nguoi(v, null, c), hat, PHONG, XAY, XAY_THU_TU, xay };

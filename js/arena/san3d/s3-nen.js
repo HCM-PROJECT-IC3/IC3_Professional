@@ -269,7 +269,7 @@
       sang: { dinh: '#3f7fc4', chan: '#cfe2ee', huong: V3(-.62, .62, .60), nang: '#ffe2b8', luc: 3.9, troi: '#bcd8f2', dat: '#8b7a5c', moi: .78, suong: '#cbdde6', phoi: 1.0, mayS: '#ffffff', mayT: '#a9b9c8', phu: .50 },
       trua: { dinh: '#2f74c4', chan: '#c2def0', huong: V3(-.20, .93, .42), nang: '#fff3dc', luc: 4.0, troi: '#c4def5', dat: '#968769', moi: .80, suong: '#cfe2ec', phoi: .97, mayS: '#ffffff', mayT: '#b2c1cf', phu: .46 },
       chieu: { dinh: '#6f86b4', chan: '#f7cf9a', huong: V3(.58, .50, .64), nang: '#ffb870', luc: 4.6, troi: '#c9c4d6', dat: '#8f7355', moi: .72, suong: '#e6cfb0', phoi: 1.02, mayS: '#ffe6c4', mayT: '#b48f86', phu: .54 },
-      toi: { dinh: '#070e20', chan: '#1d2c48', huong: V3(-.45, .70, .55), nang: '#8fb0e6', luc: .95, troi: '#31456e', dat: '#1c1a1c', moi: .62, suong: '#16223a', phoi: 1.25, mayS: '#2b3a58', mayT: '#101a2e', phu: .42, dem: true },
+      toi: { dinh: '#14275a', chan: '#4d639c', huong: V3(-.45, .70, .55), nang: '#b3c9ff', luc: 1.9, troi: '#6d88c4', dat: '#5a463c', moi: 1, suong: '#2b3c66', phoi: 1.32, mayS: '#4a5c8c', mayT: '#1c2a50', phu: .42, dem: true },
     }[b];
     const r = Object.assign({}, A);
     if (xam || may) {

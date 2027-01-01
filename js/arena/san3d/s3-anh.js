@@ -104,7 +104,7 @@
     const cam = new T.PerspectiveCamera(o.goc || 30, o.w / o.h, .2, 420); cam.position.set(...o.mat); cam.lookAt(...o.nhin); if (o.lech) cam.setViewOffset(o.w, o.h, o.lech[0] * o.w, o.lech[1] * o.h, o.w, o.h); cam.updateMatrixWorld();
     await Promise.all(S3.cho); if (P.ren.compileAsync) await P.ren.compileAsync(sc, cam);
     S3.chung.uUot.value = canh && /mua|phun/.test(canh.troi) ? (canh.troi === 'mua' ? 1 : .6) : 0;
-    P.ren.setPixelRatio(1); P.ren.setSize(o.w, o.h, false); P.ren.toneMappingExposure = L.phoi * (L.dem ? 1.4 : 1); P.ren.render(sc, cam);
+    P.ren.setPixelRatio(1); P.ren.setSize(o.w, o.h, false); P.ren.toneMappingExposure = L.phoi; P.ren.render(sc, cam);
     const a = P.cv.toDataURL('image/webp', o.net || .84), diem = (o.diem || []).map((d) => { const v = new T.Vector3(...d).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; });
     ng.forEach((n) => n.bo()); sc.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && m.material.map.isCanvasTexture && !m.material.alphaTest) m.material.map.dispose(); }); tr.bo(); mt.shadow.dispose();
     const kq = { anh: a, diem }; nhoSan.set(khoa, kq); return kq;

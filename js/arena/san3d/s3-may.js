@@ -201,7 +201,7 @@
       if (MB && S.khu === 'san' && b < .02) { const vk = datNgay ? 1 : k; if (MB.quaTuong(vt.x, vt.z, vt.x + (_p.x - vt.x) * vk, vt.z + (_p.z - vt.z) * vk)) { vt.copy(_p); tam.copy(_q); } } /* đoạn trôi cắt qua tường: cắt cảnh sang chỗ mới, không bay xuyên tường */
       vt.lerp(_p, b > .02 && b < .98 ? 1 : k); tam.lerp(_q, b > .02 && b < .98 ? 1 : k); datNgay = false; cam.position.copy(vt); cam.lookAt(tam); cam.fov = (hep ? 44 + (goc - 44) * rong : 38) + 16 * tg + 20 * ts + (bm ? (bm.goc - 38) * b : hep ? (50 - 44 - (goc - 44) * rong) * b : 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       M.C.scene.fog.density = M.C.L.mu * (1 + 1.5 * rong * (1 - b)); /* khung hẹp: nhà, cây ở xa nhạt dần vào trời, tách khỏi sân ở gần */
-      if (M.C.L.dem) ren.toneMappingExposure = M.C.L.phoi * (1 + 1.1 * b); /* Bản đồ buổi tối: sáng dần theo máy quay, không loé lên một cái */
+      if (M.C.L.dem) ren.toneMappingExposure = M.C.L.phoi * (1 + .12 * b); /* Bản đồ buổi tối: sáng dần theo máy quay, không loé lên một cái */
     }
     // Khung ngoài màn hình, trang ẩn, có hộp thoại mở: ngừng vẽ
     let io = null; M.thay = true;

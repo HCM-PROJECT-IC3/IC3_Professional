@@ -327,6 +327,8 @@ export default async function (ctx) {
       chay: document.getAnimations().filter((a) => a.effect && a.effect.getTiming().iterations === Infinity && a.effect.target && a.effect.target.closest && a.effect.target.closest('.sn-hat')).length }));
     check('?canh=thu,toi,mua,trungthu → trời đêm có mưa, nhãn mùa; tường tối đi mà đèn trong phòng vẫn sáng; đủ lớp xa, lớp cận và bụi lá sát mắt', /is-thu/.test(m.lop) && /is-toi/.test(m.lop) && /is-mua/.test(m.lop) && m.hat >= 20 && m.nhan === 'Mùa thu · Buổi tối · Mưa rào · Tết Trung thu' && m.dem && m.den && m.xa === 3, m);
     check('hạt mưa/lá không chạy mãi (vài chục giây rồi dừng)', m.chay === 0, m);
+    const dl = await p.evaluate(() => [...document.querySelectorAll('.sn-nen .sn-denlong > g')].map((g) => g.transform.baseVal.getItem(0).matrix.e));
+    check('Tranh vẽ buổi tối: có dây đèn lồng ngang sân, không đèn nào che lá cờ (x 630-715)', dl.length >= 20 && dl.every((x) => x < 620 || x > 715), dl);
     // Lỗi cũ: dt âm + đứng đúng đích → 0/0 = NaN → em bị vẽ ở góc trái trên mái nhà
     await p.evaluate(() => { const S = EduArenaSan.state(); S.x = NaN; S.y = NaN; });
     await p.keyboard.down('ArrowRight'); await sleep(250); await p.keyboard.up('ArrowRight'); await sleep(200);

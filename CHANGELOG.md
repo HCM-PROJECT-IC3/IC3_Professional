@@ -23,6 +23,14 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 01/01/2027 (lần 3): sân trường buổi tối sáng đẹp, có dây đèn lồng
+
+- Buổi tối, trời xanh lam và ánh trăng sáng hơn: nhìn rõ mặt, tóc, quần áo của em và các bạn. Trước đây mọi thứ chìm trong nền đen.
+- Dây đèn lồng giấy căng ngang sân và hai bên cổng trường, có vệt đèn vàng trên gạch. Bản 3D và bản Tranh vẽ đều có; đèn không che lá cờ.
+- Bản đồ buổi tối, sân bóng rổ, sút phạt đền, nhảy dây, chạy vượt rào và ảnh nền trận Trung thu, Giáng sinh, đêm trăng dùng chung ánh sáng mới.
+- Sân 3D: đứng gần một người hay một chỗ thì chỉ hiện lời nhắc của chỗ đó, nhãn khác không đè lên mặt em.
+- Không thêm đèn thật vào cảnh, tốc độ khung hình không đổi. Không thêm lượt gọi Firebase hay Apps Script.
+
 ## 01/01/2027 (lần 2): mở sân 3D nhanh hơn, bụi lá không che em
 
 - Sân trường 3D mở lần đầu nhanh hơn: các tệp tải song song, chất liệu được chuẩn bị ngay trong lúc dựng cảnh, riêng nét mặt nhân vật chuẩn bị nhanh gấp khoảng ba. Hình nhân vật không đổi.

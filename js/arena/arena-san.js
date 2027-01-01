@@ -1174,7 +1174,7 @@
     { const b = box.querySelector('[data-tay]'), v = chuViec(g), k = v + chu; if (b && b.dataset.k !== k) { b.dataset.k = k; b.firstElementChild.textContent = v; b.setAttribute('aria-label', chu || 'Vẫy tay chào'); b.classList.toggle('is-co', !!g); } }
     if (S.gan.dataset.chu === chu) return;
     S.gan.dataset.chu = chu;
-    S.gan.hidden = !g; box.classList.toggle('co-gan', !!(g && g.c)); box.classList.toggle('mot-loi', !!(g && S.hep)); /* khung hẹp: mỗi lúc một lời nhắc */ /* nút trên đầu em đã ghi tên chỗ này: cất nhãn của chỗ đó, khỏi hiện hai lần */
+    S.gan.hidden = !g; box.classList.toggle('co-gan', !!(g && g.c)); box.classList.toggle('mot-loi', !!(g && (S.hep || ba()))); /* khung hẹp, cảnh 3D: mỗi lúc một lời nhắc, nhãn khác không đè lên mặt em */ /* nút trên đầu em đã ghi tên chỗ này: cất nhãn của chỗ đó, khỏi hiện hai lần */
     if (g) S.gan.innerHTML = `<kbd>Enter</kbd>${esc(chu)}`;
   }
   function lamGan() {
