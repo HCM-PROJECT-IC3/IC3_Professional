@@ -240,7 +240,7 @@ export default async function ({ base, page, check, sleep, shot }) {
   const ngay = (phieu.match(/ngày \d+ tháng 12 năm \d{4}/g) || []).filter((x, i, a) => a.indexOf(x) === i);
   check('Phiếu công tác tuần 21.12: hộp ngày gợi ý gộp thêm 28–31/12/2026', !gop.r2.an && gop.r2.s === '2026-12-28' && gop.r2.e === '2026-12-31', gop.r2);
   check('Phiếu công tác: 1 file gộp cả 2 tuần, các ngày 28–31 tháng 12 ghi năm 2026 (không còn 2027)',
-    gop.files.length >= 1 && ['28', '29', '30', '31'].every((d) => phieu.includes(`ngày ${d} tháng 12 năm 2026`)) && phieu.includes('ngày 21 tháng 12 năm 2026') && !/năm 2027/.test(phieu), ngay);
+    gop.files.length >= 1 && ['28', '29', '30', '31'].every((d) => phieu.includes(`ngày ${d} tháng 12 năm 2026`)) && phieu.includes('ngày 21 tháng 12 năm 2026') && !/tháng 12 năm 2027/.test(phieu), ngay); /* ngày ký là ngày xuất file nên sang năm 2027 vẫn có chữ "năm 2027": chỉ xét tháng 12 */
   check('Phiếu công tác: liệt kê đủ 2 trường của 2 tuần', phieu.includes(PP2) && phieu.includes(MKH), phieu.slice(0, 400));
   check('Lịch giảng dạy: 1 file có thêm trang minh chứng tuần 28.12 - 31.12.2026', gop.files.length >= 2 && /28\.12 - 31\.12\.2026/.test(lich), lich.slice(0, 300));
   check('Ô chọn tuần: tuần 28.12 lưu 2 mã chỉ hiện 1 dòng, ngay sau tuần 21.12', gop.weeks.join() === '2026-12-21,' + WK2_DUNG, gop.weeks);
