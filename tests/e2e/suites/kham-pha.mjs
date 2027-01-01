@@ -23,6 +23,7 @@ export default async function (ctx) {
 
     const nap0 = await p.evaluate(() => getComputedStyle(document.querySelector('[data-id="nap"]')).opacity);
     await den(p, 2);
+    await p.waitForFunction(() => +getComputedStyle(document.querySelector('[data-id="nap"]')).opacity < 0.05, { timeout: 5000, polling: 50 }).catch(() => {}); // nắp mờ dần theo máy quay: máy bận thì lâu hơn
     const nap2 = await p.evaluate(() => ({ mo: getComputedStyle(document.querySelector('[data-id="nap"]')).opacity, nhan: [...document.querySelectorAll('.c3-nhan.is-sang')].map((e) => e.innerText), hash: location.hash }));
     check('cuộn tới chặng 3: nắp hông được tháo ra (mờ dần), nhãn Thân máy hiện, địa chỉ ghi #mo', nap0 === '1' && +nap2.mo < 0.05 && nap2.nhan.includes('Thân máy') && nap2.hash === '#mo', { nap0, nap2 });
     const tan0 = await tf(p, '[data-id="tan"]');
