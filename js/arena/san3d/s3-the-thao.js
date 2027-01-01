@@ -79,7 +79,7 @@
   const CANH = {
     // Bóng rổ, nhảy dây: ngay trong sân trường, sau lưng là dãy lớp
     truong(F, mon) {
-      const { lo, nhom, L, c, co } = F, d = S3.canhSan({ canh: c, mo: { lop: 1, tin: 1, tv: 1, tt: 1, bt: 1 }, xay: [], L, khongLuoi: 1 }); d.nhom.position.z = -13.4; nhom.add(d.nhom); d.co.forEach((x) => { S3.layCo(x, 1.2, 1); co.push(x); }); S3.boLa();
+      const { lo, nhom, L, c, co } = F, d = S3.canhSan({ canh: c, mo: { lop: 1, tin: 1, tv: 1, tt: 1, bt: 1 }, xay: [], L, khongLuoi: 1 }); d.nhom.position.z = -13.4; L.vang = d.vang; L.vang.x -= 13.4; nhom.add(d.nhom); d.co.forEach((x) => { S3.layCo(x, 1.2, 1); co.push(x); }); S3.boLa();
       const vach = (x, z, w, dd, m) => lo.hop('son', x, .012, z, w, .010, dd, m || '#f4f4ee');
       if (mon === 'ro') {
         lo.hop('son', 0, -.012, -1.0, 9.4, .016, 8.6, '#3b6f8c'); lo.hop('son', 0, .002, -2.7, 2.9, .012, 4.2, '#b8683a'); [-1, 1].forEach((s) => { vach(s * 1.45, -2.7, .06, 4.2); vach(s * 4.6, -1.0, .06, 8.2); }); vach(0, -.6, 2.96, .06); vach(0, -5.1, 9.26, .06); vach(0, 3.1, 9.26, .06);
@@ -92,7 +92,7 @@
     },
     // Sút phạt đền: sân bóng mini trải cỏ nhân tạo ngay trong sân trường, sau khung thành là dãy lớp (12/2026, trước ở ngoài cổng)
     bai({ lo, nhom, L, c, F }) {
-      const d = S3.canhSan({ canh: c, mo: { lop: 1, tin: 1, tv: 1, tt: 1, bt: 1 }, xay: [], L, khongLuoi: 1 }); d.nhom.position.z = -13.4; nhom.add(d.nhom); d.co.forEach((x) => { S3.layCo(x, 1.2, 1); F.co.push(x); }); S3.boLa();
+      const d = S3.canhSan({ canh: c, mo: { lop: 1, tin: 1, tv: 1, tt: 1, bt: 1 }, xay: [], L, khongLuoi: 1 }); d.nhom.position.z = -13.4; L.vang = d.vang; L.vang.x -= 13.4; nhom.add(d.nhom); d.co.forEach((x) => { S3.layCo(x, 1.2, 1); F.co.push(x); }); S3.boLa();
       lo.hop('son', 0, -.012, -2.4, 11.2, .016, 11.6, '#4f8a5a'); lo.hinh('dat', new T.CylinderGeometry(1.0, 1.0, .01, 34), S3.mt(0, .006, .25), '#c39a66'); { const m = S3.mt(0, .005, SUT.z + .2); m.scale(V3(1, 1, .42)); lo.hinh('dat', new T.CylinderGeometry(2.3, 2.3, .01, 40), m, '#c39a66'); }
       const v = (x, z, w, d) => lo.hop('son', x, .006, z, w, .008, d, '#f1f1e8'); v(0, SUT.z, 10.4, .09); v(0, 2.6, 9.6, .09); [-1, 1].forEach((s) => { v(s * 4.8, (SUT.z + 2.6) / 2, .09, 2.6 - SUT.z); v(s * 3.2, SUT.z + 1.0, .09, 2.0); }); v(0, SUT.z + 2.0, 6.5, .09); lo.hinh('son', new T.CylinderGeometry(.11, .11, .012, 20), S3.mt(0, .008, 0), '#ffffff');
       F.luoiGon = khungThanh(nhom, lo, SUT.z, SUT.w, SUT.h); S3.boLa();
@@ -236,7 +236,7 @@
       if (bo || !V.w) return; V.tg += dt; const thuc = P.thuc || dt;
       if (V.kieu !== 'hoi') { V.dau = (V.dau || 0) + 1; if (V.dau > 4) { V.ch = (V.ch || 0) + (thuc > .11 ? 1 : -V.ch || 0); if (V.ch >= 8 && o.cham) { o.cham('cham'); return; } } }
       if (V.kieu === 'choi' && thuc < .3) { so++; if (so > 20) tb += thuc; if (so === 90) { const m = tb / 70; so = 0; tb = 0; if (m > .031) { if (V.muc < 2) { V.muc++; V.co(); if (V.muc === 2) { xem.forEach((n) => { n.goc.visible = false; }); mt.castShadow = false; } } else if (m > .066 && o.cham) { o.cham('cham'); return; } } } }
-      S3.chung.uGio.value = o.yen ? 0 : V.tg * 1.2; VE[mon](P, dt);
+      S3.denHien(L.vang); S3.chung.uGio.value = o.yen ? 0 : V.tg * 1.2; VE[mon](P, dt);
       V.dem = (V.dem || 0) + 1; if (V.dem % 2 && V.muc < 2 && (mon !== 'chay' || P.s > 25)) { xem.forEach((n) => n.khung(dt * 2)); if (!o.yen) co.forEach((x) => S3.layCo(x, V.tg, 1.1)); }
       const tz = mon === 'chay' ? P.em.z - 4 : mon === 'ro' ? -1.4 : mon === 'sut' ? -3 : 0; mt.target.position.set(0, 0, tz); mt.position.copy(L.huong).multiplyScalar(22); mt.position.z += tz;
       noT += dt; const u = noT / .26; tia.forEach((m, i) => { m.visible = u < 1 && !o.yen; if (!m.visible) return; const a = i * PI / 5, d = (.12 + .42 * u) * noM; m.position.set(noP.x + Math.cos(a) * d, noP.y + Math.sin(a) * d, noP.z); m.rotation.set(0, 0, a - PI / 2); m.scale.set(noM, noM * (1 - u * .6), 1); m.material.opacity = (1 - u) * .95; });

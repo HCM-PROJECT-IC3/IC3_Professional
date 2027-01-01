@@ -546,6 +546,8 @@ export default async function (ctx) {
     const p = await dtMo(390, 844, '?3d=1&canh=dong,toi,nang,khong');
     await p.waitForFunction(() => { const b = document.getElementById('arSan'); return b && b.classList.contains('is-3d') && !b.classList.contains('is-cho3d'); }, { timeout: 90000, polling: 200 }).catch(() => {});
     await sleep(1500);
+    const toiNhanh = await p.evaluate(() => { const M = EduArenaSan.may3(), k = M.ren.info.programs.map((x) => x.cacheKey); let den = 0; M.C.scene.traverse((m) => { if (m.isPointLight) den++; }); return { net: k.filter((x) => /s3net/.test(x)).length, den, khuon: M.C.khuon.size, lech: k.filter((x) => /^depth,/.test(x) && /,,true,/.test(x)).length }; });
+    check('3D buổi tối mở nhanh: không đèn điểm, nét mặt dịch một lần, khuôn đổ bóng dịch trước khớp bản thật (không tính sương)', toiNhanh.net === 1 && toiNhanh.den === 0 && toiNhanh.khuon >= 4 && toiNhanh.lech === 0, toiNhanh);
     const r = await p.evaluate(() => {
       const M = EduArenaSan.may3(), E = EduSan3D, S = EduArenaSan.state(), x = E.X(S.x), z = E.Z(S.y), b = document.querySelector('.sn-duoi').getBoundingClientRect();
       const net = M.cv.width; window.dispatchEvent(new Event('resize'));

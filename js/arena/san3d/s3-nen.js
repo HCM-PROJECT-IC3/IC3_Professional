@@ -15,7 +15,7 @@
   S3.ngX = (X) => X / K + 640;
   S3.ngY = (Z) => Z / KZ + 300;
   S3.ngau = (s) => { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-  const chung = S3.chung = { uGio: { value: 0 }, uUot: { value: 0 }, uTuyet: { value: 0 }, uNangS: { value: new T.Color(0, 0, 0) }, uHuongS: { value: new T.Vector3(0, 1, 0) } }; // dùng chung cho mọi vật liệu: gió, mặt đất ướt
+  const chung = S3.chung = { uGio: { value: 0 }, uUot: { value: 0 }, uTuyet: { value: 0 }, uNangS: { value: new T.Color(0, 0, 0) }, uHuongS: { value: new T.Vector3(0, 1, 0) }, uDen: { value: new T.Vector4(0, 1, 0, 0) } /* dải đèn hiên buổi tối: z giữa dải, bề rộng, độ cao, độ sáng */ }; // dùng chung cho mọi vật liệu: gió, mặt đất ướt
 
   // ── Vật liệu ──
   const NHIEU = `
@@ -59,9 +59,9 @@
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform float uGio;' + (o.la ? ' attribute float lay; attribute vec3 phap;' : ''))
         .replace('#include <project_vertex>', (o.la ? `{ vec3 w0=(modelMatrix*vec4(transformed,1.)).xyz; float g=uGio*1.3+w0.x*.7+w0.z*.5; transformed.x+=lay*(sin(g)*.05+sin(g*2.7+w0.y*3.)*.018); transformed.y+=lay*sin(g*1.9+w0.x*2.)*.014; }\n` : '') + '#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
       if (o.la) s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = phap;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform float uUot; uniform vec3 uNangS,uHuongS; float s3uot=0.;' + NHIEU)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform float uUot; uniform vec3 uNangS,uHuongS; uniform vec4 uDen; float s3uot=0.;' + NHIEU)
         .replace('#include <color_fragment>', '#include <color_fragment>\n{' + (VET[vet] || '') + '}')
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.06,s3uot*.92);').replace('#include <lights_fragment_begin>', S3.HAI_BONG).replace('#include <fog_fragment>', `#ifdef USE_FOG
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.06,s3uot*.92);').replace('#include <lights_fragment_begin>', S3.HAI_BONG).replace('#include <opaque_fragment>', /* đèn hiên buổi tối tính bằng một công thức, không dùng đèn điểm: số đèn trong cảnh ngày và tối bằng nhau nên chất liệu chỉ dịch một lần */ `{ vec2 q=vec2((vWp.z-uDen.x)/(vWp.z<uDen.x?uDen.y*2.4:uDen.y),(vWp.y-uDen.z)/1.9); outgoingLight+=diffuseColor.rgb*vec3(1.,.66,.32)*uDen.w*exp(-dot(q,q))*(1.-smoothstep(15.,18.5,abs(vWp.x))); }\n#include <opaque_fragment>`).replace('#include <fog_fragment>', `#ifdef USE_FOG
         float s3ff=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth), s3g=pow(max(dot(normalize(vWp-cameraPosition),uHuongS)*.5+.5,0.),6.); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+uNangS*s3g,s3ff);
         #endif`);
       // lá mỏng: nắng xuyên qua, mặt sau lá không tối đen
@@ -263,7 +263,10 @@
 
   // ── Ánh sáng theo buổi và thời tiết ──
   const V3 = (a, b, c) => new T.Vector3(a, b, c).normalize();
+  /** Dải đèn hiên của cảnh đang vẽ; cảnh không có hiên thì tắt. Nhiều cảnh dùng chung chất liệu nên mỗi khung hình đặt lại. */
+  S3.denHien = (v) => { if (v) chung.uDen.value.copy(v); else chung.uDen.value.w = 0; };
   S3.sang = function (c) {
+    S3.denHien(null);
     const b = c ? c.buoi : 'sang', xam = !!c && /mua|phun/.test(c.troi), may = !!c && c.troi === 'may';
     const A = {
       sang: { dinh: '#3f7fc4', chan: '#cfe2ee', huong: V3(-.62, .62, .60), nang: '#ffe2b8', luc: 3.9, troi: '#bcd8f2', dat: '#8b7a5c', moi: .78, suong: '#cbdde6', phoi: 1.0, mayS: '#ffffff', mayT: '#a9b9c8', phu: .50 },
@@ -289,7 +292,7 @@
     const C = (x) => new T.Color(x), A = S3.anhTroi ? S3.anhTroi(L) : null; chung.uHuongS.value.copy(L.huong); chung.uNangS.value.set(L.nang).multiplyScalar(L.xam || L.dem ? 0 : L.canh.buoi === 'chieu' ? .30 : .10);
     const m = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { dinh: { value: C(L.dinh) }, chan: { value: C(L.chan) }, nang: { value: C(L.nang) }, h: { value: L.huong }, mS: { value: C(L.mayS) }, mT: { value: C(L.mayT) }, phu: { value: L.phu }, dem: { value: L.dem ? 1 : 0 }, quang: { value: L.phu > .7 ? .12 : 1 }, coA: { value: A ? 1 : 0 }, tA: { value: A ? A.t : null }, nhan: { value: A ? A.nhan : new T.Vector3() }, lech: { value: A ? A.lech : 0 }, sg: { value: C(L.suong) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-      fragmentShader: (A ? '#define TROI_ANH\n' : '') + /* có ảnh trời thì mây vẽ bị đè hết: bỏ luôn, khỏi dịch hơn 1 giây */ `varying vec2 vUv; uniform vec3 dinh,chan,nang,h,mS,mT; uniform float phu,dem,quang,coA,lech; uniform sampler2D tA; uniform vec3 nhan,sg;
+      fragmentShader: (A ? '#define TROI_ANH\n' : L.dem ? '#define TROI_DEM\n' : '') + /* có ảnh trời thì mây vẽ bị đè hết: bỏ luôn, khỏi dịch hơn 1 giây */ `varying vec2 vUv; uniform vec3 dinh,chan,nang,h,mS,mT; uniform float phu,dem,quang,coA,lech; uniform sampler2D tA; uniform vec3 nhan,sg;
         float ha(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
         float no(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(ha(i),ha(i+vec3(1,0,0)),f.x),mix(ha(i+vec3(0,1,0)),ha(i+vec3(1,1,0)),f.x),f.y),mix(mix(ha(i+vec3(0,0,1)),ha(i+vec3(1,0,1)),f.x),mix(ha(i+vec3(0,1,1)),ha(i+vec3(1,1,1)),f.x),f.y),f.z); }
         float fb(vec3 p){ float a=.5,s=0.; for(int i=0;i<6;i++){ s+=a*no(p); p=p*2.04+vec3(3.1,1.7,5.3); a*=.5; } return s; }
@@ -300,8 +303,12 @@
           c+=nang*(pow(s,7.)*.20+pow(s,60.)*.45)*quang*(1.-dem*.8);
           if(dem>.5){ float st=step(.9986,ha(floor(d*210.))); c+=st*vec3(.75,.8,.9)*smoothstep(.05,.4,d.y)*(1.-smoothstep(.3,.6,phu-.1)); }
           #ifndef TROI_ANH
+          #ifdef TROI_DEM /* mây đêm mờ: lấy một lượt nhiễu, khỏi tính mặt sáng mặt tối của mây; dịch nhanh hơn hẳn */
+          if(d.y>0.){ vec2 q=d.xz/(d.y+.16); float m=fb(vec3(q*1.3,2.)), g=.62-phu*.30, k=smoothstep(g,g+.24,m)*smoothstep(.015,.16,d.y); c=mix(c,mix(mT,mS,smoothstep(g,g+.4,m)),k*.8); }
+          #else
           if(d.y>0.){ float m=may(d), g=.80-phu*.55, k=smoothstep(g,g+.20,m); float b=smoothstep(g,g+.42,may(normalize(d+h*.07))); vec3 mc=mix(mS,mT,b*.85); mc+=nang*pow(s,5.)*.35*quang*(1.-b)*(1.-dem*.7);
             k*=smoothstep(.015,.16,d.y); c=mix(c,mc,k*.93); }
+          #endif
           #endif
           if(dem>.5){ float tr=smoothstep(.99935,.9996,dot(d,normalize(vec3(.34,.36,-.86)))); c=mix(c,vec3(1.5,1.42,1.15),tr); c+=vec3(.20,.20,.17)*pow(max(dot(d,normalize(vec3(.34,.36,-.86))),0.),180.); }
           if(coA>.5&&d.y>=0.){ vec3 a=pow(texture2D(tA,vec2(vUv.x+lech,clamp((vUv.y-.5)*2.,.002,.998))).rgb,vec3(2.2)); a=a/max(vec3(1.)-a,vec3(.03)); c=mix(a*nhan,mix(chan,sg,.3),smoothstep(.10,.0,d.y)*.7); c+=nang*(pow(s,9.)*.10+pow(s,90.)*.5)*quang; }

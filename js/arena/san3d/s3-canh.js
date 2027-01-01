@@ -117,7 +117,7 @@
   }
   function trongPhong(lo, nhom, id, x, z, y, L) {
     // G3: đi vào được nên trong phòng phải sạch như trường mới: tường sơn trắng ấm (không vết ố của tường ngoài), sàn gạch men sáng
-    const s1 = x - 2.75, s2 = x + 2.75, den = L.dem ? 1 : .86, m = L.dem ? '#f4e6c8' : '#f3efe7';
+    const s1 = x - 2.75, s2 = x + 2.75, den = L.dem ? 1 : .86, m = L.dem ? '#ffdca0' : '#f3efe7';
     lo.tam('sonT', [s1, y, z - 4.2], [5.5, 0, 0], [0, 2.9, 0], m, 3, 3, () => den); lo.tam('sonT', [s1, y, z], [0, 0, -4.2], [0, 2.9, 0], m, 3, 3, () => den * .86); lo.tam('sonT', [s2, y, z - 4.2], [0, 0, 4.2], [0, 2.9, 0], m, 3, 3, () => den * .93); lo.tam('gach', [s1, y + .005, z], [5.5, 0, 0], [0, 0, -4.2], '#ebe7e0', 6, 5, (s, t) => 1 - .1 * t);
     /* mặt trong của tường trước (tường ngoài chỉ vẽ một mặt): chừa đúng ô cửa sổ và cửa kính của dayPhong, có gờ dày nối ra mặt ngoài */
     const tr = (a, b, c, d) => lo.tam('sonT', [b, y + c, z], [a - b, 0, 0], [0, d - c, 0], m, 1, 1, () => den * .8), w1 = x - 2.55, w2 = x - .45, c1 = x + .2, c2 = x + 1.8;
@@ -146,7 +146,7 @@
     lo.tam('tuong', [x1, 0, zB], [0, 0, zT - zB], [0, MAI, 0], VOI, 4, 4, toiTuong(0)); lo.tam('tuong', [x2, 0, zT], [0, 0, zB - zT], [0, MAI, 0], VOI, 4, 4, toiTuong(0)); lo.tam('tuong', [x2, 0, zB], [x1 - x2, 0, 0], [0, MAI, 0], VOI, 4, 4, toiTuong(0));
     maiBang(lo, x1 - .25, x2 + .25, MAI, zT + .8, zB - .25, { tran: zT, den: L.dem });
     // trong phòng: sơn trắng ấm, trần thạch cao, dải đèn âm trần, sàn gạch
-    const s1 = x1 + .2, s2 = x2 - .2, zf = zT - .2, zb = zB + .2, den = L.dem ? 1 : .86, m = L.dem ? '#f4e6c8' : '#f3efe7';
+    const s1 = x1 + .2, s2 = x2 - .2, zf = zT - .2, zb = zB + .2, den = L.dem ? 1 : .86, m = L.dem ? '#ffdca0' : '#f3efe7';
     lo.tam('sonT', [s1, S, zb], [s2 - s1, 0, 0], [0, H, 0], m, 3, 3, () => den); lo.tam('sonT', [s1, S, zf], [0, 0, zb - zf], [0, H, 0], m, 3, 3, () => den * .88); lo.tam('sonT', [s2, S, zb], [0, 0, zf - zb], [0, H, 0], m, 3, 3, () => den * .93);
     const truoc = (a, b, ya, yb) => { if (b - a > .01 && yb - ya > .01) lo.tam('sonT', [b, ya, zf], [a - b, 0, 0], [0, yb - ya, 0], m, 1, 1, () => den * .8); };
     truoc(s1, cs1[0], S, S + H); truoc(cs1[1], cd[0], S, S + H); truoc(cd[1], cs2[0], S, S + H); truoc(cs2[1], s2, S, S + H); [cs1, cs2].forEach((c) => { truoc(c[0], c[1], S, yK); truoc(c[0], c[1], yC, S + H); }); truoc(cd[0], cd[1], yC, S + H);
@@ -285,6 +285,8 @@
     for (let i = 0; i < n; i++) { const p = d((i + .5) / n), to = i % 3 === 1 ? 1.2 : 1, y = p[1] - .24 * to, o = lo.ngan('sang'), dau = o.c.length; lo.hinh('sang', new T.SphereGeometry(1, 14, 10), S3.mt(p[0], y, p[2]).scale(new T.Vector3(.15 * to, .17 * to, .15 * to)), M[i % 4]); for (let j = dau; j < o.c.length; j += 3) { const h = Math.abs(o.p[j + 1] - y) / (.17 * to), k = 1.18 - .62 * h * h; o.c[j] *= k; o.c[j + 1] *= k * (1 - .30 * h); o.c[j + 2] *= k * (1 - .45 * h); } /* ruột sáng, hai đầu sẫm cam: ra khối tròn */ [.165, -.165].forEach((h) => lo.tru('son', p[0], y + h * to - .015, p[2], .06, .06, .03, '#7a3322', 8)); [-.06, .06].forEach((h) => lo.hinh('sang', new T.TorusGeometry((.148 - Math.abs(h) * .2) * to, .004, 4, 16), S3.mt(p[0], y + h * to, p[2], PI / 2), '#b8642c')); lo.thanh('tron', [p[0], y - .19 * to, p[2]], [p[0], y - .36 * to, p[2]], .008, '#c8452c', 4); cho.push([p[0], p[2]]); }
     return cho;
   }
+  /** Dải đèn vàng dưới mái hiên buổi tối (uDen ở s3-nen.js): z giữa dải, bề rộng, độ cao, độ sáng. Ban ngày độ sáng bằng 0. */
+  const vangHien = (L, z, rong, y, luc) => S3.chung.uDen.value.set(z, rong, y, L.dem ? luc : 0).clone();
   /** Vệt đèn trên mặt gạch: mọi vệt chung một hình, một lần vẽ, không thêm đèn thật nên máy yếu vẫn nhẹ. */
   function vetDen(ds) {
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.55)'); r.addColorStop(.7, 'rgba(255,255,255,.14)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
@@ -316,7 +318,7 @@
   // ══ SÂN TRONG ══
   S3.canhSan = function (o) {
     const can0 = []; // vật thêm ở sân không đi xuyên qua được
-    const nhom = new T.Group(), lo = new S3.Lo(), L = o.L, c0 = o.canh || {}, c = DIP[c0.sk] ? Object.assign({}, c0, { dip: c0.sk }) : c0, mua = c.mua || 'he', den = []; S3.boLa();
+    const nhom = new T.Group(), lo = new S3.Lo(), L = o.L, c0 = o.canh || {}, c = DIP[c0.sk] ? Object.assign({}, c0, { dip: c0.sk }) : c0, mua = c.mua || 'he'; S3.boLa();
     const d = dayLop(lo, nhom, o, -2.4), HI = d.HI, CG = [[X(284), .62], [X(1046), .62]];
     lo.tam('san', [-30, 0, 34], [60, 0, 0], [0, 0, -34.25], '#ffffff', 40, 24, (s, t, v) => 1 - .30 * Math.exp(-Math.max(0, v.z) * 2.4)); lo.tam('co', [-60, -.03, 60], [120, 0, 0], [0, 0, -130], '#ffffff', 8, 8);
     // tường rào hai bên sân, cây và nhà phía sau
@@ -389,27 +391,27 @@
       const cho = [[[-9.6, 4.7, 1.5], [0, 5.3, 1.1], 9, .95], [[0, 5.3, 1.1], [9.6, 4.7, 1.5], 9, .95], [[-16.6, 3.5, 2.6], [-9.6, 4.7, 1.5], 6, .6], [[9.6, 4.7, 1.5], [16.6, 3.5, 2.6], 6, .6]].flatMap((x) => dayLongDen(lo, ...x));
       nhom.add(vetDen(cho.filter((x, i) => i % 2 === 0).map(([x, z], i) => [x, z + .9 + (i % 3) * .5, 4.0, 3.0, .12]).concat(Object.keys(PX).map((id) => [X(PX[id]), HI + 1.1, 5.6, 3.4, .24]))));
     }
-    if (L.dem) { Object.keys(PX).forEach((id) => { const p = new T.PointLight('#ffc877', 7, 8, 1.8); p.position.set(X(PX[id]), 2.35, -1.2); nhom.add(p); den.push(p); lo.cau('sang', X(PX[id]), 2.72, -1.2, .07, .07, .07, '#ffe2a8'); }); }
+    if (L.dem) { Object.keys(PX).forEach((id) => { lo.cau('sang', X(PX[id]), 2.72, -1.2, .07, .07, .07, '#ffe2a8'); }); }
     laRung(nhom, CG.map((g) => [g[0], g[1]]), mua, 11);
     const can = CG.map(([x, z]) => [x, z, 1.02]).concat([[0, zc, .80], [xb, zb, .42]], can0);
-    (o.xay || []).forEach((id) => dungXay(id, lo, nhom, L, den, can, HI, d.S));
+    (o.xay || []).forEach((id) => dungXay(id, lo, nhom, L, can, HI, d.S));
     lo.xong(nhom); S3.xongLa(nhom, mua);
     const nam = phiaCong(L); nhom.add(nam);
-    return { nhom, nam, co: [co], den, trong: tr, can, caoNen: (z) => (z < HI - .02 ? d.S : 0), HI };
+    return { nhom, nam, co: [co], vang: vangHien(L, -1.3, 1.9, 1.5, .62), trong: tr, can, caoNen: (z) => (z < HI - .02 ? d.S : 0), HI };
   };
 
   // ── Năm công trình em góp xu xây ──
-  function dungXay(id, lo, nhom, L, den, can, HI, S) {
+  function dungXay(id, lo, nhom, L, can, HI, S) {
     if (id === 'hoa') { const x = X(284), z = .62, q = S3.ngau(8); for (let i = 0; i < 90; i++) { const a = q() * 6.283, r = .34 + q() * .50, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, h = .44 + q() * .14; lo.thanh('tron', [px, .33, pz], [px + (q() - .5) * .03, h, pz], .004, '#62803c', 3); const m = ['#c9506c', '#e0aa34', '#efe9dc', '#b9382a', '#a65aa0'][i % 5]; for (let k = 0; k < 5; k++) lo.cau('tron', px + Math.cos(k * 1.257) * .024, h, pz + Math.sin(k * 1.257) * .024, .020, .008, .020, m); lo.cau('tron', px, h + .008, pz, .012, .009, .012, '#d9a52c'); } for (let i = 0; i < 16; i++) S3.bui(x + Math.cos(i * .39) * .62, .42, z + Math.sin(i * .39) * .62, .13, 3, 300 + i); }
     if (id === 'chau') [52, 246, 276, 476, 808, 838, 1004, 1236].forEach((x, i) => S3.chauCay(lo, X(x), S, HI - .55, 210 + i));
     if (id === 'ghe') { const x = X(1136), z = 1.28; [-1, 1].forEach((s) => lo.hop('san', x + s * .52, 0, z, .14, .40, .36, '#d8d2c4')); lo.hop('san', x, .40, z, 1.5, .075, .44, '#f2ecdf'); lo.hop('san', x, .50, z - .20, 1.5, .42, .07, '#f2ecdf', [-.10, 0, 0]); can.push([x - .4, z, .38], [x + .4, z, .38]); }
     if (id === 'cay') { const x = X(800), z = .30; lo.hinh('tuong', new T.CylinderGeometry(.55, .58, .22, 24, 1, true), S3.mt(x, .11, z), '#b98a68'); lo.tru('co', x, .16, z, .52, .52, .02, '#8a6a4a', 20); S3.cayTo(nhom, lo, x, z, { kieu: 'bang', cao: 2.7, rong: .95, hat: 17, than: .045, day: .50, la: .50, mua: 'xuan' }); [-1, 1].forEach((s) => lo.thanh('tron', [x + s * .24, .1, z], [x + s * .16, 1.35, z], .020, '#b59a5c', 6)); lo.thanh('tron', [x - .2, 1.1, z], [x + .2, 1.1, z], .014, '#b59a5c', 5); can.push([x, z, .60]); }
-    if (id === 'den') [X(490), X(772)].forEach((x) => { const z = .12; lo.tru('sat', x, 0, z, .11, .09, .35, '#3b4448', 14); lo.tru('sat', x, .3, z, .048, .036, 3.5, '#3b4448', 12); lo.hop('sat', x, 3.78, z, .34, .05, .34, '#3b4448'); lo.hinh(L.dem ? 'sang' : 'son', new T.CylinderGeometry(.16, .11, .34, 8), S3.mt(x, 3.98, z), L.dem ? '#ffe0a0' : '#e6dfca'); lo.hinh('sat', new T.CylinderGeometry(.02, .23, .16, 8), S3.mt(x, 4.23, z), '#3b4448'); can.push([x, z, .2]); if (L.dem) { const p = new T.PointLight('#ffd08a', 16, 13, 1.7); p.position.set(x, 3.8, z + .3); nhom.add(p); den.push(p); } });
+    if (id === 'den') [X(490), X(772)].forEach((x) => { const z = .12; lo.tru('sat', x, 0, z, .11, .09, .35, '#3b4448', 14); lo.tru('sat', x, .3, z, .048, .036, 3.5, '#3b4448', 12); lo.hop('sat', x, 3.78, z, .34, .05, .34, '#3b4448'); lo.hinh(L.dem ? 'sang' : 'son', new T.CylinderGeometry(.16, .11, .34, 8), S3.mt(x, 3.98, z), L.dem ? '#ffe0a0' : '#e6dfca'); lo.hinh('sat', new T.CylinderGeometry(.02, .23, .16, 8), S3.mt(x, 4.23, z), '#3b4448'); can.push([x, z, .2]); }); if (id === 'den' && L.dem) nhom.add(vetDen([X(490), X(772)].map((x) => [x, 1.1, 7, 5.2, .5])));
   }
 
   // ══ CỔNG TRƯỜNG ══
   S3.canhCong = function (o) {
-    const nhom = new T.Group(), lo = new S3.Lo(), L = o.L, c = o.canh || {}, mua = c.mua || 'he', den = [], zT = -1.5; S3.boLa();
+    const nhom = new T.Group(), lo = new S3.Lo(), L = o.L, c = o.canh || {}, mua = c.mua || 'he', zT = -1.5; S3.boLa();
     const d = dayLop(lo, nhom, Object.assign({}, o, { mo: { lop: 1, tin: 1, tv: 1, tt: 1 } }), -19.5, true);
     lo.tam('san', [-22, 0, zT], [44, 0, 0], [0, 0, -17.6], '#ffffff', 10, 8); lo.tam('via', [-34, .002, 26], [68, 0, 0], [0, 0, -27.6], '#ffffff', 34, 20, (s, t, v) => 1 - .30 * Math.exp(-Math.max(0, v.z - zT) * 2) * (Math.abs(v.x) > 3 ? 1 : 0));
     lo.tam('co', [-70, -.04, 60], [140, 0, 0], [0, 0, -140], '#ffffff', 6, 6);
@@ -426,8 +428,8 @@
     [-1.8, 0, 1.8].forEach((x) => [zT + .85, zT + 2.05].forEach((z) => lo.tru(L.dem ? 'sang' : 'tuong', x, 2.875, z, .1, .1, .02, L.dem ? '#fff1cf' : '#f3efe6', 14)));
     for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2; lo.hinh('son', new T.BoxGeometry(.42, .01, .09), S3.mt(Math.cos(a) * 2.5, .018, 7 + Math.sin(a) * 2.5, 0, -a + PI / 2), '#e9c14a'); }
     { const bd = S3.bien(2.3, .44, 'ĐIỂM ĐÓN TRẢ HỌC SINH', '#27567f', '#ffffff', { co: .34 }); bd.position.set(4.3, 2.05, 1.2); nhom.add(bd); lo.tru('sat', 4.3, 0, 1.18, .035, .035, 1.85, '#3d4247', 8); }
-    if (L.dem) { const p = new T.PointLight('#ffe2b0', 6, 6, 1.6); p.position.set(0, 2.6, zT + 1.45); nhom.add(p); /* dây đèn hai bên cổng, cùng kiểu đèn trong sân */
-      const cho = [[[-3.5, 3.9, zT + .5], [-14, 3.5, zT + .7], 8, .7], [[3.5, 3.9, zT + .5], [X(868), 4.6, -.6], 3, .3], [[X(868), 4.6, -.6], [17, 3.6, zT + .7], 8, .7]].flatMap((x) => dayLongDen(lo, ...x)); nhom.add(vetDen(cho.filter((x, i) => i % 2 === 0).map(([x]) => [x, .6, 4.4, 2.6, .15]).concat([[0, 1.2, 6.4, 4, .24], [X(372), .9, 4.6, 3, .2], [X(1004), .9, 5, 3, .2]]))); }
+    if (L.dem) { /* dây đèn hai bên cổng, cùng kiểu đèn trong sân */
+      const cho = [[[-3.5, 3.9, zT + .5], [-14, 3.5, zT + .7], 8, .7], [[3.5, 3.9, zT + .5], [X(868), 4.6, -.6], 3, .3], [[X(868), 4.6, -.6], [17, 3.6, zT + .7], 8, .7]].flatMap((x) => dayLongDen(lo, ...x)); nhom.add(vetDen(cho.filter((x, i) => i % 2 === 0).map(([x]) => [x, .6, 4.4, 2.6, .15]).concat([[0, 1.2, 6.4, 4, .24], [X(372), .9, 4.6, 3, .3], [X(1004), .9, 5, 3, .34], [X(176), .8, 4, 2.6, .2], [X(98), 7, 4.4, 3.4, .24], [-5, -12, 9, 7, .4], [5, -12, 9, 7, .4]]))); }
     // cánh cổng sắt mở vào trong
     [-1, 1].forEach((s) => { const g0 = lo.g.clone(); lo.g = S3.mt(s * 2.86, 0, zT - .1, 0, s * 1.28); const dx = -s, w = 2.5; [.08, 1.15, 2.35].forEach((y) => lo.hop('son', dx * w / 2, y, 0, w, .06, .05, '#3d4247')); for (let i = 0; i <= 14; i++) { const t = i / 14; lo.tru('son', dx * w * t, .08, 0, i % 14 ? .014 : .035, i % 14 ? .014 : .035, 2.3 + .28 * Math.sin(PI * t), '#3d4247', 7); if (i % 14) lo.hinh('son', new T.CylinderGeometry(.001, .024, .10, 6), S3.mt(dx * w * t, 2.43 + .28 * Math.sin(PI * t), 0), '#c9a64a'); } lo.hinh('son', new T.CylinderGeometry(.34, .34, .02, 28), S3.mt(dx * w / 2, 1.72, .02, PI / 2), '#27567f'); lo.g = g0; });
     // sân trong nhìn qua cổng: cột cờ, cây
@@ -446,10 +448,10 @@
     { const m = phan(1.5, .7, (g, W, H) => { g.strokeStyle = '#f6f0de'; g.lineWidth = 4; g.globalAlpha = .75; g.beginPath(); g.arc(W * .16, H * .34, H * .15, 0, 7); g.stroke(); for (let i = 0; i < 8; i++) { const a = i * .785; g.beginPath(); g.moveTo(W * .16 + Math.cos(a) * H * .2, H * .34 + Math.sin(a) * H * .2); g.lineTo(W * .16 + Math.cos(a) * H * .28, H * .34 + Math.sin(a) * H * .28); g.stroke(); } g.beginPath(); g.moveTo(W * .42, H * .9); g.lineTo(W * .42, H * .5); g.lineTo(W * .56, H * .22); g.lineTo(W * .70, H * .5); g.lineTo(W * .70, H * .9); g.closePath(); g.stroke(); g.strokeRect(W * .52, H * .62, W * .08, H * .28); g.font = `${H * .22}px Arial`; g.fillStyle = '#f6f0de'; g.fillText('A B C', W * .76, H * .8); }); m.position.set(4.6, 1.05, zT + .03); m.castShadow = false; nhom.add(m); }
     if (c.dip === 'tet') { longDen(lo, -2.5, 3.05, zT + .5, L); longDen(lo, 2.5, 3.05, zT + .5, L); S3.chauCay(lo, -4.2, 0, -.7, 71, 'hoadao', nhom); S3.chauCay(lo, 4.3, 0, -.7, 72, 'hoamai', nhom); } else if (c.dip === 'trungthu') { ongSao(lo, -2.4, 3.0, zT + .5, L, '#c22d20'); ongSao(lo, 2.4, 3.0, zT + .5, L, '#dba92e'); } else if (c.dip === 'khaigiang') { dayCo(lo, [-3.5, 3.6, zT + .5], [-16, 3.6, .4], 38, .7); dayCo(lo, [3.5, 3.6, zT + .5], [16, 3.6, .4], 38, .7); }
     if (c.dip === 'khaigiang' || c.dip === 'nhagiao') bangRon(nhom, lo, 0, 3.08, zT + .46, 5, c.dip === 'nhagiao' ? 'CHÀO MỪNG 20-11' : DIP.khaigiang[0], DIP[c.dip][1], DIP[c.dip][2]);
-    if (L.dem) [[X(372), 2.3, .5, 8], [X(1004), 2.3, .5, 12], [0, 3.3, .4, 10], [X(176), 2.5, .4, 5], [X(98), 2.2, 7, 6], [-5, 4.2, -12, 26], [5, 4.2, -12, 26]].forEach(([x, y, z, k]) => { const p = new T.PointLight('#ffc572', k, 9, 1.7); p.position.set(x, y, z); nhom.add(p); den.push(p); lo.cau('sang', x, y, z - .3, .06, .06, .06, '#ffe3ac'); });
+    if (L.dem) [[X(372), 2.3, .5, 8], [X(1004), 2.3, .5, 12], [0, 3.3, .4, 10], [X(176), 2.5, .4, 5], [X(98), 2.2, 7, 6], [-5, 4.2, -12, 26], [5, 4.2, -12, 26]].forEach(([x, y, z]) => { lo.cau('sang', x, y, z - .3, .06, .06, .06, '#ffe3ac'); });
     laRung(nhom, [[X(16), 1.2], [-9, -.5], [8, -.5]], mua, 10);
     lo.xong(nhom); S3.xongLa(nhom, mua);
-    return { nhom, co: [co], den, trong: null, can: [[X(16), 1.2, .95], [X(98), 7.2, .55], [X(54), Z(392), .35], [X(140), Z(398), .35]], caoNen: () => 0, HI: d.HI };
+    return { nhom, co: [co], vang: vangHien(L, -.7, 1.9, 1.7, .36), trong: null, can: [[X(16), 1.2, .95], [X(98), 7.2, .55], [X(54), Z(392), .35], [X(140), Z(398), .35]], caoNen: () => 0, HI: d.HI };
   };
 
   function xeBanhMi(lo, nhom, x, z, L) {

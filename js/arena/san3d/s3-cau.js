@@ -53,7 +53,7 @@
       dayCo(lo, [-10.8, 5.0, -8], [10.8, 5.0, -8], 40, .5);
     } },
     san: { la: 1, canh: (c) => Object.assign({ mua: 'he', buoi: 'sang' }, c, { troi: c && c.troi === 'may' ? 'may' : 'nang' }), dung({ lo, nhom, L, c, co }) {
-      const d = S3.canhSan({ canh: c, mo: { lop: 1, tin: 1, tv: 1, tt: 1, bt: 1 }, xay: [], L, khongLuoi: 1 }); d.nhom.position.z = -13.4; nhom.add(d.nhom); d.co.forEach((x) => { S3.layCo(x, 1.2, 1); co.push(x); });
+      const d = S3.canhSan({ canh: c, mo: { lop: 1, tin: 1, tv: 1, tt: 1, bt: 1 }, xay: [], L, khongLuoi: 1 }); d.nhom.position.z = -13.4; L.vang = d.vang; L.vang.x -= 13.4; nhom.add(d.nhom); d.co.forEach((x) => { S3.layCo(x, 1.2, 1); co.push(x); });
       S3.boLa(); thamSan(lo, '#33756a', '#8a4a35', .012); [-1, 1].forEach((s) => khan(lo, s * 4.55, -1.9, 5, PI / 2));
       if (L.dem) [[-5.4, -4.2], [5.4, -4.2], [-5.4, 4.6], [5.4, 4.6]].forEach(([x, z]) => { // tối: bật bốn cột đèn sân
         const s = -Math.sign(x); lo.tru('son', x, 0, z, .06, .045, 4.6, '#6b7378', 10); lo.hop('son', x + s * .16, 4.5, z, .5, .1, .7, '#3a4046'); lo.hop('sang', x + s * .16, 4.47, z, .42, .03, .6, '#fff2cf');
@@ -162,7 +162,7 @@
       // Rất chậm (dưới 9 hình/giây, máy không có card đồ họa): đổi sang tranh ngay từ màn chọn, không chờ từng mức
       if (V.kieu !== 'hoi') { V.dau = (V.dau || 0) + 1; if (V.dau > 4) { V.ch = (V.ch || 0) + (thuc > .11 ? 1 : -V.ch || 0); if (V.ch >= 8 && o.cham) { o.cham('cham'); return; } } }
       if (V.kieu === 'choi' && thuc < .3) { so++; if (so > 20) tb += thuc; if (so === 90) { const m = tb / 70; so = 0; tb = 0; if (m > .031) { if (V.muc < 2) { V.muc++; V.co(); if (V.muc === 1 && mt.shadow.map) { mt.shadow.mapSize.set(1024, 1024); mt.shadow.map.dispose(); mt.shadow.map = null; } if (V.muc === 2) { xem.forEach((n) => { n.goc.visible = false; }); mt.castShadow = false; } } else if (m > .066 && o.cham) { o.cham('cham'); return; } } } }
-      S3.chung.uGio.value = o.yen ? 0 : V.tg * 1.2; datNguoi(nguoi.em, P.em, dt, PI); datNguoi(nguoi.ban, P.ban, dt, 0);
+      S3.denHien(L.vang); S3.chung.uGio.value = o.yen ? 0 : V.tg * 1.2; datNguoi(nguoi.em, P.em, dt, PI); datNguoi(nguoi.ban, P.ban, dt, 0);
       V.dem = (V.dem || 0) + 1; if (V.dem % 2 && V.muc < 2) { xem.forEach((n) => n.khung(dt * 2)); nguoi.tai.khung(dt * 2); if (!o.yen) co.forEach((x) => S3.layCo(x, V.tg, 1.1)); }
       const C = P.cau; q.visible = bong.visible = !!C.hien;
       if (C.hien) {

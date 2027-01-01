@@ -23,6 +23,11 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 01/01/2027 (lần 4): mở sân 3D buổi tối nhanh hơn
+
+- Lần mở đầu buổi tối trên máy thử: khoảng 17 giây còn khoảng 12,5 giây (đo khi máy chưa nhớ gì). Ban ngày gần như không đổi.
+- Đèn hiên, đèn cổng trường và Đèn sân em xây vẫn sáng như trước, nhưng máy không phải chuẩn bị nhân vật hai lần nữa.
+
 ## 01/01/2027 (lần 3): sân trường buổi tối sáng đẹp, có dây đèn lồng
 
 - Buổi tối, trời xanh lam và ánh trăng sáng hơn: nhìn rõ mặt, tóc, quần áo của em và các bạn. Trước đây mọi thứ chìm trong nền đen.
