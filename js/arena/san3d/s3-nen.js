@@ -289,7 +289,7 @@
     const C = (x) => new T.Color(x), A = S3.anhTroi ? S3.anhTroi(L) : null; chung.uHuongS.value.copy(L.huong); chung.uNangS.value.set(L.nang).multiplyScalar(L.xam || L.dem ? 0 : L.canh.buoi === 'chieu' ? .30 : .10);
     const m = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { dinh: { value: C(L.dinh) }, chan: { value: C(L.chan) }, nang: { value: C(L.nang) }, h: { value: L.huong }, mS: { value: C(L.mayS) }, mT: { value: C(L.mayT) }, phu: { value: L.phu }, dem: { value: L.dem ? 1 : 0 }, quang: { value: L.phu > .7 ? .12 : 1 }, coA: { value: A ? 1 : 0 }, tA: { value: A ? A.t : null }, nhan: { value: A ? A.nhan : new T.Vector3() }, lech: { value: A ? A.lech : 0 }, sg: { value: C(L.suong) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-      fragmentShader: `varying vec2 vUv; uniform vec3 dinh,chan,nang,h,mS,mT; uniform float phu,dem,quang,coA,lech; uniform sampler2D tA; uniform vec3 nhan,sg;
+      fragmentShader: (A ? '#define TROI_ANH\n' : '') + /* có ảnh trời thì mây vẽ bị đè hết: bỏ luôn, khỏi dịch hơn 1 giây */ `varying vec2 vUv; uniform vec3 dinh,chan,nang,h,mS,mT; uniform float phu,dem,quang,coA,lech; uniform sampler2D tA; uniform vec3 nhan,sg;
         float ha(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
         float no(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(ha(i),ha(i+vec3(1,0,0)),f.x),mix(ha(i+vec3(0,1,0)),ha(i+vec3(1,1,0)),f.x),f.y),mix(mix(ha(i+vec3(0,0,1)),ha(i+vec3(1,0,1)),f.x),mix(ha(i+vec3(0,1,1)),ha(i+vec3(1,1,1)),f.x),f.y),f.z); }
         float fb(vec3 p){ float a=.5,s=0.; for(int i=0;i<6;i++){ s+=a*no(p); p=p*2.04+vec3(3.1,1.7,5.3); a*=.5; } return s; }
@@ -299,8 +299,10 @@
           float y=max(d.y,0.); vec3 c=mix(chan,dinh,1.-exp(-y*3.2)); float s=max(dot(d,h),0.);
           c+=nang*(pow(s,7.)*.20+pow(s,60.)*.45)*quang*(1.-dem*.8);
           if(dem>.5){ float st=step(.9986,ha(floor(d*210.))); c+=st*vec3(.75,.8,.9)*smoothstep(.05,.4,d.y)*(1.-smoothstep(.3,.6,phu-.1)); }
+          #ifndef TROI_ANH
           if(d.y>0.){ float m=may(d), g=.80-phu*.55, k=smoothstep(g,g+.20,m); float b=smoothstep(g,g+.42,may(normalize(d+h*.07))); vec3 mc=mix(mS,mT,b*.85); mc+=nang*pow(s,5.)*.35*quang*(1.-b)*(1.-dem*.7);
             k*=smoothstep(.015,.16,d.y); c=mix(c,mc,k*.93); }
+          #endif
           if(dem>.5){ float tr=smoothstep(.99935,.9996,dot(d,normalize(vec3(.34,.36,-.86)))); c=mix(c,vec3(1.5,1.42,1.15),tr); c+=vec3(.20,.20,.17)*pow(max(dot(d,normalize(vec3(.34,.36,-.86))),0.),180.); }
           if(coA>.5&&d.y>=0.){ vec3 a=pow(texture2D(tA,vec2(vUv.x+lech,clamp((vUv.y-.5)*2.,.002,.998))).rgb,vec3(2.2)); a=a/max(vec3(1.)-a,vec3(.03)); c=mix(a*nhan,mix(chan,sg,.3),smoothstep(.10,.0,d.y)*.7); c+=nang*(pow(s,9.)*.10+pow(s,90.)*.5)*quang; }
           if(d.y<0.) c=mix(chan,chan*.42,smoothstep(0.,-.25,d.y));

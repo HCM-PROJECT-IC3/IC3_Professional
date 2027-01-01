@@ -141,6 +141,9 @@
   /** 3D: em lỡ đứng trong tường hoặc trong đồ vật thì đưa ra chỗ trống sát nhất. */
   const raCho3 = () => { const M = MB(), E = global.EduSan3D; if (!M || S.quaCong || dung3(S.x, S.y)) return; const c = M.choTrong(E.X(S.x), E.Z(S.y), S.mo, null, 3); if (c) { const g = M.veNg(c[0], c[1]); S.x = g[0]; S.y = g[1]; } };
   const buocLach = (ox, oy, nx, ny) => (MB() ? buoc3(ox, oy, nx, ny) : [ghim(nx, 24, W - 24), ghim(ny, Y0, Y1)]);
+  /** Báo trước cho trình duyệt tải song song các tệp 3D (vẫn chạy đúng thứ tự). Trước đây 10 tệp nối đuôi nhau rồi ảnh mới bắt đầu tải: mạng thường mất thêm 3 tới 4 giây. */
+  const ANH_SAN = ['san', 'go', 'tuong', 'co', 'nhua', 'vo', 'ngoi', 'hien'].flatMap((x) => [x, x + '-n']);
+  function taiTruoc(ds, loai) { ds.forEach((h) => { if (document.querySelector(`link[rel="preload"][href="${h}"]`)) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = loai; if (loai === 'image') l.crossOrigin = 'anonymous'; l.href = h; document.head.appendChild(l); }); }
   /** Nạp các phần 3D (tên file s3-*.js), dùng chung cho Tham quan phòng, Tủ đồ, sân trên màn chiếu. */
   const tai3D = (ds) => global.EduLazyLoad.loadScripts([TEP3[0]].concat(ds.flatMap((x) => (x === 'nguoi' ? ['dau', x] : x === 'nen' ? [x, 'khi'] : [x])).map((x) => `js/arena/san3d/s3-${x}.js`))).then(() => global.EduSan3D.napTroi(canhNay())).then(() => global.EduSan3D);
   const TEP_ANH = ['nen', 'nguoi', 'anh'], GOC_PHONG = { w: 1600, h: 720, mat: [0, 8, 19], nhin: [0, 0, 5.1], goc: 34, net: .82 };
@@ -161,7 +164,7 @@
   function bo3(luu) { tt3 = 'khong'; if (luu) nho3('0'); if (M3) M3.dung(); box.classList.remove('is-3d', 'is-cho3d'); if (S && S.khung) ve(S.khu, true); }
   function tai3() {
     if (tt3 !== 'cho') return;
-    tt3 = 'tai';
+    tt3 = 'tai'; taiTruoc(TEP3, 'script'); { const c = canhNay() || {}, k = c.buoi === 'toi' ? '' : /may|mua|phun/.test(c.troi) ? 'am' : c.buoi === 'chieu' ? 'chieu' : 'ngay'; /* giống loaiTroi ở s3-khi.js */ taiTruoc((k ? ['troi-' + k] : []).concat(ANH_SAN).map((x) => `img/san3d/${x}.webp`), 'image'); }
     global.EduLazyLoad.loadScripts(TEP3).then(() => global.EduSan3D.napTroi(canhNay())).then(() => {
       if (tt3 !== 'tai') return;
       M3 = global.EduSan3D.may({ yeu: (ly) => { if (ly === 'mat') M3 = null; bo3(ly === 'cham'); }, moiKhung: () => {}, sauMay: xep3, nghi: () => A.role() !== 'san' || !!document.querySelector('dialog[open]') });
@@ -569,7 +572,7 @@
             <button type="button" data-gv>Thầy cô: mở phòng cho cả lớp</button></div></details></div>${diNhanhHtml(id, mo)}</div>`;
     thuGonTen();
     box.classList.toggle('is-ban', banMo); box.classList.toggle('co-tay', !!box.querySelector('.sn-tay'));
-    S.khung = box.querySelector('.sn-khung'); S.dat = box.querySelector('.sn-dat'); S.xaLop = box.querySelector('.sn-xa'); S.canLop = box.querySelector('.sn-can'); S.truocLop = box.querySelector('.sn-truoc'); S.em = box.querySelector('.sn-em'); S.loi = box.querySelector('.sn-loi'); S.duong = box.querySelector('.sn-duong path');
+    S.khung = box.querySelector('.sn-khung'); S.dat = box.querySelector('.sn-dat'); S.xaLop = box.querySelector('.sn-xa'); S.canLop = box.querySelector('.sn-can'); S.truocLop = box.querySelector('.sn-truoc'); S.bui = S.truocLop ? [...S.truocLop.querySelectorAll('.sn-khomla')].map((el) => ({ el, x: +el.dataset.x, r: +el.dataset.r, c: +el.dataset.c, mo: false })) : []; S.em = box.querySelector('.sn-em'); S.loi = box.querySelector('.sn-loi'); S.duong = box.querySelector('.sn-duong path');
     S.em.insertAdjacentHTML('beforeend', '<button type="button" class="sn-gan" data-gan hidden></button>'); S.gan = S.em.querySelector('.sn-gan');
     /* Bản đồ kiểu nhà búp bê (3D, khung rộng): mỗi phòng một thẻ giấy dán nổi trên phòng đã nhấc mái; đọc hồ sơ trên máy, 0 Firebase */
     S.bb = null;
@@ -665,6 +668,7 @@
     S.xaLop.style.transform = `translate3d(${(giua + (S.tx - giua) * TROI_XA - 60 * sc).toFixed(2)}px, ${(S.ty * .9).toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
     S.canLop.style.transform = `translate3d(${(giua + (S.tx - giua) * TROI_CAN - 60 * sc).toFixed(2)}px, 0, 0) scale(${sc.toFixed(4)})`;
     if (S.truocLop) S.truocLop.style.transform = `translate3d(${(giua + (S.tx - giua) * TROI_TRUOC - 60 * sc).toFixed(2)}px, ${(S.cao - H * sc).toFixed(2)}px, 0) scale(${sc.toFixed(4)})`; /* neo mép dưới khung */
+    if (S.truocLop) { const gx = giua + (S.tx - giua) * TROI_TRUOC, ex = S.tx + S.x * sc, ey = S.ty + S.y * sc, day = S.cao + 12 * sc; S.bui.forEach((b) => { const mo = Math.abs(gx + b.x * sc - ex) < (b.r + (b.mo ? 40 : 30)) * sc && ey + 26 * sc > day - b.c * 1.15 * sc; if (mo !== b.mo) { b.mo = mo; b.el.classList.toggle('is-mo', mo); } }); } /* em (cả nhãn tên) nằm sau bụi nào thì bụi đó mờ; ra xa thêm một chút mới hiện lại, khỏi chớp */
     duong();
     if (con) { box.querySelectorAll('.sn-mieng').forEach(kepMieng); if (S.loi && !S.loi.hidden) datLoi(); }
     return con;

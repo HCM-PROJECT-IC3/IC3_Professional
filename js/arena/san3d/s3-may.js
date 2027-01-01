@@ -42,14 +42,22 @@
       } catch (e) { hong(e); } };
       buoc();
     });
+    /* ánh sáng môi trường tạm, khai đúng kiểu và cỡ bản thật (S3.troi 2048 × 1024 → khối 512, 7 nấc): chỉ để dịch chất liệu trước, không bao giờ vẽ bằng nó. Lệch kiểu thì mỗi chất liệu bị dịch hai lần: tests/e2e arena-san đếm */
+    const moiGia = () => { const t = new T.CanvasTexture({ width: 512, height: 512 }); t.mapping = 301; /* CubeReflectionMapping */ t.isPMREMTexture = true; t.mipmaps = [512, 256, 128, 64, 32, 16, 8].map((c) => ({ width: c, height: c })); return t; };
     /* Từng bước (yield): dựng một mạch làm máy chậm đứng khoảng 4 giây */
     function* dungCanh(c) {
-      const khoa = khoaCua(c), L = S3.sang(c.canh); S3.demNay = !!L.dem; const scene = new T.Scene(), troi = S3.troi(ren, L); yield; const D = (c.khu === 'san' ? S3.canhSan : S3.canhCong)({ canh: c.canh, mo: c.mo, xay: c.xay, L }); yield;
-      scene.background = troi.nen; scene.environment = troi.env; scene.environmentIntensity = L.moi; scene.fog = new T.FogExp2(L.suong, L.mu); scene.add(D.nhom);
-      const mt = new T.DirectionalLight(L.nang, L.luc); mt.castShadow = true; mt.shadow.mapSize.setScalar(M.muc > 1 || M.nheMay ? 1024 : 2048); Object.assign(mt.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 70 }); mt.shadow.bias = -.0004; mt.shadow.normalBias = .030; mt.shadow.radius = L.xam ? 5 : 2; scene.add(mt, mt.target); mt.shadow.autoUpdate = false; const bong = M.nheMay ? null : S3.bongDong(scene, mt, [D.nhom], { co: M.muc ? 1024 : 2048, ngang: 9, doc: 9, nhoe: L.xam ? 4 : 1.7 }); scene.add(new T.HemisphereLight(L.troi, L.dat, L.dem ? 1.7 : .95));
+      const khoa = khoaCua(c), L = S3.sang(c.canh); S3.demNay = !!L.dem; const scene = new T.Scene(), tinh = []; scene.environment = moiGia(); scene.fog = new T.FogExp2(L.suong, L.mu);
+      const mt = new T.DirectionalLight(L.nang, L.luc); mt.castShadow = true; mt.shadow.mapSize.setScalar(M.muc > 1 || M.nheMay ? 1024 : 2048); Object.assign(mt.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 70 }); mt.shadow.bias = -.0004; mt.shadow.normalBias = .030; mt.shadow.radius = L.xam ? 5 : 2; scene.add(mt, mt.target); mt.shadow.autoUpdate = false; const bong = M.nheMay ? null : S3.bongDong(scene, mt, tinh, { co: M.muc ? 1024 : 2048, ngang: 9, doc: 9, nhoe: L.xam ? 4 : 1.7 }); scene.add(new T.HemisphereLight(L.troi, L.dat, L.dem ? 1.7 : .95));
+      const denEm = L.dem ? new T.PointLight('#ffdcae', 5, 9, 1.6) : null; if (denEm) scene.add(denEm);
+      /* đèn, sương đã đủ: đưa người và cảnh cho card hình dịch chất liệu ngay khi vừa dựng (việc này chạy song song), dựng xong là gần như dịch xong */
+      const dich = (g) => { try { ren.compile(g, cam, scene); } catch (e) { /* để lượt dịch chính lo */ } };
+      const nguoi = (c.nguoi || []).map((a, i) => [a, i]), C0 = []; const themNguoi = ([a, i]) => { const n = S3.nguoi(a.look, { lon: a.lon, hat: i + 1, net: .72, cap: a.cap, cao: a.lon ? 1 : .95 + ((i * 37) % 11) / 100 }); const tu = a.dang === 'xom' ? 'xom' : a.dang === 'ngoi' || a.lon === 'ongba' ? 'ngoi' : 'dung'; n.tu = tu; n.doc = !!a.doc; n.ngoi = a.lon === 'ongba' ? .28 : a.doc ? .18 : .34; n.a = a; n.id = a.id || 'phu' + i; C0.push(n); scene.add(n.goc); return n; };
+      if (nguoi.length) { dich(themNguoi(nguoi.shift()).goc); yield; }
+      const troi = S3.troi(ren, L); yield; const D = (c.khu === 'san' ? S3.canhSan : S3.canhCong)({ canh: c.canh, mo: c.mo, xay: c.xay, L }); tinh.push(D.nhom); dich(D.nhom); yield;
+      scene.background = troi.nen; scene.environment = troi.env; scene.environmentIntensity = L.moi; scene.add(D.nhom);
       const C = { khoa, scene, troi, D, L, mt, bong, nv: {}, khu: c.khu, canh: c.canh };
-      for (const [i, a] of (c.nguoi || []).entries()) { const n = S3.nguoi(a.look, { lon: a.lon, hat: i + 1, net: .72, cap: a.cap, cao: a.lon ? 1 : .95 + ((i * 37) % 11) / 100 }); const tu = a.dang === 'xom' ? 'xom' : a.dang === 'ngoi' || a.lon === 'ongba' ? 'ngoi' : 'dung'; n.tu = tu; n.doc = !!a.doc; n.ngoi = a.lon === 'ongba' ? .28 : a.doc ? .18 : .34; n.a = a; n.id = a.id || 'phu' + i; C.nv[n.id] = n; scene.add(n.goc); yield; }
-      if (L.dem) { C.denEm = new T.PointLight('#ffdcae', 5, 9, 1.6); scene.add(C.denEm); }
+      for (const x of nguoi) { themNguoi(x); yield; }
+      C0.forEach((n) => { C.nv[n.id] = n; }); if (denEm) C.denEm = denEm;
       /* nhà búp bê (Bản đồ): các phần mái (s3-canh.js mai) để nhấc lên, vật liệu tán lá (thuộc tính lay) để làm mờ */
       C.mai = []; C.la = new Set(); D.nhom.traverse((m) => { if (!m.isMesh) return; if (/^mai[STN]?$/.test(m.name)) C.mai.push(m); else if (m.geometry.attributes.lay) C.la.add(m.material); });
       C.hat = hat(C); C.bui = bui(scene); C.duong = duong(scene); C.bongTron = bongTron(C); C.cau = c.khu === 'san' ? cau(scene) : null; C.se = c.khu === 'san' ? chim(scene) : null;
@@ -247,7 +255,9 @@
       const buoc = () => { const het = performance.now() + 12; while (viec.length && performance.now() < het) viec.shift()(); if (viec.length) setTimeout(buoc, 0); else ok(); };
       buoc();
     });
-    M.san = () => Promise.all(S3.cho).then(() => S3.dichSan(ren, M.C.scene, cam)).then(() => nongMay(M.C.scene));
+    /* Vẽ nháp một khung bằng chất liệu trơn, sau lớp chữ "Đang dựng sân trường": bóng đổ, nền trời, khối hình lên card hình trong lúc còn chờ dịch chất liệu, khung thật đầu tiên khỏi khựng */
+    const nhap = (C) => { if (C !== M.C || C.daVe || !M.S || !M.w) return; const tron = new T.MeshBasicMaterial({ colorWrite: false }), sc = C.scene; try { const ex = X(M.S.x), ez = Z(M.S.y); emNv.goc.position.set(ex, 0, ez); datNgay = true; mayQuay(0, ex, ez, 0); C.mt.target.position.set(Math.round(ex / 2) * 2, 0, Math.round(ez / 4) * 4 - 1); C.mt.position.copy(C.L.huong).multiplyScalar(32).add(C.mt.target.position); C.mt.shadow.needsUpdate = true; if (C.bong) C.bong.theo(ex, 0, ez - 3.5, C.L.huong); sc.overrideMaterial = tron; ren.render(sc, cam); sc.overrideMaterial = null; if (C.bong) C.bong.xong(); if (!M.muc && !M.nheMay && S3.dep()) { if (!M.khe) M.khe = S3.khe(ren); M.khe.ve(sc, cam); } } catch (e) { /* chỉ là làm trước */ } finally { sc.overrideMaterial = null; if (C.bong) C.bong.xong(); tron.dispose(); datNgay = true; M.sach = true; } };
+    M.san = () => { const C = M.C, cho = S3.dichSan(ren, C.scene, cam); return Promise.all(S3.cho).then(() => nongMay(C.scene)).then(() => nhap(C)).then(() => cho); };
     M.thongTin = () => ({ tam: ren.info.render.triangles, goi: ren.info.render.calls, muc: M.muc, b: M.b });
     return M;
   }

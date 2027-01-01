@@ -185,8 +185,8 @@
     const vl = new T.MeshStandardMaterial({ roughness: .52, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     vl.onBeforeCompile = (s) => { DINH(s, '1.'); Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vM; varying vec3 vNh;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvM=uv; vNh=normalize((inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-vec3(0.,${DY.toFixed(3)},0.));`);
-      s.fragmentShader = '#define MAT_MAT\n' + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uMy, uMn;' + NET_MAT).replace('#include <map_fragment>', 'vec4 netV=netMat(); if(netV.a<.004) discard; diffuseColor=vec4(pow(max(netV.rgb,vec3(0.)),vec3(2.2)),netV.a);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*.08;'); };
-    vl.customProgramCacheKey = () => 's3net10';
+      s.fragmentShader = '#define MAT_MAT\n' + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uMy, uMn;' + NET_MAT).replace('#include <map_fragment>', 'vec4 netV=netMat(); netV.a*=step(.004,netV.a); diffuseColor=vec4(pow(max(netV.rgb,vec3(0.)),vec3(2.2)),netV.a);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*.08;'); };
+    vl.customProgramCacheKey = () => 's3net11';
     const goc = new T.Group(), mg = manhMat(!!o.lon, G), m = new T.Mesh(mg, vl); m.renderOrder = 2; m.receiveShadow = true; goc.add(m);
     return { goc, sup, chop: (k) => { u.uNet.value.x = Math.max(k, sup); }, net: u.uNet.value, liec: u.uLiec.value, bo: () => { vl.dispose(); mg.dispose(); } };
   }
@@ -198,9 +198,9 @@
       float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }
       float nep(vec3 p){ float a=p.x*11.+p.z*8., w=n2(vec2(a,p.y*7.))*2.2; return n2(vec2(a*.9+w,p.y*21.+w*1.6))*.62+n2(vec2(a*2.1-w,p.y*39.+3.))*.24; }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      float laToc=smoothstep(1.4,1.6,vCh), laDa=smoothstep(.4,.6,vCh)*(1.-laToc), laVai=1.-smoothstep(.4,.6,vCh);
+      ${chatCung ? 'const float laToc=0., laDa=1., laVai=0.;' /* lưới chỉ có da: nói thẳng cho card hình bỏ hẳn phần tóc, vải; không thì riêng chất liệu nét mặt dịch mất 3 tới 4 giây */ : 'float laToc=smoothstep(1.4,1.6,vCh), laDa=smoothstep(.4,.6,vCh)*(1.-laToc), laVai=1.-smoothstep(.4,.6,vCh);'}
       float goc0=atan(vBd.x,vBd.z), min0=laToc*(1.-smoothstep(.12,.55,fwidth(vBd.x*380.)+fwidth(vBd.z*380.))); float ganT=laToc*smoothstep(.85,.22,fwidth(vTo.x)), sT1=n2(vec2(vTo.x,vTo.y*2.3)), sT2=n2(vec2(vTo.x*2.7+9.,vTo.y*3.1)), soiT=mix(mix(.5,n2(vec2(goc0*34.,vBd.y*7.)),min0*.85),sT1*.62+sT2*.38,ganT);
-      if(laToc>.5&&vTo.y>.7&&vTo.y<1.5){ float nx=n2(vec2(vTo.x*.62+31.,1.))*.85+.15-(vTo.y-.74)*3.3*smoothstep(1.1,.5,fwidth(vTo.x)); diffuseColor.a=clamp(nx/max(fwidth(nx),.02)+.5,0.,1.); if(diffuseColor.a<.25) discard; } /* ngọn lọn tưa ra từng sợi, không nhọn hoắt như bẹ nhựa */
+      ${chatCung ? '' : `if(laToc>.5&&vTo.y>.7&&vTo.y<1.5){ float nx=n2(vec2(vTo.x*.62+31.,1.))*.85+.15-(vTo.y-.74)*3.3*smoothstep(1.1,.5,fwidth(vTo.x)); diffuseColor.a=clamp(nx/max(fwidth(nx),.02)+.5,0.,1.); if(diffuseColor.a<.25) discard; } /* ngọn lọn tưa ra từng sợi, không nhọn hoắt như bẹ nhựa */`}
       diffuseColor.rgb*=mix(1.,.84+.32*soiT,ganT); { vec3 tx=dFdx(-vViewPosition), ty=dFdy(-vViewPosition); float hx=soiT*.00035*ganT; vec2 dh=vec2(dFdx(hx),dFdy(hx)); vec3 r1=cross(ty,normal), r2=cross(normal,tx); float dt=dot(tx,r1); if(ganT>.01) normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2)*faceDirection); } /* tóc anime (26/12/2026): mảng trơn, bớt nhiễu sợi */
       if(laVai>.5&&vBd.y<1.06){ float na=vBd.x*27.+vBd.z*19., nw=n2(vec2(na*.6,vBd.y*5.))*1.7, nf=n2(vec2(na+nw,vBd.y*3.4+nw*.5)); float ne=smoothstep(.60,.70,nf)*(1.-smoothstep(.70,.95,nf)*.7); diffuseColor.rgb*=vec3(1.)-ne*vec3(.20,.16,.09)*(.55+1.1*dot(diffuseColor.rgb,vec3(.33))); } /* nếp gấp vẽ như phim hoạt hình: một mép gọn, một mép tan */
       { float cao=laVai*nep(vBd)*.0045+laDa*.00016*(n2(vBd.xy*1500.)+.6*n2(vBd.xy*640.+7.))*smoothstep(.9,.3,fwidth(vBd.x*1500.)+fwidth(vBd.y*1500.)); /* lỗ chân lông: chỉ hiện khi lại gần */ /* nếp vải nhẹ lại khi tô cel (26/12/2026), không loang */ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition); vec2 dh=vec2(dFdx(cao),dFdy(cao)); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2); normal=normalize(abs(dt)*normal-gr*faceDirection); }`)
@@ -238,7 +238,7 @@
       }\n#include <opaque_fragment>`); };
   let mNg = null;
   function vlNguoi() { if (!mNg) { mNg = new T.MeshStandardMaterial({ alphaToCoverage: true, roughness: .84, vertexColors: true, side: T.DoubleSide }); mNg.onBeforeCompile = (s) => DINH(s); mNg.customProgramCacheKey = () => 's3nguoi12'; } return mNg; }
-  function vlMat(map) { const m = new T.MeshStandardMaterial({ map, roughness: .52, vertexColors: true, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .07 }); /* mặt tự sáng nhẹ: cảnh đêm, góc khuất vẫn thấy rõ nét mặt, không tối sầm */ m.onBeforeCompile = (s) => { DINH(s, '1.'); s.fragmentShader = '#define MAT_MAT\n' + s.fragmentShader; }; m.customProgramCacheKey = () => 's3mat9'; return m; }
+  function vlMat(map) { const m = new T.MeshStandardMaterial({ map, roughness: .52, vertexColors: true, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .07 }); /* mặt tự sáng nhẹ: cảnh đêm, góc khuất vẫn thấy rõ nét mặt, không tối sầm */ m.onBeforeCompile = (s) => { DINH(s, '1.'); s.fragmentShader = '#define MAT_MAT\n' + s.fragmentShader; }; m.customProgramCacheKey = () => 's3mat10'; return m; }
 
   // ══ TÓC (dựng lại 31/12/2026, nét anime / tiên hiệp) ══ lớp nền ôm sọ, rồi từng lọn bản rộng cong chữ S xếp chồng; đường đi mỗi lọn đặt bằng điểm điều khiển
   const MAI = { ngan: .010, bob: .008, bim: .010, dai: .010, duoi: .018, re: .030, dinh: .030, xoan: .034, kim: .012, khoi: .008, kiem: .020, tien: .022 }; /* mép bóng mái tóc trên trán */

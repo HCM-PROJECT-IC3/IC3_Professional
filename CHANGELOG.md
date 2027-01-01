@@ -23,6 +23,11 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 01/01/2027 (lần 2): mở sân 3D nhanh hơn, bụi lá không che em
+
+- Sân trường 3D mở lần đầu nhanh hơn: các tệp tải song song, chất liệu được chuẩn bị ngay trong lúc dựng cảnh, riêng nét mặt nhân vật chuẩn bị nhanh gấp khoảng ba. Hình nhân vật không đổi.
+- Tranh vẽ: em đi ra sau bụi lá ở mép sân thì bụi đó mờ đi để thấy em và tên em.
+
 ## 01/01/2027: dáng đi như người thật
 
 - Nhân vật 3D đi, chạy theo nhịp bước của người thật: gót chạm trước, bàn chân đứng yên trên sàn, nhấc gót rồi đẩy mũi; hông và vai xoay ngược nhau, tay đánh chậm sau chân. Bàn chân đang chống gần như không trượt nữa.

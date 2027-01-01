@@ -386,8 +386,8 @@
   }
   /** Tiền cảnh sát mắt (12/2026): bụi lá sẫm ở mép dưới khung, trôi nhanh nhất. Thấp, chừa khoảng giữa để không che người và chỗ bấm. */
   function truoc() {
-    const c = mauLa('phuong'), buiLa = (x, r, cao, h) => { const q = ngau(h), la = (n, d, w) => f(N(n, () => { const u = (q() - .5) * 2; return motLa(x + u * r, 442, -Math.PI / 2 + u * .75 + (q() - .5) * .5, (cao * (1 - u * u * .55)) * (.7 + q() * .45), w); }), '#000000'); return la(26, 0, 9).replace('#000000', tron(c[0], '#141f1c', .62)) + la(15, 0, 6.5).replace('#000000', tron(c[0], '#141f1c', .4)); };
-    return buiLa(120, 92, 62, 5) + buiLa(262, 48, 34, 9) + buiLa(1168, 96, 64, 12) + buiLa(1030, 46, 32, 15);
+    const c = mauLa('phuong'), buiLa = (x, r, cao, h) => { const q = ngau(h), la = (n, d, w) => f(N(n, () => { const u = (q() - .5) * 2; return motLa(x + u * r, 442, -Math.PI / 2 + u * .75 + (q() - .5) * .5, (cao * (1 - u * u * .55)) * (.7 + q() * .45), w); }), '#000000'); return la(26, 0, 9).replace('#000000', tron(c[0], '#141f1c', .62)) + la(15, 0, 6.5).replace('#000000', tron(c[0], '#141f1c', .4)); }, bui1 = (x, r, cao, h) => `<g class="sn-khomla" data-x="${x}" data-r="${r}" data-c="${cao}">${buiLa(x, r, cao, h)}</g>`; /* từng bụi một nhóm: em đứng sau thì bụi đó mờ đi (arena-san.js) */
+    return bui1(120, 92, 62, 5) + bui1(262, 48, 34, 9) + bui1(1168, 96, 64, 12) + bui1(1030, 46, 32, 15);
   }
 
   // ── XÂY TRƯỜNG: 5 công trình em góp xu xây dần trên sân. Mỗi món vẽ quanh gốc (0, 0) = điểm chạm đất. ──

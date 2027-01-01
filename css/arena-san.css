@@ -27,6 +27,7 @@
 .sn-lop { position: absolute; left: 0; top: 0; width: 1400px; height: 430px; display: block; transform-origin: 0 0; pointer-events: none; overflow: visible; }
 /* mỗi lớp tranh vẽ một lần rồi để card hình trượt: đi lại không phải vẽ lại hàng nghìn chiếc lá */
 .sn:not(.is-3d) :is(.sn-lop, .sn-dat, .sn-nen) { will-change: transform; }
+.sn-khomla { transition: opacity .22s; } .sn-khomla.is-mo { opacity: .2; } /* em đứng sau bụi lá: thấy em qua lá */
 .sn-can { z-index: 2; transition: opacity .25s; } .sn.is-ban .sn-can { opacity: 0; }
 /* Nhân vật: chân đặt đúng điểm (left, top), xa thì nhỏ, gần thì to */
 .sn-nguoi { position: absolute; width: 72px; margin-left: -36px; transform: translateY(-100%) scale(var(--s)); transform-origin: 50% 100%; pointer-events: none; }
