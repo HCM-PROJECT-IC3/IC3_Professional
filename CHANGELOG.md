@@ -23,6 +23,14 @@ Thứ tự: Apps Script → `firebase/firestore.rules`/index → đẩy web.
      Lệch dữ liệu thì đặt `rosterDeltaSync: false` trong `js/backend-config.js`.
 
 
+## 02/01/2027: Toà nhà 4 tầng buổi tối, sân trước có chiều sâu
+
+- Buổi tối, các phòng sáng đèn vàng nhìn từ ngoài vào; tường, sân gạch và cây ngả xanh đêm. Trước đây cả toà nhà sáng xám như trời âm u.
+- Dây đèn lồng từ mái sảnh ra hai hàng cây và dọc lối vào, có vệt đèn trên gạch. Đèn không che lá cờ.
+- Đứng ở sân trước nhìn ra cổng thấy dãy lớp một tầng, bụi cây và hàng cây. Trước đây chỉ có bãi cỏ trống tới chân trời. Có cả ban ngày.
+- Cột mái sảnh, bồn hoa, bệ cột cờ và cột đèn nay chặn người, không đi xuyên qua được.
+- Không thêm lượt gọi Firebase hay Apps Script.
+
 ## 01/01/2027 (lần 4): mở sân 3D buổi tối nhanh hơn
 
 - Lần mở đầu buổi tối trên máy thử: khoảng 17 giây còn khoảng 12,5 giây (đo khi máy chưa nhớ gì). Ban ngày gần như không đổi.

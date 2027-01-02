@@ -208,12 +208,14 @@
 
   // ── Va chạm và lưới tìm đường ──
   const O = .25, GX = X0 - 1, GZ = -SAU - 1, NX = Math.ceil((GYM + 1 - GX) / O), NZ = Math.ceil((SAN.z1 + 1 - GZ) / O);
+  /* Đồ đứng trong sân trước: cột mái sảnh, bồn hoa, bệ cột cờ, hai cột đèn (khớp s3-toa-nha.js) */
+  const VAT_SAN = [-3.1, 3.1].map((x) => [x - .1, SAU + 2.28, x + .1, SAU + 2.48]).concat([-7.5, 7.5].map((x) => [x - 1.7, 11.7, x + 1.7, 12.7]), [[5.5, 15.7, 6.9, 17.1]], [-3.4, 3.4].map((x) => [x - .1, SAU + 8.9, x + .1, SAU + 9.1]));
   function can(t) { // các ô cản của một tầng
     if (nho['c' + t]) return nho['c' + t];
     const r = tuongTang(t).filter((w) => w.kieu !== 'cua').map((w) => [w.x0, w.z0, w.x1, w.z1]);
     r.push([MAY.x0, MAY.sau, MAY.x1, -HL + D2]); /* buồng thang máy: chỉ vào bằng nút */
     r.push([MAY.x0, -SAU, MAY.x1, MAY.sau]); r.push([THANG.giua - .1, THANG.chieu, THANG.giua + .1, THANG.chan]);
-    if (t === 1) { r.push([THANG.giua, THANG.chan - .2, THANG.x1, THANG.chan]); r.push([SAN.x0 - .5, SAU, SAN.x0, SAN.z1], [SAN.x1, SAU, SAN.x1 + .5, SAN.z1], [SAN.x0, SAN.z1, SAN.x1, SAN.z1 + .5]); }
+    if (t === 1) { r.push([THANG.giua, THANG.chan - .2, THANG.x1, THANG.chan]); r.push([SAN.x0 - .5, SAU, SAN.x0, SAN.z1], [SAN.x1, SAU, SAN.x1 + .5, SAN.z1], [SAN.x0, SAN.z1, SAN.x1, SAN.z1 + .5]); VAT_SAN.forEach((v) => r.push(v)); }
     if (t === TANG) r.push([THANG.x0, THANG.chan - .2, THANG.giua, THANG.chan]);
     PHONG.filter((p) => p.tang === t).forEach((p) => doDac(p.id).forEach((a) => { if (!a.treo) r.push(a.r); }));
     return (nho['c' + t] = r);

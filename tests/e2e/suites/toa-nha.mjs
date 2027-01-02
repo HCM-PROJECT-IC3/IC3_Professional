@@ -99,6 +99,12 @@ export default async function (ctx) {
     await p.keyboard.press('Escape'); check('Esc về Sân trường, gỡ hẳn cảnh toà nhà', await cho(p, () => !EduArenaToaNha.state() && !document.querySelector('#arToaNha canvas') && !!document.querySelector('.sn-khung')));
     check('đi khắp toà nhà: không gọi Firebase, Apps Script; không lỗi trang', !t.goi.length && !t.loi.length, [t.goi, t.loi]);
 
+    // ── Buổi tối: phòng sáng đèn, ngoài nhà là đêm; về sân thì sân không bị tối lây. Đồ trong sân trước chặn người ──
+    { const q = await page({ width: 1366, height: 700 }), u = theoDoi(q); await mo(q, true, '?vao=toanha&canh=he,toi,nang'); const len = await san(q); await sleep(600);
+      const dem = await q.evaluate(() => EduSan3D.chung.uNgoai.value.w), vat = await q.evaluate(() => { const K = EduToaNha, c = [[3.1, 12.18], [7.5, 12.2], [-7.5, 12.2], [6.2, 16.4], [3.4, 18.8]], D = K.duong({ x: -9, z: 15, tang: 1 }, { x: 9, z: 15, tang: 1 }), d = D && D.doan[0].ds; return { qua: c.filter(([x, z]) => K.can(1).some((r) => x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3])).length, duong: !!d && d.length > 1, vao: !!K.duong({ x: 0, z: 16, tang: 1 }, { x: 0, z: 4, tang: 1 }) }; });
+      check('buổi tối: ngoài toà nhà là đêm', len && dem === 1, dem); check('sân trước: cột, bồn hoa, bệ cờ, cột đèn đều chặn người; vẫn có đường vào nhà', vat.qua === 5 && vat.duong && vat.vao, vat); await shot(q, 'toa-nha-toi.png');
+      await q.keyboard.press('Escape'); check('về sân buổi tối: sân không bị tối lây', await cho(q, () => !EduArenaToaNha.state() && window.EduArenaSan.may3() && EduArenaSan.may3().C && EduSan3D.chung.uNgoai.value.w === 0, null, 40000)); check('toà nhà buổi tối: không lỗi trang', !u.loi.length, u.loi); await q.close(); }
+
     // ── Phòng ở sân: xoay đủ vòng, không xuyên tường, có nút Ra sân ──
     await cho(p, () => EduArenaSan.may3() && EduArenaSan.may3().C, null, 40000); await sleep(800);
     const kq = [];
